@@ -18,7 +18,14 @@ class AppSettings
     public const SCOPE_OWN = 'own';
     public const SCOPE_ALL = 'all';
 
+    /** Part des votants possibles qu'il faut pour qu'un membre soit retenu comme fantôme. */
+    public const GHOST_THRESHOLD_PERCENT = 'ghost.threshold_percent';
+
     private const DEFINITIONS = [
+        self::GHOST_THRESHOLD_PERCENT => [
+            'default' => 50,
+            'allowed' => [33, 50, 67],
+        ],
         self::RECRUITMENT_ADMIN_SCOPE => [
             'default' => self::SCOPE_OWN,
             'allowed' => [self::SCOPE_NONE, self::SCOPE_OWN, self::SCOPE_ALL],

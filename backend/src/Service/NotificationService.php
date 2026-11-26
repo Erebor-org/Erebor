@@ -6,11 +6,14 @@ use App\Entity\Characters;
 use App\Entity\Blacklist;
 use App\Entity\Warning;
 use App\Entity\Mule;
+use Psr\Log\LoggerInterface;
+use Psr\Log\NullLogger;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 class NotificationService
 {
     private HttpClientInterface $httpClient;
+    private LoggerInterface $logger;
     private array $webhookUrls = [
         'character_import' => 'https://n8n.neitosden.fr/webhook/import_character',
         'blacklist_added' => 'https://n8n.neitosden.fr/webhook/blacklist',
@@ -18,11 +21,17 @@ class NotificationService
         'archivage_added' => 'https://n8n.neitosden.fr/webhook/archivage',
         'mule_import' => 'https://n8n.neitosden.fr/webhook/mule_import',
         'switch_main' => 'https://n8n.neitosden.fr/webhook/switchMain', // Ajouté
+        // Vote fantômes : un seul webhook, le type d'événement est dans le champ "event".
+        'ghost' => 'https://n8n.neitosden.fr/webhook/ghost',
+        // Messages déjà construits (App\Notification\*), un webhook par salon Discord.
+        'au_revoir' => 'https://n8n.neitosden.fr/webhook/au_revoir',
+        'site_web' => 'https://n8n.neitosden.fr/webhook/site_web',
     ];
 
-    public function __construct(HttpClientInterface $httpClient)
+    public function __construct(HttpClientInterface $httpClient, ?LoggerInterface $logger = null)
     {
         $this->httpClient = $httpClient;
+        $this->logger = $logger ?? new NullLogger();
     }
 
     public function notify(string $eventType, mixed $data): void
@@ -34,9 +43,20 @@ class NotificationService
         $webhookUrl = $this->webhookUrls[$eventType];
         $payload = $this->buildPayload($eventType, $data);
 
-        $this->httpClient->request('POST', $webhookUrl, [
-            'json' => $payload,
-        ]);
+        // Une notification ne doit jamais faire échouer l'action de l'utilisateur : si n8n ou
+        // Discord ne répond pas, on journalise et on continue.
+        try {
+            $response = $this->httpClient->request('POST', $webhookUrl, [
+                'json' => $payload,
+                'timeout' => 5,
+            ]);
+            $status = $response->getStatusCode();
+            if ($status >= 300) {
+                $this->logger->warning('Notification {event} refusée par n8n ({status}).', ['event' => $eventType, 'status' => $status]);
+            }
+        } catch (\Throwable $e) {
+            $this->logger->warning('Notification {event} non envoyée : {message}', ['event' => $eventType, 'message' => $e->getMessage()]);
+        }
     }
 
     private function buildPayload(string $eventType, mixed $data): array
@@ -60,6 +80,8 @@ class NotificationService
             'switch_main' => [
                 'embeds' => [$this->buildSwitchMainEmbed($data)],
             ],
+            // Message déjà construit par App\Ghost\GhostNotifier.
+            'ghost', 'au_revoir', 'site_web' => $data,
             default => throw new \InvalidArgumentException(sprintf('Unsupported event type: %s', $eventType)),
         };
     }

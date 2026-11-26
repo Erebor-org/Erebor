@@ -11,6 +11,8 @@ use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use App\Repository\UserRepository;
+use App\Notification\AccountNotifier;
+use App\Notification\DisplayNames;
 use App\Security\EffectiveRoles;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
@@ -193,7 +195,9 @@ class UserController extends AbstractController
         Request $request,
         UserRepository $userRepository,
         CharactersRepository $charactersRepository,
-        EntityManagerInterface $em
+        EntityManagerInterface $em,
+        AccountNotifier $accountNotifier,
+        DisplayNames $names
     ): JsonResponse {
         $user = $userRepository->find($id);
         
@@ -202,6 +206,7 @@ class UserController extends AbstractController
         }
 
         $data = json_decode($request->getContent(), true);
+        $rolesBefore = $user->getRoles();
 
         // Update roles if provided
         if (isset($data['roles']) && is_array($data['roles'])) {
@@ -235,6 +240,11 @@ class UserController extends AbstractController
         }
 
         $em->flush();
+
+        // Salon « site-web » : seulement si le rôle affiché change réellement.
+        if (DisplayNames::role($rolesBefore) !== DisplayNames::role($user->getRoles())) {
+            $accountNotifier->rolesChanged($user, $rolesBefore, $user->getRoles(), $names->of($this->getUser()));
+        }
 
         // Get updated character info
         $character = null;
@@ -273,7 +283,10 @@ class UserController extends AbstractController
     public function deleteUser(
         int $id,
         UserRepository $userRepository,
-        EntityManagerInterface $em
+        EntityManagerInterface $em,
+        CharactersRepository $charactersRepository,
+        AccountNotifier $accountNotifier,
+        DisplayNames $names
     ): JsonResponse {
         $user = $userRepository->find($id);
         
@@ -287,8 +300,17 @@ class UserController extends AbstractController
             return new JsonResponse(['error' => 'You cannot delete your own account'], 400);
         }
 
+        $account = [
+            'id' => $user->getId(),
+            'username' => $user->getUsername(),
+            'roles' => $user->getRoles(),
+            'character' => $user->getCharacterId() ? $charactersRepository->find($user->getCharacterId())?->getPseudo() : null,
+        ];
+
         $em->remove($user);
         $em->flush();
+
+        $accountNotifier->deleted($account, $names->of($currentUser));
 
         return new JsonResponse(['message' => 'User deleted successfully']);
     }

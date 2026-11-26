@@ -10,45 +10,45 @@
           <span class="gh-page-beta-tag">Bêta</span>
         </div>
         <div class="w-24 h-1 rounded-full mx-auto" style="background-image: linear-gradient(90deg, var(--primary), var(--accent));"></div>
-        <p class="text-theme-text-muted mt-4">Vote collectif pour repérer les membres actifs mais absents de la vie de guilde</p>
+        <p class="text-theme-text-muted mt-4">Repérer ensemble les membres présents dans la guilde mais absents de sa vie</p>
       </div>
 
-      <!-- Round en cours -->
+      <!-- Manche du mois -->
       <div class="glass-card rounded-2xl p-5 mb-6">
-        <div class="flex flex-col md:flex-row md:items-center gap-4 md:justify-between">
+        <div class="flex flex-col md:flex-row md:items-start gap-4 md:justify-between">
           <div>
-            <p class="text-xs font-bold uppercase tracking-wide text-theme-text-muted mb-1">Round en cours</p>
-            <p class="text-theme-text">
-              Ouvert le <span class="font-semibold">{{ round ? formatDate(round.openedAt) : '—' }}</span>
-              <span class="mx-2">·</span>
-              Seuil : <span class="font-semibold text-theme-primary">{{ round?.threshold ?? '—' }} vote{{ round?.threshold !== 1 ? 's' : '' }}</span>
+            <p class="text-xs font-bold uppercase tracking-wide text-theme-text-muted mb-1">
+              Manche {{ round ? ofMonth(round.openedAt) : '' }}
+            </p>
+            <p v-if="round" class="text-theme-text">
+              Un membre est retenu comme inactif quand
+              <strong class="text-theme-primary">{{ round.threshold }} lead{{ round.threshold > 1 ? 's' : '' }}</strong>
+              l'ont signalé ({{ ruleLabel(round.thresholdPercent) }} des {{ round.eligibleVoters }} leads).
+            </p>
+            <p v-if="round" class="text-sm text-theme-text-muted mt-1">
+              Chaque « vu actif » annule un signalement. La manche se termine d'elle-même le {{ longDate(round.closesOn) }}.
             </p>
           </div>
 
-          <div v-if="isOwner" class="flex items-center gap-3">
-            <div class="flex items-center gap-2">
-              <label class="text-sm text-theme-text-muted whitespace-nowrap">Seuil</label>
-              <input
-                type="number"
-                min="1"
-                v-model.number="thresholdDraft"
+          <div v-if="canConfigure" class="flex flex-wrap items-center gap-3">
+            <label class="text-sm text-theme-text-muted flex items-center gap-2">
+              Seuil
+              <select
+                v-model.number="percentDraft"
+                :disabled="isSubmittingThreshold"
+                class="bg-theme-bg-muted border border-theme-border text-theme-text rounded-lg px-2.5 py-1.5 text-sm"
                 @change="submitThreshold"
-                @keyup.enter="submitThreshold"
-                class="w-20 bg-theme-bg-muted border border-theme-border text-theme-text rounded-lg px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-theme-primary focus:border-theme-primary transition-all duration-200"
-              />
-              <button
-                @click="submitThreshold"
-                :disabled="isSubmittingThreshold || thresholdDraft === round?.threshold"
-                class="px-3 py-1.5 bg-theme-bg-muted hover:bg-theme-border text-theme-text font-medium text-sm rounded-lg transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed"
               >
-                Enregistrer
-              </button>
-            </div>
+                <option :value="33">un tiers des leads</option>
+                <option :value="50">la moitié des leads</option>
+                <option :value="67">deux tiers des leads</option>
+              </select>
+            </label>
             <button
-              @click="openCloseModal"
+              @click="showCloseModal = true"
               class="px-4 py-2.5 bg-theme-primary hover:bg-theme-primary-hover text-white font-semibold text-sm rounded-xl transition-all duration-200 shadow-sm hover:shadow-md whitespace-nowrap"
             >
-              Clôturer le mois
+              Clôturer maintenant
             </button>
           </div>
         </div>
@@ -56,32 +56,35 @@
 
       <!-- Recherche / nomination -->
       <div class="glass-card rounded-2xl p-5 mb-6">
-        <label class="block text-sm font-medium text-theme-text mb-2">Signaler un personnage pas encore nominé</label>
+        <label class="block text-sm font-medium text-theme-text mb-2">Signaler un membre</label>
         <input
           type="text"
           v-model="nominateSearchQuery"
           placeholder="Rechercher un pseudo..."
           class="w-full bg-theme-bg-muted border border-theme-border text-theme-text rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-theme-primary focus:border-theme-primary transition-all duration-200 mb-2"
         />
-        <div v-if="nominateSearchQuery" class="gh-picklist">
+        <p class="text-xs text-theme-text-muted">
+          Les recrues du dernier mois n'apparaissent pas : elles sont suivies dans « Recrues à surveiller » du dashboard recrutement.
+        </p>
+        <div v-if="nominateSearchQuery" class="gh-picklist mt-2">
           <button
             v-for="character in filteredCharactersToNominate"
             :key="character.id"
             type="button"
-            @click="nominateCharacter(character)"
+            @click="openVoteModal(character)"
             class="gh-pick-option"
           >
             <img :src="getClassIcon(character.class)" :alt="`Classe ${character.class}`" class="gh-pick-icon" />
             <span>{{ character.pseudo }} <span class="text-theme-text-muted">— {{ character.rank?.name }}</span></span>
           </button>
-          <p v-if="filteredCharactersToNominate.length === 0" class="text-sm text-theme-text-muted px-2 py-3">Aucun personnage actif correspondant</p>
+          <p v-if="filteredCharactersToNominate.length === 0" class="text-sm text-theme-text-muted px-2 py-3">Aucun membre correspondant</p>
         </div>
       </div>
 
-      <!-- Nominés du mois -->
+      <!-- Membres signalés ce mois-ci -->
       <div v-if="nominees.length === 0" class="glass-card rounded-2xl text-center py-16 text-theme-text-muted">
-        <p class="text-lg font-medium mb-1">Aucun personnage signalé ce mois-ci</p>
-        <p class="text-sm">Utilisez la recherche ci-dessus, ou le bouton "Signaler comme fantôme" sur la page Membres</p>
+        <p class="text-lg font-medium mb-1">Personne n'a été signalé ce mois-ci</p>
+        <p class="text-sm">Utilisez la recherche ci-dessus, ou le bouton « Signaler comme fantôme » sur la page Membres</p>
       </div>
 
       <div v-else class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
@@ -89,12 +92,11 @@
           <span
             v-if="nominee.eligibleExclusion"
             class="gh-fiche-exclusion-pastille"
-            :title="`${nominee.timesThresholdReached} mois où le seuil a été atteint — éligible à l'exclusion`"
+            :title="`Retenu ${nominee.flagsRecent} fois sur les ${exclusionRounds} dernières manches`"
           >
-            ⚠️ {{ nominee.timesThresholdReached }}x
+            ⚠️ à exclure ?
           </span>
 
-          <!-- Portrait + rang, façon fiche membre -->
           <div class="fiche-portrait-wrap">
             <span class="portrait-ring w-20 h-20">
               <img :src="getClassIcon(nominee.class)" :alt="`Classe ${nominee.class}`" />
@@ -104,7 +106,6 @@
 
           <h3 class="fiche-name">{{ nominee.pseudo }}</h3>
 
-          <!-- Tuiles de statistiques, même format que la fiche membre -->
           <div class="fiche-tiles">
             <div class="fiche-tile">
               <span class="l">Recruteur</span>
@@ -115,74 +116,86 @@
               <span class="v">{{ nominee.mulesCount }}</span>
             </div>
             <button
-              @click="toggleVote(nominee)"
+              v-if="!nominee.hasVoted"
+              @click="openVoteModal(nominee)"
               class="fiche-tile gh-vote-tile"
-              :class="{ 'gh-vote-tile--active': nominee.hasVoted }"
-              :title="nominee.hasVoted ? 'Retirer mon vote' : 'Voter fantôme'"
+              :disabled="nominee.hasSeenActive"
+              :title="nominee.hasSeenActive ? 'Vous avez indiqué l\'avoir vu actif' : 'Signaler ce membre'"
             >
-              <span class="l">{{ nominee.hasVoted ? 'Mon vote' : 'Voter' }}</span>
-              <span class="v gh-vote-tile-value">
-                <svg v-if="!nominee.hasVoted" class="gh-vote-arrow" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M12 3.5l7.5 8.25h-4.5v8.75h-6v-8.75h-4.5z" />
-                </svg>
-                <svg v-else class="gh-vote-arrow" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M12 20.5l-7.5-8.25h4.5V3.5h6v8.75h4.5z" />
-                </svg>
-                {{ nominee.voteCount }} / {{ round?.threshold ?? '—' }}
-              </span>
+              <span class="l">Signaler</span>
+              <span class="v gh-vote-tile-value">👻</span>
             </button>
+            <div v-else class="fiche-tile gh-vote-tile gh-vote-tile--active">
+              <span class="l">Mon signalement</span>
+              <span class="gh-my-vote-actions">
+                <button type="button" @click="openVoteModal(nominee, myReason(nominee))">Modifier</button>
+                <button type="button" @click="unvote(nominee)">Retirer</button>
+              </span>
+            </div>
           </div>
 
-          <!-- Barre de progression vers le seuil -->
+          <!-- Où en est-il par rapport au seuil -->
           <div class="w-full">
             <div class="gh-progress">
               <div
                 class="gh-progress-fill"
-                :class="{ 'gh-progress-fill--reached': round && nominee.voteCount >= round.threshold }"
+                :class="{ 'gh-progress-fill--reached': isRetained(nominee) }"
                 :style="{ width: progressPercent(nominee) + '%' }"
               ></div>
             </div>
             <p class="gh-progress-label">
-              {{ nominee.voteCount }} / {{ round?.threshold ?? '—' }} vote{{ (round?.threshold ?? 0) !== 1 ? 's' : '' }}
-              <span v-if="round && nominee.voteCount >= round.threshold" class="text-theme-primary font-semibold"> — seuil atteint</span>
+              <template v-if="isRetained(nominee)">
+                <span class="text-theme-primary font-semibold">Retenu comme inactif ce mois-ci</span>
+              </template>
+              <template v-else>
+                {{ nominee.retained }} signalement{{ nominee.retained > 1 ? 's' : '' }} sur {{ round?.threshold }} nécessaires
+              </template>
+              <span v-if="nominee.seenActiveCount" class="block text-xs text-theme-text-muted">
+                {{ nominee.voteCount }} signalement{{ nominee.voteCount > 1 ? 's' : '' }},
+                {{ nominee.seenActiveCount }} lead{{ nominee.seenActiveCount > 1 ? 's l\'ont' : ' l\'a' }} vu actif
+              </span>
             </p>
           </div>
 
           <div v-if="nominee.eligibleExclusion" class="gh-exclusion-banner w-full">
-            <span>⚠️ {{ nominee.timesThresholdReached }}<sup>e</sup> signalement — à exclure ?</span>
+            <span>⚠️ Retenu {{ nominee.flagsRecent }} fois sur les {{ exclusionRounds }} derniers mois — à exclure ?</span>
             <button @click="openArchiveModal(nominee)" class="gh-exclusion-action">Archiver ce personnage</button>
           </div>
 
-          <!-- Qui a voté : toujours visible, avec icône de classe pour identifier vite -->
-          <div class="gh-voters-section w-full">
-            <span class="gh-voters-label">Votants ({{ nominee.voters.length }})</span>
-            <div class="gh-voters-list gh-voters-list--center">
-              <span v-for="voter in nominee.voters" :key="voter.id" class="gh-voter-chip">
-                <img v-if="voter.class" :src="getClassIcon(voter.class)" :alt="`Classe ${voter.class}`" class="gh-voter-icon" />
-                <span>{{ voter.pseudo }}</span>
-              </span>
-              <span v-if="nominee.voters.length === 0" class="text-xs text-theme-text-muted">Personne n'a encore voté</span>
-            </div>
+          <!-- Discussion entre leads, à leur rythme -->
+          <div class="w-full gh-thread-wrap">
+            <span class="gh-voters-label">Discussion</span>
+            <GhostThread
+              :thread="nominee.thread"
+              :pseudo="nominee.pseudo"
+              :has-voted="nominee.hasVoted"
+              :has-seen-active="nominee.hasSeenActive"
+              :can-moderate="canConfigure"
+              :busy="busyIds.has(nominee.id)"
+              @reply="(payload) => reply(nominee, payload)"
+              @delete="(commentId) => deleteComment(nominee, commentId)"
+            />
           </div>
 
           <button class="gh-history-toggle" @click="toggleHistory(nominee.id)">
-            {{ expandedHistory[nominee.id] ? 'Réduire l\'historique ▲' : 'Voir l\'historique ▼' }}
+            {{ expandedHistory[nominee.id] ? 'Masquer les mois précédents ▲' : 'Voir les mois précédents ▼' }}
           </button>
 
-          <!-- Historique déplié -->
           <div v-if="expandedHistory[nominee.id]" class="gh-history w-full text-left">
             <p v-if="!historyByCharacter[nominee.id]" class="text-sm text-theme-text-muted">Chargement…</p>
             <p v-else-if="historyByCharacter[nominee.id].rounds.length === 0" class="text-sm text-theme-text-muted">
-              Aucun mois clôturé pour ce personnage pour l'instant.
+              Jamais signalé les mois précédents.
             </p>
-            <div v-else class="space-y-2">
-              <div v-for="pastRound in historyByCharacter[nominee.id].rounds" :key="pastRound.roundId" class="gh-history-row">
-                <span class="gh-history-date">{{ formatDate(pastRound.closedAt) }}</span>
+            <div v-else class="space-y-3">
+              <div v-for="pastRound in historyByCharacter[nominee.id].rounds" :key="pastRound.roundId" class="gh-history-row gh-history-row--stacked">
+                <span class="gh-history-date">{{ monthName(pastRound.openedAt) }}</span>
                 <span :class="pastRound.thresholdReached ? 'text-theme-primary font-semibold' : 'text-theme-text-muted'">
-                  {{ pastRound.voteCount }} / {{ pastRound.threshold }} vote{{ pastRound.threshold !== 1 ? 's' : '' }}
-                  <span v-if="pastRound.thresholdReached">— seuil atteint</span>
+                  {{ pastRound.thresholdReached ? 'Retenu comme inactif' : 'Pas retenu' }}
+                  ({{ pastRound.retained }} sur {{ pastRound.threshold }})
                 </span>
-                <span class="gh-history-voters">{{ pastRound.voters.map(v => v.pseudo).join(', ') }}</span>
+                <ul class="gh-history-reasons">
+                  <li v-for="(v, i) in pastRound.votes" :key="i"><strong>{{ v.author }}</strong> : {{ v.reason || 'sans motif' }}</li>
+                </ul>
               </div>
             </div>
           </div>
@@ -191,10 +204,12 @@
 
       <Pagination :page="currentPage" :total-pages="totalPages" @update:page="currentPage = $event" />
 
-      <!-- Registre global : qui a déjà été signalé, tous mois confondus -->
+      <!-- Registre : qui a déjà été signalé -->
       <div class="glass-card rounded-2xl p-5 mt-8 mb-6">
-        <h2 class="text-lg font-serif font-bold text-theme-primary mb-1">Registre des membres fantômes</h2>
-        <p class="text-sm text-theme-text-muted mb-4">Tous les personnages déjà signalés, tous mois confondus — pour repérer d'un coup d'œil qui avertir et qui exclure.</p>
+        <h2 class="text-lg font-serif font-bold text-theme-primary mb-1">Registre des membres signalés</h2>
+        <p class="text-sm text-theme-text-muted mb-4">
+          Tous les membres déjà signalés. « À exclure » : retenus au moins {{ exclusionFlags }} fois sur les {{ exclusionRounds }} derniers mois.
+        </p>
 
         <div v-if="registry.length === 0" class="text-center py-8 text-theme-text-muted text-sm">
           Personne n'a encore été signalé.
@@ -214,24 +229,26 @@
             </div>
 
             <div class="gh-col">
-              <span class="gh-col-label">Total votes</span>
-              <span class="gh-col-value">{{ entry.totalVotes }}</span>
+              <span class="gh-col-label">{{ exclusionRounds }} derniers mois</span>
+              <span class="gh-col-value" :class="{ 'gh-col-value--reached': entry.flagsRecent > 0 }">
+                {{ entry.flagsRecent ? `retenu ${entry.flagsRecent} fois` : '—' }}
+              </span>
             </div>
 
             <div class="gh-col">
-              <span class="gh-col-label">Mois atteints</span>
-              <span class="gh-col-value" :class="{ 'gh-col-value--reached': entry.timesThresholdReached > 0 }">{{ entry.timesThresholdReached }}</span>
+              <span class="gh-col-label">Depuis toujours</span>
+              <span class="gh-col-value">{{ entry.flagsTotal ? `${entry.flagsTotal} fois` : '—' }}</span>
             </div>
 
             <div class="gh-col">
               <span class="gh-col-label">Ce mois-ci</span>
-              <span class="gh-col-value">{{ entry.currentRoundVoteCount || '—' }}</span>
+              <span class="gh-col-value">{{ entry.currentRoundRetained ? `${entry.currentRoundRetained} signalement${entry.currentRoundRetained > 1 ? 's' : ''}` : '—' }}</span>
             </div>
 
             <div class="gh-registry-status">
-              <span v-if="entry.isArchived" class="meta-chip">Déjà archivé</span>
+              <span v-if="entry.isArchived" class="meta-chip">Déjà parti</span>
               <span v-else-if="entry.eligibleExclusion" class="gh-registry-badge gh-registry-badge--exclusion">⚠️ À exclure</span>
-              <span v-else-if="entry.timesThresholdReached >= 1" class="gh-registry-badge gh-registry-badge--warning">À surveiller</span>
+              <span v-else-if="entry.flagsRecent >= 1" class="gh-registry-badge gh-registry-badge--warning">À surveiller</span>
               <span v-else class="text-theme-text-muted text-xs">—</span>
             </div>
 
@@ -246,27 +263,29 @@
         </div>
       </div>
 
-      <!-- Historique des rounds clôturés -->
+      <!-- Manches précédentes -->
       <div class="glass-card rounded-2xl p-5 mb-6">
-        <h2 class="text-lg font-serif font-bold text-theme-primary mb-1">Historique des rounds clôturés</h2>
-        <p class="text-sm text-theme-text-muted mb-4">Résultat mois par mois.</p>
+        <h2 class="text-lg font-serif font-bold text-theme-primary mb-1">Manches précédentes</h2>
+        <p class="text-sm text-theme-text-muted mb-4">Qui a été retenu comme inactif, mois par mois.</p>
 
         <div v-if="closedRounds.length === 0" class="text-center py-8 text-theme-text-muted text-sm">
-          Aucun round clôturé pour l'instant.
+          Aucune manche terminée pour l'instant.
         </div>
         <div v-else class="space-y-2">
           <div v-for="closedRound in closedRounds" :key="closedRound.id" class="gh-round-row">
             <button class="gh-round-header" @click="toggleRoundExpand(closedRound.id)">
-              <span class="font-semibold">{{ formatDate(closedRound.closedAt) }}</span>
+              <span class="font-semibold">{{ monthName(closedRound.openedAt) }}</span>
               <span class="text-theme-text-muted text-sm">
-                Seuil {{ closedRound.threshold }} · {{ closedRound.nomineeCount }} nominé{{ closedRound.nomineeCount !== 1 ? 's' : '' }} · {{ closedRound.reachedThresholdCount }} au seuil
+                {{ closedRound.nomineeCount }} membre{{ closedRound.nomineeCount > 1 ? 's' : '' }} signalé{{ closedRound.nomineeCount > 1 ? 's' : '' }}
+                · {{ closedRound.reachedThresholdCount }} retenu{{ closedRound.reachedThresholdCount > 1 ? 's' : '' }}
+                · terminée le {{ longDate(closedRound.closedAt) }}{{ closedRound.autoClosed ? ' (automatiquement)' : '' }}
               </span>
               <span class="gh-chevron">{{ expandedRounds[closedRound.id] ? '−' : '+' }}</span>
             </button>
             <div v-if="expandedRounds[closedRound.id]" class="gh-round-detail">
-              <p v-if="closedRound.reachedThreshold.length === 0" class="text-sm text-theme-text-muted">Personne n'a atteint le seuil ce mois-là.</p>
+              <p v-if="closedRound.reachedThreshold.length === 0" class="text-sm text-theme-text-muted">Personne n'a été retenu ce mois-là.</p>
               <div v-else class="flex flex-wrap gap-2">
-                <span v-for="c in closedRound.reachedThreshold" :key="c.characterId" class="meta-chip">{{ c.pseudo }} ({{ c.voteCount }})</span>
+                <span v-for="c in closedRound.reachedThreshold" :key="c.characterId" class="meta-chip">{{ c.pseudo }}</span>
               </div>
             </div>
           </div>
@@ -274,9 +293,19 @@
       </div>
     </div>
 
+    <VoteReasonModal
+      :show="voteModal.show"
+      :pseudo="voteModal.character?.pseudo || ''"
+      :initial-reason="voteModal.initialReason"
+      :busy="voteModal.busy"
+      :error="voteModal.error"
+      @submit="submitVote"
+      @cancel="voteModal.show = false"
+    />
+
     <ConfirmModal
       :show="showCloseModal"
-      title="Clôturer le mois"
+      title="Clôturer la manche maintenant"
       :message="closeConfirmMessage"
       confirmText="Clôturer"
       @confirm="confirmClose"
@@ -300,20 +329,28 @@ import Notification from '@/components/NotificationCenter.vue';
 import ConfirmModal from '@/components/ConfirmModal.vue';
 import Pagination from '@/components/Pagination.vue';
 import RankBadge from '@/components/RankBadge.vue';
+import VoteReasonModal from '@/components/ghost/VoteReasonModal.vue';
+import GhostThread from '@/components/ghost/GhostThread.vue';
 import { getClassIcon } from '@/config/classIcons';
 import { useAuthStore } from '@/stores/authStore';
+import { parseLocalDate } from '@/utils/dashboardFormat';
 import {
   fetchCurrentGhostRound,
   voteGhost,
   unvoteGhost,
+  addGhostComment,
+  deleteGhostComment,
   updateGhostThreshold,
   closeGhostRound,
   fetchGhostHistory,
   fetchGhostRegistry,
   fetchGhostRounds,
+  ghostErrorMessage,
 } from '@/services/ghostApi';
 
 const API_URL = import.meta.env.VITE_API_URL;
+// Même délai que le serveur (RecruitmentQueries::WATCH_DAYS) : les recrues plus jeunes ne se signalent pas.
+const RECENT_RECRUIT_DAYS = 30;
 
 export default {
   components: {
@@ -321,6 +358,8 @@ export default {
     ConfirmModal,
     Pagination,
     RankBadge,
+    VoteReasonModal,
+    GhostThread,
   },
   setup() {
     const authStore = useAuthStore();
@@ -329,13 +368,13 @@ export default {
   data() {
     return {
       round: null,
+      canConfigure: false,
       nominees: [],
       allCharacters: [],
       nominateSearchQuery: '',
-      thresholdDraft: null,
+      percentDraft: 50,
       isSubmittingThreshold: false,
       showCloseModal: false,
-      isClosing: false,
       expandedHistory: {},
       historyByCharacter: {},
       showArchiveModal: false,
@@ -345,20 +384,30 @@ export default {
       registry: [],
       closedRounds: [],
       expandedRounds: {},
+      busyIds: new Set(),
+      voteModal: { show: false, character: null, initialReason: '', busy: false, error: '' },
     };
   },
   computed: {
-    isOwner() {
-      const roles = this.authStore.user?.roles || [];
-      return roles.includes('ROLE_OWNERS');
+    exclusionFlags() {
+      return this.round?.exclusionRule?.flags ?? 2;
+    },
+    exclusionRounds() {
+      return this.round?.exclusionRule?.rounds ?? 3;
     },
     nominatedIds() {
       return new Set(this.nominees.map(n => n.id));
     },
+    myCharacterId() {
+      return this.authStore.user?.character?.id ?? this.authStore.user?.characterId ?? null;
+    },
     filteredCharactersToNominate() {
       const query = this.nominateSearchQuery.trim().toLowerCase();
+      const limit = new Date();
+      limit.setDate(limit.getDate() - RECENT_RECRUIT_DAYS);
       return this.allCharacters
-        .filter(c => !c.isArchived && !this.nominatedIds.has(c.id))
+        .filter(c => !c.isArchived && !this.nominatedIds.has(c.id) && c.id !== this.myCharacterId)
+        .filter(c => !c.createdAt || parseLocalDate(c.createdAt) <= limit)
         .filter(c => c.pseudo.toLowerCase().includes(query))
         .slice(0, 20);
     },
@@ -371,33 +420,68 @@ export default {
     },
     closeConfirmMessage() {
       if (!this.round) return '';
-      const reached = this.nominees.filter(n => n.voteCount >= this.round.threshold);
-      if (reached.length === 0) {
-        return 'Aucun personnage n\'a atteint le seuil ce mois-ci. Clôturer ouvrira un nouveau round vide.';
+      const retained = this.nominees.filter(n => this.isRetained(n));
+      if (retained.length === 0) {
+        return "Personne n'est retenu comme inactif pour l'instant. Une nouvelle manche démarrera aussitôt.";
       }
-      const names = reached.map(n => n.pseudo).join(', ');
-      return `${reached.length} personnage(s) vont être marqués comme ayant atteint le seuil ce mois-ci et rejoindront l'historique : ${names}.`;
+      const names = retained.map(n => n.pseudo).join(', ');
+      return `${retained.length} membre(s) seront retenus comme inactifs pour cette manche : ${names}. Une nouvelle manche démarrera aussitôt.`;
     },
   },
   methods: {
     getClassIcon,
-    formatDate(dateString) {
-      if (!dateString) return '—';
-      return new Date(dateString).toLocaleDateString('fr-FR');
+    // « novembre 2026 »
+    monthName(dateString) {
+      const d = parseLocalDate(dateString);
+      return d ? new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' }).format(d) : '';
+    },
+    // « de novembre 2026 » / « d'octobre 2026 »
+    ofMonth(dateString) {
+      const m = this.monthName(dateString);
+      return /^[aeiouy]/i.test(m) ? `d'${m}` : `de ${m}`;
+    },
+    longDate(dateString) {
+      const d = parseLocalDate(dateString);
+      if (!d) return '—';
+      const month = new Intl.DateTimeFormat('fr-FR', { month: 'long' }).format(d);
+      return `${d.getDate() === 1 ? '1er' : d.getDate()} ${month}`;
+    },
+    ruleLabel(percent) {
+      return { 33: 'un tiers', 50: 'la moitié', 67: 'deux tiers' }[percent] || `${percent} %`;
+    },
+    isRetained(nominee) {
+      return !!this.round && nominee.retained >= this.round.threshold;
     },
     progressPercent(nominee) {
-      if (!this.round || !this.round.threshold) return 0;
-      return Math.min(100, (nominee.voteCount / this.round.threshold) * 100);
+      if (!this.round?.threshold) return 0;
+      return Math.min(100, (nominee.retained / this.round.threshold) * 100);
+    },
+    myReason(nominee) {
+      return nominee.thread.find(e => e.kind === 'vote' && e.mine)?.text || '';
+    },
+    notify(message, type) {
+      this.$refs.notificationRef.showNotification(message, type);
+    },
+    upsertNominee(state) {
+      if (!state || !state.thread) return;
+      const index = this.nominees.findIndex(n => n.id === state.id);
+      if (state.voteCount === 0) {
+        if (index !== -1) this.nominees.splice(index, 1);
+        return;
+      }
+      if (index === -1) this.nominees.unshift(state);
+      else this.nominees[index] = state;
     },
     async fetchRound() {
       try {
         const data = await fetchCurrentGhostRound();
         this.round = data.round;
         this.nominees = data.nominees;
-        this.thresholdDraft = data.round.threshold;
+        this.canConfigure = data.canConfigure;
+        this.percentDraft = data.round.thresholdPercent;
       } catch (error) {
         console.error('Error fetching ghost round:', error.response?.data || error.message);
-        this.$refs.notificationRef.showNotification('Erreur lors du chargement du round en cours.', 'error');
+        this.notify('Erreur lors du chargement de la manche en cours.', 'error');
       }
     },
     async fetchRegistry() {
@@ -425,101 +509,89 @@ export default {
         console.error('Error fetching characters:', error.response?.data || error.message);
       }
     },
-    async nominateCharacter(character) {
+    openVoteModal(character, initialReason = '') {
+      this.voteModal = { show: true, character, initialReason, busy: false, error: '' };
+    },
+    async submitVote(reason) {
+      const character = this.voteModal.character;
+      this.voteModal.busy = true;
+      this.voteModal.error = '';
       try {
-        const state = await voteGhost(character.id);
-        this.nominees.push({
-          id: character.id,
-          pseudo: character.pseudo,
-          ankamaPseudo: character.ankamaPseudo,
-          class: character.class,
-          rank: character.rank,
-          recruiter: character.recruiter,
-          mulesCount: (character.mules || []).length,
-          timesThresholdReached: 0,
-          eligibleExclusion: false,
-          ...state,
-        });
+        this.upsertNominee(await voteGhost(character.id, reason));
+        this.voteModal.show = false;
         this.nominateSearchQuery = '';
-        this.$refs.notificationRef.showNotification(`${character.pseudo} signalé comme fantôme.`);
+        this.notify(this.voteModal.initialReason ? 'Signalement modifié.' : `${character.pseudo} signalé comme inactif.`);
+        this.fetchRegistry();
       } catch (error) {
-        console.error('Error nominating character:', error.response?.data || error.message);
-        this.$refs.notificationRef.showNotification('Erreur lors du signalement.', 'error');
+        this.voteModal.error = ghostErrorMessage(error, 'Le signalement n\'a pas pu être enregistré.');
+      } finally {
+        this.voteModal.busy = false;
       }
     },
-    async toggleVote(nominee) {
+    async unvote(nominee) {
       try {
-        const state = nominee.hasVoted ? await unvoteGhost(nominee.id) : await voteGhost(nominee.id);
-        const index = this.nominees.findIndex(n => n.id === nominee.id);
-        if (index !== -1) {
-          this.nominees[index] = { ...this.nominees[index], ...state };
-        }
-        this.$refs.notificationRef.showNotification(state.hasVoted ? 'Vote enregistré.' : 'Vote retiré.');
+        this.upsertNominee(await unvoteGhost(nominee.id));
+        this.notify('Signalement retiré.');
+        this.fetchRegistry();
       } catch (error) {
-        console.error('Error toggling vote:', error.response?.data || error.message);
-        this.$refs.notificationRef.showNotification('Erreur lors du vote.', 'error');
+        this.notify(ghostErrorMessage(error, 'Erreur lors du retrait du signalement.'), 'error');
+      }
+    },
+    async reply(nominee, { kind, body, done }) {
+      this.busyIds = new Set(this.busyIds).add(nominee.id);
+      try {
+        this.upsertNominee(await addGhostComment(nominee.id, body, kind));
+        done();
+        if (kind === 'seen_active') this.notify('Merci : un signalement est annulé.');
+      } catch (error) {
+        this.notify(ghostErrorMessage(error, 'Le message n\'a pas pu être envoyé.'), 'error');
+      } finally {
+        const next = new Set(this.busyIds);
+        next.delete(nominee.id);
+        this.busyIds = next;
+      }
+    },
+    async deleteComment(nominee, commentId) {
+      try {
+        this.upsertNominee(await deleteGhostComment(commentId));
+      } catch (error) {
+        this.notify(ghostErrorMessage(error, 'Le message n\'a pas pu être supprimé.'), 'error');
       }
     },
     async submitThreshold() {
-      // Champ vidé/valeur invalide au blur : on revient sur la valeur connue plutôt que d'envoyer n'importe quoi
-      if (!this.round || !Number.isInteger(this.thresholdDraft) || this.thresholdDraft < 1) {
-        this.thresholdDraft = this.round?.threshold ?? this.thresholdDraft;
-        return;
-      }
-      if (this.thresholdDraft === this.round.threshold) {
-        return;
-      }
       this.isSubmittingThreshold = true;
       try {
-        const updated = await updateGhostThreshold(this.thresholdDraft);
-        this.round = { ...this.round, threshold: updated.threshold };
-        this.$refs.notificationRef.showNotification('Seuil mis à jour.');
+        this.round = await updateGhostThreshold(this.percentDraft);
+        this.notify('Règle du seuil mise à jour.');
       } catch (error) {
-        console.error('Error updating threshold:', error.response?.data || error.message);
-        this.$refs.notificationRef.showNotification('Erreur lors de la mise à jour du seuil.', 'error');
+        this.percentDraft = this.round?.thresholdPercent ?? 50;
+        this.notify(ghostErrorMessage(error, 'Erreur lors de la mise à jour du seuil.'), 'error');
       } finally {
         this.isSubmittingThreshold = false;
       }
     },
-    // Si l'utilisateur a changé le champ seuil sans le sauvegarder (pas de blur, pas de clic sur
-    // Enregistrer) avant de cliquer sur "Clôturer le mois", on l'enregistre d'abord pour que la
-    // clôture et le résumé de confirmation utilisent bien la nouvelle valeur.
-    async openCloseModal() {
-      if (this.round && this.thresholdDraft !== this.round.threshold) {
-        await this.submitThreshold();
-      }
-      this.showCloseModal = true;
-    },
     async confirmClose() {
-      this.isClosing = true;
       try {
         const result = await closeGhostRound();
         this.round = result.newRound;
         this.nominees = [];
-        this.thresholdDraft = result.newRound.threshold;
         this.expandedHistory = {};
         this.historyByCharacter = {};
         this.showCloseModal = false;
         const count = result.reachedThreshold.length;
-        this.$refs.notificationRef.showNotification(
-          count > 0
-            ? `Mois clôturé. ${count} personnage(s) ont atteint le seuil.`
-            : 'Mois clôturé. Aucun personnage n\'a atteint le seuil.'
-        );
+        this.notify(count > 0
+          ? `Manche clôturée : ${count} membre(s) retenu(s) comme inactif(s).`
+          : "Manche clôturée : personne n'a été retenu.");
         await Promise.all([this.fetchRegistry(), this.fetchClosedRounds()]);
       } catch (error) {
-        console.error('Error closing round:', error.response?.data || error.message);
-        this.$refs.notificationRef.showNotification('Erreur lors de la clôture du mois.', 'error');
-      } finally {
-        this.isClosing = false;
+        this.notify(ghostErrorMessage(error, 'Erreur lors de la clôture.'), 'error');
       }
     },
     async toggleHistory(characterId) {
       this.expandedHistory[characterId] = !this.expandedHistory[characterId];
       if (this.expandedHistory[characterId] && !this.historyByCharacter[characterId]) {
         try {
-          const history = await fetchGhostHistory(characterId);
-          this.historyByCharacter[characterId] = history;
+          this.historyByCharacter[characterId] = await fetchGhostHistory(characterId);
         } catch (error) {
           console.error('Error fetching ghost history:', error.response?.data || error.message);
         }
@@ -536,10 +608,10 @@ export default {
         this.nominees = this.nominees.filter(n => n.id !== this.characterToArchive.id);
         const registryEntry = this.registry.find(entry => entry.id === this.characterToArchive.id);
         if (registryEntry) registryEntry.isArchived = true;
-        this.$refs.notificationRef.showNotification(`${this.characterToArchive.pseudo} a bien été archivé.`);
+        this.notify(`${this.characterToArchive.pseudo} a bien été archivé.`);
       } catch (error) {
         console.error('Error archiving character:', error.response?.data || error.message);
-        this.$refs.notificationRef.showNotification('Erreur lors de l\'archivage.', 'error');
+        this.notify('Erreur lors de l\'archivage.', 'error');
       } finally {
         this.showArchiveModal = false;
         this.characterToArchive = null;
@@ -548,14 +620,46 @@ export default {
   },
   async mounted() {
     await this.fetchRound();
-    await this.fetchCharacters();
-    await this.fetchRegistry();
-    await this.fetchClosedRounds();
+    await Promise.all([this.fetchCharacters(), this.fetchRegistry(), this.fetchClosedRounds()]);
   },
 };
 </script>
 
 <style scoped>
+.gh-my-vote-actions {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: center;
+  font-size: 0.75rem;
+}
+
+.gh-my-vote-actions button {
+  text-decoration: underline;
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+}
+
+.gh-thread-wrap {
+  margin-top: 0.25rem;
+}
+
+.gh-history-row--stacked {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+}
+
+.gh-history-reasons {
+  margin: 0.2rem 0 0;
+  padding-left: 1rem;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  list-style: disc;
+}
+
 .gh-page-beta-tag {
   display: inline-flex;
   align-items: center;
@@ -853,6 +957,33 @@ export default {
 }
 .gh-registry-row--archived {
   opacity: 0.55;
+}
+/* Colonnes du registre : libellé au-dessus de la valeur, largeur fixe pour qu'elles s'alignent d'une ligne à l'autre. */
+.gh-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 8.5rem;
+}
+.gh-col-label {
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.gh-col-value {
+  font-size: 0.88rem;
+  color: var(--text);
+}
+.gh-col-value--reached {
+  font-weight: 700;
+  color: var(--primary);
+}
+.gh-registry-identity {
+  min-width: 10rem;
+}
+.gh-registry-status {
+  margin-left: auto;
 }
 
 .gh-registry-icon {

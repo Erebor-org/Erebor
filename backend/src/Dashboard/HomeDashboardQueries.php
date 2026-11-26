@@ -395,54 +395,6 @@ class HomeDashboardQueries
         ], $rows);
     }
 
-    /**
-     * Manche fantômes ouverte et ma participation ; null s'il n'y en a pas.
-     *
-     * Comme la page Fantômes, les membres déjà archivés (exclus en cours de manche) ne
-     * comptent plus dans les votants, les votes ni « au-dessus du seuil ». Ma participation
-     * (myVotes / hasVoted) compte en revanche tous mes votes de la manche.
-     */
-    public function ghostRoundStatus(int $userId): ?array
-    {
-        $row = $this->connection->fetchAssociative(<<<'SQL'
-            SELECT r.id, r.opened_at::date AS opened_on, r.threshold,
-                   (SELECT COUNT(*) FROM ghost_vote mv
-                     WHERE mv.round_id = r.id AND mv.voter_id = :user)             AS my_votes,
-                   COUNT(v.id)                                                     AS total_votes,
-                   COUNT(DISTINCT v.voter_id)                                      AS voters,
-                   (SELECT COUNT(*) FROM (
-                      SELECT v2.character_id FROM ghost_vote v2
-                      JOIN characters c2 ON c2.id = v2.character_id AND NOT c2.is_archived
-                      WHERE v2.round_id = r.id
-                      GROUP BY v2.character_id
-                      HAVING COUNT(*) >= r.threshold
-                   ) flagged)                                                      AS flagged
-            FROM ghost_round r
-            LEFT JOIN (
-              ghost_vote v JOIN characters c ON c.id = v.character_id AND NOT c.is_archived
-            ) ON v.round_id = r.id
-            WHERE r.closed_at IS NULL
-            GROUP BY r.id
-            ORDER BY r.opened_at DESC
-            LIMIT 1
-        SQL, ['user' => $userId]);
-
-        if (!$row) {
-            return null;
-        }
-
-        return [
-            'roundId' => (int) $row['id'],
-            'openedAt' => $row['opened_on'],
-            'threshold' => (int) $row['threshold'],
-            'myVotes' => (int) $row['my_votes'],
-            'hasVoted' => (int) $row['my_votes'] > 0,
-            'totalVotes' => (int) $row['total_votes'],
-            'voters' => (int) $row['voters'],
-            'flagged' => (int) $row['flagged'],
-        ];
-    }
-
     /** Recrues actives arrivées il y a moins de $days jours, avec leurs signaux d'alerte. */
     public function freshRecruits(\DateTimeImmutable $now, int $days = 30): array
     {

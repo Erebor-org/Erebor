@@ -2,6 +2,7 @@
 namespace App\Controller;
 
 use App\Entity\User;
+use App\Notification\AccountNotifier;
 use App\Repository\UserRepository;
 use App\Repository\CharactersRepository;
 use App\Security\EffectiveRoles;
@@ -24,7 +25,8 @@ class AuthController extends AbstractController
         EntityManagerInterface $entityManager,
         UserPasswordHasherInterface $passwordHasher,
         CharactersRepository $charactersRepository,
-        private EffectiveRoles $effectiveRoles
+        private EffectiveRoles $effectiveRoles,
+        private AccountNotifier $accountNotifier
     ) {
         $this->entityManager = $entityManager;
         $this->passwordHasher = $passwordHasher;
@@ -104,6 +106,9 @@ class AuthController extends AbstractController
         if ($user->getCharacterId()) {
             $character = $this->charactersRepository->find($user->getCharacterId());
         }
+
+        // Salon « site-web » : un lead peut vérifier qui s'inscrit et à quel personnage.
+        $this->accountNotifier->created($user, $character);
 
         // Get user data
         $userData = [

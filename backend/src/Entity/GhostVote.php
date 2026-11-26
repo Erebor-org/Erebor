@@ -30,6 +30,10 @@ class GhostVote
     #[ORM\Column(type: 'datetime')]
     private \DateTimeInterface $createdAt;
 
+    /** Pourquoi ce membre est signalé ; obligatoire pour tout nouveau vote (vide pour les anciens). */
+    #[ORM\Column(type: 'text', options: ['default' => ''])]
+    private string $reason = '';
+
     public function __construct()
     {
         $this->createdAt = new \DateTime();
@@ -76,5 +80,16 @@ class GhostVote
     public function getCreatedAt(): \DateTimeInterface
     {
         return $this->createdAt;
+    }
+
+    public function getReason(): string
+    {
+        return $this->reason;
+    }
+
+    public function setReason(string $reason): self
+    {
+        $this->reason = $reason;
+        return $this;
     }
 }

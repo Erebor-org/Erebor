@@ -266,6 +266,14 @@
       @close="closeUnarchivedCharacterModal"
       @confirm="unarchiveCharacter(selectedUnarchivedCharacter?.id)"
     />
+    <VoteReasonModal
+      :show="ghostVoteModal.show"
+      :pseudo="ghostVoteModal.pseudo"
+      :busy="ghostVoteModal.busy"
+      :error="ghostVoteModal.error"
+      @submit="submitGhostVote"
+      @cancel="ghostVoteModal.show = false"
+    />
   </div>
 </template>
 
@@ -284,7 +292,8 @@ import ViewToggle from '@/components/ViewToggle.vue';
 import NotesModal from '@/components/NotesModal.vue';
 import ThemedDatePicker from '@/components/ThemedDatePicker.vue';
 import ThemeSelect from '@/components/ThemeSelect.vue';
-import { fetchCurrentGhostRound, voteGhost, unvoteGhost, fetchGhostTotals as fetchGhostTotalsApi } from '@/services/ghostApi';
+import { fetchCurrentGhostRound, voteGhost, unvoteGhost, fetchGhostTotals as fetchGhostTotalsApi, ghostErrorMessage } from '@/services/ghostApi';
+import VoteReasonModal from '@/components/ghost/VoteReasonModal.vue';
 import { computed } from 'vue';
 import { useThemeStore } from '@/stores/themeStore';
 
@@ -294,6 +303,7 @@ const API_URL = import.meta.env.VITE_API_URL;
 
 export default {
   components: {
+    VoteReasonModal,
     ImportMember,
     Notification,
     SearchHeader,
@@ -384,6 +394,7 @@ export default {
       ghostVoteCounts: {},
       // Membres fantômes : nombre de fois signalé au total, tous rounds confondus (pastille + tri)
       ghostTotalVotes: {},
+      ghostVoteModal: { show: false, characterId: null, pseudo: '', busy: false, error: '' },
     };
   },
   computed: {
@@ -961,7 +972,7 @@ export default {
         console.error('Error fetching ghost round:', error.response?.data || error.message);
       }
     },
-    // Membres fantômes : nombre de fois total signalé (tous rounds), pour la pastille et le tri
+    // Membres fantômes : signalements récents (manche en cours + 3 dernières), pour la pastille et le tri
     async fetchGhostTotals() {
       try {
         this.ghostTotalVotes = await fetchGhostTotalsApi();
@@ -969,31 +980,47 @@ export default {
         console.error('Error fetching ghost totals:', error.response?.data || error.message);
       }
     },
+    // Retirer son signalement est immédiat ; signaler ouvre la fenêtre de motif (obligatoire).
     async toggleGhostVote(characterId) {
-      const alreadyVoted = this.ghostVotedCharacterIds.has(characterId);
-      try {
-        let state;
-        if (alreadyVoted) {
-          state = await unvoteGhost(characterId);
-          this.ghostVotedCharacterIds.delete(characterId);
-          this.$refs.notificationRef.showNotification('Vote fantôme retiré.');
-        } else {
-          state = await voteGhost(characterId);
-          this.ghostVotedCharacterIds.add(characterId);
-          this.$refs.notificationRef.showNotification('Personnage signalé comme fantôme.');
-        }
-        this.ghostVoteCounts = { ...this.ghostVoteCounts, [characterId]: state.voteCount };
-        const currentTotal = this.ghostTotalVotes[characterId] || 0;
-        this.ghostTotalVotes = {
-          ...this.ghostTotalVotes,
-          [characterId]: alreadyVoted ? Math.max(0, currentTotal - 1) : currentTotal + 1,
-        };
-        // Force la réactivité (Set muté en place)
-        this.ghostVotedCharacterIds = new Set(this.ghostVotedCharacterIds);
-      } catch (error) {
-        console.error('Error toggling ghost vote:', error.response?.data || error.message);
-        this.$refs.notificationRef.showNotification('Erreur lors du signalement fantôme.', 'error');
+      if (!this.ghostVotedCharacterIds.has(characterId)) {
+        const member = (this.charactersData || []).find(c => c.id === characterId);
+        this.ghostVoteModal = { show: true, characterId, pseudo: member?.pseudo || '', busy: false, error: '' };
+        return;
       }
+      try {
+        const state = await unvoteGhost(characterId);
+        this.applyGhostVoteState(characterId, state, false);
+        this.$refs.notificationRef.showNotification('Signalement retiré.');
+      } catch (error) {
+        this.$refs.notificationRef.showNotification(ghostErrorMessage(error, 'Erreur lors du retrait du signalement.'), 'error');
+      }
+    },
+    async submitGhostVote(reason) {
+      const { characterId } = this.ghostVoteModal;
+      this.ghostVoteModal.busy = true;
+      this.ghostVoteModal.error = '';
+      try {
+        const state = await voteGhost(characterId, reason);
+        this.applyGhostVoteState(characterId, state, true);
+        this.ghostVoteModal.show = false;
+        this.$refs.notificationRef.showNotification('Membre signalé comme inactif. Les autres leads peuvent répondre sur la page Fantômes.');
+      } catch (error) {
+        this.ghostVoteModal.error = ghostErrorMessage(error, "Le signalement n'a pas pu être enregistré.");
+      } finally {
+        this.ghostVoteModal.busy = false;
+      }
+    },
+    applyGhostVoteState(characterId, state, voted) {
+      const ids = new Set(this.ghostVotedCharacterIds);
+      if (voted) ids.add(characterId); else ids.delete(characterId);
+      // Nouveau Set : la mutation en place ne déclenche pas la réactivité.
+      this.ghostVotedCharacterIds = ids;
+      this.ghostVoteCounts = { ...this.ghostVoteCounts, [characterId]: state?.voteCount ?? 0 };
+      const currentTotal = this.ghostTotalVotes[characterId] || 0;
+      this.ghostTotalVotes = {
+        ...this.ghostTotalVotes,
+        [characterId]: voted ? currentTotal + 1 : Math.max(0, currentTotal - 1),
+      };
     },
     async refreshMembersAndMules() {
       await this.fetchCharacters();

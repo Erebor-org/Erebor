@@ -25,7 +25,7 @@
           <span
             v-if="ghostTotalVotes[member.id]"
             class="ladder-ghost-total-pastille"
-            :title="`Signalé ${ghostTotalVotes[member.id]} fois comme fantôme au total`"
+            :title="`Signalé ${ghostTotalVotes[member.id]} fois comme inactif ces derniers mois`"
           >
             👻{{ ghostTotalVotes[member.id] }}
           </span>
