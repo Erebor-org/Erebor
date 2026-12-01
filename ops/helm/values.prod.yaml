@@ -60,7 +60,7 @@ deployments:
 route:
   enabled: true
   parentRefs:
-    - name: neitosden-gateway
+    - name: private
       namespace: gateway-api
     - name: public
       namespace: gateway-api
