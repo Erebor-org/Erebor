@@ -62,6 +62,8 @@ route:
   parentRefs:
     - name: neitosden-gateway
       namespace: gateway-api
+    - name: public
+      namespace: gateway-api
 
 ingress:
   enabled: false
