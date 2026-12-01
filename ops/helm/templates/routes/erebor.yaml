@@ -1,0 +1,32 @@
+{{- if and .Values.route .Values.route.enabled -}}
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: {{ include "erebor.fullname" $ }}
+  namespace: {{ include "erebor.namespace" . }}
+  labels:
+    {{- include "erebor.commonLabels" . | nindent 4 }}
+    app.kubernetes.io/name: symfony
+  {{- with .Values.route.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  parentRefs:
+    {{- toYaml .Values.route.parentRefs | nindent 4 }}
+  hostnames:
+    {{- range .Values.ingress.hosts }}
+    - {{ .host | quote }}
+    {{- end }}
+  rules:
+    {{- /* Both hosts share the same backend: reuse the first ingress host/path */}}
+    {{- $path := first (first .Values.ingress.hosts).paths }}
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: {{ include "erebor.fullname" $ }}-{{ $path.serviceName }}
+          port: {{ $path.servicePort }}
+{{- end -}}

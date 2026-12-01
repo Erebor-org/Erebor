@@ -57,8 +57,14 @@ deployments:
 ### Ingress configuration
 ### Will automatically bind the hosts to the service
 
+route:
+  enabled: true
+  parentRefs:
+    - name: neitosden-gateway
+      namespace: gateway-api
+
 ingress:
-  enabled: yes
+  enabled: false
   className: traefik
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt
