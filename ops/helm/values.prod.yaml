@@ -57,9 +57,17 @@ deployments:
 ### Ingress configuration
 ### Will automatically bind the hosts to the service
 
+route:
+  enabled: true
+  parentRefs:
+    - name: private
+      namespace: gateway-api
+    - name: public
+      namespace: gateway-api
+
 ingress:
-  enabled: yes
-  className: nginx
+  enabled: false
+  className: traefik
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt
   tls:
