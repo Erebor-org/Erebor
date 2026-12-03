@@ -3,8 +3,11 @@
 -- Bilan de la semaine précédente, du lundi au dimanche. Mêmes règles que le dashboard recrutement.
 -- Testé par tests/N8n/ScheduledQueriesTest.php : garder ce fichier identique au nœud n8n.
 -- Heure de Paris : le site enregistre ses dates à l'heure de Paris, la base tourne en UTC.
+-- Réglage « Masquer les recruteurs partis » du dashboard : s'il est coché, ils sortent des
+-- classements (par recruteur, meilleurs recruteurs). Le nom du recruteur reste sur chaque recrue.
 WITH p AS (
-  SELECT date_trunc('week', l.now) - INTERVAL '7 days' AS ws, l.now, l.now::date AS today
+  SELECT date_trunc('week', l.now) - INTERVAL '7 days' AS ws, l.now, l.now::date AS today,
+         COALESCE((SELECT value = 'true'::jsonb FROM app_setting WHERE key = 'recruitment.hide_departed_recruiters'), false) AS hide_departed
   FROM (SELECT (now() AT TIME ZONE 'Europe/Paris')::timestamp AS now) l
 ),
 counts AS (
@@ -16,7 +19,8 @@ counts AS (
   FROM characters c CROSS JOIN p
 ),
 week_recruits AS (
-  SELECT c.pseudo, c.class, rec.pseudo AS recruiter, NOT c.is_archived AS still_here, c.recruited_at
+  SELECT c.pseudo, c.class, rec.pseudo AS recruiter, rec.is_archived AS recruiter_departed,
+         NOT c.is_archived AS still_here, c.recruited_at
   FROM characters c
   LEFT JOIN characters rec ON rec.id = c.recruiter_id
   CROSS JOIN p
@@ -33,6 +37,7 @@ top AS (
   JOIN characters rec ON rec.id = c.recruiter_id
   CROSS JOIN p
   WHERE c.recruited_at <= p.now AND c.recruited_at > p.now - INTERVAL '12 months'
+    AND NOT (p.hide_departed AND rec.is_archived)
   GROUP BY rec.id, rec.pseudo
 ),
 -- Recrues de moins de 30 jours avec un avertissement ou un signalement fantôme.
@@ -64,7 +69,9 @@ SELECT
                              ORDER BY recruited_at, pseudo) FROM week_recruits), '[]'::jsonb) AS recruits_list,
   COALESCE((SELECT jsonb_agg(jsonb_build_object('name', name, 'count', n) ORDER BY n DESC, name)
             FROM (SELECT COALESCE(recruiter, 'Sans recruteur') AS name, COUNT(*)::int AS n
-                  FROM week_recruits GROUP BY 1) b), '[]'::jsonb) AS by_recruiter,
+                  FROM week_recruits CROSS JOIN p
+                  WHERE NOT (p.hide_departed AND COALESCE(recruiter_departed, false))
+                  GROUP BY 1) b), '[]'::jsonb) AS by_recruiter,
   COALESCE((SELECT jsonb_agg(jsonb_build_object('pseudo', pseudo, 'stayed', stayed) ORDER BY stayed DESC, volume DESC, pseudo)
             FROM (SELECT * FROM top WHERE stayed > 0 ORDER BY stayed DESC, volume DESC, pseudo LIMIT 3) t), '[]'::jsonb) AS top,
   COALESCE((SELECT jsonb_agg(jsonb_build_object('pseudo', pseudo, 'days', days, 'recruiter', recruiter,

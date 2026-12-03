@@ -18,6 +18,9 @@ class AppSettings
     public const SCOPE_OWN = 'own';
     public const SCOPE_ALL = 'all';
 
+    /** Recruteurs partis (personnage archivé) retirés des stats par recruteur, pour tout le monde. */
+    public const RECRUITMENT_HIDE_DEPARTED = 'recruitment.hide_departed_recruiters';
+
     /** Part des votants possibles qu'il faut pour qu'un membre soit retenu comme fantôme. */
     public const GHOST_THRESHOLD_PERCENT = 'ghost.threshold_percent';
 
@@ -29,6 +32,10 @@ class AppSettings
         self::RECRUITMENT_ADMIN_SCOPE => [
             'default' => self::SCOPE_OWN,
             'allowed' => [self::SCOPE_NONE, self::SCOPE_OWN, self::SCOPE_ALL],
+        ],
+        self::RECRUITMENT_HIDE_DEPARTED => [
+            'default' => false,
+            'allowed' => [false, true],
         ],
     ];
 

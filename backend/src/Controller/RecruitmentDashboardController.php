@@ -53,7 +53,8 @@ class RecruitmentDashboardController extends AbstractController
 
         $restricted = $scope['scope'] === RecruitmentAccess::OWN;
         $rid = $restricted ? ($scope['recruiterId'] ?? RecruitmentQueries::NOBODY) : null;
-        $recruiters = $queries->recruiters($now, $months, $rid);
+        $hideDeparted = $settings->get(AppSettings::RECRUITMENT_HIDE_DEPARTED);
+        $recruiters = $queries->recruiters($now, $months, $rid, $hideDeparted);
         $me = $scope['recruiterId'] ? $charactersRepository->find($scope['recruiterId']) : null;
 
         return $this->json([
@@ -63,6 +64,7 @@ class RecruitmentDashboardController extends AbstractController
                 'recruiter' => $restricted && $me ? ['id' => $me->getId(), 'pseudo' => $me->getPseudo()] : null,
                 'canConfigure' => $this->isGranted('ROLE_OWNERS'),
                 'adminScope' => $settings->get(AppSettings::RECRUITMENT_ADMIN_SCOPE),
+                'hideDepartedRecruiters' => $hideDeparted,
             ],
             'filters' => ['week' => $weekStart->format('o-\WW'), 'months' => $months],
             'week' => $queries->week($weekStart, $now, $rid),

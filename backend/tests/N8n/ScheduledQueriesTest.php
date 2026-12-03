@@ -62,6 +62,33 @@ class ScheduledQueriesTest extends DatabaseTestCase
         $this->assertSame(0, $r['watchlist'][0]['days']);
     }
 
+    public function testRecruitmentRecapFollowsTheHideDepartedRecruitersSetting(): void
+    {
+        $weekStart = (new \DateTimeImmutable())->setTime(0, 0)->modify('monday this week')->modify('-7 days');
+        $rank = $this->makeRank('Néophyte', 1);
+        $enroleur = $this->makeRank('Enroleur', null, false, true);
+        $alice = $this->makeCharacter('Alice', $enroleur, '-900 days');
+        $bob = $this->makeCharacter('Bob', $enroleur, '-900 days');
+        $this->makeCharacter('A1', $rank, '-200 days', $alice);
+        $this->makeCharacter('B1', $rank, '-200 days', $bob);
+        $this->makeCharacter('B2', $rank, '-200 days', $bob);
+        $this->makeCharacter('B3', $rank, $weekStart->modify('+1 day')->setTime(12, 0)->format('Y-m-d H:i:s'), $bob);
+        $bob->setIsArchived(true);
+        $this->em->flush();
+
+        $r = $this->query('recap-recrutement.sql');
+        $this->assertSame(['Bob', 'Alice'], array_column($r['top'], 'pseudo'), 'réglage absent : décoché');
+        $this->assertSame(['Bob'], array_column($r['by_recruiter'], 'name'));
+
+        static::getContainer()->get(\App\Service\AppSettings::class)->set(\App\Service\AppSettings::RECRUITMENT_HIDE_DEPARTED, true);
+
+        $r = $this->query('recap-recrutement.sql');
+        $this->assertSame(['Alice'], array_column($r['top'], 'pseudo'));
+        $this->assertSame([], $r['by_recruiter']);
+        $this->assertSame(1, $r['recruits'], 'la recrue de Bob compte toujours');
+        $this->assertSame('Bob', $r['recruits_list'][0]['recruiter']);
+    }
+
     public function testGhostReminderOnlyOnTheRightDayAndNamesWhoIsMissing(): void
     {
         $ghost = $this->makeCharacter('Fantome', $this->makeRank('Néophyte', 1), '-200 days');

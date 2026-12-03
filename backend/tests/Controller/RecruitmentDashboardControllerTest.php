@@ -120,4 +120,28 @@ class RecruitmentDashboardControllerTest extends DatabaseTestCase
         $this->requestAs($meneur, 'GET', '/recruitment/dashboard?months=5');
         $this->assertResponseStatusCodeSame(400);
     }
+
+    public function testDepartedRecruitersAreHiddenForEveryoneWhenTheSettingIsOn(): void
+    {
+        $this->bob->setIsArchived(true);
+        $this->em->flush();
+        $this->setScope(AppSettings::SCOPE_ALL);
+        $meneur = $this->makeUser('meneur', ['ROLE_OWNERS']);
+        $enroleur = $this->enroleur($this->alice);
+
+        $body = $this->requestAs($meneur, 'GET', '/recruitment/dashboard');
+        $this->assertFalse($body['access']['hideDepartedRecruiters'], 'décoché par défaut');
+        $this->assertSame(['Bob', 'Alice'], array_column($body['leaderboard']['entries'], 'pseudo'));
+
+        $this->requestAs($meneur, 'PUT', '/admin/settings', [AppSettings::RECRUITMENT_HIDE_DEPARTED => true]);
+        $this->assertResponseIsSuccessful();
+
+        foreach ([$meneur, $enroleur] as $user) {
+            $body = $this->requestAs($user, 'GET', '/recruitment/dashboard');
+            $this->assertTrue($body['access']['hideDepartedRecruiters']);
+            $this->assertSame(['Alice'], array_column($body['leaderboard']['entries'], 'pseudo'));
+            $this->assertSame(['Alice'], array_column($body['recruiters'], 'pseudo'));
+            $this->assertSame(4, array_sum(array_column($body['cohorts'], 'recruits')), 'les recrues de Bob restent comptées dans la guilde');
+        }
+    }
 }
