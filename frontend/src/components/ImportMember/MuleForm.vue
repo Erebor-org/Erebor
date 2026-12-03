@@ -194,12 +194,12 @@ export default {
         return;
       }
       
-      if (!this.mule.pseudo) {
+      if (!this.mule.pseudo?.trim()) {
         this.errorMessage = 'Veuillez entrer un pseudo pour la mule.';
         return;
       }
       
-      if (!this.mule.ankamaPseudo) {
+      if (!this.mule.ankamaPseudo?.trim()) {
         this.errorMessage = 'Veuillez entrer un pseudo Ankama pour la mule.';
         return;
       }

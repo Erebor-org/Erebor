@@ -24,73 +24,6 @@ class UserController extends AbstractController
         return new JsonResponse(['message' => 'hello user']);
     }
 
-    #[Route('/user/character', name: 'update_user_character', methods: ['PUT'])]
-    public function updateCharacter(
-        Request $request,
-        EntityManagerInterface $em,
-        CharactersRepository $charactersRepository,
-        EffectiveRoles $effectiveRoles,
-        #[CurrentUser] \App\Entity\User $user
-    ): JsonResponse {
-        $data = json_decode($request->getContent(), true);
-        
-        if (!isset($data['characterId'])) {
-            return new JsonResponse(['error' => 'Missing characterId'], 400);
-        }
-
-        // If characterId is null, unset the association
-        if ($data['characterId'] === null) {
-            $user->setCharacterId(null);
-            $em->flush();
-            
-            return new JsonResponse([
-                'message' => 'Character association removed',
-                'user' => [
-                    'id' => $user->getId(),
-                    'username' => $user->getUsername(),
-                    'roles' => $effectiveRoles->of($user),
-                    'characterId' => null,
-                    'character' => null
-                ]
-            ]);
-        }
-
-        // Validate that the character exists
-        $character = $charactersRepository->find($data['characterId']);
-        if (!$character) {
-            return new JsonResponse(['error' => 'Character not found'], 404);
-        }
-
-        $user->setCharacterId($data['characterId']);
-        $em->flush();
-
-        return new JsonResponse([
-            'message' => 'Character association updated',
-            'user' => [
-                'id' => $user->getId(),
-                'username' => $user->getUsername(),
-                'roles' => $effectiveRoles->of($user),
-                'characterId' => $user->getCharacterId(),
-                'character' => [
-                    'id' => $character->getId(),
-                    'pseudo' => $character->getPseudo(),
-                    'ankamaPseudo' => $character->getAnkamaPseudo(),
-                    'class' => $character->getClass(),
-                    'recruitedAt' => $character->getRecruitedAt()->format('Y-m-d'),
-                    'rank' => [
-                        'id' => $character->getRank()->getId(),
-                        'name' => $character->getRank()->getName(),
-                        'description' => $character->getRank()->getDescription(),
-                        'requiredDays' => $character->getRank()->getRequiredDays(),
-                        'lead' => $character->getRank()->getLead(),
-                        'recruiter' => $character->getRank()->getRecruiter(),
-                        'needUpdate' => $character->getRank()->getNeedUpdate(),
-                    ]
-                ]
-            ]
-        ]);
-    }
-
     #[Route('/user/profile', name: 'get_user_profile', methods: ['GET'])]
     public function getProfile(
         CharactersRepository $charactersRepository,
@@ -206,12 +139,19 @@ class UserController extends AbstractController
         }
 
         $data = json_decode($request->getContent(), true);
+        if (!is_array($data)) {
+            return new JsonResponse(['error' => 'Corps de requête JSON invalide.'], 400);
+        }
         $rolesBefore = $user->getRoles();
 
         // Update roles if provided
         if (isset($data['roles']) && is_array($data['roles'])) {
             // ROLE_DAMS is managed in the database only: never granted nor removed from this screen
             $roles = array_values(array_diff($data['roles'], ['ROLE_DAMS']));
+            $unknown = array_diff($roles, ['ROLE_USER', 'ROLE_ADMIN', 'ROLE_SUPER_ADMIN', 'ROLE_OWNERS']);
+            if ($unknown) {
+                return new JsonResponse(['error' => 'Rôle inconnu : ' . implode(', ', array_map('strval', $unknown))], 400);
+            }
             if (in_array('ROLE_DAMS', $user->getRoles(), true)) {
                 $roles[] = 'ROLE_DAMS';
             }
@@ -220,17 +160,27 @@ class UserController extends AbstractController
             $user->setForceDisconnectAt(new \DateTime());
         }
 
-        // Update character association if provided
-        if (isset($data['characterId'])) {
+        // Update character association if provided. array_key_exists et non isset : avec isset,
+        // « Aucun personnage » (null) ne déliait jamais le compte malgré le message de succès.
+        if (array_key_exists('characterId', $data)) {
             $oldCharacterId = $user->getCharacterId();
             if ($data['characterId'] === null) {
                 $user->setCharacterId(null);
             } else {
-                $character = $charactersRepository->find($data['characterId']);
+                $character = is_numeric($data['characterId']) ? $charactersRepository->find((int) $data['characterId']) : null;
                 if (!$character) {
-                    return new JsonResponse(['error' => 'Character not found'], 404);
+                    return new JsonResponse(['error' => 'Personnage introuvable.'], 404);
                 }
-                $user->setCharacterId($data['characterId']);
+                if ($character->getId() !== $oldCharacterId) {
+                    if ($character->isArchived()) {
+                        return new JsonResponse(['error' => 'Impossible de lier un compte à un personnage archivé.'], 400);
+                    }
+                    $linked = $userRepository->findOneBy(['characterId' => $character->getId()]);
+                    if ($linked && $linked->getId() !== $user->getId()) {
+                        return new JsonResponse(['error' => sprintf('Ce personnage est déjà lié au compte « %s ».', $linked->getUsername())], 409);
+                    }
+                }
+                $user->setCharacterId($character->getId());
             }
             
             // Force disconnect if character was changed (different from current)

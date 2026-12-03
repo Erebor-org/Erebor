@@ -21,6 +21,30 @@ class BlacklistRepository extends ServiceEntityRepository
         parent::__construct($registry, Blacklist::class);
     }
 
+    /** Même règle que le front (utils/blacklist.js) : entrée principale ou personnage associé, casse ignorée. */
+    public function matchesPseudo(string $pseudo): bool
+    {
+        return $this->matchesField('pseudo', $pseudo);
+    }
+
+    public function matchesAnkamaPseudo(string $ankamaPseudo): bool
+    {
+        return $this->matchesField('ankamaPseudo', $ankamaPseudo);
+    }
+
+    private function matchesField(string $field, string $value): bool
+    {
+        $count = $this->createQueryBuilder('b')
+            ->select('COUNT(DISTINCT b.id)')
+            ->leftJoin('b.associatedCharacters', 'ac')
+            ->where(sprintf('LOWER(TRIM(b.%1$s)) = :v OR LOWER(TRIM(ac.%1$s)) = :v', $field))
+            ->setParameter('v', mb_strtolower(trim($value)))
+            ->getQuery()
+            ->getSingleScalarResult();
+
+        return (int) $count > 0;
+    }
+
     public function save(Blacklist $entity, bool $flush = false): void
     {
         $this->getEntityManager()->persist($entity);

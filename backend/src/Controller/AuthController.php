@@ -85,15 +85,10 @@ class AuthController extends AbstractController
             $user->setCharacterId($data['characterId']);
         }
 
-        // Set default rank if not provided
-        $user->setRank($data['rank'] ?? 'user');
-        
-        // Set default role (ROLE_USER) if not provided
-        if (isset($data['roles']) && is_array($data['roles'])) {
-            $user->setRoles($data['roles']);
-        } else {
-            $user->setRoles(['ROLE_USER']);
-        }
+        // Inscription publique : rang et rôles ne viennent jamais du client (sinon n'importe qui
+        // pourrait s'inscrire en ROLE_OWNERS / ROLE_DAMS). Les promotions passent par /admin/users.
+        $user->setRank('user');
+        $user->setRoles(['ROLE_USER']);
 
         $this->entityManager->persist($user);
         $this->entityManager->flush();

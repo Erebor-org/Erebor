@@ -19,7 +19,8 @@
         type="text"
         v-model="searchQuery"
         placeholder="Rechercher un recruteur..."
-        class="w-full bg-theme-bg-muted border-2 border-theme-border text-theme-text rounded-lg px-4 py-3 text-base mb-2 focus:outline-none focus:ring-2 focus:ring-theme-primary focus:border-theme-primary transition-all duration-200 placeholder-gray-400"
+        class="w-full border-2 text-theme-text rounded-lg px-4 py-3 text-base mb-2 focus:outline-none focus:ring-2 focus:ring-theme-primary focus:border-theme-primary transition-all duration-200 placeholder-gray-400"
+        :class="invalid ? 'border-theme-error bg-theme-error/20' : 'border-theme-border bg-theme-bg-muted'"
       />
       <ul class="max-h-32 overflow-y-auto glass-modal rounded-lg p-2">
         <li
@@ -50,6 +51,10 @@ export default {
     classes: {
       type: Object,
       required: true
+    },
+    invalid: {
+      type: Boolean,
+      default: false
     }
   },
   data() {

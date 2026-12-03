@@ -6,6 +6,9 @@ use App\Entity\Mule;
 use App\Entity\Characters;
 use App\Repository\MuleRepository;
 use App\Repository\CharactersRepository;
+use App\Repository\BlacklistRepository;
+use App\Entity\User;
+use App\Validation\MemberFields;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -22,6 +25,19 @@ class MuleController extends AbstractController
     public function __construct(NotificationService $notificationService)
     {
         $this->notificationService = $notificationService;
+    }
+
+    /** Enroleur et plus, ou le propriétaire du personnage principal (page profil). */
+    private function canEditMule(Mule $mule): bool
+    {
+        if ($this->isGranted('ROLE_ADMIN')) {
+            return true;
+        }
+        $user = $this->getUser();
+
+        return $user instanceof User
+            && $user->getCharacterId() !== null
+            && $user->getCharacterId() === $mule->getMainCharacter()?->getId();
     }
 
     #[Route('/mules', name: 'mules_list', methods: ['GET'])]
@@ -79,27 +95,41 @@ class MuleController extends AbstractController
     public function create(
         Request $request,
         EntityManagerInterface $em,
-        CharactersRepository $charactersRepository
+        CharactersRepository $charactersRepository,
+        BlacklistRepository $blacklistRepository
     ): JsonResponse {
         $data = json_decode($request->getContent(), true);
-
-        // Validate input
-        if (!isset($data['pseudo'], $data['ankamaPseudo'], $data['class'], $data['characterId'])) {
-            return $this->json(['error' => 'Missing required fields'], 400);
+        if (!is_array($data)) {
+            return $this->json(['error' => 'Corps de requête JSON invalide.'], 400);
         }
 
-        // Find the main character
-        $mainCharacter = $charactersRepository->find($data['characterId']);
+        $pseudo = MemberFields::text($data['pseudo'] ?? null);
+        $ankamaPseudo = MemberFields::text($data['ankamaPseudo'] ?? null);
+        $class = MemberFields::className($data['class'] ?? null);
+        if ($pseudo === null || $ankamaPseudo === null || $class === null) {
+            return $this->json(['error' => 'Pseudo, pseudo Ankama et classe (valide) sont obligatoires.'], 400);
+        }
+        if (empty($data['characterId']) || !is_numeric($data['characterId'])) {
+            return $this->json(['error' => 'Le personnage principal est obligatoire.'], 400);
+        }
+        if ($blacklistRepository->matchesPseudo($pseudo) || $blacklistRepository->matchesAnkamaPseudo($ankamaPseudo)) {
+            return $this->json(['error' => sprintf('"%s" est blacklisté.', $pseudo)], 400);
+        }
+
+        $mainCharacter = $charactersRepository->find((int) $data['characterId']);
         if (!$mainCharacter) {
-            return $this->json(['error' => 'Main character not found'], 404);
+            return $this->json(['error' => 'Personnage principal introuvable.'], 404);
+        }
+        if ($mainCharacter->isArchived()) {
+            return $this->json(['error' => 'Impossible d\'ajouter une mule à un membre archivé.'], 400);
         }
 
-        // Create and persist the Mule
+        // Une nouvelle mule est toujours active : isArchived ne vient pas du client.
         $mule = new Mule();
-        $mule->setPseudo($data['pseudo'])
-            ->setAnkamaPseudo($data['ankamaPseudo'])
-            ->setClass($data['class'])
-            ->setIsArchived($data['isArchived'] ?? false)
+        $mule->setPseudo($pseudo)
+            ->setAnkamaPseudo($ankamaPseudo)
+            ->setClass($class)
+            ->setIsArchived(false)
             ->setMainCharacter($mainCharacter);
 
         $em->persist($mule);
@@ -131,6 +161,18 @@ class MuleController extends AbstractController
         }
 
         $data = json_decode($request->getContent(), true);
+        if (!is_array($data)) {
+            return $this->json(['error' => 'Corps de requête JSON invalide.'], 400);
+        }
+        foreach (['pseudo' => 'text', 'ankamaPseudo' => 'text', 'class' => 'className'] as $field => $rule) {
+            if (array_key_exists($field, $data)) {
+                $clean = MemberFields::$rule($data[$field]);
+                if ($clean === null) {
+                    return $this->json(['error' => sprintf('Champ "%s" vide ou invalide.', $field)], 400);
+                }
+                $data[$field] = $clean;
+            }
+        }
 
         if (isset($data['mainCharacterId'])) {
             $mainCharacter = $charactersRepository->find($data['mainCharacterId']);
@@ -192,20 +234,24 @@ class MuleController extends AbstractController
             return $this->json(['error' => 'Mule not found'], 404);
         }
 
-        $data = json_decode($request->getContent(), true);
-
-        if (!isset($data['class'])) {
-            return $this->json(['error' => 'Class is required'], 400);
+        if (!$this->canEditMule($mule)) {
+            return $this->json(['error' => 'Accès refusé'], 403);
         }
 
-        $mule->setClass($data['class']);
+        $data = json_decode($request->getContent(), true);
+        $class = MemberFields::className(is_array($data) ? ($data['class'] ?? null) : null);
+        if ($class === null) {
+            return $this->json(['error' => 'Classe manquante ou invalide.'], 400);
+        }
+
+        $mule->setClass($class);
         $em->flush();
 
         return $this->json(['message' => 'Mule class updated successfully']);
     }
 
     #[Route('/mules/{id}/update-pseudo', name: 'update_mule_pseudo', methods: ['PUT'])]
-    public function updatePseudo(Request $request, MuleRepository $repository, EntityManagerInterface $em, int $id): JsonResponse
+    public function updatePseudo(Request $request, MuleRepository $repository, EntityManagerInterface $em, BlacklistRepository $blacklistRepository, int $id): JsonResponse
     {
         $mule = $repository->find($id);
 
@@ -213,12 +259,20 @@ class MuleController extends AbstractController
             return $this->json(['error' => 'Mule not found'], 404);
         }
 
-        $data = json_decode($request->getContent(), true);
-        if (!isset($data['pseudo'])) {
-            return $this->json(['error' => 'Missing class field'], 400);
+        if (!$this->canEditMule($mule)) {
+            return $this->json(['error' => 'Accès refusé'], 403);
         }
 
-        $mule->setPseudo($data['pseudo']);
+        $data = json_decode($request->getContent(), true);
+        $pseudo = MemberFields::text(is_array($data) ? ($data['pseudo'] ?? null) : null);
+        if ($pseudo === null) {
+            return $this->json(['error' => 'Le pseudo est obligatoire.'], 400);
+        }
+        if ($blacklistRepository->matchesPseudo($pseudo)) {
+            return $this->json(['error' => sprintf('"%s" est blacklisté.', $pseudo)], 400);
+        }
+
+        $mule->setPseudo($pseudo);
         $em->flush();
 
         return $this->json(['message' => 'Pseudo updated successfully'], 200);

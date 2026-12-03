@@ -4,8 +4,9 @@
     <button
       ref="trigger"
       @click="toggleDropdown"
+      :disabled="!canManage"
       class="group relative focus:outline-none focus:ring-2 focus:ring-theme-primary focus:ring-offset-2 focus:ring-offset-theme-bg rounded-full transition-all duration-300 hover:scale-105"
-      :title="`Changer la classe (actuellement: ${className})`"
+      :title="canManage ? `Changer la classe (actuellement: ${className})` : className"
     >
       <span class="portrait-ring shadow-lg group-hover:shadow-theme-primary/25" :class="size === 'sm' ? 'w-10 h-10' : 'w-20 h-20'">
         <img
@@ -15,6 +16,7 @@
       </span>
       <!-- Edit Indicator -->
       <div
+        v-if="canManage"
         class="absolute bg-gradient-to-r from-theme-primary to-theme-primary-hover rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 shadow-lg border-2 border-theme-card"
         :class="size === 'sm' ? '-top-0.5 -right-0.5 w-4 h-4' : '-top-1 -right-1 w-7 h-7'"
       >
@@ -76,6 +78,7 @@
 <script>
 export default {
   name: 'ClassDropdown',
+  inject: { canManage: { from: 'canManageMembers', default: true } },
   props: {
     className: {
       type: String,
@@ -120,6 +123,7 @@ export default {
   },
   methods: {
     toggleDropdown() {
+      if (!this.canManage) return;
       this.isVisible = !this.isVisible;
       if (this.isVisible) this.updatePosition();
     },

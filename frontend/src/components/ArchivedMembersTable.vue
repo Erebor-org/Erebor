@@ -41,6 +41,7 @@
         <!-- Actions -->
         <div class="flex justify-center">
           <button
+            v-if="canManage"
             @click="openUnarchivedCharacterModal(member)"
             class="inline-flex items-center px-5 py-2.5 bg-theme-primary/10 hover:bg-theme-primary text-theme-primary hover:text-white font-semibold text-sm rounded-xl border border-theme-primary/40 focus:outline-none focus:ring-2 focus:ring-theme-primary focus:ring-offset-2 focus:ring-offset-theme-bg transition-all duration-300"
           >
@@ -72,6 +73,7 @@ export default {
   components: {
     RankBadge,
   },
+  inject: { canManage: { from: 'canManageMembers', default: true } },
   props: {
     filteredArchivedMembers: {
       type: Array,

@@ -24,6 +24,9 @@ import Gw2Inventory from '../views/gw2/Gw2Inventory.vue';
 import Gw2Legendaries from '../views/gw2/Gw2Legendaries.vue';
 import Gw2LegendaryDetail from '../views/gw2/Gw2LegendaryDetail.vue';
 
+// Pages de gestion : le serveur refuse déjà ces appels aux simples membres, on évite d'afficher une page vide.
+const ADMIN_ROLES = ['ROLE_ADMIN', 'ROLE_SUPER_ADMIN', 'ROLE_OWNERS'];
+
 const routes = [
   { path: '/', redirect: () => {
       const authStore = useAuthStore();
@@ -33,14 +36,14 @@ const routes = [
   { path: '/home', name: 'Home', component: HomeView, meta: { requiresAuth: true } },
   { path: '/inscription', name: 'Register', component: Register },
   { path: '/membres', name: 'PrintMembers', component: PrintMembers, meta: { requiresAuth: true } },
-  { path: '/fantomes', name: 'GhostMembers', component: GhostMembers, meta: { requiresAuth: true } },
-  { path: '/blacklist', name: 'Blacklist', component: Blacklist, meta: { requiresAuth: true } },
-  { path: '/archivage-log', name: 'ArchiveFromLog', component: ArchiveFromLog, meta: { requiresAuth: true } },
-  { path: '/warnings/:id/:pseudo', name: 'ViewWarnings', component: ViewWarnings, meta: { requiresAuth: true } },
-  { path: '/warnings-management', name: 'ManageWarnings', component: ManageWarnings, meta: { requiresAuth: true } },
+  { path: '/fantomes', name: 'GhostMembers', component: GhostMembers, meta: { requiresAuth: true, requiresRoles: ADMIN_ROLES } },
+  { path: '/blacklist', name: 'Blacklist', component: Blacklist, meta: { requiresAuth: true, requiresRoles: ADMIN_ROLES } },
+  { path: '/archivage-log', name: 'ArchiveFromLog', component: ArchiveFromLog, meta: { requiresAuth: true, requiresRoles: ADMIN_ROLES } },
+  { path: '/warnings/:id/:pseudo', name: 'ViewWarnings', component: ViewWarnings, meta: { requiresAuth: true, requiresRoles: ['ROLE_SUPER_ADMIN', 'ROLE_OWNERS'] } },
+  { path: '/warnings-management', name: 'ManageWarnings', component: ManageWarnings, meta: { requiresAuth: true, requiresRoles: ['ROLE_SUPER_ADMIN', 'ROLE_OWNERS'] } },
   { path: '/statistiques', name: 'Statistiques', component: Statistiques, meta: { requiresAuth: true } },
   // Accès réel décidé par le serveur (périmètre selon le rôle et le réglage) ; ici on filtre l'affichage.
-  { path: '/recrutement', name: 'RecruitmentDashboard', component: RecruitmentDashboard, meta: { requiresAuth: true, requiresRoles: ['ROLE_ADMIN', 'ROLE_SUPER_ADMIN', 'ROLE_OWNERS'] } },
+  { path: '/recrutement', name: 'RecruitmentDashboard', component: RecruitmentDashboard, meta: { requiresAuth: true, requiresRoles: ADMIN_ROLES } },
   { path: '/theme-demo', name: 'ThemeDemo', component: ThemeDemo },
   { path: '/theme-customizer', name: 'ThemeCustomizer', component: ThemeCustomizer },
   { path: '/theme-customizer-demo', name: 'ThemeCustomizerDemo', component: ThemeCustomizerDemo },

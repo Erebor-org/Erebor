@@ -114,7 +114,7 @@
                 type="button"
                 @click="submitForm"
                 class="px-8 py-3.5 bg-theme-primary hover:bg-theme-primary-hover text-white font-bold rounded-xl transition-all duration-200 transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-theme-primary/30 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none shadow-lg shadow-theme-primary/30"
-                :disabled="isSubmitting || !character.class"
+                :disabled="isSubmitting || !character.class || !character.recruiterId"
               >
                 <div class="flex items-center space-x-3">
                   <span v-if="isSubmitting" class="animate-spin">
@@ -262,8 +262,20 @@ export default {
         return;
       }
       
-      // Validate main character via ref
+      // Validate main character via ref (the child keeps the reason; show it here)
       if (!this.$refs.mainCharacterForm.validateForm()) {
+        this.errorMessage = this.$refs.mainCharacterForm.errorMessage || 'Le formulaire est incomplet.';
+        return;
+      }
+
+      // Mules : chaque mule ajoutée doit être complète
+      const incompleteMule = this.mules.findIndex(m => !m.pseudo?.trim() || !m.ankamaPseudo?.trim() || !m.class);
+      if (incompleteMule !== -1) {
+        this.errorMessage = `La mule n°${incompleteMule + 1} est incomplète (pseudo, pseudo Ankama et classe obligatoires).`;
+        return;
+      }
+
+      if (this.isSubmitting) {
         return;
       }
 
@@ -299,7 +311,7 @@ export default {
         this.closeModal();
       } catch (error) {
         console.error('Error creating character:', error.response?.data || error.message);
-        this.errorMessage = 'Une erreur est survenue lors de la création du personnage.';
+        this.errorMessage = error.response?.data?.error || 'Une erreur est survenue lors de la création du personnage.';
       } finally {
         this.isSubmitting = false;
       }

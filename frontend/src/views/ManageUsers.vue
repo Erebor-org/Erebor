@@ -278,7 +278,7 @@ const updateUserRoles = async (user) => {
   }
 };
 
-const updateUserCharacter = async (user) => {
+const updateUserCharacter = async (user, previousCharacterId) => {
   try {
     await axios.put(`${API_URL}/admin/users/${user.id}`, { characterId: user.characterId });
     const characterName = user.characterId
@@ -291,7 +291,8 @@ const updateUserCharacter = async (user) => {
     await forceDisconnect(user, false);
   } catch (error) {
     console.error('Error updating user character:', error);
-    notificationRef.value?.showNotification('Erreur lors de la mise à jour du personnage', 'error');
+    user.characterId = previousCharacterId; // le serveur a refusé : on remet l'affichage d'avant
+    notificationRef.value?.showNotification(error.response?.data?.error || 'Erreur lors de la mise à jour du personnage', 'error');
   }
 };
 
@@ -305,9 +306,10 @@ const toggleCharacterDropdown = (userId) => {
 };
 
 const selectCharacter = (user, character) => {
+  const previousCharacterId = user.characterId;
   user.characterId = character ? character.id : null;
   openDropdowns.value[user.id] = false;
-  updateUserCharacter(user);
+  updateUserCharacter(user, previousCharacterId);
 };
 
 const forceDisconnect = async (user, showNotif = true) => {

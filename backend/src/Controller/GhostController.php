@@ -226,14 +226,27 @@ class GhostController extends AbstractController
     }
 
     #[Route('/ghost/close', name: 'ghost_close', methods: ['POST'])]
-    public function closeRound(GhostRoundRepository $roundRepository, #[CurrentUser] ?User $user): JsonResponse
+    public function closeRound(Request $request, GhostRoundRepository $roundRepository, #[CurrentUser] ?User $user): JsonResponse
     {
         if ($err = $this->requireOwner($user)) {
             return $err;
         }
         $now = new \DateTimeImmutable();
         $round = $this->rules->currentRound($now);
-        $next = $this->rules->closeRound($round, $user, $now);
+
+        // Le front indique la manche affichée : un second clic (ou un onglet resté ouvert) ne doit
+        // pas clôturer aussitôt la nouvelle manche, vide, qui vient d'être ouverte.
+        $data = json_decode($request->getContent() ?: '{}', true);
+        $expected = is_array($data) ? ($data['roundId'] ?? null) : null;
+        if ($expected !== null && (int) $expected !== $round->getId()) {
+            return $this->json(['error' => 'Cette manche est déjà clôturée. Rechargez la page.'], 409);
+        }
+
+        try {
+            $next = $this->rules->closeRound($round, $user, $now);
+        } catch (\DomainException $e) {
+            return $this->json(['error' => $e->getMessage()], 409);
+        }
 
         $closed = array_values(array_filter($this->board->closedRounds(), fn ($r) => $r['id'] === $round->getId()))[0];
         $this->notifier->roundClosed($closed, $this->board->toExclude($next->getId()), $this->authorName($user));

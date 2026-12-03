@@ -18,6 +18,7 @@
 
         <!-- Archiver -->
         <button
+          v-if="canManage"
           @click="openModal(member)"
           class="fiche-archive-btn"
           title="Archiver le membre"
@@ -64,11 +65,11 @@
 
         <!-- Tuiles de statistiques -->
         <div class="fiche-tiles">
-          <button class="fiche-tile" @click="openRecruitmentModal(member)" title="Modifier le recrutement">
+          <button class="fiche-tile" :disabled="!canManage" @click="openRecruitmentModal(member)" :title="canManage ? 'Modifier le recrutement' : ''">
             <span class="l">Recruteur</span>
             <span class="v">{{ member?.recruiter?.pseudo || '—' }}</span>
           </button>
-          <button class="fiche-tile" @click="openRecruitmentModal(member)" title="Modifier le recrutement">
+          <button class="fiche-tile" :disabled="!canManage" @click="openRecruitmentModal(member)" :title="canManage ? 'Modifier le recrutement' : ''">
             <span class="l">Arrivée</span>
             <span class="v">{{ member.createdAt ? new Date(member.createdAt).toLocaleDateString('fr-FR') : '—' }}</span>
           </button>
@@ -91,7 +92,7 @@
         </div>
 
         <!-- Notes Modal Trigger -->
-        <div class="mb-3 w-full">
+        <div v-if="canManage" class="mb-3 w-full">
           <button
             @click="openNotesModal(member)"
             class="w-full flex items-center justify-center gap-2 px-4 py-2 bg-theme-primary/5 hover:bg-theme-primary/10 border border-theme-primary/40 rounded-xl text-theme-primary hover:text-theme-primary-hover font-semibold text-sm transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-theme-primary/30"
@@ -102,7 +103,7 @@
         </div>
 
         <!-- Signaler comme fantôme -->
-        <div class="mb-3 w-full">
+        <div v-if="canManage" class="mb-3 w-full">
           <button
             @click="toggleGhostVote(member)"
             class="fiche-ghost-toggle"
@@ -151,6 +152,7 @@
                 />
               </div>
               <button
+                v-if="canManage"
                 @click="confirmSwitchWithMule(member, mule)"
                 class="meta-chip hover:bg-theme-primary/15 transition-colors duration-200"
                 title="Échanger ce personnage principal avec cette mule"
@@ -158,6 +160,7 @@
                 Switch
               </button>
               <button
+                v-if="canManage"
                 @click="openMuleModal(mule)"
                 class="p-1.5 text-theme-text-muted hover:text-theme-error hover:bg-theme-error/15 rounded-lg transition-all duration-200"
                 title="Archiver la mule"
@@ -168,7 +171,7 @@
               </button>
             </div>
 
-            <button @click="openAddMuleModal(member)" class="fiche-mule-add-row">
+            <button v-if="canManage" @click="openAddMuleModal(member)" class="fiche-mule-add-row">
               <span class="fiche-mule-add-icon">+</span>
               <span>Ajouter une mule</span>
             </button>
@@ -237,6 +240,7 @@ export default {
       selectedCharacter: null,
     };
   },
+  inject: { canManage: { from: 'canManageMembers', default: true } },
   props: {
     filteredMembers: {
       type: Array,
@@ -397,6 +401,7 @@ export default {
       }
     },
     openRecruitmentModal(member) {
+      if (!this.canManage) return;
       this.selectedCharacter = member;
       this.showRecruitmentModal = true;
     },

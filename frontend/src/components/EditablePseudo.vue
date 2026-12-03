@@ -41,12 +41,13 @@
     <!-- Display Mode -->
     <div
       v-else
-      class="group cursor-pointer hover:bg-theme-primary/10 rounded-xl px-4 py-3 transition-all duration-300 border-2 border-transparent hover:border-theme-primary/30"
+      class="group rounded-xl px-4 py-3 transition-all duration-300 border-2 border-transparent"
+      :class="canManage ? 'cursor-pointer hover:bg-theme-primary/10 hover:border-theme-primary/30' : ''"
       @click="startEditing"
     >
       <div class="flex items-center justify-between">
         <span class="text-base font-bold text-theme-primary group-hover:text-theme-primary-hover transition-colors duration-300">{{ entity.pseudo || 'Aucun pseudo' }}</span>
-        <div class="opacity-0 group-hover:opacity-100 transition-all duration-300">
+        <div v-if="canManage" class="opacity-0 group-hover:opacity-100 transition-all duration-300">
           <svg class="w-5 h-5 text-theme-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
           </svg>
@@ -67,6 +68,7 @@
 <script>
 export default {
   name: 'EditablePseudo',
+  inject: { canManage: { from: 'canManageMembers', default: true } },
   props: {
     entity: {
       type: Object,
@@ -130,6 +132,7 @@ export default {
   },
   methods: {
     startEditing() {
+      if (!this.canManage) return;
       if (this.entity && this.entity.id) {
         this.localEditing = true;
         this.localPseudoValue = this.entity.pseudo || '';

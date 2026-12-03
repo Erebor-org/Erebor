@@ -61,7 +61,8 @@ security:
     # Character list GET route - public access (needed for registration page)
     # This MUST come before the more general /characters/ rule
     - { path: ^/characters/$, roles: IS_AUTHENTICATED_ANONYMOUSLY }
-    - { path: ^/characters/lead, roles: ROLE_USER }
+    # Liste des leads : sert uniquement aux écrans d'avertissements (SUPER_ADMIN+)
+    - { path: ^/characters/lead, roles: ROLE_SUPER_ADMIN }
     - { path: ^/characters/recruiters, roles: ROLE_USER }
     - { path: ^/characters/with-recruiters, roles: ROLE_USER }
     - { path: ^/characters/all, roles: ROLE_USER }
@@ -74,12 +75,19 @@ security:
     - { path: ^/user, roles: ROLE_USER }
     - { path: ^/hello, roles: ROLE_USER }
 
-    # Character read routes (accessible to all authenticated users)
+    # Character routes under /characters/ (accessible to all authenticated users).
+    # access_control is first-match and ignores the HTTP method: the write actions behind this
+    # prefix (archive, update, delete, switch...) are restricted in CharactersController
+    # with #[IsGranted('ROLE_ADMIN')] or an owner check.
     - { path: ^/characters/, roles: ROLE_USER }
 
     # Write operations - Require at least ADMIN (OWNERS have full access via role hierarchy)
     - { path: ^/characters$, roles: ROLE_ADMIN }
-    - { path: ^/mules, roles: ROLE_ADMIN }
+    # A member may rename / change the class of the mules of their own character (profile page):
+    # MuleController checks owner-or-ADMIN on these two routes.
+    - { path: ^/mules/\d+/update-(pseudo|class)$, roles: ROLE_USER }
+    # /mules/... and /mule/archive/{id} (singular route: was matched by no rule at all)
+    - { path: ^/mules?(/|$), roles: ROLE_ADMIN }
 
     # Blacklist - Accessible to ADMIN and above (OWNERS have full access)
     - { path: ^/blacklist, roles: ROLE_ADMIN }

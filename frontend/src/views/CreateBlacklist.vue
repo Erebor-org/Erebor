@@ -287,8 +287,10 @@ export default {
       this.showFormModal = false;
     },
     async submitForm() {
-      const { pseudo, ankamaPseudo, reason } = this.form;
-      if (!pseudo?.trim() || !ankamaPseudo?.trim() || !reason?.trim()) {
+      const pseudo = this.form.pseudo?.trim();
+      const ankamaPseudo = this.form.ankamaPseudo?.trim();
+      const reason = this.form.reason?.trim();
+      if (!pseudo || !ankamaPseudo || !reason) {
         this.formError = 'Pseudo, Ankama ID et raison sont requis.';
         return;
       }

@@ -33,8 +33,8 @@ export function updateGhostThreshold(percent) {
   return axios.put(`${API_URL}/ghost/threshold`, { percent }).then((res) => res.data);
 }
 
-export function closeGhostRound() {
-  return axios.post(`${API_URL}/ghost/close`).then((res) => res.data);
+export function closeGhostRound(roundId) {
+  return axios.post(`${API_URL}/ghost/close`, { roundId }).then((res) => res.data);
 }
 
 export function fetchGhostHistory(characterId) {

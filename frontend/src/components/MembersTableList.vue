@@ -46,12 +46,12 @@
           <RankBadge :rank="member.rank" size="sm" />
         </div>
 
-        <button class="ladder-col ladder-col--btn ladder-col--recruiter" @click="openRecruitmentModal(member)" title="Modifier le recrutement">
+        <button class="ladder-col ladder-col--btn ladder-col--recruiter" @click="openRecruitmentModal(member)" :disabled="!canManage" :title="canManage ? 'Modifier le recrutement' : ''">
           <span class="ladder-col-label">Recruteur</span>
           <span class="ladder-col-value">{{ member.recruiter?.pseudo || '—' }}</span>
         </button>
 
-        <button class="ladder-col ladder-col--btn ladder-col--arrival" @click="openRecruitmentModal(member)" title="Modifier le recrutement">
+        <button class="ladder-col ladder-col--btn ladder-col--arrival" @click="openRecruitmentModal(member)" :disabled="!canManage" :title="canManage ? 'Modifier le recrutement' : ''">
           <span class="ladder-col-label">Arrivée</span>
           <span class="ladder-col-value">{{ member.createdAt ? new Date(member.createdAt).toLocaleDateString('fr-FR') : '—' }}</span>
         </button>
@@ -77,10 +77,11 @@
         </button>
 
         <div class="ladder-actions">
-          <button @click="$emit('open-notes-modal', member)" class="p-2 text-theme-primary hover:bg-theme-primary/10 rounded-lg transition-all duration-200" title="Note">
+          <button v-if="canManage" @click="$emit('open-notes-modal', member)" class="p-2 text-theme-primary hover:bg-theme-primary/10 rounded-lg transition-all duration-200" title="Note">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536M9 13h3l8-8a2.828 2.828 0 10-4-4l-8 8v3z" /></svg>
           </button>
           <button
+            v-if="canManage"
             @click="toggleGhostVote(member)"
             class="relative p-2 rounded-lg transition-all duration-200"
             :class="ghostVotedCharacterIds.has(member.id) ? 'text-theme-primary bg-theme-primary/12' : 'text-theme-text-muted hover:text-theme-primary hover:bg-theme-primary/10'"
@@ -94,6 +95,7 @@
             <span v-if="ghostVoteCounts[member.id]" class="ladder-ghost-count">{{ ghostVoteCounts[member.id] }}</span>
           </button>
           <button
+            v-if="canManage"
             @click="openModal(member)"
             class="p-2 text-theme-text-muted hover:text-theme-error hover:bg-theme-error/15 rounded-lg transition-all duration-200"
             title="Archiver le membre"
@@ -108,7 +110,7 @@
 
       <!-- Détail déplié -->
       <div v-if="expandedRows[id]" class="ladder-detail">
-        <button class="ladder-detail-line ladder-detail-line--recruitment ladder-detail-line--clickable" @click="openRecruitmentModal(member)" title="Modifier le recrutement">
+        <button class="ladder-detail-line ladder-detail-line--recruitment ladder-detail-line--clickable" @click="openRecruitmentModal(member)" :disabled="!canManage" :title="canManage ? 'Modifier le recrutement' : ''">
           <span>Recruteur</span> {{ member.recruiter?.pseudo || 'personne' }}
           <span class="mx-2">·</span>
           <span>Arrivée</span> {{ member.createdAt ? new Date(member.createdAt).toLocaleDateString('fr-FR') : 'inconnue' }}
@@ -124,7 +126,7 @@
         <div class="ladder-mules">
           <div class="flex items-center justify-between mb-2">
             <span class="ladder-detail-label">Mules</span>
-            <button @click="$emit('open-add-mule-modal', member)" class="text-theme-primary hover:text-theme-primary text-xs font-medium">+ Ajouter</button>
+            <button v-if="canManage" @click="$emit('open-add-mule-modal', member)" class="text-theme-primary hover:text-theme-primary text-xs font-medium">+ Ajouter</button>
           </div>
           <p v-if="filteredMulesByCharacter(id).length === 0" class="text-theme-text-muted text-sm">Aucune mule sur ce personnage</p>
           <div v-else class="space-y-2">
@@ -153,8 +155,8 @@
                   @save-pseudo="savePseudo"
                 />
               </div>
-              <button @click="confirmSwitchWithMule(member, mule)" class="meta-chip hover:bg-theme-primary/15 transition-colors duration-200">Switch avec ce main</button>
-              <button @click="openMuleModal(mule)" class="p-1.5 text-theme-text-muted hover:text-theme-error hover:bg-theme-error/15 rounded-lg transition-all duration-200" title="Archiver la mule">
+              <button v-if="canManage" @click="confirmSwitchWithMule(member, mule)" class="meta-chip hover:bg-theme-primary/15 transition-colors duration-200">Switch avec ce main</button>
+              <button v-if="canManage" @click="openMuleModal(mule)" class="p-1.5 text-theme-text-muted hover:text-theme-error hover:bg-theme-error/15 rounded-lg transition-all duration-200" title="Archiver la mule">
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z" /></svg>
               </button>
             </div>
@@ -207,6 +209,7 @@ export default {
     RankBadge,
     UpdateRecruitmentModal,
   },
+  inject: { canManage: { from: 'canManageMembers', default: true } },
   props: {
     filteredMembers: {
       type: Array,
@@ -301,6 +304,7 @@ export default {
       this.$emit('update-mule-class', muleId, newClass);
     },
     openRecruitmentModal(member) {
+      if (!this.canManage) return;
       this.selectedCharacter = member;
       this.showRecruitmentModal = true;
     },
