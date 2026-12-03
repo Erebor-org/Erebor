@@ -16,3 +16,10 @@ export function updateAdminScope(scope) {
     .put(`${API_URL}/admin/settings`, { 'recruitment.admin_scope': scope })
     .then((res) => res.data);
 }
+
+// Réservé aux Meneurs : retire les recruteurs partis des stats par recruteur, pour tout le monde.
+export function updateHideDepartedRecruiters(hide) {
+  return axios
+    .put(`${API_URL}/admin/settings`, { 'recruitment.hide_departed_recruiters': hide })
+    .then((res) => res.data);
+}

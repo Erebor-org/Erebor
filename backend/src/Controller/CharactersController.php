@@ -601,7 +601,7 @@ class CharactersController extends AbstractController
      * personnage depuis la mule, l'ancien main devient une mule, puis suppression des anciennes
      * lignes. Tout l'historique rattaché à l'ancien main est transféré AVANT la suppression
      * (sinon les ON DELETE CASCADE / SET NULL l'effacent) : recrues, avertissements (cible et
-     * auteur), votes fantômes, journal, lien utilisateur. Le tout dans une transaction, sans
+     * auteur), votes fantômes et leur fil de discussion, journal, lien utilisateur. Le tout dans une transaction, sans
      * journalisation automatique (un seul événement main_switched est écrit à la place).
      */
     #[Route('/characters/{characterId}/switch-with-mule/{muleId}', name: 'character_switch_with_mule', methods: ['POST'])]
@@ -731,6 +731,7 @@ class CharactersController extends AbstractController
         $connection->executeStatement('UPDATE warnings SET character_id = :newId WHERE character_id = :oldId', $ids);
         $connection->executeStatement('UPDATE warnings SET author_character_id = :newId WHERE author_character_id = :oldId', $ids);
         $connection->executeStatement('UPDATE ghost_vote SET character_id = :newId WHERE character_id = :oldId', $ids);
+        $connection->executeStatement('UPDATE ghost_comment SET character_id = :newId WHERE character_id = :oldId', $ids);
         $connection->executeStatement('UPDATE guild_event SET character_id = :newId WHERE character_id = :oldId', $ids);
         $connection->executeStatement('UPDATE "user" SET character_id = :newId WHERE character_id = :oldId', $ids);
 

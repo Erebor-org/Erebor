@@ -35,7 +35,8 @@ class DashboardControllerTest extends DatabaseTestCase
         $body = $this->requestAs($admin, 'GET', '/dashboard/home');
 
         $this->assertResponseIsSuccessful();
-        $this->assertNull($body['admin']['ghost']);
+        $this->assertSame([], $body['admin']['ghost']['nominees'], 'la manche du mois est ouverte d\'office');
+        $this->assertSame(1, $body['admin']['ghost']['eligibleVoters']);
         $this->assertSame('Recrue', $body['admin']['freshRecruits'][0]['pseudo']);
     }
 

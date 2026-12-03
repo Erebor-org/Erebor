@@ -10,16 +10,27 @@ export function fetchCurrentGhostRound() {
   return axios.get(`${API_URL}/ghost/current`).then((res) => res.data);
 }
 
-export function voteGhost(characterId) {
-  return axios.post(`${API_URL}/ghost/characters/${characterId}/vote`).then((res) => res.data);
+// Signaler un membre (ou modifier son motif) : le motif est obligatoire.
+export function voteGhost(characterId, reason) {
+  return axios.post(`${API_URL}/ghost/characters/${characterId}/vote`, { reason }).then((res) => res.data);
+}
+
+// Répondre dans le fil d'un membre signalé, ou indiquer l'avoir vu actif (kind = 'seen_active').
+export function addGhostComment(characterId, body, kind = 'comment') {
+  return axios.post(`${API_URL}/ghost/characters/${characterId}/comments`, { body, kind }).then((res) => res.data);
+}
+
+export function deleteGhostComment(commentId) {
+  return axios.delete(`${API_URL}/ghost/comments/${commentId}`).then((res) => res.data);
 }
 
 export function unvoteGhost(characterId) {
   return axios.delete(`${API_URL}/ghost/characters/${characterId}/vote`).then((res) => res.data);
 }
 
-export function updateGhostThreshold(threshold) {
-  return axios.put(`${API_URL}/ghost/threshold`, { threshold }).then((res) => res.data);
+// Règle du seuil (Meneur) : part des votants possibles, 33 | 50 | 67.
+export function updateGhostThreshold(percent) {
+  return axios.put(`${API_URL}/ghost/threshold`, { percent }).then((res) => res.data);
 }
 
 export function closeGhostRound() {
@@ -30,12 +41,12 @@ export function fetchGhostHistory(characterId) {
   return axios.get(`${API_URL}/ghost/characters/${characterId}/history`).then((res) => res.data);
 }
 
-// { [characterId]: totalVotesEver } across every round, open and closed
+// { [characterId]: signalements récents } : manche en cours + 3 dernières manches closes
 export function fetchGhostTotals() {
   return axios.get(`${API_URL}/ghost/totals`).then((res) => res.data);
 }
 
-// Every character ever nominated, with lifetime stats — for the "who to warn / who to kick" registry
+// Tous les membres déjà signalés, avec leurs manches retenues (récentes et au total)
 export function fetchGhostRegistry() {
   return axios.get(`${API_URL}/ghost/registry`).then((res) => res.data);
 }
@@ -43,4 +54,9 @@ export function fetchGhostRegistry() {
 // Closed rounds, most recent first, each with the list of characters who reached the threshold
 export function fetchGhostRounds() {
   return axios.get(`${API_URL}/ghost/rounds`).then((res) => res.data);
+}
+
+// Message d'erreur lisible renvoyé par le serveur (règles de vote), ou message par défaut.
+export function ghostErrorMessage(error, fallback) {
+  return error?.response?.data?.error || fallback;
 }

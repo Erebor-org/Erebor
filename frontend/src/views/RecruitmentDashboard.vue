@@ -35,7 +35,7 @@
         </div>
       </header>
 
-      <!-- Réglage réservé aux Meneurs : ce que voient les Enroleurs -->
+      <!-- Réglages réservés aux Meneurs : ce que voient les Enroleurs, recruteurs partis -->
       <div v-if="data?.access.canConfigure" class="rd-config">
         <label for="rd-admin-scope">Ce que voient les Enroleurs :</label>
         <select id="rd-admin-scope" v-model="adminScope" :disabled="savingScope" @change="saveScope">
@@ -43,6 +43,10 @@
           <option value="all">toute la page</option>
           <option value="none">rien (pas d'accès)</option>
         </select>
+        <label class="rd-config-check">
+          <input v-model="hideDeparted" type="checkbox" :disabled="savingHide" @change="saveHideDeparted" />
+          Masquer les recruteurs partis des stats
+        </label>
         <span v-if="scopeSaved" class="rd-config-ok">Enregistré</span>
       </div>
 
@@ -110,7 +114,7 @@ import RecruiterTable from '@/components/recruitment/RecruiterTable.vue';
 import Watchlist from '@/components/recruitment/Watchlist.vue';
 import CohortTable from '@/components/recruitment/CohortTable.vue';
 import DepartureHistogram from '@/components/recruitment/DepartureHistogram.vue';
-import { fetchRecruitmentDashboard, updateAdminScope } from '@/services/recruitmentApi';
+import { fetchRecruitmentDashboard, updateAdminScope, updateHideDepartedRecruiters } from '@/services/recruitmentApi';
 import { shiftIsoWeek, shortDate } from '@/utils/dashboardFormat';
 
 const REFRESH_MS = 5 * 60 * 1000;
@@ -125,6 +129,8 @@ const months = ref(12);
 const adminScope = ref('own');
 const savingScope = ref(false);
 const scopeSaved = ref(false);
+const hideDeparted = ref(false);
+const savingHide = ref(false);
 
 const restricted = computed(() => data.value?.access.scope === 'own');
 const weekLabel = computed(() => {
@@ -138,6 +144,7 @@ async function load() {
   try {
     data.value = await fetchRecruitmentDashboard({ week: week.value, months: months.value });
     adminScope.value = data.value.access.adminScope;
+    hideDeparted.value = data.value.access.hideDepartedRecruiters;
     refreshedAt.value = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
   } catch (e) {
     error.value = e.response?.status === 403
@@ -169,6 +176,23 @@ async function saveScope() {
     adminScope.value = data.value.access.adminScope;
   } finally {
     savingScope.value = false;
+  }
+}
+
+// Recharge le dashboard : le classement et le tableau par recruteur changent.
+async function saveHideDeparted() {
+  savingHide.value = true;
+  scopeSaved.value = false;
+  try {
+    await updateHideDepartedRecruiters(hideDeparted.value);
+    await load();
+    scopeSaved.value = true;
+    setTimeout(() => { scopeSaved.value = false; }, 2000);
+  } catch {
+    error.value = "Le réglage des recruteurs partis n'a pas pu être enregistré.";
+    hideDeparted.value = data.value.access.hideDepartedRecruiters;
+  } finally {
+    savingHide.value = false;
   }
 }
 
@@ -366,6 +390,24 @@ onBeforeUnmount(() => {
   color: var(--text-muted);
   background-color: rgba(var(--accent-rgb), 0.06);
   border: 1px dashed rgba(var(--accent-rgb), 0.35);
+}
+
+.rd-config-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-left: 0.75rem;
+  padding-left: 0.9rem;
+  border-left: 1px solid rgba(var(--accent-rgb), 0.3);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.rd-config-check input {
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--primary);
+  cursor: pointer;
 }
 
 .rd-config-ok {

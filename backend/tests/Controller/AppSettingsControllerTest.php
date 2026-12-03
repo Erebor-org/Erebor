@@ -34,6 +34,9 @@ class AppSettingsControllerTest extends DatabaseTestCase
         $this->requestAs($owner, 'PUT', '/admin/settings', [AppSettings::RECRUITMENT_ADMIN_SCOPE => 'everything']);
         $this->assertResponseStatusCodeSame(400);
 
+        $this->requestAs($owner, 'PUT', '/admin/settings', [AppSettings::RECRUITMENT_HIDE_DEPARTED => 'oui']);
+        $this->assertResponseStatusCodeSame(400);
+
         $this->requestAs($owner, 'PUT', '/admin/settings', ['inconnu' => 'x']);
         $this->assertResponseStatusCodeSame(400);
     }

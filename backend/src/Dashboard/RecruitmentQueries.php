@@ -104,9 +104,11 @@ class RecruitmentQueries
      * recrues encore présentes à J+61). Le classement est toujours calculé sur tous les
      * recruteurs ; en périmètre restreint seule la ligne du recruteur est renvoyée.
      *
-     * @param int $months fenêtre de recrutement prise en compte (0 = depuis toujours)
+     * @param int  $months       fenêtre de recrutement prise en compte (0 = depuis toujours)
+     * @param bool $hideDeparted retire les recruteurs partis (personnage archivé), y compris du
+     *                           classement : les positions sont recalculées sans eux
      */
-    public function recruiters(\DateTimeImmutable $now, int $months, ?int $recruiterId): array
+    public function recruiters(\DateTimeImmutable $now, int $months, ?int $recruiterId, bool $hideDeparted = false): array
     {
         $rows = $this->connection->fetchAllAssociative(<<<'SQL'
             WITH p AS (
@@ -119,8 +121,10 @@ class RecruitmentQueries
               SELECT c.*,
                      (c.is_archived AND c.archived_at IS NULL) AS undated,
                      (NOT c.is_archived OR c.archived_at IS NOT NULL) AS dated
-              FROM characters c, p
-              WHERE c.recruiter_id IS NOT NULL
+              FROM characters c
+              CROSS JOIN p
+              JOIN characters rec ON rec.id = c.recruiter_id
+              WHERE (NOT CAST(:hide AS boolean) OR NOT rec.is_archived)
                 AND c.recruited_at <= p.now
                 AND (p.since IS NULL OR c.recruited_at > p.since)
             ),
@@ -152,7 +156,12 @@ class RecruitmentQueries
             JOIN characters rec ON rec.id = ranked.recruiter_id
             WHERE CAST(:rid AS int) IS NULL OR ranked.recruiter_id = CAST(:rid AS int)
             ORDER BY ranked.position, ranked.volume DESC, rec.pseudo
-        SQL, ['now' => $this->ts($now), 'months' => $months, 'rid' => $recruiterId]);
+        SQL, [
+            'now' => $this->ts($now),
+            'months' => $months,
+            'rid' => $recruiterId,
+            'hide' => $hideDeparted ? 'true' : 'false',
+        ]);
 
         return array_map(function (array $r) {
             $milestones = [];

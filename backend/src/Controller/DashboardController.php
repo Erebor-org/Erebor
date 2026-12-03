@@ -4,6 +4,8 @@ namespace App\Controller;
 
 use App\Dashboard\HomeDashboardQueries;
 use App\Entity\User;
+use App\Ghost\GhostBoard;
+use App\Ghost\GhostRules;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -26,7 +28,7 @@ class DashboardController extends AbstractController
     ];
 
     #[Route('/dashboard/home', name: 'dashboard_home', methods: ['GET'])]
-    public function home(HomeDashboardQueries $queries): JsonResponse
+    public function home(HomeDashboardQueries $queries, GhostRules $ghostRules, GhostBoard $ghostBoard): JsonResponse
     {
         $user = $this->getUser();
         $myCharacterId = $user instanceof User ? $user->getCharacterId() : null;
@@ -47,8 +49,11 @@ class DashboardController extends AbstractController
         ];
 
         if ($this->isGranted('ROLE_ADMIN') && $user instanceof User) {
+            // Bascule sur la manche du mois en cours si personne n'a encore ouvert la page Fantômes.
+            $round = $ghostRules->currentRound($now);
             $data['admin'] = [
-                'ghost' => $queries->ghostRoundStatus($user->getId()),
+                'ghost' => $ghostRules->describeRound($round, $now)
+                    + $ghostBoard->homeSummary($round->getId(), $round->getThreshold(), $user->getId()),
                 'freshRecruits' => $queries->freshRecruits($now),
             ];
         }

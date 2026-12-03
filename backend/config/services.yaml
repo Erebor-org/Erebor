@@ -6,6 +6,8 @@
 parameters:
   # Empty default so the app still boots where the key isn't set; the GW2 client reports it instead
   env(GW2_API_KEY): ""
+  # Adresse publique du site, pour les liens des notifications Discord (surchargeable par SITE_URL).
+  env(SITE_URL): "https://erebor-dofus.fr"
 
 services:
   # default configuration for services in *this* file
@@ -47,8 +49,10 @@ services:
 when@test:
   services:
     # NotificationService poste sur les webhooks n8n de prod (URLs en dur) : jamais en test.
+    App\Tests\Support\HttpRecorder: ~
     test.null_http_client:
       class: Symfony\Component\HttpClient\MockHttpClient
+      arguments: ['@App\Tests\Support\HttpRecorder']
     App\Service\NotificationService:
       arguments:
         $httpClient: "@test.null_http_client"

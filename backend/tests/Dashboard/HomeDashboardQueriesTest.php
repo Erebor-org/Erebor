@@ -371,7 +371,7 @@ class HomeDashboardQueriesTest extends DatabaseTestCase
 
     // ---------------------------------------------------------------- blocs admin
 
-    public function testGhostRoundStatusAndFreshRecruits(): void
+    public function testFreshRecruitsWithTheirWarningsAndOpenRoundGhostVotes(): void
     {
         $admin = $this->makeUser('admin', ['ROLE_ADMIN']);
         $other = $this->makeUser('autre', ['ROLE_ADMIN']);
@@ -388,26 +388,10 @@ class HomeDashboardQueriesTest extends DatabaseTestCase
         $this->em->persist((new Warning())->setCharacter($border)->setDescription('absent'));
         $this->em->flush();
 
-        $ghost = $this->queries->ghostRoundStatus($admin->getId());
-        $this->assertSame($open->getId(), $ghost['roundId']);
-        $this->assertSame(1, $ghost['myVotes']);
-        $this->assertTrue($ghost['hasVoted']);
-        $this->assertSame(3, $ghost['totalVotes']);
-        $this->assertSame(2, $ghost['voters']);
-        $this->assertSame(1, $ghost['flagged'], 'Frais atteint le seuil de 2');
-
         $recruits = $this->queries->freshRecruits($this->now);
         $this->assertSame(
             [['Frais', 6, 0, 2], ['Limite', 29, 1, 1]],
             array_map(fn ($r) => [$r['pseudo'], $r['days'], $r['warnings'], $r['ghostVotes']], $recruits)
         );
-    }
-
-    public function testNoOpenGhostRound(): void
-    {
-        $admin = $this->makeUser('admin', ['ROLE_ADMIN']);
-        $this->em->flush();
-
-        $this->assertNull($this->queries->ghostRoundStatus($admin->getId()));
     }
 }

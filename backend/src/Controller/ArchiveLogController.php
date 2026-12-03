@@ -4,6 +4,9 @@ namespace App\Controller;
 
 use App\Entity\Characters;
 use App\Entity\Mule;
+use App\Entity\User;
+use App\Notification\DisplayNames;
+use App\Notification\FarewellNotifier;
 use App\Repository\CharactersRepository;
 use App\Repository\MuleRepository;
 use App\Service\GuildLogParserService;
@@ -49,7 +52,9 @@ class ArchiveLogController extends AbstractController
         GuildLogParserService $parser,
         CharactersRepository $charactersRepository,
         MuleRepository $muleRepository,
-        EntityManagerInterface $em
+        EntityManagerInterface $em,
+        FarewellNotifier $farewell,
+        DisplayNames $names
     ): JsonResponse {
         $payload = $this->extractPayload($request);
         if ($payload === null) {
@@ -58,6 +63,17 @@ class ArchiveLogController extends AbstractController
 
         $classified = $this->buildClassification($payload, $parser, $charactersRepository, $muleRepository);
         $classified['items'] = $this->archiveToArchiveItems($classified['items'], $em);
+
+        // Salon « au-revoir » : un message pour tout le lot, après l'enregistrement (une panne
+        // de n8n ne doit pas annuler l'archivage).
+        $archived = array_filter($classified['items'], fn (array $item) => $item['status'] === 'archived');
+        $user = $this->getUser();
+        $farewell->massArchived(
+            array_values(array_map(fn ($i) => $i['entity'], array_filter($archived, fn ($i) => $i['type'] === 'character'))),
+            array_values(array_map(fn ($i) => $i['entity'], array_filter($archived, fn ($i) => $i['type'] === 'mule'))),
+            $user instanceof User ? $names->of($user) : 'un lead',
+            new \DateTimeImmutable()
+        );
 
         return $this->json([
             'summary' => $this->buildSummary($classified),

@@ -145,6 +145,28 @@ class RecruitmentQueriesTest extends DatabaseTestCase
         $this->assertSame([1, 1], array_column($this->queries->recruiters($this->now, 12, null), 'position'));
     }
 
+    public function testDepartedRecruitersCanBeLeftOutOfTheStatsAndRanking(): void
+    {
+        // Bob, parti, est premier ; masqué, il disparaît et Alice remonte à la 1re place.
+        $this->recruit('A1', '2026-06-01', $this->alice);
+        $this->recruit('B1', '2026-06-01', $this->bob);
+        $this->recruit('B2', '2026-06-01', $this->bob);
+        $this->bob->setIsArchived(true);
+        $this->bob->setArchivedAt(new \DateTime('2026-10-01'));
+        $this->em->flush();
+
+        $shown = $this->queries->recruiters($this->now, 12, null);
+        $this->assertSame(['Bob', 'Alice'], array_column($shown, 'pseudo'), 'décoché : les partis restent');
+        $this->assertTrue($shown[0]['recruiterArchived']);
+
+        $hidden = $this->queries->recruiters($this->now, 12, null, true);
+        $this->assertSame(['Alice'], array_column($hidden, 'pseudo'));
+        $this->assertSame([1], array_column($hidden, 'position'));
+        $this->assertSame([1], array_column($hidden, 'totalRecruiters'));
+
+        $this->assertSame(1, $this->queries->recruiters($this->now, 12, $this->alice->getId(), true)[0]['position'], 'périmètre restreint');
+    }
+
     // ---------------------------------------------------------------- semaine
 
     public function testWeekKpis(): void
