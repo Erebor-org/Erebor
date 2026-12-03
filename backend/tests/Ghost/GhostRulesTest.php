@@ -110,6 +110,24 @@ class GhostRulesTest extends DatabaseTestCase
         $this->assertSame('2026-11-15', $next->getOpenedAt()->format('Y-m-d'));
     }
 
+    public function testClosingAnAlreadyClosedRoundIsRefused(): void
+    {
+        $this->admins(4);
+        $meneur = $this->makeUser('meneur', ['ROLE_OWNERS']);
+        $this->em->flush();
+        $round = $this->rules->currentRound(new \DateTimeImmutable('2026-11-10'));
+        $this->rules->closeRound($round, $meneur, new \DateTimeImmutable('2026-11-15 18:00:00'));
+
+        // Second clic (requête concurrente) sur la même manche : refusé, pas de seconde manche ouverte.
+        $this->expectException(\DomainException::class);
+        try {
+            $this->rules->closeRound($round, $meneur, new \DateTimeImmutable('2026-11-15 18:00:01'));
+        } finally {
+            $open = (int) $this->em->getConnection()->fetchOne('SELECT COUNT(*) FROM ghost_round WHERE closed_at IS NULL');
+            $this->assertSame(1, $open);
+        }
+    }
+
     // ---------------------------------------------------------------- qui peut être signalé
 
     public function testNominationRefusals(): void

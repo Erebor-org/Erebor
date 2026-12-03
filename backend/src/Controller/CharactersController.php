@@ -14,7 +14,13 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use App\Repository\BlacklistRepository;
+use App\Repository\UserRepository;
+use Lexik\Bundle\JWTAuthenticationBundle\Encoder\JWTEncoderInterface;
+use Symfony\Component\Security\Core\Role\RoleHierarchyInterface;
+use App\Validation\MemberFields;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 
@@ -29,9 +35,129 @@ class CharactersController extends AbstractController
         $this->notificationService = $notificationService;
     }
 
-    #[Route('/characters/', name: 'characters_list', methods: ['GET'])]
-    public function getAllCharacters(CharactersRepository $repository, EntityManagerInterface $em): JsonResponse
+    /** Enroleur et plus, ou le membre lui-même (page profil). */
+    private function canEditCharacter(Characters $character): bool
     {
+        if ($this->isGranted('ROLE_ADMIN')) {
+            return true;
+        }
+        $user = $this->getUser();
+
+        return $user instanceof \App\Entity\User
+            && $user->getCharacterId() !== null
+            && $user->getCharacterId() === $character->getId();
+    }
+
+    /**
+     * Change le recruteur d'un membre. Obligatoire : null/vide refusé. Un recruteur archivé n'est
+     * accepté que s'il l'est déjà (on ne bloque pas la correction de la date d'un ancien membre).
+     */
+    private function assignRecruiter(Characters $character, mixed $recruiterId, CharactersRepository $repository): ?string
+    {
+        if (empty($recruiterId) || !is_numeric($recruiterId)) {
+            return 'Le recruteur est obligatoire.';
+        }
+        $recruiter = $repository->find((int) $recruiterId);
+        if (!$recruiter) {
+            return 'Recruteur introuvable.';
+        }
+        if ($recruiter->getId() === $character->getId()) {
+            return 'Un personnage ne peut pas être son propre recruteur.';
+        }
+        if ($recruiter->isArchived() && $character->getRecruiter()?->getId() !== $recruiter->getId()) {
+            return 'Ce recruteur est archivé.';
+        }
+        $character->setRecruiter($recruiter);
+
+        return null;
+    }
+
+    private static function trimmedString(mixed $value): ?string
+    {
+        return MemberFields::text($value);
+    }
+
+    private static function normalizedClass(mixed $value): ?string
+    {
+        return MemberFields::className($value);
+    }
+
+    /** Fiche renvoyée par la liste et le détail ; les notes de gestion sont réservées aux Enroleurs et plus. */
+    private function formatCharacter(Characters $character, bool $withNotes): array
+    {
+        $muleList = [];
+        foreach ($character->getMules() as $mule) {
+            $muleList[] = [
+                'id' => $mule->getId(),
+                'pseudo' => $mule->getPseudo(),
+                'ankamaPseudo' => $mule->getAnkamaPseudo(),
+                'class' => $mule->getClass(),
+                'isArchived' => $mule->isArchived(),
+            ];
+        }
+
+        $data = [
+            'id' => $character->getId(),
+            'pseudo' => $character->getPseudo(),
+            'ankamaPseudo' => $character->getAnkamaPseudo(),
+            'class' => $character->getClass(),
+            'createdAt' => $character->getRecruitedAt()?->format('Y-m-d'),
+            'isArchived' => $character->isArchived(),
+            'recruiter' => $character->getRecruiter() ? [
+                'id' => $character->getRecruiter()->getId(),
+                'pseudo' => $character->getRecruiter()->getPseudo(),
+                'class' => $character->getRecruiter()->getClass(),
+            ] : null,
+            'rank' => $character->getRank() ? [
+                'id' => $character->getRank()->getId(),
+                'name' => $character->getRank()->getName(),
+                'requiredDays' => $character->getRank()->getRequiredDays(),
+                'lead' => $character->getRank()->getLead(),
+                'recruiter' => $character->getRank()->getRecruiter(),
+            ] : null,
+            'mules' => $muleList,
+        ];
+        if ($withNotes) {
+            $data['notes'] = $character->getNotes();
+        }
+
+        return $data;
+    }
+
+    /** Jeton Bearer valide, compte existant et rôle ROLE_ADMIN atteint (rôles relus en base, pas dans le jeton). */
+    private function bearerCanReadNotes(Request $request, JWTEncoderInterface $jwtEncoder, UserRepository $userRepository, RoleHierarchyInterface $roleHierarchy): bool
+    {
+        $header = (string) $request->headers->get('Authorization', '');
+        if (!str_starts_with($header, 'Bearer ')) {
+            return false;
+        }
+        try {
+            $payload = $jwtEncoder->decode(substr($header, 7));
+        } catch (\Throwable) {
+            return false;
+        }
+        $username = $payload['username'] ?? null;
+        $user = is_string($username) ? $userRepository->findOneBy(['username' => $username]) : null;
+        if (!$user) {
+            return false;
+        }
+
+        return in_array('ROLE_ADMIN', $roleHierarchy->getReachableRoleNames($user->getRoles()), true);
+    }
+
+    #[Route('/characters/', name: 'characters_list', methods: ['GET'])]
+    public function getAllCharacters(
+        CharactersRepository $repository,
+        EntityManagerInterface $em,
+        Request $request,
+        JWTEncoderInterface $jwtEncoder,
+        UserRepository $userRepository,
+        RoleHierarchyInterface $roleHierarchy,
+    ): JsonResponse {
+        // Route publique (page d'inscription) : le firewall ne lit pas le jeton, on le vérifie ici
+        // pour ne renvoyer les notes de gestion qu'aux Enroleurs et plus.
+        $withNotes = $this->bearerCanReadNotes($request, $jwtEncoder, $userRepository, $roleHierarchy);
+
         // Force refresh from database by clearing entity manager cache
         $em->clear();
         
@@ -48,41 +174,7 @@ class CharactersController extends AbstractController
             ->setCacheable(false) // Disable query cache
             ->getResult();
 
-        $formattedCharacters = array_map(function ($character) {
-            $muleList = [];
-            foreach ($character->getMules() as $mule) {
-                $muleList[] = [
-                    'id' => $mule->getId(),
-                    'pseudo' => $mule->getPseudo(),
-                    'ankamaPseudo' => $mule->getAnkamaPseudo(),
-                    'class' => $mule->getClass(),
-                    'isArchived' => $mule->isArchived()
-                ];
-            }
-
-            return [
-                'id' => $character->getId(),
-                'pseudo' => $character->getPseudo(),
-                'ankamaPseudo' => $character->getAnkamaPseudo(),
-                'class' => $character->getClass(),
-                'createdAt' => $character->getRecruitedAt()?->format('Y-m-d'),
-                'isArchived' => $character->isArchived(),
-                'recruiter' => $character->getRecruiter() ? [
-                    'id' => $character->getRecruiter()->getId(),
-                    'pseudo' => $character->getRecruiter()->getPseudo(),
-                    'class' => $character->getRecruiter()->getClass(),
-                ] : null,
-                'rank' => $character->getRank() ? [
-                    'id' => $character->getRank()->getId(),
-                    'name' => $character->getRank()->getName(),
-                    'requiredDays' => $character->getRank()->getRequiredDays(),
-                    'lead' => $character->getRank()->getLead(),
-                    'recruiter' => $character->getRank()->getRecruiter(),
-                ] : null,
-                'mules' => $muleList,
-                'notes' => $character->getNotes(),
-            ];
-        }, $characters);
+        $formattedCharacters = array_map(fn (Characters $character) => $this->formatCharacter($character, $withNotes), $characters);
 
         return $this->json($formattedCharacters, 200, [], [
             'groups' => 'characters_list',
@@ -91,16 +183,69 @@ class CharactersController extends AbstractController
     }
 
     #[Route('/characters', name: 'characters_create', methods: ['POST'])]
+    #[IsGranted('ROLE_ADMIN')]
     public function create(
         Request $request,
         EntityManagerInterface $em,
         RanksRepository $ranksRepository,
-        CharactersRepository $charactersRepository
+        CharactersRepository $charactersRepository,
+        BlacklistRepository $blacklistRepository
     ): JsonResponse {
         $data = json_decode($request->getContent(), true);
+        if (!is_array($data)) {
+            return $this->json(['error' => 'Corps de requête JSON invalide.'], 400);
+        }
+
+        // Champs obligatoires du personnage principal : le front les exige, le serveur aussi
+        // (un appel direct ou un front défaillant ne doit pas créer un membre incomplet).
+        $pseudo = self::trimmedString($data['pseudo'] ?? null);
+        $ankamaPseudo = self::trimmedString($data['ankamaPseudo'] ?? null);
+        $class = self::normalizedClass($data['class'] ?? null);
+        if ($pseudo === null) {
+            return $this->json(['error' => 'Le pseudo est obligatoire.'], 400);
+        }
+        if ($ankamaPseudo === null) {
+            return $this->json(['error' => 'Le pseudo Ankama est obligatoire.'], 400);
+        }
+        if ($class === null) {
+            return $this->json(['error' => 'La classe est obligatoire et doit être une classe valide.'], 400);
+        }
+        if (empty($data['recruiterId']) || !is_numeric($data['recruiterId'])) {
+            return $this->json(['error' => 'Le recruteur est obligatoire.'], 400);
+        }
+        if (empty($data['recruitedAt'])) {
+            return $this->json(['error' => 'La date de recrutement est obligatoire.'], 400);
+        }
+        if ($blacklistRepository->matchesPseudo($pseudo) || $blacklistRepository->matchesAnkamaPseudo($ankamaPseudo)) {
+            return $this->json(['error' => 'Ce personnage est blacklisté.'], 400);
+        }
+
+        $mulesData = [];
+        if (isset($data['mules'])) {
+            if (!is_array($data['mules'])) {
+                return $this->json(['error' => 'Le champ "mules" doit être une liste.'], 400);
+            }
+            foreach ($data['mules'] as $index => $muleData) {
+                $mulePseudo = self::trimmedString($muleData['pseudo'] ?? null);
+                $muleAnkama = self::trimmedString($muleData['ankamaPseudo'] ?? null);
+                $muleClass = self::normalizedClass($muleData['class'] ?? null);
+                if ($mulePseudo === null || $muleAnkama === null || $muleClass === null) {
+                    return $this->json(['error' => sprintf('Mule n°%d incomplète : pseudo, pseudo Ankama et classe sont obligatoires.', $index + 1)], 400);
+                }
+                if ($blacklistRepository->matchesPseudo($mulePseudo) || $blacklistRepository->matchesAnkamaPseudo($muleAnkama)) {
+                    return $this->json(['error' => sprintf('La mule "%s" est blacklistée.', $mulePseudo)], 400);
+                }
+                $mulesData[] = ['pseudo' => $mulePseudo, 'ankamaPseudo' => $muleAnkama, 'class' => $muleClass];
+            }
+        }
+
+        $recruiter = $charactersRepository->find((int) $data['recruiterId']);
+        if (!$recruiter || $recruiter->isArchived()) {
+            return $this->json(['error' => 'Recruteur introuvable ou archivé.'], 400);
+        }
 
         try {
-            $recruitedAt = isset($data['recruitedAt']) ? new \DateTime($data['recruitedAt']) : new \DateTime();
+            $recruitedAt = new \DateTime($data['recruitedAt']);
     
             if ($recruitedAt > new \DateTime()) {
                 return $this->json(['error' => 'The creation date cannot be in the future'], 400);
@@ -125,30 +270,22 @@ class CharactersController extends AbstractController
 
         // Créer le personnage principal
         $character = new Characters();
-        $character->setUserId($data['userId'] ?? null)
-                ->setPseudo($data['pseudo'])
-                ->setAnkamaPseudo($data['ankamaPseudo'])
-                ->setClass($data['class'])
+        // userId / isArchived ne viennent jamais du client : un import crée un membre actif, non lié.
+        $character->setPseudo($pseudo)
+                ->setAnkamaPseudo($ankamaPseudo)
+                ->setClass($class)
                 ->setRecruitedAt($recruitedAt)
                 ->setRank($rank)
-                ->setIsArchived($data['isArchived'] ?? false)
-                ->setNotes($data['notes'] ?? null);
-                
-        // Handle the Recruiter
-        if (isset($data['recruiterId'])) {
-            $recruiter = $charactersRepository->find($data['recruiterId']);
-            if (!$recruiter) {
-                return $this->json(['error' => 'Recruiter not found'], 404);
-            }
-            $character->setRecruiter($recruiter);
-        }
+                ->setIsArchived(false)
+                ->setNotes(is_string($data['notes'] ?? null) ? $data['notes'] : null)
+                ->setRecruiter($recruiter);
 
         // Persister le personnage principal
         $em->persist($character);
         
         // Traiter les mules si elles sont présentes
-        if (isset($data['mules']) && is_array($data['mules']) && count($data['mules']) > 0) {
-            foreach ($data['mules'] as $muleData) {
+        if (count($mulesData) > 0) {
+            foreach ($mulesData as $muleData) {
                 // Créer une nouvelle mule
                 $mule = new Mule();
                 $mule->setPseudo($muleData['pseudo'])
@@ -222,6 +359,7 @@ class CharactersController extends AbstractController
     }
 
     #[Route('/characters/all', name: 'characters_get_all', methods: ['GET'])]
+    #[IsGranted('ROLE_ADMIN')] // entités brutes, notes comprises ; inutilisée par le front
     public function getAll(CharactersRepository $repository): JsonResponse
     {
         $characters = $repository->findBy([], ['recruitedAt' => 'DESC']); // Tri par date de création descendante
@@ -274,6 +412,7 @@ class CharactersController extends AbstractController
     }
     
     #[Route('/characters/{id}/archive', name: 'characters_update_isArchived', methods: ['PUT'])]
+    #[IsGranted('ROLE_ADMIN')]
     public function updateIsArchived(
         Request $request,
         CharactersRepository $repository,
@@ -325,11 +464,12 @@ class CharactersController extends AbstractController
             return $this->json(['error' => 'Character not found'], 404);
         }
     
-        return $this->json($character);
+        return $this->json($this->formatCharacter($character, $this->isGranted('ROLE_ADMIN')));
     }
 
 
     #[Route('/characters/{id}', name: 'characters_update', methods: ['PUT'])]
+    #[IsGranted('ROLE_ADMIN')]
     public function update(
         Request $request,
         CharactersRepository $repository,
@@ -343,68 +483,64 @@ class CharactersController extends AbstractController
         }
 
         $data = json_decode($request->getContent(), true);
-
-        // Store the old rank to check for recruiter status change
-        $oldRank = $character->getRank();
-        $wasRecruiter = $oldRank && $oldRank->getRecruiter();
-
-        // Store the old archived status to check if it changed
-        $oldIsArchived = $character->isArchived();
-        
-        // Update basic fields
-        $character->setUserId($data['userId'] ?? $character->getUserId())
-                ->setPseudo($data['pseudo'] ?? $character->getPseudo())
-                ->setAnkamaPseudo($data['ankamaPseudo'] ?? $character->getAnkamaPseudo())
-                ->setClass($data['class'] ?? $character->getClass())
-                ->setIsArchived($data['isArchived'] ?? $character->isArchived())
-                ->setNotes($data['notes'] ?? $character->getNotes());
-        if (isset($data['recruitedAt'])) {
-            $character->setRecruitedAt(new \DateTime($data['recruitedAt']));
-        }
-        
-        // If the archived status changed, update all associated mules
-        $newIsArchived = $character->isArchived();
-        if ($oldIsArchived !== $newIsArchived) {
-            foreach ($character->getMules() as $mule) {
-                $mule->setIsArchived($newIsArchived);
-            }
+        if (!is_array($data)) {
+            return $this->json(['error' => 'Corps de requête JSON invalide.'], 400);
         }
 
-        // Handle rank update
-        if (isset($data['rankId'])) {
-            $ranksRepository = $em->getRepository(\App\Entity\Ranks::class);
-            $newRank = $ranksRepository->find($data['rankId']);
-            if (!$newRank) {
-                return $this->json(['error' => 'Rank not found'], 404);
-            }
-            $character->setRank($newRank);
+        // Liste blanche : l'archivage, le rang et le lien au compte ont leurs propres circuits
+        // (PUT /characters/{id}/archive, /admin/special-ranks réservé aux Meneurs, /admin/users).
+        $forbidden = array_intersect(array_keys($data), ['userId', 'isArchived', 'rankId']);
+        if ($forbidden) {
+            return $this->json(['error' => sprintf('Champ(s) non modifiable(s) ici : %s.', implode(', ', $forbidden))], 400);
         }
 
-        // Handle recruiter assignment
-        if (isset($data['recruiterId'])) {
-            $recruiter = $repository->find($data['recruiterId']);
-            if (!$recruiter) {
-                return $this->json(['error' => 'Recruiter not found'], 404);
+        // Seules les clés présentes sont modifiées (une note seule ne touche à rien d'autre).
+        if (array_key_exists('pseudo', $data)) {
+            $pseudo = self::trimmedString($data['pseudo']);
+            if ($pseudo === null) {
+                return $this->json(['error' => 'Le pseudo est obligatoire.'], 400);
             }
-
-            // Prevent self-assignment as recruiter
-            if ($recruiter->getId() === $character->getId()) {
-                return $this->json(['error' => 'A character cannot be their own recruiter'], 400);
-            }
-
-            $character->setRecruiter($recruiter);
-        } else {
-            $character->setRecruiter(null); // Remove recruiter if not provided
+            $character->setPseudo($pseudo);
         }
-
-        // Check if the character is losing recruiter status
-        $newRank = $character->getRank();
-        $isNowRecruiter = $newRank && $newRank->getRecruiter();
-        
-        if ($wasRecruiter && !$isNowRecruiter) {
-            // Character is losing recruiter status - keep the recruitment stats
-            // The recruited characters will keep their recruiter_id pointing to this character
-            error_log("[UPDATE] Character (ID={$character->getId()}) is losing recruiter status - keeping recruitment history");
+        if (array_key_exists('ankamaPseudo', $data)) {
+            $ankamaPseudo = self::trimmedString($data['ankamaPseudo']);
+            if ($ankamaPseudo === null) {
+                return $this->json(['error' => 'Le pseudo Ankama est obligatoire.'], 400);
+            }
+            $character->setAnkamaPseudo($ankamaPseudo);
+        }
+        if (array_key_exists('class', $data)) {
+            $class = self::normalizedClass($data['class']);
+            if ($class === null) {
+                return $this->json(['error' => 'Classe manquante ou invalide.'], 400);
+            }
+            $character->setClass($class);
+        }
+        if (array_key_exists('notes', $data)) {
+            if ($data['notes'] !== null && !is_string($data['notes'])) {
+                return $this->json(['error' => 'Les notes doivent être du texte.'], 400);
+            }
+            $character->setNotes($data['notes']);
+        }
+        if (array_key_exists('recruitedAt', $data)) {
+            try {
+                $recruitedAt = is_string($data['recruitedAt']) && $data['recruitedAt'] !== '' ? new \DateTime($data['recruitedAt']) : null;
+            } catch (\Exception $e) {
+                $recruitedAt = null;
+            }
+            if ($recruitedAt === null) {
+                return $this->json(['error' => 'Date de recrutement invalide.'], 400);
+            }
+            if ($recruitedAt > new \DateTime()) {
+                return $this->json(['error' => 'La date de recrutement ne peut pas être dans le futur.'], 400);
+            }
+            $character->setRecruitedAt($recruitedAt);
+        }
+        if (array_key_exists('recruiterId', $data)) {
+            $error = $this->assignRecruiter($character, $data['recruiterId'], $repository);
+            if ($error !== null) {
+                return $this->json(['error' => $error], 400);
+            }
         }
 
         // Persist changes
@@ -420,6 +556,7 @@ class CharactersController extends AbstractController
 
 
     #[Route('/characters/{id}', name: 'characters_delete', methods: ['DELETE'])]
+    #[IsGranted('ROLE_ADMIN')]
     public function delete(CharactersRepository $repository, EntityManagerInterface $em, int $id): JsonResponse
     {
         $character = $repository->find($id);
@@ -478,18 +615,23 @@ class CharactersController extends AbstractController
             return $this->json(['error' => 'Character not found'], 404);
         }
 
-        $data = json_decode($request->getContent(), true);
-        if (!isset($data['class'])) {
-            return $this->json(['error' => 'Missing class field'], 400);
+        if (!$this->canEditCharacter($character)) {
+            return $this->json(['error' => 'Accès refusé'], 403);
         }
 
-        $character->setClass($data['class']);
+        $data = json_decode($request->getContent(), true);
+        $class = self::normalizedClass($data['class'] ?? null);
+        if ($class === null) {
+            return $this->json(['error' => 'Classe manquante ou invalide.'], 400);
+        }
+
+        $character->setClass($class);
         $em->flush();
 
         return $this->json(['message' => 'Class updated successfully'], 200);
     }
     #[Route('/characters/{id}/update-pseudo', name: 'update_character_pseudo', methods: ['PUT'])]
-    public function updatePseudo(Request $request, CharactersRepository $repository, EntityManagerInterface $em, int $id): JsonResponse
+    public function updatePseudo(Request $request, CharactersRepository $repository, EntityManagerInterface $em, BlacklistRepository $blacklistRepository, int $id): JsonResponse
     {
         $character = $repository->find($id);
 
@@ -497,18 +639,27 @@ class CharactersController extends AbstractController
             return $this->json(['error' => 'Character not found'], 404);
         }
 
-        $data = json_decode($request->getContent(), true);
-        if (!isset($data['pseudo'])) {
-            return $this->json(['error' => 'Missing class field'], 400);
+        if (!$this->canEditCharacter($character)) {
+            return $this->json(['error' => 'Accès refusé'], 403);
         }
 
-        $character->setPseudo($data['pseudo']);
+        $data = json_decode($request->getContent(), true);
+        $pseudo = self::trimmedString($data['pseudo'] ?? null);
+        if ($pseudo === null) {
+            return $this->json(['error' => 'Le pseudo est obligatoire.'], 400);
+        }
+        if ($blacklistRepository->matchesPseudo($pseudo)) {
+            return $this->json(['error' => sprintf('"%s" est blacklisté.', $pseudo)], 400);
+        }
+
+        $character->setPseudo($pseudo);
         $em->flush();
 
         return $this->json(['message' => 'Pseudo updated successfully'], 200);
     }
 
     #[Route('/characters/{id}/update-recruitment', name: 'update_character_recruitment', methods: ['PUT'])]
+    #[IsGranted('ROLE_ADMIN')]
     public function updateRecruitment(
         Request $request,
         CharactersRepository $repository,
@@ -522,39 +673,31 @@ class CharactersController extends AbstractController
 
         $data = json_decode($request->getContent(), true);
 
-        // Update recruitment date if provided
-        if (isset($data['recruitedAt'])) {
-            try {
-                $recruitedAt = new \DateTime($data['recruitedAt']);
-                
-                // Validate that the date is not in the future
-                if ($recruitedAt > new \DateTime()) {
-                    return $this->json(['error' => 'The recruitment date cannot be in the future'], 400);
-                }
-                
-                $character->setRecruitedAt($recruitedAt);
-            } catch (\Exception $e) {
-                return $this->json(['error' => 'Invalid date format. Expected format: Y-m-d'], 400);
-            }
+        if (!is_array($data)) {
+            return $this->json(['error' => 'Corps de requête JSON invalide.'], 400);
         }
 
-        // Update recruiter if provided
-        if (isset($data['recruiterId'])) {
-            if ($data['recruiterId'] === null) {
-                // Remove recruiter
-                $character->setRecruiter(null);
-            } else {
-                $recruiter = $repository->find($data['recruiterId']);
-                if (!$recruiter) {
-                    return $this->json(['error' => 'Recruiter not found'], 404);
-                }
+        if (array_key_exists('recruitedAt', $data)) {
+            try {
+                $recruitedAt = is_string($data['recruitedAt']) && $data['recruitedAt'] !== '' ? new \DateTime($data['recruitedAt']) : null;
+            } catch (\Exception $e) {
+                $recruitedAt = null;
+            }
+            if ($recruitedAt === null) {
+                return $this->json(['error' => 'Date de recrutement invalide (format attendu : AAAA-MM-JJ).'], 400);
+            }
+            if ($recruitedAt > new \DateTime()) {
+                return $this->json(['error' => 'La date de recrutement ne peut pas être dans le futur.'], 400);
+            }
+            $character->setRecruitedAt($recruitedAt);
+        }
 
-                // Prevent self-assignment as recruiter
-                if ($recruiter->getId() === $character->getId()) {
-                    return $this->json(['error' => 'A character cannot be their own recruiter'], 400);
-                }
-
-                $character->setRecruiter($recruiter);
+        // array_key_exists et non isset : isset(null) est faux, un « retrait » passait sans erreur
+        // et sans effet. Le recruteur est obligatoire : null est désormais refusé explicitement.
+        if (array_key_exists('recruiterId', $data)) {
+            $error = $this->assignRecruiter($character, $data['recruiterId'], $repository);
+            if ($error !== null) {
+                return $this->json(['error' => $error], 400);
             }
         }
 
@@ -576,6 +719,7 @@ class CharactersController extends AbstractController
         ], 200);
     }
     #[Route('/characters/{id}/unarchive', name: 'character_unarchive', methods: ['PUT'])]
+    #[IsGranted('ROLE_ADMIN')]
     public function unarchive(CharactersRepository $repository, EntityManagerInterface $em, int $id): JsonResponse
     {
         // Find the character by ID
@@ -605,6 +749,7 @@ class CharactersController extends AbstractController
      * journalisation automatique (un seul événement main_switched est écrit à la place).
      */
     #[Route('/characters/{characterId}/switch-with-mule/{muleId}', name: 'character_switch_with_mule', methods: ['POST'])]
+    #[IsGranted('ROLE_ADMIN')]
     public function switchWithMule(
         Request $request,
         int $characterId,

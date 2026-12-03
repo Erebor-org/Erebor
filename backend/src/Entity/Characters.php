@@ -14,6 +14,12 @@ use Doctrine\Common\Collections\Collection;
 #[ORM\Index(name: "idx_characters_archived_at", columns: ["archived_at"])]
 class Characters
 {
+    /** Classes jouables (clés utilisées par le front, en minuscules). */
+    public const CLASSES = [
+        'iop', 'cra', 'eniripsa', 'sram', 'xelor', 'ecaflip', 'enutrof', 'sadida', 'osamodas', 'feca',
+        'sacrieur', 'pandawa', 'roublard', 'zobal', 'steamer', 'eliotrope', 'huppermage', 'ouginak', 'forgelance',
+    ];
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column(type: 'integer')]

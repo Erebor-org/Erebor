@@ -308,6 +308,7 @@
       title="Clôturer la manche maintenant"
       :message="closeConfirmMessage"
       confirmText="Clôturer"
+      :busy="isClosingRound"
       @confirm="confirmClose"
       @cancel="showCloseModal = false"
     />
@@ -317,6 +318,7 @@
       title="Archiver ce personnage"
       :message="characterToArchive ? `Voulez-vous archiver ${characterToArchive.pseudo} ?` : ''"
       confirmText="Archiver"
+      :busy="isArchiving"
       @confirm="confirmArchive"
       @cancel="showArchiveModal = false"
     />
@@ -374,6 +376,8 @@ export default {
       nominateSearchQuery: '',
       percentDraft: 50,
       isSubmittingThreshold: false,
+      isClosingRound: false,
+      isArchiving: false,
       showCloseModal: false,
       expandedHistory: {},
       historyByCharacter: {},
@@ -571,8 +575,10 @@ export default {
       }
     },
     async confirmClose() {
+      if (this.isClosingRound) return;
+      this.isClosingRound = true;
       try {
-        const result = await closeGhostRound();
+        const result = await closeGhostRound(this.round?.id);
         this.round = result.newRound;
         this.nominees = [];
         this.expandedHistory = {};
@@ -585,6 +591,12 @@ export default {
         await Promise.all([this.fetchRegistry(), this.fetchClosedRounds()]);
       } catch (error) {
         this.notify(ghostErrorMessage(error, 'Erreur lors de la clôture.'), 'error');
+        if (error.response?.status === 409) {
+          this.showCloseModal = false;
+          await this.fetchRound();
+        }
+      } finally {
+        this.isClosingRound = false;
       }
     },
     async toggleHistory(characterId) {
@@ -602,7 +614,8 @@ export default {
       this.showArchiveModal = true;
     },
     async confirmArchive() {
-      if (!this.characterToArchive) return;
+      if (!this.characterToArchive || this.isArchiving) return;
+      this.isArchiving = true;
       try {
         await axios.put(`${API_URL}/characters/${this.characterToArchive.id}/archive`, { isArchived: true });
         this.nominees = this.nominees.filter(n => n.id !== this.characterToArchive.id);
@@ -615,6 +628,7 @@ export default {
       } finally {
         this.showArchiveModal = false;
         this.characterToArchive = null;
+        this.isArchiving = false;
       }
     },
   },

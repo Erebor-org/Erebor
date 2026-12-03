@@ -171,7 +171,7 @@
         <button
           type="submit"
           class="px-6 py-3 bg-gradient-to-r from-theme-primary to-theme-primary-hover hover:from-theme-primary-hover hover:to-theme-primary-hover text-theme-bg font-bold rounded-xl transition-all duration-200 transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-theme-primary/30 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
-          :disabled="!canSubmitMule"
+          :disabled="!canSubmitMule || isSubmittingMule"
         >
           <div class="flex items-center space-x-2">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -280,12 +280,12 @@ export default {
         return false;
       }
       
-      if (!this.muleCharacter.pseudo) {
+      if (!this.muleCharacter.pseudo?.trim()) {
         this.errorMessage = 'Veuillez entrer un pseudo pour la mule.';
         return false;
       }
       
-      if (!this.muleCharacter.ankamaPseudo) {
+      if (!this.muleCharacter.ankamaPseudo?.trim()) {
         this.errorMessage = 'Veuillez entrer un pseudo Ankama pour la mule.';
         return false;
       }
@@ -310,7 +310,7 @@ export default {
     },
     
     async submitMuleCharacter() {
-      if (!this.validateForm()) {
+      if (this.isSubmittingMule || !this.validateForm()) {
         return;
       }
       
@@ -319,8 +319,8 @@ export default {
         
         // Prepare mule data
         const muleData = {
-          pseudo: this.muleCharacter.pseudo,
-          ankamaPseudo: this.muleCharacter.ankamaPseudo,
+          pseudo: this.muleCharacter.pseudo.trim(),
+          ankamaPseudo: this.muleCharacter.ankamaPseudo.trim(),
           class: this.muleCharacter.class,
           characterId: this.muleCharacter.linkedCharacterId
         };
@@ -340,7 +340,7 @@ export default {
         this.$emit('close');
       } catch (error) {
         console.error('Error creating mule:', error.response?.data || error.message);
-        this.errorMessage = 'Une erreur est survenue lors de la création de la mule.';
+        this.errorMessage = error.response?.data?.error || 'Une erreur est survenue lors de la création de la mule.';
       } finally {
         this.isSubmittingMule = false;
       }

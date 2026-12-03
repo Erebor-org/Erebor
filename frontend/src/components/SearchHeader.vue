@@ -57,6 +57,7 @@
 
       <!-- Add Character Button -->
       <button
+        v-if="canManage"
         @click="$emit('show-modal-member')"
         class="inline-flex items-center justify-center px-6 py-3 bg-theme-primary hover:bg-theme-primary-hover text-white font-semibold rounded-xl focus:outline-none focus:ring-2 focus:ring-theme-primary focus:ring-offset-2 focus:ring-offset-theme-bg transition-all duration-300 shadow-lg hover:shadow-theme-primary/30 whitespace-nowrap"
       >
@@ -72,6 +73,7 @@
 <script>
 export default {
   name: 'SearchHeader',
+  inject: { canManage: { from: 'canManageMembers', default: true } },
   props: {
     activeTab: {
       type: String,

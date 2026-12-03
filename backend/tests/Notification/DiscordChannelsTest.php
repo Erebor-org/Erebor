@@ -77,15 +77,14 @@ class DiscordChannelsTest extends DatabaseTestCase
         $this->assertCount(2, $created['embeds'][0]['fields']);
         $this->assertSame('https://erebor-dofus.fr/admin/users', $created['embeds'][0]['url']);
 
-        // /register accepte encore un rôle envoyé par le navigateur : le message le signale.
+        // Un rôle envoyé par le navigateur est ignoré : le compte reste « Utilisateur », rien à signaler.
         HttpRecorder::reset();
         $this->client->request('POST', '/register', [], [], ['CONTENT_TYPE' => 'application/json'], json_encode([
             'username' => 'intrus', 'password' => 'secret123', 'roles' => ['ROLE_OWNERS'],
         ]));
         $flagged = $this->sent('site_web')[0];
-        $this->assertSame('Meneur', $flagged['embeds'][0]['fields'][1]['value']);
-        $this->assertSame('⚠️ À vérifier', $flagged['embeds'][0]['fields'][2]['name']);
-        $this->assertTrue($flagged['data']['elevated']);
+        $this->assertSame('Utilisateur', $flagged['embeds'][0]['fields'][1]['value']);
+        $this->assertFalse($flagged['data']['elevated']);
     }
 
     public function testRoleChangesAndDeletionsAreAnnounced(): void

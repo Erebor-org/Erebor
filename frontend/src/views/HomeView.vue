@@ -417,7 +417,12 @@ const authStore = useAuthStore();
 const user = computed(() => authStore.user);
 
 
+// Blocs de gestion (fantômes, recrues, outils) : une fois le tableau de bord chargé, c'est le serveur
+// qui tranche (il n'envoie `admin` qu'aux ROLE_ADMIN et plus). Les rôles gardés en localStorage depuis
+// la connexion peuvent être périmés : un compte repassé simple membre voyait encore l'encart fantômes.
 const isAdmin = computed(() => {
+  if (dashboard.value) return !!dashboard.value.admin;
+  if (loadError.value) return false;
   const roles = user.value?.roles || [];
   return roles.includes('ROLE_ADMIN') || roles.includes('ROLE_SUPER_ADMIN') || roles.includes('ROLE_OWNERS');
 });
@@ -494,7 +499,11 @@ async function loadMore(kind) {
   }
 }
 
-onMounted(loadDashboard);
+onMounted(() => {
+  loadDashboard();
+  // Rafraîchit aussi les rôles gardés en localStorage (menu, autres pages).
+  authStore.syncRoles();
+});
 
 </script>
 

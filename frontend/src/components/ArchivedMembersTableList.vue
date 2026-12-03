@@ -57,6 +57,7 @@
               <!-- Actions -->
               <td class="px-6 py-3.5">
                 <button
+                  v-if="canManage"
                   @click="openUnarchivedCharacterModal(member)"
                   class="px-4 py-2 text-sm bg-theme-primary/10 hover:bg-theme-primary text-theme-primary hover:text-white font-semibold rounded-lg border border-theme-primary/40 transition-all duration-200"
                 >
@@ -78,6 +79,7 @@ export default {
   components: {
     RankBadge,
   },
+  inject: { canManage: { from: 'canManageMembers', default: true } },
   props: {
     filteredArchivedMembers: {
       type: Array,

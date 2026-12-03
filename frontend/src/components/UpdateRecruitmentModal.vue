@@ -27,7 +27,7 @@
             />
             <div v-else class="w-5 h-5"></div>
             <span class="flex-1">
-              {{ selectedRecruiter ? selectedRecruiter.pseudo : 'Aucun recruteur' }}
+              {{ selectedRecruiter ? selectedRecruiter.pseudo : 'Choisir un recruteur' }}
             </span>
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
@@ -39,14 +39,6 @@
             v-if="showRecruiterDropdown"
             class="glass-modal absolute z-50 mt-1 w-full rounded-lg max-h-64 overflow-auto"
           >
-            <div
-              @click="selectRecruiter(null)"
-              class="px-3 py-2 text-sm text-theme-text hover:bg-theme-bg-muted cursor-pointer flex items-center space-x-2"
-              :class="{ 'bg-theme-primary/10': !selectedRecruiterId }"
-            >
-              <div class="w-5 h-5"></div>
-              <span>Aucun recruteur</span>
-            </div>
             <div
               v-for="char in availableRecruiters"
               :key="char.id"
@@ -226,6 +218,12 @@ export default {
       this.errorMessage = '';
 
       try {
+        if (!this.selectedRecruiterId) {
+          this.errorMessage = 'Le recruteur est obligatoire.';
+          this.loading = false;
+          return;
+        }
+
         const payload = {};
         
         // Only include fields that should be updated

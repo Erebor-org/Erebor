@@ -126,6 +126,12 @@ class GhostRules
     {
         return $this->em->wrapInTransaction(function () use ($round, $closedBy, $now): GhostRound {
             $this->em->getConnection()->executeQuery('SELECT pg_advisory_xact_lock(?)', [self::ROUND_LOCK]);
+            // Relu sous le verrou : deux clôtures simultanées ne doivent pas fermer la même manche
+            // deux fois (et ouvrir deux manches).
+            $this->em->refresh($round);
+            if ($round->getClosedAt() !== null) {
+                throw new \DomainException('Cette manche est déjà clôturée.');
+            }
             $threshold = $this->currentThreshold();
             $round->setThreshold($threshold)->setClosedAt(\DateTime::createFromImmutable($now))->setClosedBy($closedBy);
             $next = (new GhostRound())->setOpenedAt(\DateTime::createFromImmutable($now))->setThreshold($threshold);

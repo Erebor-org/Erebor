@@ -2,6 +2,8 @@
 
 namespace App\Controller;
 
+use App\Validation\MemberFields;
+
 use App\Entity\Blacklist;
 use App\Entity\BlacklistCharacter;
 use App\Repository\BlacklistRepository;
@@ -53,23 +55,32 @@ class BlacklistController extends AbstractController
     public function create(Request $request, EntityManagerInterface $entityManager): JsonResponse
     {
         $data = json_decode($request->getContent(), true);
+        if (!is_array($data)) {
+            return $this->json(['message' => 'Corps de requête JSON invalide.'], Response::HTTP_BAD_REQUEST);
+        }
 
-        if (empty($data['pseudo']) || empty($data['ankamaPseudo']) || empty($data['reason'])) {
+        // Valeurs nettoyées (trim) : « Foo » stocké avec des espaces ne bloquerait jamais « Foo ».
+        $pseudo = MemberFields::text($data['pseudo'] ?? null);
+        $ankamaPseudo = MemberFields::text($data['ankamaPseudo'] ?? null);
+        $reason = self::reason($data['reason'] ?? null);
+        if ($pseudo === null || $ankamaPseudo === null || $reason === null) {
             return $this->json(['message' => 'pseudo, ankamaPseudo et reason sont requis'], Response::HTTP_BAD_REQUEST);
         }
 
         $blacklist = new Blacklist();
-        $blacklist->setPseudo($data['pseudo']);
-        $blacklist->setAnkamaPseudo($data['ankamaPseudo']);
-        $blacklist->setReason($data['reason']);
+        $blacklist->setPseudo($pseudo);
+        $blacklist->setAnkamaPseudo($ankamaPseudo);
+        $blacklist->setReason($reason);
 
-        foreach ($data['associatedCharacters'] ?? [] as $associated) {
-            if (empty($associated['pseudo'])) {
+        $associatedList = is_array($data['associatedCharacters'] ?? null) ? $data['associatedCharacters'] : [];
+        foreach ($associatedList as $associated) {
+            $associatedPseudo = MemberFields::text(is_array($associated) ? ($associated['pseudo'] ?? null) : null);
+            if ($associatedPseudo === null) {
                 continue;
             }
             $character = new BlacklistCharacter();
-            $character->setPseudo($associated['pseudo']);
-            $character->setAnkamaPseudo($associated['ankamaPseudo'] ?? null);
+            $character->setPseudo($associatedPseudo);
+            $character->setAnkamaPseudo(MemberFields::text($associated['ankamaPseudo'] ?? null));
             $blacklist->addAssociatedCharacter($character);
         }
 
@@ -90,15 +101,18 @@ class BlacklistController extends AbstractController
         }
 
         $data = json_decode($request->getContent(), true);
+        if (!is_array($data)) {
+            return $this->json(['message' => 'Corps de requête JSON invalide.'], Response::HTTP_BAD_REQUEST);
+        }
 
-        if (!empty($data['pseudo'])) {
-            $blacklist->setPseudo($data['pseudo']);
+        if ($pseudo = MemberFields::text($data['pseudo'] ?? null)) {
+            $blacklist->setPseudo($pseudo);
         }
-        if (!empty($data['ankamaPseudo'])) {
-            $blacklist->setAnkamaPseudo($data['ankamaPseudo']);
+        if ($ankamaPseudo = MemberFields::text($data['ankamaPseudo'] ?? null)) {
+            $blacklist->setAnkamaPseudo($ankamaPseudo);
         }
-        if (!empty($data['reason'])) {
-            $blacklist->setReason($data['reason']);
+        if ($reason = self::reason($data['reason'] ?? null)) {
+            $blacklist->setReason($reason);
         }
 
         $entityManager->flush();
@@ -143,14 +157,14 @@ class BlacklistController extends AbstractController
         }
 
         $data = json_decode($request->getContent(), true);
-
-        if (empty($data['pseudo'])) {
+        $pseudo = MemberFields::text(is_array($data) ? ($data['pseudo'] ?? null) : null);
+        if ($pseudo === null) {
             return $this->json(['message' => 'pseudo est requis'], Response::HTTP_BAD_REQUEST);
         }
 
         $character = new BlacklistCharacter();
-        $character->setPseudo($data['pseudo']);
-        $character->setAnkamaPseudo($data['ankamaPseudo'] ?? null);
+        $character->setPseudo($pseudo);
+        $character->setAnkamaPseudo(MemberFields::text($data['ankamaPseudo'] ?? null));
         $blacklist->addAssociatedCharacter($character);
 
         $entityManager->persist($character);
@@ -185,5 +199,10 @@ class BlacklistController extends AbstractController
         $entityManager->flush();
 
         return $this->json($this->formatBlacklist($blacklist));
+    }
+
+    private static function reason(mixed $value): ?string
+    {
+        return is_string($value) && trim($value) !== '' ? trim($value) : null;
     }
 }

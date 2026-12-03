@@ -281,6 +281,7 @@
 import axios from 'axios';
 import members_bg from '@/assets/members_bg.webp';
 import ImportMember from '@/components/ImportMember.vue';
+import { useAuthStore } from '@/stores/authStore';
 import Notification from '@/components/NotificationCenter.vue';
 import SearchHeader from '@/components/SearchHeader.vue';
 import MembersTable from '@/components/MembersTable.vue';
@@ -321,6 +322,17 @@ export default {
     const themeStore = useThemeStore();
     const isDarkTheme = computed(() => themeStore.currentTheme === 'dark');
     return { isDarkTheme };
+  },
+  // Actions d'écriture (archiver, renommer, notes, recrutement, mules…) : Enroleur et plus,
+  // comme le serveur. Les composants enfants les lisent via inject('canManageMembers').
+  provide() {
+    const authStore = useAuthStore();
+    return {
+      canManageMembers: computed(() => {
+        const roles = authStore.user?.roles || [];
+        return ['ROLE_ADMIN', 'ROLE_SUPER_ADMIN', 'ROLE_OWNERS'].some(role => roles.includes(role));
+      }),
+    };
   },
   data() {
     return {

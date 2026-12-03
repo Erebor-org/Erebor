@@ -133,25 +133,6 @@ export const useAuthStore = defineStore('auth', {
       router.push('/'); // ✅ Redirect to home after logout
     },
 
-    async updateCharacter(characterId) {
-      try {
-        const response = await axios.put(`${API_URL}/user/character`, 
-          { characterId }
-        );
-
-        if (response.data.user) {
-          // Update user in store with complete user data including character
-          this.user = response.data.user;
-          localStorage.setItem('user', JSON.stringify(this.user));
-          
-          return response.data;
-        }
-      } catch (error) {
-        console.error('Error updating character:', error);
-        throw error;
-      }
-    },
-
     // Refresh the user's roles from the backend. The copy in localStorage can be stale
     // (roles changed since login) or edited by hand, so it must not be trusted for access
     // decisions. Returns true only if the backend answered.
