@@ -157,6 +157,7 @@
 
 /* Communs à tous les thèmes */
 :root {
+  --er-on-red: #f1e6d2; /* texte sur rouge Erebor, dans tous les thèmes */
   --er-ember: #ffb070;
   --er-ember-glow: #e8622c;
   --er-shadow-panel: 0 30px 60px rgba(0, 0, 0, .45);

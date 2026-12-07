@@ -183,9 +183,9 @@
           class="brand"
           aria-label="Erebor, accueil"
         >
-          <svg class="brand-emblem" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-            <path d="M3 27 L13 11 L17 17 L21 12 L29 27 Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
-            <path d="M11 9 L12.5 5.5 L14.5 8 L16 4 L17.5 8 L19.5 5.5 L21 9 Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+          <svg class="brand-emblem" viewBox="0 0 34 34" aria-hidden="true">
+            <path d="M3 29 L13 11 L17 17 L21 9 L31 29 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+            <path d="M11 6 L13 9 L17 4 L21 9 L23 6 L23 11 L11 11 Z" fill="currentColor" />
           </svg>
           <span class="brand-name">Erebor</span>
         </RouterLink>
@@ -193,9 +193,9 @@
           v-else
           class="brand"
         >
-          <svg class="brand-emblem" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-            <path d="M3 27 L13 11 L17 17 L21 12 L29 27 Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
-            <path d="M11 9 L12.5 5.5 L14.5 8 L16 4 L17.5 8 L19.5 5.5 L21 9 Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+          <svg class="brand-emblem" viewBox="0 0 34 34" aria-hidden="true">
+            <path d="M3 29 L13 11 L17 17 L21 9 L31 29 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+            <path d="M11 6 L13 9 L17 4 L21 9 L23 6 L23 11 L11 11 Z" fill="currentColor" />
           </svg>
           <span class="brand-name">Erebor</span>
         </div>
@@ -880,6 +880,9 @@ a.brand:focus-visible { outline: 2px solid var(--ring); outline-offset: 4px; }
   color: var(--er-gold-light);
   background: transparent;
   border: 1px solid var(--er-line);
+}
+@media (min-width: 1024px) {
+  .mobile-toggle { display: none; }
 }
 .mobile-toggle:focus-visible {
   outline: 2px solid var(--ring);

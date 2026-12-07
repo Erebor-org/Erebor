@@ -45,6 +45,14 @@ const routes = [
   { path: '/theme-demo', name: 'ThemeDemo', component: ThemeDemo },
   // Personnalisation des couleurs retirée (refonte Royaume) : les anciens liens retombent sur l'accueil.
   { path: '/theme-customizer', redirect: '/home' },
+  // Guide de style du thème Royaume : Meneurs seulement. En développement (npm run dev),
+  // ouvert sans compte pour pouvoir le relire sans base de données.
+  {
+    path: '/styleguide',
+    name: 'Styleguide',
+    component: () => import('../views/StyleguideView.vue'),
+    meta: import.meta.env.DEV ? {} : { requiresAuth: true, requiresRoles: ['ROLE_OWNERS'] },
+  },
   { path: '/wheel', name: 'Wheel', component: WheelView, meta: { requiresAuth: true } },
   { path: '/wheel-classes', name: 'WheelClasses', component: WheelClassesView, meta: { requiresAuth: true } },
   { path: '/wheel-numbers', name: 'NumberWheel', component: NumberWheelView, meta: { requiresAuth: true } },
