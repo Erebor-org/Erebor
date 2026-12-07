@@ -2,46 +2,80 @@ import axios from 'axios';
 
 const API_URL = import.meta.env.VITE_API_URL;
 
-// Polling interval for checking forced disconnects (in milliseconds)
-const DISCONNECT_CHECK_INTERVAL = 5000; // Check every 5 seconds
+// Vérification des déconnexions forcées (en millisecondes). Chaque appel coûte une requête
+// au serveur et à la base : on ne vérifie que si l'onglet est visible, et tout de suite au
+// retour sur l'onglet, pour que la déconnexion reste rapide là où l'utilisateur regarde.
+const DISCONNECT_CHECK_INTERVAL = 60000; // toutes les 60 secondes
 
-// Set up polling to check for forced disconnects
 let disconnectCheckInterval = null;
+let visibilityListenerAttached = false;
 
-export function startDisconnectPolling() {
-  // Clear any existing interval
+async function checkForcedDisconnect() {
+  if (!localStorage.getItem('token')) {
+    return;
+  }
+  try {
+    const response = await axios.get(`${API_URL}/user/check-disconnect`);
+    if (response.data?.shouldDisconnect) {
+      // User has been force disconnected
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      stopDisconnectPolling();
+      window.location.href = '/inscription';
+    }
+  } catch (error) {
+    // Ignore errors (user might not be logged in or token expired)
+    console.log('Disconnect check failed:', error);
+  }
+}
+
+function startInterval() {
   if (disconnectCheckInterval) {
     clearInterval(disconnectCheckInterval);
   }
-  
+  disconnectCheckInterval = setInterval(checkForcedDisconnect, DISCONNECT_CHECK_INTERVAL);
+}
+
+function clearDisconnectInterval() {
+  if (disconnectCheckInterval) {
+    clearInterval(disconnectCheckInterval);
+    disconnectCheckInterval = null;
+  }
+}
+
+// Onglet masqué : plus d'appels. Retour sur l'onglet : vérification immédiate, puis reprise.
+function onVisibilityChange() {
+  if (document.hidden) {
+    clearDisconnectInterval();
+    return;
+  }
+  if (localStorage.getItem('token')) {
+    checkForcedDisconnect();
+    startInterval();
+  }
+}
+
+export function startDisconnectPolling() {
+  clearDisconnectInterval();
+
   // Only start polling if user is logged in
-  const token = localStorage.getItem('token');
-  if (token) {
-    disconnectCheckInterval = setInterval(async () => {
-      try {
-        const response = await axios.get(`${API_URL}/user/check-disconnect`);
-        if (response.data?.shouldDisconnect) {
-          // User has been force disconnected
-          localStorage.removeItem('token');
-          localStorage.removeItem('user');
-          if (disconnectCheckInterval) {
-            clearInterval(disconnectCheckInterval);
-            disconnectCheckInterval = null;
-          }
-          window.location.href = '/inscription';
-        }
-      } catch (error) {
-        // Ignore errors (user might not be logged in or token expired)
-        console.log('Disconnect check failed:', error);
-      }
-    }, DISCONNECT_CHECK_INTERVAL);
+  if (!localStorage.getItem('token')) {
+    return;
+  }
+  if (!visibilityListenerAttached) {
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    visibilityListenerAttached = true;
+  }
+  if (!document.hidden) {
+    startInterval();
   }
 }
 
 export function stopDisconnectPolling() {
-  if (disconnectCheckInterval) {
-    clearInterval(disconnectCheckInterval);
-    disconnectCheckInterval = null;
+  clearDisconnectInterval();
+  if (visibilityListenerAttached) {
+    document.removeEventListener('visibilitychange', onVisibilityChange);
+    visibilityListenerAttached = false;
   }
 }
 
