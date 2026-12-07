@@ -43,7 +43,7 @@ class MuleController extends AbstractController
     #[Route('/mules', name: 'mules_list', methods: ['GET'])]
     public function getMules(MuleRepository $repository): JsonResponse
     {
-        $mules = $repository->findAll();
+        $mules = $repository->findAllWithMainCharacter();
 
         $formattedMules = array_map(function ($mule) {
             $mainCharacter = $mule->getMainCharacter();
