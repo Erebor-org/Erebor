@@ -1035,9 +1035,8 @@ export default {
       };
     },
     async refreshMembersAndMules() {
-      await this.fetchCharacters();
-      await this.fetchAllMules();
-      await this.fetchWarningCounts();
+      // Appels indépendants (chacun gère ses erreurs) : en parallèle.
+      await Promise.all([this.fetchCharacters(), this.fetchAllMules(), this.fetchWarningCounts()]);
       this.$refs.notificationRef.showNotification('Le switch a été effectué avec succès !');
     },
     resetCardFilters() {
@@ -1053,12 +1052,15 @@ export default {
   },
   async mounted() {
     try {
-      await this.fetchCharacters(); // Fetch all characters once
-      await this.fetchAllMules(); // Fetch mules once
-      await this.fetchWarningCounts();
-      await this.fetchRanksOrder();
-      await this.fetchGhostRound();
-      await this.fetchGhostTotals();
+      // Chargements indépendants (chacun gère ses erreurs) : lancés en parallèle.
+      await Promise.all([
+        this.fetchCharacters(),
+        this.fetchAllMules(),
+        this.fetchWarningCounts(),
+        this.fetchRanksOrder(),
+        this.fetchGhostRound(),
+        this.fetchGhostTotals(),
+      ]);
 
       // Add event listener for scroll on the RouterView container
       const scrollContainer = document.querySelector('.h-\\[calc\\(100vh-128px\\)\\]');
