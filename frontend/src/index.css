@@ -177,6 +177,12 @@ html, body, #app {
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
+/* Fond de page : halo radial du thème (bordeaux en Royaume) derrière les pages transparentes */
+#app {
+  background-image: var(--er-bg-glow);
+  background-repeat: no-repeat;
+}
+
 body {
   font-family: var(--er-font-body);
   font-size: 16px; /* 17 px sur les pages vitrines (classe .er-vitrine) */
