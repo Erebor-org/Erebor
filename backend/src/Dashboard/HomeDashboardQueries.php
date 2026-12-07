@@ -28,6 +28,36 @@ class HomeDashboardQueries
 
     private const CLASSIC_RANK = 'lead = false AND required_days IS NOT NULL';
 
+    /** Toutes les entrées possibles des fils d'activité (voir activity()), sans filtre ni tri. */
+    private const FEED_SQL = <<<'SQL'
+        SELECT * FROM (
+              SELECT 'joined' AS type, c.recruited_at AS occurred_at, c.id AS character_id,
+                     c.pseudo AS character_pseudo, c.class, NULL AS mule_pseudo,
+                     jsonb_build_object('recruiter', rec.pseudo) AS details
+              FROM characters c
+              LEFT JOIN characters rec ON rec.id = c.recruiter_id
+
+              UNION ALL
+
+              SELECT 'promoted', CAST(c.recruited_at::date + r.required_days AS timestamp), c.id,
+                     c.pseudo, c.class, NULL,
+                     jsonb_build_object('rank', r.name, 'requiredDays', r.required_days)
+              FROM characters c
+              JOIN ranks cur ON cur.id = c.rank_id AND cur.lead = false AND cur.required_days IS NOT NULL
+              JOIN ranks r ON r.lead = false AND r.required_days IS NOT NULL
+                        AND r.required_days > (SELECT MIN(required_days) FROM ranks WHERE lead = false AND required_days IS NOT NULL)
+              -- encore membre à la date de la montée
+              WHERE NOT (c.is_archived AND (c.archived_at IS NULL OR c.archived_at < c.recruited_at::date + r.required_days))
+
+              UNION ALL
+
+              SELECT e.type, e.occurred_at, e.character_id, e.character_pseudo, c.class, e.mule_pseudo, e.payload
+              FROM guild_event e
+              LEFT JOIN characters c ON c.id = e.character_id
+        ) feed
+        WHERE occurred_at <= CAST(:now AS timestamp)
+    SQL;
+
     public function __construct(private readonly Connection $connection)
     {
     }
@@ -81,8 +111,10 @@ class HomeDashboardQueries
      */
     public function retention61(\DateTimeImmutable $now, int $cohortMonths = 6): array
     {
-        $current = $this->retentionAt($now, 61, $cohortMonths);
-        $previous = $this->retentionAt($now->modify('-30 days'), 61, $cohortMonths);
+        ['current' => $current, 'previous' => $previous] = $this->retentionAt([
+            'current' => $now,
+            'previous' => $now->modify('-30 days'),
+        ], 61, $cohortMonths);
 
         return $current + [
             'cohortMonths' => $cohortMonths,
@@ -92,30 +124,49 @@ class HomeDashboardQueries
         ];
     }
 
-    /** @return array{rate: ?int, retained: int, n: int, excluded: int} */
-    private function retentionAt(\DateTimeImmutable $at, int $days, int $cohortMonths): array
+    /**
+     * Fidélité à J+$days pour plusieurs dates de référence, en une seule requête (une ligne
+     * par date).
+     *
+     * @param array<string, \DateTimeImmutable> $dates clé => date de référence
+     * @return array<string, array{rate: ?int, retained: int, n: int, excluded: int}>
+     */
+    private function retentionAt(array $dates, int $days, int $cohortMonths): array
     {
-        $row = $this->connection->fetchAssociative(<<<'SQL'
-            SELECT
-              COUNT(*) FILTER (WHERE NOT (is_archived AND archived_at IS NULL)) AS n,
-              COUNT(*) FILTER (WHERE NOT is_archived
-                                  OR archived_at >= recruited_at + make_interval(days => CAST(:days AS int))) AS retained,
-              COUNT(*) FILTER (WHERE is_archived AND archived_at IS NULL) AS excluded
-            FROM characters
-            WHERE recruited_at <= CAST(:at AS timestamp) - make_interval(days => CAST(:days AS int))
-              AND recruited_at >  CAST(:at AS timestamp) - make_interval(days => CAST(:days AS int))
-                                                         - make_interval(months => CAST(:months AS int))
-        SQL, ['at' => $this->ts($at), 'days' => $days, 'months' => $cohortMonths]);
+        $values = [];
+        $params = ['days' => $days, 'months' => $cohortMonths];
+        foreach (array_values($dates) as $i => $at) {
+            $values[] = sprintf('(%1$d, CAST(:at%1$d AS timestamp))', $i);
+            $params["at$i"] = $this->ts($at);
+        }
 
-        $n = (int) $row['n'];
-        $retained = (int) $row['retained'];
+        $rows = $this->connection->fetchAllAssociativeIndexed(sprintf(<<<'SQL'
+            SELECT w.k,
+              COUNT(c.id) FILTER (WHERE NOT (c.is_archived AND c.archived_at IS NULL)) AS n,
+              COUNT(c.id) FILTER (WHERE NOT c.is_archived
+                                     OR c.archived_at >= c.recruited_at + make_interval(days => CAST(:days AS int))) AS retained,
+              COUNT(c.id) FILTER (WHERE c.is_archived AND c.archived_at IS NULL) AS excluded
+            FROM (VALUES %s) AS w(k, at)
+            LEFT JOIN characters c
+              ON c.recruited_at <= w.at - make_interval(days => CAST(:days AS int))
+             AND c.recruited_at >  w.at - make_interval(days => CAST(:days AS int))
+                                        - make_interval(months => CAST(:months AS int))
+            GROUP BY w.k
+        SQL, implode(', ', $values)), $params);
 
-        return [
-            'rate' => $n > 0 ? (int) round(100 * $retained / $n) : null,
-            'retained' => $retained,
-            'n' => $n,
-            'excluded' => (int) $row['excluded'],
-        ];
+        $result = [];
+        foreach (array_keys($dates) as $i => $key) {
+            $n = (int) $rows[$i]['n'];
+            $retained = (int) $rows[$i]['retained'];
+            $result[$key] = [
+                'rate' => $n > 0 ? (int) round(100 * $retained / $n) : null,
+                'retained' => $retained,
+                'n' => $n,
+                'excluded' => (int) $rows[$i]['excluded'],
+            ];
+        }
+
+        return $result;
     }
 
     /**
@@ -345,33 +396,7 @@ class HomeDashboardQueries
      */
     public function activity(\DateTimeImmutable $now, array $types, int $limit = 20, int $offset = 0): array
     {
-        $rows = $this->connection->fetchAllAssociative(<<<'SQL'
-            SELECT * FROM (
-              SELECT 'joined' AS type, c.recruited_at AS occurred_at, c.id AS character_id,
-                     c.pseudo AS character_pseudo, c.class, NULL AS mule_pseudo,
-                     jsonb_build_object('recruiter', rec.pseudo) AS details
-              FROM characters c
-              LEFT JOIN characters rec ON rec.id = c.recruiter_id
-
-              UNION ALL
-
-              SELECT 'promoted', CAST(c.recruited_at::date + r.required_days AS timestamp), c.id,
-                     c.pseudo, c.class, NULL,
-                     jsonb_build_object('rank', r.name, 'requiredDays', r.required_days)
-              FROM characters c
-              JOIN ranks cur ON cur.id = c.rank_id AND cur.lead = false AND cur.required_days IS NOT NULL
-              JOIN ranks r ON r.lead = false AND r.required_days IS NOT NULL
-                        AND r.required_days > (SELECT MIN(required_days) FROM ranks WHERE lead = false AND required_days IS NOT NULL)
-              -- encore membre à la date de la montée
-              WHERE NOT (c.is_archived AND (c.archived_at IS NULL OR c.archived_at < c.recruited_at::date + r.required_days))
-
-              UNION ALL
-
-              SELECT e.type, e.occurred_at, e.character_id, e.character_pseudo, c.class, e.mule_pseudo, e.payload
-              FROM guild_event e
-              LEFT JOIN characters c ON c.id = e.character_id
-            ) feed
-            WHERE occurred_at <= CAST(:now AS timestamp)
+        $rows = $this->connection->fetchAllAssociative(self::FEED_SQL . <<<'SQL'
               AND type IN (:types)
             ORDER BY occurred_at DESC, character_pseudo
             LIMIT CAST(:limit AS int) OFFSET CAST(:offset AS int)
@@ -384,7 +409,53 @@ class HomeDashboardQueries
             'types' => ArrayParameterType::STRING,
         ]);
 
-        return array_map(fn (array $r) => [
+        return array_map(fn (array $r) => $this->feedEntry($r), $rows);
+    }
+
+    /**
+     * Premières pages de plusieurs fils en une seule requête : même résultat que
+     * activity($now, $types, $limit) pour chaque fil.
+     *
+     * @param array<string, array{0: list<string>, 1: int}> $feeds clé => [types, limite]
+     * @return array<string, list<array>>
+     */
+    public function activityFeeds(\DateTimeImmutable $now, array $feeds): array
+    {
+        $cases = [];
+        $limits = [];
+        $params = ['now' => $this->ts($now)];
+        $types = [];
+        foreach (array_values($feeds) as $i => [$feedTypes, $limit]) {
+            $cases[] = "WHEN type IN (:types$i) THEN $i";
+            $limits[] = "WHEN $i THEN CAST(:limit$i AS int)";
+            $params["types$i"] = $feedTypes;
+            $params["limit$i"] = $limit;
+            $types["types$i"] = ArrayParameterType::STRING;
+        }
+
+        // Un type appartient à un seul fil (FEED_MOVEMENTS et FEED_PROMOTIONS sont disjoints).
+        $rows = $this->connection->fetchAllAssociative(sprintf(<<<'SQL'
+            SELECT * FROM (
+              SELECT f.*, ROW_NUMBER() OVER (PARTITION BY f.feed_idx ORDER BY f.occurred_at DESC, f.character_pseudo) AS rn
+              FROM (SELECT e.*, CASE %s END AS feed_idx FROM (%s) e) f
+              WHERE f.feed_idx IS NOT NULL
+            ) ranked
+            WHERE rn <= CASE feed_idx %s END
+            ORDER BY feed_idx, rn
+        SQL, implode(' ', $cases), self::FEED_SQL, implode(' ', $limits)), $params, $types);
+
+        $keys = array_keys($feeds);
+        $result = array_fill_keys($keys, []);
+        foreach ($rows as $r) {
+            $result[$keys[(int) $r['feed_idx']]][] = $this->feedEntry($r);
+        }
+
+        return $result;
+    }
+
+    private function feedEntry(array $r): array
+    {
+        return [
             'type' => $r['type'],
             'occurredAt' => $r['occurred_at'],
             'characterId' => $r['character_id'] !== null ? (int) $r['character_id'] : null,
@@ -392,7 +463,7 @@ class HomeDashboardQueries
             'class' => $r['class'],
             'mulePseudo' => $r['mule_pseudo'],
             'details' => json_decode($r['details'] ?? '{}', true) ?: [],
-        ], $rows);
+        ];
     }
 
     /** Recrues actives arrivées il y a moins de $days jours, avec leurs signaux d'alerte. */

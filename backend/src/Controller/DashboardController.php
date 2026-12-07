@@ -33,6 +33,10 @@ class DashboardController extends AbstractController
         $user = $this->getUser();
         $myCharacterId = $user instanceof User ? $user->getCharacterId() : null;
         $now = new \DateTimeImmutable();
+        $feeds = $queries->activityFeeds($now, [
+            'movements' => [HomeDashboardQueries::FEED_MOVEMENTS, self::FEED_PAGE_SIZE],
+            'recentPromotions' => [HomeDashboardQueries::FEED_PROMOTIONS, self::PROMOTIONS_SIZE],
+        ]);
 
         $data = [
             'generatedAt' => $now->format(\DATE_ATOM),
@@ -43,8 +47,8 @@ class DashboardController extends AbstractController
             'classes' => $queries->classDistribution(),
             'upcomingPromotions' => $queries->upcomingPromotions($now),
             'myProgress' => $queries->myProgress($now, $myCharacterId),
-            'movements' => $queries->activity($now, HomeDashboardQueries::FEED_MOVEMENTS, self::FEED_PAGE_SIZE),
-            'recentPromotions' => $queries->activity($now, HomeDashboardQueries::FEED_PROMOTIONS, self::PROMOTIONS_SIZE),
+            'movements' => $feeds['movements'],
+            'recentPromotions' => $feeds['recentPromotions'],
             'admin' => null,
         ];
 
