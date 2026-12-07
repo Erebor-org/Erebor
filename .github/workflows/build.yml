@@ -53,19 +53,38 @@ jobs:
         env:
           VERSION: ${{ needs.prepare-builds.outputs.version }}
           VITE_API_URL: ${{ vars.VITE_API_URL }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
         run: |
+          # The network path to GitHub Europe resets a share of connections,
+          # so every call to ghcr.io is retried (docker skips layers already pushed).
+          retry() {
+            local n=1 max=5
+            until "$@"; do
+              if [ "$n" -ge "$max" ]; then
+                echo "::error::Failed after $n attempts: $*"
+                return 1
+              fi
+              echo "::warning::Attempt $n failed: $*. Retrying in $((n * 15))s"
+              sleep $((n * 15))
+              n=$((n + 1))
+            done
+          }
+          ghcr_login() { echo "$GHCR_TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin; }
+
           REPO_NAME=$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')
-          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+          retry ghcr_login
 
           # Build and tag Docker image with the new version
           docker build -f ./frontend/docker/Dockerfile.prod . \
             --build-arg VITE_API_URL=$VITE_API_URL \
             --tag ghcr.io/$REPO_NAME/nginx:$VERSION
-          docker push ghcr.io/$REPO_NAME/nginx:$VERSION
+          retry docker push ghcr.io/$REPO_NAME/nginx:$VERSION
 
-          # Optionally, tag it as 'latest' for development environments
+          # 'latest' is for development environments only: the deployment uses the version tag,
+          # so failing to push it must not block the release.
           docker tag ghcr.io/$REPO_NAME/nginx:$VERSION ghcr.io/$REPO_NAME/nginx:latest
-          docker push ghcr.io/$REPO_NAME/nginx:latest
+          retry docker push ghcr.io/$REPO_NAME/nginx:latest || echo "::warning::nginx:latest was not pushed"
           docker logout ghcr.io
 
   symfony-build:
@@ -78,17 +97,36 @@ jobs:
       - name: Build and push Docker image
         env:
           VERSION: ${{ needs.prepare-builds.outputs.version }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
         run: |
+          # The network path to GitHub Europe resets a share of connections,
+          # so every call to ghcr.io is retried (docker skips layers already pushed).
+          retry() {
+            local n=1 max=5
+            until "$@"; do
+              if [ "$n" -ge "$max" ]; then
+                echo "::error::Failed after $n attempts: $*"
+                return 1
+              fi
+              echo "::warning::Attempt $n failed: $*. Retrying in $((n * 15))s"
+              sleep $((n * 15))
+              n=$((n + 1))
+            done
+          }
+          ghcr_login() { echo "$GHCR_TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin; }
+
           REPO_NAME=$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')
-          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+          retry ghcr_login
 
           # Build and tag Docker image with the new version
           docker build -f ./backend/docker/Dockerfile.prod . --tag ghcr.io/$REPO_NAME/symfony:$VERSION
-          docker push ghcr.io/$REPO_NAME/symfony:$VERSION
+          retry docker push ghcr.io/$REPO_NAME/symfony:$VERSION
 
-          # Optionally, tag it as 'latest' for development environments
+          # 'latest' is for development environments only: the deployment uses the version tag,
+          # so failing to push it must not block the release.
           docker tag ghcr.io/$REPO_NAME/symfony:$VERSION ghcr.io/$REPO_NAME/symfony:latest
-          docker push ghcr.io/$REPO_NAME/symfony:latest
+          retry docker push ghcr.io/$REPO_NAME/symfony:latest || echo "::warning::symfony:latest was not pushed"
 
           docker logout ghcr.io
 
@@ -105,9 +143,17 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Tag the repository with the version
+        shell: bash
         run: |
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
           git config --global user.name "github-actions[bot]"
 
           git tag $VERSION
-          git push origin $VERSION
+          # Same flaky path to GitHub as the image pushes: retry the tag push.
+          for n in 1 2 3 4 5; do
+            git push origin $VERSION && exit 0
+            echo "::warning::git push of tag $VERSION failed (attempt $n)"
+            sleep $((n * 15))
+          done
+          echo "::error::Could not push tag $VERSION"
+          exit 1
