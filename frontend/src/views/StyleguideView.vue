@@ -92,6 +92,43 @@
         </FramePanel>
       </section>
 
+      <!-- Montagne 3D -->
+      <section class="sg-section" aria-labelledby="sg-mountain">
+        <SectionTitle id="sg-mountain">Montagne 3D</SectionTitle>
+        <p class="sg-body">
+          Scène Three.js chargée à la demande. La liste des paliers et la montagne partagent le survol et la visite.
+          Échap ferme la visite. Avec « réduire les animations », la montagne est figée.
+        </p>
+        <div class="sg-row">
+          <label class="sg-inline">
+            Rang du membre
+            <select v-model.number="mountainRank" class="sg-select">
+              <option :value="-1">Aucun personnage lié</option>
+              <option v-for="(r, i) in ranks" :key="r.name" :value="i">{{ r.name }}</option>
+            </select>
+          </label>
+          <label class="sg-inline"><input v-model="mountainFallback" type="checkbox" /> Forcer la version de secours</label>
+        </div>
+        <div class="sg-mountain">
+          <RankList
+            :ranks="ranks"
+            :current-index="mountainRank"
+            :active-index="mountainHover"
+            :visited-index="mountainVisit"
+            @hover="mountainHover = $event"
+            @visit="mountainVisit = mountainVisit === $event ? -1 : $event"
+          />
+          <Mountain3D
+            v-model:hovered="mountainHover"
+            v-model:visited="mountainVisit"
+            :ranks="ranks"
+            :current-index="mountainRank"
+            :days="mountainDays"
+            :force-fallback="mountainFallback"
+          />
+        </div>
+      </section>
+
       <!-- Cartes de l'accueil -->
       <section class="sg-section" aria-labelledby="sg-cards">
         <SectionTitle id="sg-cards">Cartes</SectionTitle>
@@ -146,7 +183,7 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { computed, defineAsyncComponent, nextTick, onMounted, ref } from 'vue';
 import { useThemeStore } from '@/stores/themeStore';
 import FramePanel from '@/components/royaume/FramePanel.vue';
 import Kicker from '@/components/royaume/Kicker.vue';
@@ -161,21 +198,41 @@ import StatFigure from '@/components/royaume/StatFigure.vue';
 import WeekCard from '@/components/royaume/WeekCard.vue';
 import ComingSoonCard from '@/components/royaume/ComingSoonCard.vue';
 import RankStaircase from '@/components/royaume/RankStaircase.vue';
+// Chargée à la demande : Three.js n'est téléchargé que si la section est affichée.
+const Mountain3D = defineAsyncComponent(() => import('@/components/royaume/Mountain3D.vue'));
 
 const themeStore = useThemeStore();
+// Lien direct vers une section (/styleguide#sg-mountain) : la page défile dans le conteneur
+// de l'application, il faut donc amener la section à l'écran nous-mêmes.
+onMounted(async () => {
+  if (!window.location.hash) return;
+  await nextTick();
+  document.getElementById(decodeURIComponent(window.location.hash.slice(1)))?.scrollIntoView();
+});
 const hovered = ref(-1);
 const visited = ref(-1);
+const mountainRank = ref(3);
+const mountainHover = ref(-1);
+const mountainVisit = ref(-1);
+const mountainFallback = ref(false);
+// Ancienneté fictive : au milieu du palier choisi (Gardien : 165 jours, encore 200 avant Vétéran).
+const mountainDays = computed(() => {
+  const i = mountainRank.value;
+  if (i < 0) return null;
+  const next = ranks[i + 1]?.requiredDays ?? ranks[i].requiredDays + 365;
+  return Math.round((ranks[i].requiredDays + next) / 2);
+});
 
 // Données fictives (maquette validée)
 const ranks = [
-  { name: 'Néophyte', requiredDays: 1, memberCount: 3 },
-  { name: 'Explorateur', requiredDays: 14, memberCount: 11 },
-  { name: 'Sentinelle', requiredDays: 61, memberCount: 18 },
-  { name: 'Gardien', requiredDays: 122, memberCount: 24 },
-  { name: 'Vétéran', requiredDays: 365, memberCount: 37 },
-  { name: 'Seigneur', requiredDays: 547, memberCount: 21 },
-  { name: 'Héro', requiredDays: 730, memberCount: 16 },
-  { name: 'Légende', requiredDays: 912, memberCount: 22 },
+  { name: 'Néophyte', requiredDays: 1, memberCount: 3, sample: ['Brumefer', 'Tisseline', 'Orvan'] },
+  { name: 'Explorateur', requiredDays: 14, memberCount: 11, sample: ['Kaelith', 'Mirabelle', 'Zarko'] },
+  { name: 'Sentinelle', requiredDays: 61, memberCount: 18, sample: ['Pépin-Doré', 'Ysolde', 'Gravelin'] },
+  { name: 'Gardien', requiredDays: 122, memberCount: 24, sample: ['Siisko', 'Oxalis', 'Fendragon'] },
+  { name: 'Vétéran', requiredDays: 365, memberCount: 37, sample: ['Lunesang', 'Corvax', 'Elwyn'] },
+  { name: 'Seigneur', requiredDays: 547, memberCount: 21, sample: ['Vorgan', 'Mélisse', 'Dravik'] },
+  { name: 'Héro', requiredDays: 730, memberCount: 16, sample: ['Aldaric', 'Sylvène', 'Torvak'] },
+  { name: 'Légende', requiredDays: 912, memberCount: 22, sample: ['Ombrelune', 'Galadrin', 'Fenrir'] },
 ];
 const movements = [
   { t: 'Brumefer rejoint la guilde', d: 'il y a 2 h', s: 'done' },
@@ -243,6 +300,21 @@ const colors = [
 .sg-section { display: flex; flex-direction: column; gap: 22px; }
 .sg-stack { display: flex; flex-direction: column; gap: 16px; }
 .sg-inline { display: inline-flex; align-items: center; gap: 10px; }
+.sg-select {
+  min-height: 40px;
+  padding: 0 10px;
+  font: inherit;
+  color: var(--er-text);
+  background: var(--er-panel);
+  border: 1px solid var(--er-line);
+}
+.sg-mountain {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
 .sg-grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 24px; }
 .sg-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 24px; }
 .sg-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; margin-top: 16px; }
