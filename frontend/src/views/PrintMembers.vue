@@ -56,6 +56,15 @@
           </div>
 
           <div class="fs-group">
+            <label class="fs-group-title">Ancienneté</label>
+            <ThemeSelect
+              v-model="filterSeniority"
+              :options="seniorityFilterOptions"
+              placeholder="Toutes"
+            />
+          </div>
+
+          <div class="fs-group">
             <label class="fs-group-title">Recruteur</label>
             <ThemeSelect
               v-model="filterRecruiter"
@@ -72,7 +81,7 @@
             </div>
           </div>
 
-          <div class="fs-group">
+          <div v-if="canViewWarnings" class="fs-group">
             <label class="fs-group-title">Avertissements (min / max)</label>
             <div class="flex gap-2">
               <input v-model.number="filterWarningsMin" type="number" min="0" placeholder="min" class="fs-input" />
@@ -80,7 +89,7 @@
             </div>
           </div>
 
-          <div class="fs-group">
+          <div v-if="canSeeGhosts" class="fs-group">
             <label class="fs-group-title">Signalements fantôme (min / max)</label>
             <div class="flex gap-2">
               <input v-model.number="filterGhostMin" type="number" min="0" placeholder="min" class="fs-input" />
@@ -297,6 +306,7 @@ import { fetchCurrentGhostRound, voteGhost, unvoteGhost, fetchGhostTotals as fet
 import VoteReasonModal from '@/components/ghost/VoteReasonModal.vue';
 import { computed } from 'vue';
 import { useThemeStore } from '@/stores/themeStore';
+import { classicRanks, seniorityDays, seniorityRankIndex } from '@/utils/seniority';
 
 const images = import.meta.glob('@/assets/icon_classe/*.avif', { eager: true });
 
@@ -320,8 +330,14 @@ export default {
   },
   setup() {
     const themeStore = useThemeStore();
-    const isDarkTheme = computed(() => themeStore.currentTheme === 'dark');
-    return { isDarkTheme };
+    const isDarkTheme = computed(() => themeStore.isDark);
+    const authStore = useAuthStore();
+    const roles = computed(() => authStore.user?.roles || []);
+    // Avertissements : lus par SUPER_ADMIN et OWNERS seulement (comme /warnings côté serveur).
+    const canViewWarnings = computed(() => ['ROLE_SUPER_ADMIN', 'ROLE_OWNERS'].some(r => roles.value.includes(r)));
+    // Votes fantômes : Enroleur et plus (comme /ghost côté serveur).
+    const canSeeGhosts = computed(() => ['ROLE_ADMIN', 'ROLE_SUPER_ADMIN', 'ROLE_OWNERS'].some(r => roles.value.includes(r)));
+    return { isDarkTheme, canViewWarnings, canSeeGhosts };
   },
   // Actions d'écriture (archiver, renommer, notes, recrutement, mules…) : Enroleur et plus,
   // comme le serveur. Les composants enfants les lisent via inject('canManageMembers').
@@ -331,6 +347,11 @@ export default {
       canManageMembers: computed(() => {
         const roles = authStore.user?.roles || [];
         return ['ROLE_ADMIN', 'ROLE_SUPER_ADMIN', 'ROLE_OWNERS'].some(role => roles.includes(role));
+      }),
+      // Avertissements : SUPER_ADMIN et OWNERS seulement (tuile et colonne « Avert. »).
+      canViewWarnings: computed(() => {
+        const roles = authStore.user?.roles || [];
+        return ['ROLE_SUPER_ADMIN', 'ROLE_OWNERS'].some(role => roles.includes(role));
       }),
     };
   },
@@ -388,6 +409,8 @@ export default {
       filterPseudo: '',
       filterRecruiter: '',
       filterRank: '',
+      // Rang d'ancienneté calculé (date d'arrivée et seuils), lié à ?anciennete= dans l'URL
+      filterSeniority: '',
       filterDateRange: [], // Tableau de deux objets Date ou []
       filterMulesMin: null,
       filterMulesMax: null,
@@ -438,6 +461,7 @@ export default {
           if (this.filterPseudo && !member.pseudo.toLowerCase().includes(this.filterPseudo.toLowerCase())) return false;
           if (this.filterRecruiter && (!member.recruiter || member.recruiter.pseudo !== this.filterRecruiter)) return false;
           if (this.filterRank && (!member.rank || member.rank.name !== this.filterRank)) return false;
+          if (this.filterSeniority && this.seniorityRankById[member.id] !== this.filterSeniority) return false;
           if (this.filterDateRange && Array.isArray(this.filterDateRange) && this.filterDateRange.length === 2) {
             const [startDate, endDate] = this.filterDateRange;
             // Utilise createdAt (format 'YYYY-MM-DD')
@@ -536,6 +560,7 @@ export default {
       if (this.filterPseudo) chips.push({ label: `Pseudo: ${this.filterPseudo}`, clear: () => (this.filterPseudo = '') });
       if (this.filterRecruiter) chips.push({ label: `Recruteur: ${this.filterRecruiter}`, clear: () => (this.filterRecruiter = '') });
       if (this.filterRank) chips.push({ label: `Rang: ${this.filterRank}`, clear: () => (this.filterRank = '') });
+      if (this.filterSeniority) chips.push({ label: `Ancienneté: ${this.filterSeniority}`, clear: () => (this.filterSeniority = '') });
       if (this.filterDateRange && this.filterDateRange.length === 2) {
         chips.push({ label: `Date: ${this.filterDateRange[0]} - ${this.filterDateRange[1]}`, clear: () => (this.filterDateRange = null) });
       }
@@ -554,6 +579,24 @@ export default {
       }
       return this.allRanksOrdered.map(r => r.name).filter(name => inUse.has(name));
     },
+    // Rangs d'ancienneté (classiques), triés par seuil
+    seniorityRanks() {
+      return classicRanks(this.allRanksOrdered);
+    },
+    // Rang d'ancienneté calculé de chaque membre actif : même règle que la montagne et le serveur
+    seniorityRankById() {
+      const ranks = this.seniorityRanks;
+      const today = new Date();
+      const byId = {};
+      this.charactersNotArchived.forEach(member => {
+        const index = seniorityRankIndex(seniorityDays(member.createdAt, today), ranks);
+        byId[member.id] = index >= 0 ? ranks[index].name : null;
+      });
+      return byId;
+    },
+    seniorityFilterOptions() {
+      return [{ value: '', label: 'Toutes' }, ...this.seniorityRanks.map(r => ({ value: r.name, label: r.name }))];
+    },
     rankFilterOptions() {
       return [{ value: '', label: 'Tous' }, ...this.availableRanks.map(r => ({ value: r, label: r }))];
     },
@@ -561,7 +604,7 @@ export default {
       return [{ value: '', label: 'Tous' }, ...this.availableRecruiters.map(r => ({ value: r, label: r }))];
     },
     sortColumnOptions() {
-      return [
+      const options = [
         { value: null, label: 'Aucun tri' },
         { value: 'pseudo', label: 'Pseudo' },
         { value: 'rank', label: 'Rang' },
@@ -571,6 +614,8 @@ export default {
         { value: 'warnings', label: 'Avertissements' },
         { value: 'ghost', label: 'Signalements fantôme' },
       ];
+      return options.filter(o =>
+        (o.value !== 'warnings' || this.canViewWarnings) && (o.value !== 'ghost' || this.canSeeGhosts));
     },
     availableRecruiters() {
       const recruiters = new Set(this.charactersNotArchived.map(c => c.recruiter?.pseudo).filter(Boolean));
@@ -601,6 +646,7 @@ export default {
 
     // Fetch warning counts for each character
     async fetchWarningCounts() {
+      if (!this.canViewWarnings) return;
       try {
         const response = await axios.get(`${API_URL}/warnings`);
         const warnings = response.data;
@@ -972,6 +1018,7 @@ export default {
     },
     // Membres fantômes : récupère qui l'utilisateur courant a déjà signalé ce mois-ci, et le nombre de votes de chacun
     async fetchGhostRound() {
+      if (!this.canSeeGhosts) return;
       try {
         const { nominees } = await fetchCurrentGhostRound();
         this.ghostVotedCharacterIds = new Set(
@@ -986,6 +1033,7 @@ export default {
     },
     // Membres fantômes : signalements récents (manche en cours + 3 dernières), pour la pastille et le tri
     async fetchGhostTotals() {
+      if (!this.canSeeGhosts) return;
       try {
         this.ghostTotalVotes = await fetchGhostTotalsApi();
       } catch (error) {
@@ -1048,6 +1096,29 @@ export default {
       this.filterDateRange = [];
       this.sortColumn = null;
       this.sortOrder = 'asc';
+    },
+  },
+  watch: {
+    // ?anciennete=Gardien (lien « Voir les Gardiens dans le registre ») ⇄ filtre Ancienneté
+    '$route.query.anciennete': {
+      immediate: true,
+      handler(value) {
+        const wanted = typeof value === 'string' ? value : '';
+        if (wanted !== this.filterSeniority) this.filterSeniority = wanted;
+      },
+    },
+    filterSeniority(value) {
+      if ((this.$route.query.anciennete || '') === value) return;
+      const query = { ...this.$route.query };
+      if (value) query.anciennete = value;
+      else delete query.anciennete;
+      this.$router.replace({ query });
+    },
+    // Accepte « gardien » ou « Gardien » dans l'URL : on reprend l'orthographe du rang.
+    seniorityRanks(ranks) {
+      if (!this.filterSeniority) return;
+      const match = ranks.find(r => r.name.toLowerCase() === this.filterSeniority.toLowerCase());
+      if (match && match.name !== this.filterSeniority) this.filterSeniority = match.name;
     },
   },
   async mounted() {

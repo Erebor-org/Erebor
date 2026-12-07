@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Erebor · Accueil · montagne 3D</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&amp;family=Alegreya+Sans:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0;background:#0e0809}
+a{color:#e8c46a}a:hover{color:#f6dc97}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes rise{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-300px);opacity:0}}
+@keyframes drift{0%,100%{transform:translateX(0)}50%{transform:translateX(40px)}}
+@keyframes bob2{0%,100%{transform:translate(-50%,-100%)}50%{transform:translate(-50%,calc(-100% - 7px))}}
+.mk{animation:bob2 2.4s ease-in-out infinite;transform:translate(-50%,-100%)}
+.bob{animation:bob 2.4s ease-in-out infinite;transform-box:fill-box}
+.lift{transition:transform .25s,box-shadow .25s}
+.lift:hover{transform:perspective(900px) rotateX(5deg) translateY(-6px);box-shadow:0 24px 40px rgba(0,0,0,.55),0 0 0 1px #d4a648}
+@media (prefers-reduced-motion:reduce){.mk,.bob,.cloud{animation:none!important}}
+</style>
+</helmet>
+<div style="min-height: 2100px; background: radial-gradient(ellipse 80% 55% at 68% 18%, #3d1219 0%, #170b0d 45%, #0e0809 75%); color: #f1e6d2; font-family: 'Alegreya Sans', 'Trebuchet MS', sans-serif; font-size: 17px; line-height: 1.5; overflow: hidden">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 24px; padding: 18px 48px; border-bottom: 1px solid rgba(212,166,72,.22)">
+<a href="#" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #f1e6d2">
+<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M3 29 L13 11 L17 17 L21 9 L31 29 Z" fill="none" stroke="#d4a648" stroke-width="2" stroke-linejoin="round"></path><path d="M11 6 L13 9 L17 4 L21 9 L23 6 L23 11 L11 11 Z" fill="#d4a648"></path></svg>
+<span style="font-family: Cinzel, Georgia, serif; font-weight: 700; font-size: 22px; letter-spacing: .18em">EREBOR</span>
+</a>
+<nav aria-label="Navigation principale" style="display: flex; flex-wrap: wrap; gap: 26px; flex: 1; justify-content: center; font-family: Cinzel, Georgia, serif; font-size: 14px; letter-spacing: .08em">
+<a href="#" style="color: #e8c46a; text-decoration: none; border-bottom: 2px solid #d4a648; padding-bottom: 4px">Accueil</a>
+<a href="D-Salle.dc.html" style="color: #e9dcc4; text-decoration: none">Salle du trône</a>
+<a href="A-Membres.dc.html" style="color: #e9dcc4; text-decoration: none">Registre</a>
+<a href="#" style="color: #e9dcc4; text-decoration: none">La montagne</a>
+<a href="#" style="color: #e9dcc4; text-decoration: none">Événements</a>
+<a href="#" style="color: #e9dcc4; text-decoration: none">Entraide</a>
+<a href="#" style="color: #e9dcc4; text-decoration: none">Gazette</a>
+</nav>
+<a href="#" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #f1e6d2">
+<span style="width: 40px; height: 40px; border-radius: 50%; background: #8e1b2a; border: 2px solid #d4a648; display: grid; place-items: center; font-family: Cinzel, serif; font-weight: 700">S</span>
+<span style="display: flex; flex-direction: column; line-height: 1.15"><strong>Siisko</strong><span style="font-size: 13px; color: #e8c46a">Main du roi</span></span>
+</a>
+</header>
+
+<main style="max-width: 1340px; margin: 0 auto; padding: 0 40px 72px; display: flex; flex-direction: column; gap: 40px">
+<section style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 24px">
+<div style="flex: 1 1 400px; display: flex; flex-direction: column; gap: 22px; position: relative; z-index: 2">
+<span style="font-family: Cinzel, serif; font-size: 14px; letter-spacing: .3em; color: #e8c46a">GUILDE DOFUS · DEPUIS 2019</span>
+<h1 style="margin: 0; font-family: Cinzel, Georgia, serif; font-weight: 600; font-size: clamp(40px, 4.6vw, 62px); line-height: 1.06; text-wrap: balance">La montagne t'attend, Siisko.</h1>
+<p style="margin: 0; max-width: 460px; font-size: 20px; color: #d9cbb2">Huit paliers, de Néophyte à Légende. Tu tiens le palier <strong style="color: #e8c46a">Gardien</strong> : encore 43 jours avant Vétéran.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 14px">
+<a href="#" style="display: inline-flex; align-items: center; height: 50px; padding: 0 26px; background: #d4a648; color: #1a0e0a; text-decoration: none; font-family: Cinzel, serif; font-weight: 700; font-size: 15px; letter-spacing: .06em">Voir mon ascension</a>
+<a href="D-Salle.dc.html" style="display: inline-flex; align-items: center; height: 50px; padding: 0 24px; border: 1px solid #d4a648; color: #f1e6d2; text-decoration: none; font-family: Cinzel, serif; font-size: 15px; letter-spacing: .06em">Entrer dans la salle du trône</a>
+</div>
+<ol aria-label="Les huit paliers" style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 16px; max-width: 440px">
+<sc-for list="{{legend}}" as="r" hint-placeholder-count="8"><li><button type="button" onClick="{{r.go}}" onMouseEnter="{{r.on}}" onFocus="{{r.on}}" onMouseLeave="{{off}}" onBlur="{{off}}" style="display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 0 8px; background: {{r.bg}}; border: 0; color: {{r.c}}; font: inherit; font-size: 15px; font-weight: {{r.w}}; text-align: left; cursor: pointer"><span style="flex: none; width: 10px; height: 10px; transform: rotate(45deg); border: 2px solid #d4a648; background: {{r.fill}}"></span>{{r.name}}</button></li></sc-for>
+</ol>
+<span style="font-size: 14px; color: #a8987f">Survole un palier pour le situer, clique pour le visiter. Les jalons de la montagne se survolent aussi.</span>
+</div>
+
+<div onMouseMove="{{hover}}" onMouseLeave="{{unhover}}" onClick="{{clickMark}}" style="flex: none; width: 780px; max-width: 100%; height: 660px; position: relative; cursor: {{cursor}}">
+<sc-for list="{{cloudsBack}}" as="c" hint-placeholder-count="3"><span class="cloud" style="position: absolute; left: {{c.x}}px; top: {{c.y}}px; width: {{c.w}}px; height: {{c.h}}px; border-radius: 50%; background: radial-gradient(closest-side, rgba(236,214,206,.16), rgba(236,214,206,0)); filter: blur(10px); animation: drift {{c.d}}s ease-in-out infinite; pointer-events: none"></span></sc-for>
+<canvas ref="{{setCanvas}}" role="img" aria-label="La montagne d'Erebor en 3D : un pic enneigé sur une île rocheuse qui flotte. Un sentier doré grimpe en lacets jusqu'au sommet, jalonné de huit paliers ; le palier Gardien, le tien, brille." style="position: absolute; inset: 0; width: 100%; height: 100%; display: block"></canvas>
+<sc-for list="{{cloudsFront}}" as="c" hint-placeholder-count="3"><span class="cloud" style="position: absolute; left: {{c.x}}px; top: {{c.y}}px; width: {{c.w}}px; height: {{c.h}}px; border-radius: 50%; background: radial-gradient(closest-side, rgba(240,224,216,.30), rgba(240,224,216,0)); filter: blur(12px); animation: drift {{c.d}}s ease-in-out infinite; pointer-events: none"></span></sc-for>
+<div ref="{{setLabel}}" style="position: absolute; left: 0; top: 0; pointer-events: none; opacity: {{labelOn}}; transition: opacity .3s">
+<div class="mk" style="display: flex; flex-direction: column; align-items: center; gap: 4px">
+<span style="padding: 4px 10px; background: rgba(20,10,12,.88); border: 1px solid #d4a648; font-family: Cinzel, serif; font-size: 12px; letter-spacing: .15em; color: #f6dc97; white-space: nowrap">GARDIEN · TOI</span>
+<svg width="18" height="22" viewBox="0 0 18 22" aria-hidden="true"><path d="M9 1 L17 11 L9 21 L1 11 Z" fill="#e8c46a" stroke="#1a0e0a" stroke-width="2"></path></svg>
+</div>
+</div>
+<div ref="{{setTip}}" style="position: absolute; left: 0; top: 0; pointer-events: none; opacity: {{tipOn}}; transition: opacity .15s">
+<div style="transform: translate(-50%, -100%); width: 250px; padding: 12px 14px; background: rgba(20,10,12,.94); border: 1px solid #d4a648; box-shadow: 0 14px 30px rgba(0,0,0,.6); display: flex; flex-direction: column; gap: 3px">
+<span style="font-family: Cinzel, serif; font-size: 11px; letter-spacing: .2em; color: #e8c46a">{{tip.kicker}}</span>
+<strong style="font-family: Cinzel, serif; font-size: 19px">{{tip.name}}</strong>
+<span style="font-size: 14px; color: {{tip.statusColor}}">{{tip.status}}</span>
+<span style="font-size: 14px; color: #c2b39b">{{tip.cond}} · {{tip.count}}</span>
+<span style="font-size: 13px; color: #e8c46a; padding-top: 2px">Clique pour visiter ce palier</span>
+</div>
+</div>
+<sc-if value="{{visiting}}" hint-placeholder-val="{{ false }}">
+<aside aria-label="Palier visité" style="position: absolute; right: 8px; top: 8px; width: 300px; padding: 20px; background: rgba(20,10,12,.92); border: 1px solid #d4a648; box-shadow: 0 20px 40px rgba(0,0,0,.6); display: flex; flex-direction: column; gap: 10px; cursor: default">
+<span style="font-family: Cinzel, serif; font-size: 11px; letter-spacing: .2em; color: #e8c46a">{{v.kicker}}</span>
+<strong style="font-family: Cinzel, serif; font-size: 26px; line-height: 1.1">{{v.name}}</strong>
+<span style="color: {{v.statusColor}}">{{v.status}}</span>
+<span style="font-size: 15px; color: #d9cbb2">{{v.condLong}}</span>
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 10px 0; border-top: 1px solid rgba(212,166,72,.25); border-bottom: 1px solid rgba(212,166,72,.25)">
+<span style="font-size: 14px; color: #c2b39b">{{v.count}} sur ce palier, dont</span>
+<span style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{v.members}}" as="m" hint-placeholder-count="3"><span style="padding: 2px 8px; border: 1px solid rgba(212,166,72,.45); font-size: 14px">{{m}}</span></sc-for></span>
+<a href="A-Membres.dc.html" style="font-size: 14px">Voir tous les {{v.plural}} dans le registre</a>
+</div>
+<div style="display: flex; gap: 8px">
+<button type="button" onClick="{{prevVisit}}" disabled="{{v.first}}" style="flex: 1; height: 40px; background: transparent; border: 1px solid rgba(212,166,72,.5); color: #f1e6d2; font: inherit; font-size: 14px; cursor: pointer; opacity: {{v.prevOp}}">← Descendre</button>
+<button type="button" onClick="{{nextVisit}}" disabled="{{v.last}}" style="flex: 1; height: 40px; background: #8e1b2a; border: 1px solid #d4a648; color: #f1e6d2; font: inherit; font-size: 14px; cursor: pointer; opacity: {{v.nextOp}}">Monter →</button>
+</div>
+<button type="button" onClick="{{endVisit}}" style="height: 40px; background: transparent; border: 0; color: #e8c46a; font: inherit; font-size: 14px; cursor: pointer">Revenir à la vue d'ensemble</button>
+</aside>
+</sc-if>
+<sc-if value="{{noGl}}" hint-placeholder-val="{{ false }}"><p style="position: absolute; left: 0; right: 0; top: 45%; margin: 0; text-align: center; color: #c2b39b">Ton navigateur n'affiche pas la 3D : une illustration prendra le relais.</p></sc-if>
+<button type="button" onClick="{{toggleSpin}}" aria-pressed="{{spinPressed}}" style="position: absolute; right: 6px; bottom: 6px; height: 40px; padding: 0 14px; background: rgba(20,10,12,.7); border: 1px solid rgba(212,166,72,.5); color: #f1e6d2; font: inherit; font-size: 14px; cursor: pointer">{{spinLabel}}</button>
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 22px">
+<h2 style="margin: 0; font-family: Cinzel, serif; font-weight: 600; font-size: 28px">Cette semaine au royaume</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 24px">
+
+<article class="lift" style="display: flex; flex-direction: column; gap: 14px; padding: 24px; background: linear-gradient(160deg, #2a1518, #170c0e); border: 1px solid rgba(212,166,72,.35)">
+<div style="display: flex; align-items: center; gap: 16px">
+<svg width="60" height="60" viewBox="0 0 72 72" aria-hidden="true"><path d="M36 10 L62 25 L36 40 L10 25 Z" fill="#d4a648"></path><path d="M10 25 L36 40 L36 64 L10 49 Z" fill="#7a5420"></path><path d="M62 25 L36 40 L36 64 L62 49 Z" fill="#5c3f18"></path><path d="M30 14 L30 2 L44 6 L30 10" fill="#b3263a"></path></svg>
+<span style="display: flex; flex-direction: column"><span style="font-family: Cinzel, serif; font-size: 12px; letter-spacing: .2em; color: #e8c46a">PROCHAIN ÉVÉNEMENT</span><strong style="font-family: Cinzel, serif; font-size: 21px">Raid de guilde</strong></span>
+</div>
+<p style="margin: 0; color: #d9cbb2">Samedi 12 décembre · 21 h · vocal taverne · organisé par Pépin-Doré</p>
+<div style="display: flex; align-items: center; gap: 12px">
+<div style="display: flex"><sc-for list="{{avatars}}" as="a" hint-placeholder-count="5"><span style="width: 32px; height: 32px; margin-right: -8px; border-radius: 50%; border: 2px solid #1f1012; background: {{a.c}}; display: grid; place-items: center; font-size: 13px; font-weight: 700; color: #fff">{{a.l}}</span></sc-for></div>
+<span style="padding-left: 8px; color: #c2b39b">14 inscrits sur 16 places</span>
+</div>
+<div style="height: 8px; background: #120a0b; border: 1px solid rgba(212,166,72,.35)"><div style="width: 87%; height: 100%; background: linear-gradient(90deg, #8e1b2a, #d4a648)"></div></div>
+<button type="button" style="margin-top: auto; height: 46px; background: #8e1b2a; border: 1px solid #d4a648; color: #f1e6d2; font-family: Cinzel, serif; font-weight: 600; font-size: 15px; letter-spacing: .05em; cursor: pointer">Je m'inscris</button>
+</article>
+
+<article class="lift" style="display: flex; flex-direction: column; gap: 14px; padding: 24px; background: linear-gradient(160deg, #2a1518, #170c0e); border: 1px solid rgba(212,166,72,.35)">
+<div style="display: flex; align-items: center; gap: 16px">
+<svg width="60" height="60" viewBox="0 0 72 72" aria-hidden="true"><path d="M14 22 L46 8 L60 16 L28 30 Z" fill="#efe2c4"></path><path d="M14 22 L28 30 L28 62 L14 54 Z" fill="#cbb991"></path><path d="M60 16 L28 30 L28 62 L60 48 Z" fill="#a8956c"></path><path d="M34 38 L54 30 M34 44 L54 36 M34 50 L48 44" stroke="#5c4a3a" stroke-width="2"></path></svg>
+<span style="display: flex; flex-direction: column"><span style="font-family: Cinzel, serif; font-size: 12px; letter-spacing: .2em; color: #e8c46a">LA GAZETTE</span><strong style="font-family: Cinzel, serif; font-size: 21px">Ce qui s'est passé</strong></span>
+</div>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 11px">
+<sc-for list="{{gazette}}" as="g" hint-placeholder-count="4"><li style="display: flex; gap: 12px; align-items: baseline"><span style="flex: none; width: 8px; height: 8px; transform: rotate(45deg); background: {{g.c}}"></span><span style="flex: 1">{{g.t}}</span><span style="font-size: 13px; color: #a8987f; white-space: nowrap">{{g.d}}</span></li></sc-for>
+</ul>
+<a href="#" style="margin-top: auto; font-size: 15px">Toute la gazette</a>
+</article>
+
+<article class="lift" style="display: flex; flex-direction: column; gap: 14px; padding: 24px; background: linear-gradient(160deg, #2a1518, #170c0e); border: 1px solid rgba(212,166,72,.35)">
+<div style="display: flex; align-items: center; gap: 16px">
+<svg width="60" height="60" viewBox="0 0 72 72" aria-hidden="true"><ellipse cx="36" cy="30" rx="28" ry="15" fill="#8a5a32"></ellipse><path d="M8 30 L8 40 A28 15 0 0 0 64 40 L64 30 A28 15 0 0 1 8 30 Z" fill="#5a3a20"></path><ellipse cx="36" cy="30" rx="20" ry="10" fill="none" stroke="#d4a648" stroke-width="2"></ellipse><path d="M20 44 L20 62 M52 44 L52 62 M36 47 L36 66" stroke="#3a2614" stroke-width="5"></path></svg>
+<span style="display: flex; flex-direction: column"><span style="font-family: Cinzel, serif; font-size: 12px; letter-spacing: .2em; color: #e8c46a">LA TABLE RONDE</span><strong style="font-family: Cinzel, serif; font-size: 21px">Le Conseil</strong></span>
+</div>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{council}}" as="m" hint-placeholder-count="4"><li style="display: flex; align-items: center; gap: 12px"><span style="width: 34px; height: 34px; border-radius: 50%; background: {{m.c}}; border: 1px solid #d4a648; display: grid; place-items: center; font-weight: 700">{{m.l}}</span><span style="display: flex; flex-direction: column; line-height: 1.2"><strong>{{m.n}}</strong><span style="font-size: 14px; color: #e8c46a">{{m.r}}</span></span></li></sc-for>
+</ul>
+<a href="D-Salle.dc.html" style="margin-top: auto; font-size: 15px">À qui s'adresser ?</a>
+</article>
+</div>
+</section>
+
+<section style="position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 24px; padding: 32px; background: linear-gradient(180deg, #1f1012, #140a0c); border: 1px solid rgba(212,166,72,.35); box-shadow: inset 0 1px 0 rgba(232,196,106,.15), 0 30px 60px rgba(0,0,0,.45)">
+<div style="flex: 1 1 280px; display: flex; flex-direction: column; gap: 12px">
+<span style="font-family: Cinzel, serif; font-size: 12px; letter-spacing: .2em; color: #e8c46a">L'ESCALIER DES RANGS</span>
+<h2 style="margin: 0; font-family: Cinzel, serif; font-weight: 600; font-size: 30px; line-height: 1.15">Une marche à chaque étape de ta vie de guilde</h2>
+<p style="margin: 0; color: #d9cbb2">Ton ancienneté te fait monter toute seule. Le nombre sous chaque marche dit combien de membres s'y trouvent aujourd'hui.</p>
+<a href="#" style="font-size: 15px">Voir qui est sur chaque marche</a>
+</div>
+<div style="flex: 2 1 760px; min-width: 0; overflow-x: auto">
+<svg viewBox="0 0 860 330" width="860" height="330" style="display: block; max-width: 100%; height: auto" role="img" aria-label="Escalier de huit marches, de Néophyte à Légende. La quatrième marche, Gardien, est la tienne.">
+<defs><radialGradient id="halo3"><stop offset="0" stop-color="#e8c46a" stop-opacity=".5"></stop><stop offset="1" stop-color="#e8c46a" stop-opacity="0"></stop></radialGradient></defs>
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="24"><polygon points="{{s.pts}}" fill="{{s.c}}" stroke="{{s.st}}" stroke-width="1.2" stroke-linejoin="round"></polygon></sc-for>
+<circle cx="{{sx}}" cy="{{sy}}" r="40" fill="url(#halo3)"></circle>
+<g class="bob"><path d="M{{sx}} {{syTop}} l11 15 l-11 15 l-11 -15 z" fill="#e8c46a" stroke="#1a0e0a" stroke-width="2"></path></g>
+<sc-for list="{{stepLabels}}" as="l" hint-placeholder-count="8"><g><text x="{{l.x}}" y="{{l.y}}" text-anchor="middle" fill="{{l.c}}" font-family="Cinzel, Georgia, serif" font-size="13" font-weight="{{l.w}}">{{l.name}}</text><text x="{{l.x}}" y="{{l.y2}}" text-anchor="middle" fill="#a8987f" font-family="Alegreya Sans, sans-serif" font-size="13">{{l.cond}}</text><text x="{{l.x}}" y="{{l.y3}}" text-anchor="middle" fill="#e8c46a" font-family="Alegreya Sans, sans-serif" font-size="13">{{l.count}}</text></g></sc-for>
+</svg>
+</div>
+</section>
+
+<section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr)); gap: 24px">
+<article class="lift" style="padding: 24px; background: linear-gradient(160deg, #2a1518, #170c0e); border: 1px solid rgba(212,166,72,.35); display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-bottom: 6px"><span style="font-family: Cinzel, serif; font-size: 12px; letter-spacing: .2em; color: #e8c46a">ENTRAIDE · ON CHERCHE</span><a href="#" style="font-size: 14px">Je cherche un joueur pour…</a></div>
+<sc-for list="{{help}}" as="h" hint-placeholder-count="3"><div style="display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid rgba(212,166,72,.2)"><span><span style="display: inline-block; padding: 0 8px; margin-right: 8px; border: 1px solid rgba(212,166,72,.5); font-size: 13px; color: #e8c46a">{{h.tag}}</span><strong>{{h.who}}</strong> · {{h.what}}</span><a href="#" style="white-space: nowrap; font-size: 15px">Je peux aider</a></div></sc-for>
+</article>
+<article class="lift" style="padding: 24px; background: linear-gradient(160deg, #2a1518, #170c0e); border: 1px solid rgba(212,166,72,.35); display: flex; flex-direction: column; gap: 16px">
+<span style="font-family: Cinzel, serif; font-size: 12px; letter-spacing: .2em; color: #e8c46a">LA GUILDE CE MOIS-CI</span>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+<div style="display: flex; flex-direction: column"><span style="font-family: Cinzel, serif; font-size: 42px; font-weight: 600; text-shadow: 0 6px 18px rgba(0,0,0,.6)">152</span><span style="color: #c2b39b">membres actifs</span></div>
+<div style="display: flex; flex-direction: column"><span style="font-family: Cinzel, serif; font-size: 42px; font-weight: 600; color: #e8c46a; text-shadow: 0 0 18px rgba(232,196,106,.35)">+9</span><span style="color: #c2b39b">arrivées</span></div>
+<div style="display: flex; flex-direction: column"><span style="font-family: Cinzel, serif; font-size: 42px; font-weight: 600; text-shadow: 0 6px 18px rgba(0,0,0,.6)">6</span><span style="color: #c2b39b">montées de rang</span></div>
+</div>
+<span style="font-size: 14px; color: #a8987f">Le podium du mois et le classement complet sont dans la salle du trône.</span>
+</article>
+</section>
+</main>
+
+<footer style="border-top: 1px solid rgba(212,166,72,.22); padding: 26px 48px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 14px; color: #a8987f">
+<span style="font-family: Cinzel, serif; letter-spacing: .15em; color: #e8c46a">EREBOR</span>
+<span>Site de guilde non officiel · DOFUS et son univers © Ankama</span>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2100}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { ok: true, spin: true, hov: -1, visit: -1, ready: false };
+    this.tx = 0; this.ty = 0; this.cv = null; this.lab = null; this.tip = null; this.tries = 0; this.mpos = [];
+    this.setCanvas = (el) => { if (el) this.cv = el; };
+    this.setLabel = (el) => { if (el) this.lab = el; };
+    this.setTip = (el) => { if (el) this.tip = el; };
+  }
+  componentDidMount() { try { this.reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { this.reduce = false; } this.init(); }
+  componentWillUnmount() { if (this.raf) cancelAnimationFrame(this.raf); if (this.retry) clearTimeout(this.retry); }
+  init() {
+    const cv = this.cv;
+    if (!cv) { if (this.tries++ < 40) this.retry = setTimeout(() => this.init(), 100); return; }
+    const gl = cv.getContext('webgl', { antialias: true, alpha: true });
+    if (!gl) { this.setState({ ok: false }); return; }
+    const sh = (type, s) => { const o = gl.createShader(type); gl.shaderSource(o, s); gl.compileShader(o); return o; };
+    const prog = (v, f) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, v)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f)); gl.linkProgram(p); return p; };
+    const pTerrain = prog(
+      'attribute vec3 p;attribute vec3 n;attribute vec3 c;uniform mat4 M;uniform mat4 VP;varying vec3 vn;varying vec3 vc;varying float vd;varying float vy;void main(){vec4 w=M*vec4(p,1.);vn=(M*vec4(n,0.)).xyz;vc=c;vy=p.y;vec4 q=VP*w;vd=q.w;gl_Position=q;}',
+      'precision mediump float;varying vec3 vn;varying vec3 vc;varying float vd;varying float vy;void main(){vec3 N=normalize(vn);vec3 S=normalize(vec3(.78,.5,.38));vec3 B=normalize(vec3(-.65,.2,-.7));float d=max(dot(N,S),0.);float b=pow(max(dot(N,B),0.),1.4);float sky=.5+.5*N.y;vec3 col=vc*(vec3(.16,.1,.12)*sky+vec3(.10,.07,.09)+vec3(1.2,.9,.62)*d)+vec3(.7,.2,.22)*b*.4;col=mix(col,vec3(.11,.05,.06),smoothstep(11.,17.,vd)*.55);col=mix(col,vec3(.35,.14,.12),smoothstep(-.2,-2.6,vy)*.25);gl_FragColor=vec4(col,1.);}');
+    const pTrail = prog(
+      'attribute vec3 p;attribute float u;attribute float sd;uniform mat4 M;uniform mat4 VP;varying float vu;varying float vs;void main(){vu=u;vs=sd;gl_Position=VP*(M*vec4(p,1.));}',
+      'precision mediump float;varying float vu;varying float vs;uniform float t;uniform float ucur;uniform float glow;void main(){float e=1.-abs(vs);if(glow>.5){gl_FragColor=vec4(1.,.66,.28,e*e*.42);return;}float done=step(vu,ucur);float dash=step(.42,fract(vu*48.-t*.7));vec3 col=mix(vec3(.98,.9,.76),vec3(1.,.8,.36),done);float a=done>.5?1.:(.3+.6*dash);a*=smoothstep(0.,.45,e);gl_FragColor=vec4(col,a);}');
+    const pMark = prog(
+      'attribute vec3 p;attribute vec3 c;attribute float id;uniform mat4 M;uniform mat4 VP;uniform float dpr;uniform float t;uniform float hov;uniform float cur;uniform float vis;varying vec3 vc;void main(){vc=c;gl_Position=VP*(M*vec4(p,1.));float s=id<cur-.5?16.:(abs(id-cur)<.5?26.:15.);if(abs(id-hov)<.5||abs(id-vis)<.5)s*=1.55;if(abs(id-cur)<.5)s*=1.+.16*sin(t*3.);gl_PointSize=s*dpr;}',
+      'precision mediump float;varying vec3 vc;void main(){vec2 d=gl_PointCoord-.5;float r=length(d);if(r>.5)discard;float ring=smoothstep(.5,.43,r)*smoothstep(.3,.37,r);float core=smoothstep(.29,.08,r);vec3 col=mix(vec3(.12,.05,.06),vc,core)+vec3(1.,.88,.55)*ring;gl_FragColor=vec4(col,max(max(core,ring),.55));}');
+    const pMote = prog(
+      'attribute vec3 p;attribute float s;uniform mat4 M;uniform mat4 VP;uniform float t;uniform float dpr;varying float a;void main(){float h=mod(p.y+t*s,5.);vec3 q=vec3(p.x+sin(t*.6+p.z*3.)*.2,-1.+h,p.z);gl_Position=VP*(M*vec4(q,1.));a=sin(h/5.*3.1416);gl_PointSize=(1.5+s*4.)*dpr;}',
+      'precision mediump float;varying float a;void main(){vec2 d=gl_PointCoord-.5;float r=length(d);if(r>.5)discard;gl_FragColor=vec4(1.,.72,.35,(1.-r*2.)*a*.8);}');
+
+    const hash = (i, j) => { const x = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return x - Math.floor(x); };
+    const vn = (x, y) => { const i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy); const a = hash(i, j), b = hash(i + 1, j), c = hash(i, j + 1), d = hash(i + 1, j + 1); return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; };
+    const fbm = (x, y) => { let s = 0, a = 0.5, f = 1; for (let o = 0; o < 5; o++) { s += a * vn(x * f, y * f); f *= 2.03; a *= 0.5; } return s; };
+    const ridge = (x, y) => { let s = 0, a = 0.5, f = 1; for (let o = 0; o < 5; o++) { let n = 1 - Math.abs(vn(x * f, y * f) * 2 - 1); n *= n; s += a * n; f *= 2.1; a *= 0.5; } return s; };
+    const sm = (a, b, t) => { let k = (t - a) / (b - a); k = k < 0 ? 0 : (k > 1 ? 1 : k); return k * k * (3 - 2 * k); };
+    const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+    const S = 3.3, HS = 2.6;
+    const edge = (x, z) => Math.hypot(x, z) + (fbm(x * 3 + 7, z * 3 + 3) - 0.5) * 0.18;
+    const g = (x, z, cx, cz, s, a) => a * Math.exp(-((x - cx) * (x - cx) + (z - cz) * (z - cz)) / s);
+    const hTop = (x, z) => {
+      const r = edge(x, z), m = sm(1.0, 0.7, r);
+      const base = g(x, z, 0, -0.02, 0.15, 1.0) + g(x, z, 0.36, -0.24, 0.045, 0.42) + g(x, z, -0.4, -0.1, 0.055, 0.36) + g(x, z, 0.14, 0.3, 0.035, 0.2) + g(x, z, -0.22, 0.34, 0.045, 0.18);
+      const rd = ridge(x * 2.7 + 1.3, z * 2.7 + 0.7);
+      return m * (0.06 + base * 0.95 + rd * 0.24 * (0.3 + base)) * HS;
+    };
+    const hBot = (x, z) => { const r = edge(x, z); if (r >= 1) return 0; const k = Math.pow(1 - Math.min(1, r * r), 0.55); return -k * (1.7 + 1.5 * fbm(x * 2.4 + 5, z * 2.4 + 9)); };
+
+    const NG = 150, step = 2 / NG, E = 0.004;
+    const P = [], NR = [], C = [], I = [];
+    const low = [0.16, 0.18, 0.11], earth = [0.34, 0.27, 0.21], rockD = [0.27, 0.22, 0.21], rockL = [0.47, 0.41, 0.38], snow = [0.94, 0.92, 0.89];
+    const inside = [];
+    for (let j = 0; j <= NG; j++) for (let i = 0; i <= NG; i++) { const x = -1 + i * step, z = -1 + j * step; inside.push(edge(x, z) < 1.0); }
+    const build = (top, off) => {
+      for (let j = 0; j <= NG; j++) for (let i = 0; i <= NG; i++) {
+        const x = -1 + i * step, z = -1 + j * step;
+        const f = top ? hTop : hBot;
+        const y = f(x, z);
+        const dx = (f(x + E, z) - f(x - E, z)) / (2 * E * S), dz = (f(x, z + E) - f(x, z - E)) / (2 * E * S);
+        let n = top ? [-dx, 1, -dz] : [dx, -1, dz];
+        const l = Math.hypot(n[0], n[1], n[2]); n = n.map((q) => q / l);
+        P.push(x * S, y, z * S); NR.push(n[0], n[1], n[2]);
+        const nz = fbm(x * 9 + 2, z * 9 + 4);
+        let col;
+        if (top) {
+          const slope = 1 - n[1];
+          const ground = mix(low, earth, sm(0.3, 1.5, y));
+          col = mix(ground, mix(rockD, rockL, nz), sm(0.2, 0.48, slope));
+          col = mix(col, snow, sm(1.75, 2.35, y + (nz - 0.5) * 0.7) * (1 - sm(0.5, 0.75, slope)));
+        } else {
+          col = mix([0.24, 0.16, 0.13], [0.11, 0.07, 0.07], sm(-0.2, -2.4, y));
+          col = mix(col, [0.32, 0.22, 0.17], (nz - 0.4) * 0.6);
+        }
+        C.push(col[0], col[1], col[2]);
+      }
+      for (let j = 0; j < NG; j++) for (let i = 0; i < NG; i++) {
+        const a = j * (NG + 1) + i, b = a + 1, c = a + NG + 1, d = c + 1;
+        if (!(inside[a] && inside[b] && inside[c] && inside[d])) continue;
+        if (top) I.push(off + a, off + c, off + b, off + b, off + c, off + d);
+        else I.push(off + a, off + b, off + c, off + b, off + d, off + c);
+      }
+    };
+    build(true, 0);
+    build(false, (NG + 1) * (NG + 1));
+    const ext = gl.getExtension('OES_element_index_uint');
+    const IA = ext ? new Uint32Array(I) : new Uint16Array(I);
+    const itype = ext ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT;
+
+    const cur = 3, mt = (k) => 0.04 + k / 7 * 0.92, ucur = mt(cur);
+    const pathXZ = (t) => { const r = 0.84 * (1 - t) + 0.03, ph = 0.1 + Math.sin(t * Math.PI * 3.2) * 0.72; return [r * Math.sin(ph), r * Math.cos(ph)]; };
+    const ribbon = (w) => {
+      const RP = [], RU = [], RS = [], NS = 260;
+      for (let k = 0; k <= NS; k++) {
+        const t = k / NS, a = pathXZ(Math.max(0, t - 0.002)), b = pathXZ(Math.min(1, t + 0.002)), m = pathXZ(t);
+        let tx = b[0] - a[0], tz = b[1] - a[1]; const tl = Math.hypot(tx, tz) || 1; tx /= tl; tz /= tl;
+        const sx = -tz, sz = tx, wn = w / S;
+        [-1, 1].forEach((sd) => { const x = m[0] + sx * wn * sd, z = m[1] + sz * wn * sd; RP.push(x * S, hTop(x, z) + 0.05, z * S); RU.push(t); RS.push(sd); });
+      }
+      return { p: RP, u: RU, s: RS, n: RP.length / 3 };
+    };
+    const rib = ribbon(0.075), glw = ribbon(0.24);
+    const mk = [];
+    const MP = [], MC = [], MI = [];
+    for (let k = 0; k < 8; k++) { const q = pathXZ(mt(k)); const v = [q[0] * S, hTop(q[0], q[1]) + 0.16, q[1] * S]; mk.push(v); MP.push(v[0], v[1], v[2]); const c = k < cur ? [0.9, 0.68, 0.28] : (k === cur ? [1, 0.84, 0.44] : [0.82, 0.76, 0.7]); MC.push(c[0], c[1], c[2]); MI.push(k); }
+    const EP = [], ES = [];
+    for (let i = 0; i < 60; i++) { const a = hash(i, 3) * 6.28, r = 1.2 + hash(i, 7) * 2.6; EP.push(r * Math.cos(a), hash(i, 11) * 5, r * Math.sin(a)); ES.push(0.12 + hash(i, 13) * 0.3); }
+
+    const mkBuf = (arr) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW); return b; };
+    const tb = { p: mkBuf(P), n: mkBuf(NR), c: mkBuf(C) };
+    const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, IA, gl.STATIC_DRAW);
+    const rb = { p: mkBuf(rib.p), u: mkBuf(rib.u), s: mkBuf(rib.s) }, gb = { p: mkBuf(glw.p), u: mkBuf(glw.u), s: mkBuf(glw.s) };
+    const mb = { p: mkBuf(MP), c: mkBuf(MC), i: mkBuf(MI) }, eb = { p: mkBuf(EP), s: mkBuf(ES) };
+    const attr = (pr, name, buf, size) => { const loc = gl.getAttribLocation(pr, name); if (loc < 0) return -1; gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0); return loc; };
+    const off = (locs) => locs.forEach((l) => { if (l >= 0) gl.disableVertexAttribArray(l); });
+    const U = (pr, n) => gl.getUniformLocation(pr, n);
+    const mat = (pr, M, VP) => { gl.uniformMatrix4fv(U(pr, 'M'), false, new Float32Array(M)); gl.uniformMatrix4fv(U(pr, 'VP'), false, new Float32Array(VP)); };
+
+    const mul = (a, b) => { const r = new Array(16).fill(0); for (let c = 0; c < 4; c++) for (let rr = 0; rr < 4; rr++) for (let k = 0; k < 4; k++) r[c * 4 + rr] += a[k * 4 + rr] * b[c * 4 + k]; return r; };
+    const persp = (f, a, nn, ff) => { const t = 1 / Math.tan(f / 2); return [t / a, 0, 0, 0, 0, t, 0, 0, 0, 0, (ff + nn) / (nn - ff), -1, 0, 0, 2 * ff * nn / (nn - ff), 0]; };
+    const rotY = (a) => { const c = Math.cos(a), s = Math.sin(a); return [c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, 0, 0, 0, 1]; };
+    const rotX = (a) => { const c = Math.cos(a), s = Math.sin(a); return [1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, 0, 0, 0, 1]; };
+    const tr = (x, y, z) => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1];
+    const xf = (Mx, q) => [Mx[0] * q[0] + Mx[4] * q[1] + Mx[8] * q[2] + Mx[12], Mx[1] * q[0] + Mx[5] * q[1] + Mx[9] * q[2] + Mx[13], Mx[2] * q[0] + Mx[6] * q[1] + Mx[10] * q[2] + Mx[14]];
+    const proj = (MVP, q, w, h) => { const v = [0, 0, 0, 0]; for (let r = 0; r < 4; r++) v[r] = MVP[r] * q[0] + MVP[4 + r] * q[1] + MVP[8 + r] * q[2] + MVP[12 + r]; return [(v[0] / v[3] * 0.5 + 0.5) * w, (1 - (v[1] / v[3] * 0.5 + 0.5)) * h]; };
+
+    let last = performance.now(), clock = 0, cy = 0, cp = 0, yaw = -0.25, dist = 12, pitch = 0.3, F = [0, 0.5, 0];
+    this.mpos = [];
+    const frame = (now) => {
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      const vis = this.state.visit;
+      if (this.state.spin && !this.reduce && vis < 0) clock += dt; else if (!this.reduce) clock += dt * 0.25;
+      const dpr = Math.min(2, window.devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight;
+      if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+      gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      cy += (this.tx - cy) * 0.05; cp += (this.ty - cp) * 0.05;
+      const k = this.reduce ? 1 : 0.06;
+      const yawT = vis >= 0 ? -Math.atan2(mk[vis][0], mk[vis][2]) + cy * 0.25 : -0.25 + Math.sin(clock * 0.13) * 0.3 + cy;
+      yaw += (yawT - yaw) * k; dist += ((vis >= 0 ? 5.2 : 12) - dist) * k; pitch += ((vis >= 0 ? 0.44 : 0.3 + cp) - pitch) * k;
+      const bob = vis >= 0 ? 0 : Math.sin(clock * 0.8) * 0.12;
+      const M = mul(tr(0, bob, 0), rotY(yaw));
+      const FT = vis >= 0 ? xf(M, [mk[vis][0], mk[vis][1] + 0.35, mk[vis][2]]) : [0, 0.5, 0];
+      for (let i = 0; i < 3; i++) F[i] += (FT[i] - F[i]) * k;
+      const V = mul(mul(tr(0, 0, -dist), rotX(pitch)), tr(-F[0], -F[1], -F[2]));
+      const VP = mul(persp(0.62, w / Math.max(h, 1), 0.1, 100), V);
+      const MVP = mul(VP, M);
+      gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.disable(gl.BLEND);
+      gl.useProgram(pTerrain); mat(pTerrain, M, VP);
+      const l1 = [attr(pTerrain, 'p', tb.p, 3), attr(pTerrain, 'n', tb.n, 3), attr(pTerrain, 'c', tb.c, 3)];
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.drawElements(gl.TRIANGLES, IA.length, itype, 0); off(l1);
+      gl.enable(gl.BLEND); gl.depthMask(false); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-2, -2);
+      gl.useProgram(pTrail); mat(pTrail, M, VP); gl.uniform1f(U(pTrail, 't'), clock); gl.uniform1f(U(pTrail, 'ucur'), ucur);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE); gl.uniform1f(U(pTrail, 'glow'), 1);
+      let l2 = [attr(pTrail, 'p', gb.p, 3), attr(pTrail, 'u', gb.u, 1), attr(pTrail, 'sd', gb.s, 1)]; gl.drawArrays(gl.TRIANGLE_STRIP, 0, glw.n); off(l2);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.uniform1f(U(pTrail, 'glow'), 0);
+      l2 = [attr(pTrail, 'p', rb.p, 3), attr(pTrail, 'u', rb.u, 1), attr(pTrail, 'sd', rb.s, 1)]; gl.drawArrays(gl.TRIANGLE_STRIP, 0, rib.n); off(l2);
+      gl.disable(gl.POLYGON_OFFSET_FILL);
+      gl.useProgram(pMark); mat(pMark, M, VP);
+      gl.uniform1f(U(pMark, 'dpr'), dpr); gl.uniform1f(U(pMark, 't'), clock); gl.uniform1f(U(pMark, 'hov'), this.state.hov); gl.uniform1f(U(pMark, 'cur'), cur); gl.uniform1f(U(pMark, 'vis'), vis);
+      const l3 = [attr(pMark, 'p', mb.p, 3), attr(pMark, 'c', mb.c, 3), attr(pMark, 'id', mb.i, 1)]; gl.disable(gl.DEPTH_TEST); gl.drawArrays(gl.POINTS, 0, 8); off(l3);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+      gl.useProgram(pMote); mat(pMote, M, VP); gl.uniform1f(U(pMote, 't'), clock); gl.uniform1f(U(pMote, 'dpr'), dpr);
+      const l4 = [attr(pMote, 'p', eb.p, 3), attr(pMote, 's', eb.s, 1)]; gl.drawArrays(gl.POINTS, 0, EP.length / 3); off(l4);
+      gl.depthMask(true);
+      this.mpos = mk.map((q) => proj(MVP, q, w, h));
+      const c = this.mpos[cur];
+      if (this.lab) this.lab.style.transform = 'translate(' + c[0].toFixed(1) + 'px,' + (c[1] - 16).toFixed(1) + 'px)';
+      const hv = this.state.hov;
+      if (this.tip && hv >= 0) { const q = this.mpos[hv]; this.tip.style.transform = 'translate(' + q[0].toFixed(1) + 'px,' + (q[1] - 18).toFixed(1) + 'px)'; }
+      if (!this.state.ready) this.setState({ ready: true });
+      this.raf = requestAnimationFrame(frame);
+    };
+    this.raf = requestAnimationFrame(frame);
+  }
+
+  renderVals() {
+    const pts = (a) => a.map((p) => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+    const cur = 3;
+    const names = ['Néophyte', 'Explorateur', 'Sentinelle', 'Gardien', 'Vétéran', 'Seigneur', 'Héro', 'Légende'];
+    const hov = this.state.hov, visit = this.state.visit;
+    const condsLong = ['Dès ton arrivée dans la guilde.', 'Après 14 jours dans la guilde.', 'Après 2 mois. Donne accès au coffre de guilde.', 'Après 4 mois dans la guilde.', 'Après 1 an dans la guilde.', 'Après 1 an et demi dans la guilde.', 'Après 2 ans dans la guilde.', 'Après 2 ans et demi dans la guilde.'];
+    const cnt = [3, 11, 18, 24, 37, 21, 16, 22];
+    const plur = ['Néophytes', 'Explorateurs', 'Sentinelles', 'Gardiens', 'Vétérans', 'Seigneurs', 'Héros', 'Légendes'];
+    const who = [['Brumefer', 'Grumelle', 'Paxou'], ['Tisonne', 'Grisaille', 'Mûrine'], ['Sablerouge', 'Fendival', 'Orme'], ['Siisko', 'Kaelith', 'Vespère'], ['Lunesang', 'Mirelune', 'Corbalt'], ['Pépin-Doré', 'Ysolde', 'Brasier'], ['Oxalis', 'Tharn', 'Ombelle'], ['Vorgan', 'Aldémire', 'Ombreval']];
+    const stat = ['Palier franchi', 'Palier franchi', 'Palier franchi', 'Tu es ici depuis 6 mois', 'Tu y seras dans 43 jours', 'Dans 7 mois et demi', 'Dans 1 an et 1 mois', 'Dans 1 an et 7 mois'];
+    const info = (i) => ({ kicker: 'PALIER ' + (i + 1) + ' SUR 8', name: names[i], status: stat[i], statusColor: i < cur ? '#c2b39b' : (i === cur ? '#f6dc97' : '#e8c46a'), cond: conds[i], condLong: condsLong[i], count: cnt[i] + ' membres', members: who[i], plural: plur[i], first: i === 0, last: i === 7, prevOp: i === 0 ? 0.4 : 1, nextOp: i === 7 ? 0.4 : 1 });
+    const goV = (i) => this.setState({ visit: Math.max(0, Math.min(7, i)), hov: -1 });
+    const su = 40, sox = 40, soy = 190;
+    const S = (x, y, z) => [(x - y) * 0.866 * su + sox, (x + y) * 0.5 * su - z * su + soy];
+    const steps = [], stepLabels = [];
+    let sx = 0, sy = 0;
+    const counts = ['3', '11', '18', '24', '37', '21', '16', '22'];
+    const conds = ['1 jour', '14 jours', '2 mois', '4 mois', '1 an', '18 mois', '2 ans', '2 ans ½'];
+    const sname = ['Néophyte', 'Explorateur', 'Sentinelle', 'Gardien', 'Vétéran', 'Seigneur', 'Héro', 'Légende'];
+    for (let i = 0; i < 8; i++) {
+      const x0 = i * 1.4, y0 = -i * 1.4 - 1.2, x1 = x0 + 1.2, y1 = y0 + 1.2, z1 = 0.5 + i * 0.42;
+      const done = i < cur, now = i === cur;
+      const top = now ? '#d4a648' : (done ? '#6b5436' : (i === 7 ? '#ece4d6' : '#4a3c3e'));
+      const left = now ? '#8a5f22' : (done ? '#3b2a22' : (i === 7 ? '#bdb3a6' : '#2e2224'));
+      const right = now ? '#664517' : (done ? '#2c1f1a' : (i === 7 ? '#9d9387' : '#221819'));
+      const st = now ? '#f6dc97' : (done ? 'rgba(212,166,72,.6)' : 'rgba(241,230,210,.14)');
+      steps.push({ pts: pts([S(x0, y1, z1), S(x1, y1, z1), S(x1, y1, 0), S(x0, y1, 0)]), c: left, st });
+      steps.push({ pts: pts([S(x1, y0, z1), S(x1, y1, z1), S(x1, y1, 0), S(x1, y0, 0)]), c: right, st });
+      steps.push({ pts: pts([S(x0, y0, z1), S(x1, y0, z1), S(x1, y1, z1), S(x0, y1, z1)]), c: top, st });
+      const b = S(x1, y1, 0);
+      stepLabels.push({ x: b[0].toFixed(1), y: (b[1] + 26).toFixed(1), y2: (b[1] + 44).toFixed(1), y3: (b[1] + 62).toFixed(1), name: now ? 'Gardien · toi' : sname[i], cond: conds[i], count: counts[i] + ' membres', c: now ? '#f6dc97' : (done ? '#f1e6d2' : '#c2b39b'), w: now ? '700' : '500' });
+      if (now) { const c = S(x0 + 0.6, y0 + 0.6, z1); sx = c[0].toFixed(1); sy = c[1].toFixed(1); }
+    }
+    return {
+      steps, stepLabels, sx, sy, syTop: (sy - 52).toFixed(1),
+      avatars: [{ l: 'K', c: '#5a6b2e' }, { l: 'O', c: '#2e5a6b' }, { l: 'V', c: '#6b2e4f' }, { l: 'L', c: '#7a5a1e' }, { l: '+10', c: '#3a2a2c' }],
+      gazette: [
+        { t: 'Brumefer rejoint la guilde, recruté par Oxalis', d: 'il y a 2 h', c: '#d4a648' },
+        { t: 'Lunesang devient Vétéran', d: 'hier', c: '#b3263a' },
+        { t: 'Kaelith ajoute une mule Eniripsa', d: 'hier', c: '#8f8270' },
+        { t: 'Tonnerrine quitte la guilde', d: 'il y a 3 j', c: '#5c4a4d' }
+      ],
+      council: [
+        { n: 'Vorgan', r: 'Vieux roi', l: 'V', c: '#5a1420' },
+        { n: 'Siisko', r: 'Main du roi', l: 'S', c: '#8e1b2a' },
+        { n: 'Oxalis', r: 'Conseillère', l: 'O', c: '#3a2a2c' },
+        { n: 'Pépin-Doré', r: 'Troubadour', l: 'P', c: '#3a2a2c' }
+      ],
+      help: [
+        { tag: 'Donjon', who: 'Kaelith', what: 'cherche un Eniripsa 200 pour Dantinéa' },
+        { tag: 'Forgemage', who: 'Brumefer', what: 'a besoin d’un forgemage de cape' },
+        { tag: 'Songes', who: 'Lunesang', what: 'monte un groupe samedi, 2 places' }
+      ],
+      legend: names.map((nm, i) => ({ name: i === cur ? 'Gardien · toi' : nm, c: i === cur ? '#f6dc97' : (i < cur ? '#f1e6d2' : '#a8987f'), w: i === cur ? '700' : '400', fill: i < cur ? '#d4a648' : (i === cur ? '#b3263a' : 'transparent'), bg: (hov === i || visit === i) ? 'rgba(212,166,72,.16)' : 'transparent', on: () => this.setState({ hov: i }), go: () => goV(i) })),
+      off: () => this.setState({ hov: -1 }),
+      tip: info(hov >= 0 ? hov : 0), tipOn: hov >= 0 ? 1 : 0, labelOn: this.state.ready && hov !== cur ? 1 : 0,
+      visiting: visit >= 0, v: info(visit >= 0 ? visit : 0),
+      prevVisit: (e) => { e.stopPropagation(); goV(visit - 1); }, nextVisit: (e) => { e.stopPropagation(); goV(visit + 1); }, endVisit: (e) => { e.stopPropagation(); this.setState({ visit: -1 }); },
+      cursor: hov >= 0 ? 'pointer' : 'default',
+      setCanvas: this.setCanvas, setLabel: this.setLabel, setTip: this.setTip,
+      hover: (e) => {
+        const r = e.currentTarget.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+        this.tx = (x / r.width - 0.5) * 0.7; this.ty = (y / r.height - 0.5) * 0.18;
+        let best = -1, bd = 22;
+        (this.mpos || []).forEach((p, i) => { const d = Math.hypot(p[0] - x, p[1] - y); if (d < bd) { bd = d; best = i; } });
+        if (e.target && e.target.closest && e.target.closest('aside,button')) best = -1;
+        if (best !== this.state.hov) this.setState({ hov: best });
+      },
+      unhover: () => { this.tx = 0; this.ty = 0; if (this.state.hov !== -1) this.setState({ hov: -1 }); },
+      clickMark: () => { if (this.state.hov >= 0) goV(this.state.hov); },
+      noGl: !this.state.ok,
+      spinLabel: this.state.spin ? 'Figer la montagne' : 'Animer la montagne', spinPressed: this.state.spin ? 'false' : 'true',
+      toggleSpin: () => this.setState({ spin: !this.state.spin }),
+      cloudsBack: [{ x: 30, y: 90, w: 340, h: 120, d: 16 }, { x: 430, y: 40, w: 340, h: 130, d: 19 }, { x: 560, y: 260, w: 220, h: 90, d: 14 }],
+      cloudsFront: [{ x: -40, y: 470, w: 460, h: 150, d: 17 }, { x: 360, y: 500, w: 440, h: 140, d: 21 }, { x: 150, y: 560, w: 420, h: 110, d: 15 }]
+    };
+  }
+}
+</script>
+</body>
+</html>

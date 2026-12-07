@@ -283,16 +283,16 @@ export default {
 }
 
 /* Dark theme specific adjustments */
-[data-theme="dark"] :deep(.dp__menu) {
+[data-mode="dark"] :deep(.dp__menu) {
   box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5) !important;
 }
 
-[data-theme="dark"] :deep(.dp__input_wrap) {
+[data-mode="dark"] :deep(.dp__input_wrap) {
   background-color: var(--bg-muted) !important;
 }
 
 /* Light theme specific adjustments */
-:not([data-theme="dark"]) :deep(.dp__menu) {
+:not([data-mode="dark"]) :deep(.dp__menu) {
   box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1) !important;
 }
 </style>

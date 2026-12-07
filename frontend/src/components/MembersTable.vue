@@ -82,6 +82,7 @@
             <span class="v">{{ filteredMulesByCharacter(id).length }}</span>
           </button>
           <button
+            v-if="canViewWarnings"
             class="fiche-tile"
             @click="viewWarnings(member.id, member.pseudo)"
             :class="{ 'fiche-tile--warning': (characterWarningCounts && characterWarningCounts[member.id]) > 0 }"
@@ -240,7 +241,10 @@ export default {
       selectedCharacter: null,
     };
   },
-  inject: { canManage: { from: 'canManageMembers', default: true } },
+  inject: {
+    canManage: { from: 'canManageMembers', default: true },
+    canViewWarnings: { from: 'canViewWarnings', default: false },
+  },
   props: {
     filteredMembers: {
       type: Array,

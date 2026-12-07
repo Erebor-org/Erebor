@@ -47,6 +47,8 @@ class DashboardController extends AbstractController
             'classes' => $queries->classDistribution(),
             'upcomingPromotions' => $queries->upcomingPromotions($now),
             'myProgress' => $queries->myProgress($now, $myCharacterId),
+            'ranksLadder' => $queries->ranksLadder($now),
+            'council' => $queries->council(),
             'movements' => $feeds['movements'],
             'recentPromotions' => $feeds['recentPromotions'],
             'admin' => null,

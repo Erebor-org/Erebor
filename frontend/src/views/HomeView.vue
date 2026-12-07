@@ -1,30 +1,190 @@
 <template>
-  <div class="min-h-screen bg-theme-bg home-glow">
-    <div class="container mx-auto px-4 py-12">
-      <!-- 1. Bienvenue + ma progression -->
-      <div class="bento-top">
-        <div class="hero-tile">
-          <div class="hero-tile-copy">
-            <p class="hero-eyebrow">Erebor</p>
-            <h1 class="hero-title">
-              Bienvenue{{ (user?.character?.pseudo || user?.username) ? `, ${user.character?.pseudo || user.username}` : '' }}
-            </h1>
-            <p class="hero-subtitle">{{ characterSubtitle }}</p>
-          </div>
-          <div class="hero-portrait">
-            <img :src="characterIcon" alt="Portrait du personnage" />
-          </div>
-        </div>
-        <RankProgressCard :progress="dashboard?.myProgress" :loading="loading" />
-      </div>
+  <div class="home-royaume">
+    <main class="home-main">
+      <!-- 1. Héros « Ascension » : texte à gauche, montagne à droite (dessous sur mobile) -->
+      <section class="home-hero" aria-labelledby="home-title">
+        <div class="home-hero-copy">
+          <Kicker size="lg">Guilde Dofus · depuis 2019</Kicker>
+          <h1 id="home-title" class="home-title">{{ heroTitle }}</h1>
 
-      <p v-if="loadError" class="dash-error" role="alert">
+          <p v-if="character" class="home-identity">
+            <img :src="characterIcon" alt="" class="home-portrait" width="40" height="40" />
+            <span>{{ characterSubtitle }}</span>
+          </p>
+
+          <template v-if="progress">
+            <p class="home-lead">
+              <template v-if="progress.nextRank">
+                Tu tiens le palier <strong>{{ progress.seniorityRank?.name || '—' }}</strong> :
+                encore {{ progress.nextRank.daysLeft }} jour{{ progress.nextRank.daysLeft > 1 ? 's' : '' }}
+                avant {{ progress.nextRank.name }}.
+              </template>
+              <template v-else>Tu as atteint le sommet : <strong>{{ progress.seniorityRank?.name || 'Légende' }}</strong>.</template>
+            </p>
+            <ProgressBar
+              class="home-progress"
+              :value="progress.progressPercent"
+              :label="progress.nextRank ? `Progression vers ${progress.nextRank.name}` : 'Sommet atteint'"
+              :value-text="progress.nextRank ? `${progress.progressPercent} % du chemin vers ${progress.nextRank.name}` : 'Sommet atteint'"
+            />
+            <p v-if="progress.storedRankIsSpecial" class="home-note">
+              Ton rôle de <strong>{{ progress.storedRank }}</strong> passe avant, mais l'ancienneté continue de compter.
+            </p>
+          </template>
+          <p v-else-if="!loading" class="home-lead">
+            Relie ton personnage pour suivre ton ascension, de Néophyte à Légende.
+          </p>
+
+          <div class="home-actions">
+            <ButtonRoyal v-if="progress || loading" to="/profil" size="lg">Voir mon ascension</ButtonRoyal>
+            <ButtonRoyal v-else to="/profil" size="lg">Relie ton personnage</ButtonRoyal>
+            <ButtonRoyal to="/membres" variant="secondary" size="lg">Ouvrir le registre</ButtonRoyal>
+          </div>
+
+          <template v-if="ladder.length">
+            <RankList
+              :ranks="ladder"
+              :current-index="currentIndex"
+              :active-index="hovered"
+              :visited-index="visited"
+              @hover="hovered = $event"
+              @visit="visited = visited === $event ? -1 : $event"
+            />
+            <p class="home-hint">Survole un palier pour le situer, clique pour le visiter. Les jalons de la montagne se survolent aussi.</p>
+          </template>
+        </div>
+
+        <div class="home-hero-scene">
+          <Mountain3D
+            v-if="ladder.length"
+            v-model:hovered="hovered"
+            v-model:visited="visited"
+            :ranks="ladder"
+            :current-index="currentIndex"
+            :days="progress?.seniorityDays ?? null"
+          />
+          <div v-else class="home-scene-placeholder" :aria-busy="loading ? 'true' : 'false'"></div>
+        </div>
+      </section>
+
+      <p v-if="loadError" class="home-error" role="alert">
         Impossible de charger l'état de la guilde.
-        <button type="button" class="dash-retry" @click="loadDashboard">Réessayer</button>
+        <button type="button" class="home-retry" @click="loadDashboard">Réessayer</button>
       </p>
 
-      <!-- 2. État de la guilde -->
-      <section class="dash-section" aria-label="État de la guilde">
+      <!-- 2. Cette semaine au royaume -->
+      <section class="home-section" aria-labelledby="week-title">
+        <SectionTitle id="week-title">Cette semaine au royaume</SectionTitle>
+        <div class="week-grid">
+          <WeekCard icon="scroll" kicker="La gazette" title="Les mouvements">
+            <FeedList
+              :items="feeds.movements.items.slice(0, 5)"
+              empty-text="Aucune arrivée ni départ récent."
+              max-height="none"
+            />
+            <template #footer>
+              <button
+                type="button"
+                class="week-more"
+                :aria-expanded="openFeed === 'movements' ? 'true' : 'false'"
+                aria-controls="home-feed-panel"
+                @click="toggleFeed('movements')"
+              >
+                {{ openFeed === 'movements' ? 'Refermer' : 'Tout voir' }}
+              </button>
+            </template>
+          </WeekCard>
+
+          <WeekCard icon="stairs" kicker="Ça grimpe" title="Montées de rang">
+            <h4 class="week-subtitle">Cette semaine</h4>
+            <p v-if="!upcoming.length" class="week-empty">Aucune montée prévue ces 7 jours.</p>
+            <ul v-else class="week-list">
+              <li v-for="p in upcoming.slice(0, 4)" :key="`${p.characterId}-${p.rank}`" class="week-row">
+                <img :src="getClassIcon(p.class)" alt="" class="week-icon" width="28" height="28" />
+                <span class="week-name">{{ p.pseudo }}</span>
+                <span class="week-rank">→ {{ p.rank }}</span>
+                <time class="week-when" :datetime="p.date">{{ upcomingDay(p.date) }}</time>
+              </li>
+            </ul>
+            <h4 class="week-subtitle">Les dernières</h4>
+            <FeedList
+              :items="feeds.promotions.items.slice(0, 3)"
+              empty-text="Aucune montée de rang récente."
+              max-height="none"
+            />
+            <template #footer>
+              <button
+                type="button"
+                class="week-more"
+                :aria-expanded="openFeed === 'promotions' ? 'true' : 'false'"
+                aria-controls="home-feed-panel"
+                @click="toggleFeed('promotions')"
+              >
+                {{ openFeed === 'promotions' ? 'Refermer' : 'Tout voir' }}
+              </button>
+            </template>
+          </WeekCard>
+
+          <WeekCard icon="roundtable" kicker="La table ronde" title="Le Conseil">
+            <p v-if="!council.length" class="week-empty">{{ loading ? 'Chargement…' : 'Aucun membre du Conseil pour l’instant.' }}</p>
+            <ul v-else class="council-list">
+              <li v-for="group in council" :key="group.rank" class="council-group">
+                <span class="council-rank">{{ group.rank }}</span>
+                <span class="council-members">
+                  <span v-for="m in group.members" :key="m.characterId" class="council-member">
+                    <img :src="getClassIcon(m.class)" alt="" class="week-icon" width="28" height="28" />
+                    {{ m.pseudo }}
+                  </span>
+                </span>
+              </li>
+            </ul>
+          </WeekCard>
+        </div>
+
+        <!-- Fil complet, paginé (même composant qu'avant, ouvert par « Tout voir ») -->
+        <div id="home-feed-panel" class="home-feed-panel">
+          <ActivityFeed
+            v-if="openFeed === 'movements'"
+            title="Entrées & sorties"
+            :items="feeds.movements.items"
+            :has-more="feeds.movements.hasMore"
+            :loading="loading"
+            :loading-more="feeds.movements.loadingMore"
+            empty-text="Aucune arrivée ni départ récent."
+            max-height="27rem"
+            @load-more="loadMore('movements')"
+          />
+          <RankUpsCard
+            v-else-if="openFeed === 'promotions'"
+            :promotions="upcoming"
+            :recent="feeds.promotions.items"
+            :recruits="null"
+            :has-more="feeds.promotions.hasMore"
+            :loading="loading"
+            :loading-more="feeds.promotions.loadingMore"
+            @load-more="loadMore('promotions')"
+          />
+        </div>
+      </section>
+
+      <!-- 3. L'escalier des rangs -->
+      <FramePanel v-if="ladder.length" as="section" variant="plain" class="stairs-panel" aria-labelledby="stairs-title">
+        <div class="stairs-copy">
+          <Kicker>L'escalier des rangs</Kicker>
+          <h2 id="stairs-title" class="stairs-title">Une marche à chaque étape de ta vie de guilde</h2>
+          <p class="stairs-text">
+            Ton ancienneté te fait monter toute seule. Le nombre sous chaque marche dit combien de membres s'y trouvent aujourd'hui.
+          </p>
+          <RouterLink to="/membres" class="stairs-link">Voir qui est sur chaque marche</RouterLink>
+        </div>
+        <div class="stairs-scene" tabindex="0" role="region" aria-label="Escalier des rangs (défile horizontalement sur petit écran)">
+          <RankStaircase :ranks="ladder" :current-index="currentIndex" />
+        </div>
+      </FramePanel>
+
+      <!-- 4. La guilde ce mois-ci -->
+      <section class="home-section" aria-labelledby="month-title">
+        <SectionTitle id="month-title" link-to="/statistiques" link-label="Toutes les statistiques">La guilde ce mois-ci</SectionTitle>
         <div class="counter-row" :class="{ 'counter-row--two': !showRecruitedByMe && !mySeniority }">
           <StatCounter
             label="Membres"
@@ -65,381 +225,91 @@
             :loading="loading"
           />
         </div>
-
-        <div class="dash-grid dash-grid--flow">
-          <FlowCard
-            :flow="counters.flow30"
-            :monthly="dashboard?.monthly || []"
-            :undated-departures="counters.undatedDepartures || 0"
-            :loading="loading"
-          />
-          <ActivityFeed
-            title="Entrées & sorties"
-            :items="feeds.movements.items"
-            :has-more="feeds.movements.hasMore"
-            :loading="loading"
-            :loading-more="feeds.movements.loadingMore"
-            empty-text="Aucune arrivée ni départ récent."
-            max-height="27rem"
-            @load-more="loadMore('movements')"
-          />
-        </div>
-
-        <RankUpsCard
-          :promotions="dashboard?.upcomingPromotions || []"
-          :recent="feeds.promotions.items"
-          :recruits="isAdmin ? (dashboard?.admin?.freshRecruits || []) : null"
-          :has-more="feeds.promotions.hasMore"
+        <FlowCard
+          :flow="counters.flow30"
+          :monthly="dashboard?.monthly || []"
+          :undated-departures="counters.undatedDepartures || 0"
           :loading="loading"
-          :loading-more="feeds.promotions.loadingMore"
-          @load-more="loadMore('promotions')"
         />
-
-        <!-- Blocs de gestion : renvoyés par le serveur aux seuls ROLE_ADMIN et plus -->
-        <GhostVoteStatus v-if="isAdmin" :ghost="dashboard?.admin?.ghost" :loading="loading" />
       </section>
 
-      <!-- 3. Outils (blocs historiques, inchangés) -->
-      <h2 class="tools-divider"><span>Outils</span></h2>
+      <!-- 5. Bientôt -->
+      <section class="soon-grid" aria-label="Bientôt sur le site">
+        <ComingSoonCard icon="event" kicker="Événements" title="Les événements de guilde">
+          Bientôt : les événements de guilde, avec inscription en un clic. En attendant, tout se passe dans le salon #évènements.
+        </ComingSoonCard>
+        <ComingSoonCard icon="help" kicker="Entraide" title="L'annuaire d'entraide">
+          Bientôt : l'annuaire d'entraide.
+        </ComingSoonCard>
+      </section>
 
-      <!-- Admin Dashboard -->
-      <div v-if="isAdmin">
-        <!-- Featured Section - Wheels -->
-        <div class="mb-8">
-          <h2 class="section-title">
-            <svg class="w-5 h-5 text-theme-primary mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 5z" />
-            </svg>
-            Outils de Sélection
-          </h2>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <!-- Roue Dofus Card -->
-            <RouterLink to="/wheel" class="group">
-              <div class="wheel-tile">
-                <div class="wheel-tile-ring" aria-hidden="true"></div>
-                <div class="flex items-start mb-6 relative">
-                  <div class="w-14 h-14 bg-theme-primary/15 rounded-xl flex items-center justify-center mr-5 flex-shrink-0">
-                    <svg class="w-7 h-7 text-theme-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 5z" />
-                    </svg>
-                  </div>
-                  <div class="flex-1">
-                    <div class="flex items-center justify-between mb-2">
-                      <h3 class="text-xl font-serif font-bold text-theme-text">Roue des Membres</h3>
-                      <svg class="w-5 h-5 text-theme-primary opacity-0 group-hover:opacity-100 transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                      </svg>
-                    </div>
-                    <p class="text-theme-text-muted">Sélection aléatoire parmi les membres de la guilde</p>
-                  </div>
-                </div>
-                <div class="flex items-center text-sm text-theme-text-muted relative">
-                  <svg class="w-4 h-4 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                  </svg>
-                  <span>Tirage au sort équitable</span>
-                </div>
-              </div>
-            </RouterLink>
-
-            <!-- Roue des Classes Card -->
-            <RouterLink to="/wheel-classes" class="group">
-              <div class="wheel-tile">
-                <div class="wheel-tile-ring" aria-hidden="true"></div>
-                <div class="flex items-start mb-6 relative">
-                  <div class="w-14 h-14 bg-theme-primary/15 rounded-xl flex items-center justify-center mr-5 flex-shrink-0">
-                    <svg class="w-7 h-7 text-theme-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
-                    </svg>
-                  </div>
-                  <div class="flex-1">
-                    <div class="flex items-center justify-between mb-2">
-                      <h3 class="text-xl font-serif font-bold text-theme-text">Roue des Classes</h3>
-                      <svg class="w-5 h-5 text-theme-primary opacity-0 group-hover:opacity-100 transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                      </svg>
-                    </div>
-                    <p class="text-theme-text-muted">Sélection aléatoire d'une classe de Dofus</p>
-                  </div>
-                </div>
-                <div class="flex items-center text-sm text-theme-text-muted relative">
-                  <svg class="w-4 h-4 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                  </svg>
-                  <span>Choisissez votre prochaine classe pour un nouveau personnage ou un reroll si vous êtes un goat</span>
-                </div>
-              </div>
-            </RouterLink>
-          </div>
+      <!-- 6. Espace de gestion : renvoyé par le serveur aux seuls ROLE_ADMIN et plus (clé `admin`) -->
+      <section v-if="isAdmin" class="home-section manage" aria-labelledby="manage-title">
+        <SectionTitle id="manage-title">Espace de gestion</SectionTitle>
+        <div class="manage-grid">
+          <GhostVoteStatus :ghost="dashboard?.admin?.ghost" :loading="loading" />
+          <DashCard :title="`Recrues du dernier mois · ${freshRecruits.length}`" :loading="loading">
+            <FreshRecruits :recruits="freshRecruits" max-height="22rem" />
+          </DashCard>
         </div>
+      </section>
 
-        <!-- Other Tools Section -->
-        <div class="mb-8">
-          <h2 class="section-title">
-            <svg class="w-5 h-5 text-theme-text-muted mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
-            </svg>
-            Outils de Gestion
-          </h2>
-          <div class="tool-rail">
-            <RouterLink to="/membres" class="tool-chip">
-              <svg class="w-4 h-4 text-theme-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-              </svg>
-              <span>Membres</span>
+      <!-- 7. Outils : mêmes liens et mêmes conditions de rôle qu'avant -->
+      <section class="home-section" aria-labelledby="tools-title">
+        <SectionTitle id="tools-title">Outils</SectionTitle>
+        <ul class="tools-grid">
+          <li v-for="tool in tools" :key="tool.to">
+            <RouterLink :to="tool.to" class="tool-link">
+              <FramePanel variant="tool" class="tool-tile">
+                <span class="tool-icon" :class="`tool-icon--${tool.tone}`" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path :d="tool.icon" /></svg>
+                </span>
+                <span class="tool-text">
+                  <span class="tool-name">{{ tool.name }}</span>
+                  <span class="tool-desc">{{ tool.desc }}</span>
+                </span>
+              </FramePanel>
             </RouterLink>
-            <RouterLink to="/blacklist" class="tool-chip">
-              <svg class="w-4 h-4 text-theme-error" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-              </svg>
-              <span>Blacklist</span>
-            </RouterLink>
-            <RouterLink
-              v-if="user?.roles?.includes('ROLE_SUPER_ADMIN') || user?.roles?.includes('ROLE_OWNERS')"
-              to="/warnings-management"
-              class="tool-chip"
-            >
-              <svg class="w-4 h-4 text-theme-warning" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-              </svg>
-              <span>Avertissements</span>
-            </RouterLink>
-            <RouterLink to="/statistiques" class="tool-chip">
-              <svg class="w-4 h-4 text-theme-success" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-              </svg>
-              <span>Statistiques</span>
-            </RouterLink>
-          </div>
-        </div>
-
-        <!-- Additional Tools -->
-        <div class="mb-8">
-          <h2 class="section-title">
-            <svg class="w-5 h-5 text-theme-text-muted mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-            </svg>
-            Personnalisation
-          </h2>
-          <RouterLink to="/theme-customizer" class="group">
-            <div class="feature-card">
-              <div class="w-14 h-14 bg-theme-primary/15 rounded-xl flex items-center justify-center mr-5 flex-shrink-0">
-                <svg class="w-7 h-7 text-theme-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" />
-                </svg>
-              </div>
-              <div class="flex-1">
-                <div class="flex items-center justify-between">
-                  <div>
-                    <h3 class="text-lg font-serif font-semibold text-theme-text mb-1">Personnaliser le thème</h3>
-                    <p class="text-theme-text-muted text-sm">Adaptez l'apparence de l'interface à vos préférences</p>
-                  </div>
-                  <svg class="w-5 h-5 text-theme-primary opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                  </svg>
-                </div>
-              </div>
-            </div>
-          </RouterLink>
-        </div>
-      </div>
-
-      <!-- Non-Admin Dashboard -->
-      <div v-else>
-        <!-- Featured Section - Wheels -->
-        <div class="mb-8">
-          <h2 class="section-title">
-            <svg class="w-5 h-5 text-theme-primary mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 5z" />
-            </svg>
-            Outils de Sélection
-          </h2>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <!-- Roue Dofus Card -->
-            <RouterLink to="/wheel" class="group">
-              <div class="wheel-tile">
-                <div class="wheel-tile-ring" aria-hidden="true"></div>
-                <div class="flex items-start mb-6 relative">
-                  <div class="w-14 h-14 bg-theme-primary/15 rounded-xl flex items-center justify-center mr-5 flex-shrink-0">
-                    <svg class="w-7 h-7 text-theme-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 5z" />
-                    </svg>
-                  </div>
-                  <div class="flex-1">
-                    <div class="flex items-center justify-between mb-2">
-                      <h3 class="text-xl font-serif font-bold text-theme-text">Roue Dofus</h3>
-                      <svg class="w-5 h-5 text-theme-primary opacity-0 group-hover:opacity-100 transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                      </svg>
-                    </div>
-                    <p class="text-theme-text-muted">Sélection aléatoire parmi les membres de la guilde</p>
-                  </div>
-                </div>
-                <div class="flex items-center text-sm text-theme-text-muted relative">
-                  <svg class="w-4 h-4 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                  </svg>
-                  <span>Tirage au sort équitable avec élimination progressive</span>
-                </div>
-              </div>
-            </RouterLink>
-
-            <!-- Roue des Classes Card -->
-            <RouterLink to="/wheel-classes" class="group">
-              <div class="wheel-tile">
-                <div class="wheel-tile-ring" aria-hidden="true"></div>
-                <div class="flex items-start mb-6 relative">
-                  <div class="w-14 h-14 bg-theme-primary/15 rounded-xl flex items-center justify-center mr-5 flex-shrink-0">
-                    <svg class="w-7 h-7 text-theme-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
-                    </svg>
-                  </div>
-                  <div class="flex-1">
-                    <div class="flex items-center justify-between mb-2">
-                      <h3 class="text-xl font-serif font-bold text-theme-text">Roue des Classes</h3>
-                      <svg class="w-5 h-5 text-theme-primary opacity-0 group-hover:opacity-100 transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                      </svg>
-                    </div>
-                    <p class="text-theme-text-muted">Sélection aléatoire d'une classe de Dofus</p>
-                  </div>
-                </div>
-                <div class="flex items-center text-sm text-theme-text-muted relative">
-                  <svg class="w-4 h-4 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                  </svg>
-                  <span>Choisissez votre prochaine classe pour un nouveau personnage</span>
-                </div>
-              </div>
-            </RouterLink>
-          </div>
-        </div>
-
-        <!-- Statistics and Theme Section -->
-        <div class="mb-8">
-          <h2 class="section-title">
-            <svg class="w-5 h-5 text-theme-text-muted mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
-            </svg>
-            Outils et Statistiques
-          </h2>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <!-- Statistics Card -->
-            <RouterLink to="/statistiques" class="group">
-              <div class="feature-card">
-                <div class="w-14 h-14 bg-theme-success/15 rounded-xl flex items-center justify-center mr-5 flex-shrink-0">
-                  <svg class="w-7 h-7 text-theme-success" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                  </svg>
-                </div>
-                <div class="flex-1">
-                  <div class="flex items-center justify-between">
-                    <div>
-                      <h3 class="text-lg font-serif font-semibold text-theme-text mb-1">Statistiques</h3>
-                      <p class="text-theme-text-muted text-sm">Vue d'ensemble de la guilde</p>
-                    </div>
-                    <svg class="w-5 h-5 text-theme-success opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                    </svg>
-                  </div>
-                </div>
-              </div>
-            </RouterLink>
-
-            <!-- Theme Customizer Card -->
-            <RouterLink to="/theme-customizer" class="group">
-              <div class="feature-card">
-                <div class="w-14 h-14 bg-theme-primary/15 rounded-xl flex items-center justify-center mr-5 flex-shrink-0">
-                  <svg class="w-7 h-7 text-theme-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" />
-                  </svg>
-                </div>
-                <div class="flex-1">
-                  <div class="flex items-center justify-between">
-                    <div>
-                      <h3 class="text-lg font-serif font-semibold text-theme-text mb-1">Personnaliser le thème</h3>
-                      <p class="text-theme-text-muted text-sm">Adaptez l'apparence de l'interface</p>
-                    </div>
-                    <svg class="w-5 h-5 text-theme-primary opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                    </svg>
-                  </div>
-                </div>
-              </div>
-            </RouterLink>
-          </div>
-        </div>
-      </div>
-    </div>
+          </li>
+        </ul>
+      </section>
+    </main>
   </div>
 </template>
 
 <script setup>
-import { computed, reactive, ref, onMounted } from 'vue';
+import { computed, defineAsyncComponent, onMounted, reactive, ref } from 'vue';
 import { useAuthStore } from '@/stores/authStore';
-import { fetchHomeDashboard, fetchActivity } from '@/services/dashboardApi';
+import { fetchActivity, fetchHomeDashboard } from '@/services/dashboardApi';
 import { compareCount, ordinalFr, outOfTen, trendLabel } from '@/utils/plainLanguage';
-import PeopleDots from '@/components/home/PeopleDots.vue';
-import RankProgressCard from '@/components/home/RankProgressCard.vue';
-import StatCounter from '@/components/home/StatCounter.vue';
-import FlowCard from '@/components/home/FlowCard.vue';
-import ActivityFeed from '@/components/home/ActivityFeed.vue';
-import RankUpsCard from '@/components/home/RankUpsCard.vue';
-import GhostVoteStatus from '@/components/home/GhostVoteStatus.vue';
+import { upcomingDay } from '@/utils/dashboardFormat';
+import { getClassIcon } from '@/config/classIcons';
 import profile_icon from '@/assets/profile_icon.png';
+import ActivityFeed from '@/components/home/ActivityFeed.vue';
+import DashCard from '@/components/home/DashCard.vue';
+import FeedList from '@/components/home/FeedList.vue';
+import FlowCard from '@/components/home/FlowCard.vue';
+import FreshRecruits from '@/components/home/FreshRecruits.vue';
+import GhostVoteStatus from '@/components/home/GhostVoteStatus.vue';
+import PeopleDots from '@/components/home/PeopleDots.vue';
+import RankUpsCard from '@/components/home/RankUpsCard.vue';
+import StatCounter from '@/components/home/StatCounter.vue';
+import ButtonRoyal from '@/components/royaume/ButtonRoyal.vue';
+import ComingSoonCard from '@/components/royaume/ComingSoonCard.vue';
+import FramePanel from '@/components/royaume/FramePanel.vue';
+import Kicker from '@/components/royaume/Kicker.vue';
+import ProgressBar from '@/components/royaume/ProgressBar.vue';
+import RankList from '@/components/royaume/RankList.vue';
+import RankStaircase from '@/components/royaume/RankStaircase.vue';
+import SectionTitle from '@/components/royaume/SectionTitle.vue';
+import WeekCard from '@/components/royaume/WeekCard.vue';
 
-// Import class icons (portrait mis en avant sur la tuile de bienvenue)
-const images = import.meta.glob('@/assets/icon_classe/*.avif', { eager: true });
-const classes = {
-  sram: images['/src/assets/icon_classe/sram.avif'].default,
-  forgelance: images['/src/assets/icon_classe/forgelance.avif'].default,
-  cra: images['/src/assets/icon_classe/cra.avif'].default,
-  ecaflip: images['/src/assets/icon_classe/ecaflip.avif'].default,
-  eniripsa: images['/src/assets/icon_classe/eniripsa.avif'].default,
-  enutrof: images['/src/assets/icon_classe/enutrof.avif'].default,
-  feca: images['/src/assets/icon_classe/feca.avif'].default,
-  eliotrope: images['/src/assets/icon_classe/eliotrope.avif'].default,
-  iop: images['/src/assets/icon_classe/iop.avif'].default,
-  osamodas: images['/src/assets/icon_classe/osamodas.avif'].default,
-  pandawa: images['/src/assets/icon_classe/pandawa.avif'].default,
-  roublard: images['/src/assets/icon_classe/roublard.avif'].default,
-  sacrieur: images['/src/assets/icon_classe/sacrieur.avif'].default,
-  sadida: images['/src/assets/icon_classe/sadida.avif'].default,
-  steamer: images['/src/assets/icon_classe/steamer.avif'].default,
-  xelor: images['/src/assets/icon_classe/xelor.avif'].default,
-  zobal: images['/src/assets/icon_classe/zobal.avif'].default,
-  huppermage: images['/src/assets/icon_classe/huppermage.avif'].default,
-  ouginak: images['/src/assets/icon_classe/ouginak.avif'].default,
-};
+// La montagne (Three.js) n'est chargée qu'à l'affichage de la page.
+const Mountain3D = defineAsyncComponent(() => import('@/components/royaume/Mountain3D.vue'));
 
 const authStore = useAuthStore();
 const user = computed(() => authStore.user);
-
-
-// Blocs de gestion (fantômes, recrues, outils) : une fois le tableau de bord chargé, c'est le serveur
-// qui tranche (il n'envoie `admin` qu'aux ROLE_ADMIN et plus). Les rôles gardés en localStorage depuis
-// la connexion peuvent être périmés : un compte repassé simple membre voyait encore l'encart fantômes.
-const isAdmin = computed(() => {
-  if (dashboard.value) return !!dashboard.value.admin;
-  if (loadError.value) return false;
-  const roles = user.value?.roles || [];
-  return roles.includes('ROLE_ADMIN') || roles.includes('ROLE_SUPER_ADMIN') || roles.includes('ROLE_OWNERS');
-});
-
-const characterIcon = computed(() => {
-  const charClass = user.value?.character?.class;
-  return (charClass && classes[charClass]) || profile_icon;
-});
-
-const characterSubtitle = computed(() => {
-  const character = user.value?.character;
-  if (!character) return 'Gestion de la guilde Erebor';
-  const parts = [];
-  if (character.class) parts.push(character.class.charAt(0).toUpperCase() + character.class.slice(1));
-  if (character.rank?.name) parts.push(character.rank.name);
-  return parts.length ? parts.join(' · ') : 'Gestion de la guilde Erebor';
-});
+const character = computed(() => user.value?.character || null);
 
 // État de la guilde : un seul appel, agrégé en SQL côté serveur.
 const loading = ref(true);
@@ -449,6 +319,50 @@ const dashboard = ref(null);
 const feeds = reactive({
   movements: { items: [], hasMore: false, loadingMore: false, pageSize: 20 },
   promotions: { items: [], hasMore: false, loadingMore: false, pageSize: 30 },
+});
+// Fil complet ouvert sous « Cette semaine » : null, 'movements' ou 'promotions'.
+const openFeed = ref(null);
+// Palier survolé et palier visité, partagés par la liste et la montagne.
+const hovered = ref(-1);
+const visited = ref(-1);
+
+// Blocs de gestion : une fois le tableau de bord chargé, c'est le serveur qui tranche (il n'envoie
+// `admin` qu'aux ROLE_ADMIN et plus). Les rôles gardés en localStorage peuvent être périmés.
+const isAdmin = computed(() => {
+  if (dashboard.value) return !!dashboard.value.admin;
+  if (loadError.value) return false;
+  const roles = user.value?.roles || [];
+  return roles.includes('ROLE_ADMIN') || roles.includes('ROLE_SUPER_ADMIN') || roles.includes('ROLE_OWNERS');
+});
+const canSeeWarnings = computed(() => {
+  const roles = user.value?.roles || [];
+  return roles.includes('ROLE_SUPER_ADMIN') || roles.includes('ROLE_OWNERS');
+});
+
+const progress = computed(() => dashboard.value?.myProgress || null);
+const ladder = computed(() => dashboard.value?.ranksLadder || []);
+const council = computed(() => dashboard.value?.council || []);
+const upcoming = computed(() => dashboard.value?.upcomingPromotions || []);
+const freshRecruits = computed(() => dashboard.value?.admin?.freshRecruits || []);
+const currentIndex = computed(() => {
+  const name = progress.value?.seniorityRank?.name;
+  return name ? ladder.value.findIndex(r => r.name === name) : -1;
+});
+
+const heroTitle = computed(() => {
+  const pseudo = progress.value?.pseudo || character.value?.pseudo;
+  if (pseudo) return `La montagne t'attend, ${pseudo}.`;
+  return user.value?.username ? `Bienvenue au royaume, ${user.value.username}.` : 'Bienvenue au royaume.';
+});
+const characterIcon = computed(() => (character.value?.class ? getClassIcon(character.value.class) : profile_icon));
+const characterSubtitle = computed(() => {
+  const c = character.value;
+  if (!c) return '';
+  const parts = [];
+  if (c.class) parts.push(c.class.charAt(0).toUpperCase() + c.class.slice(1));
+  const rank = progress.value?.storedRank || c.rank?.name;
+  if (rank) parts.push(rank);
+  return parts.join(' · ');
 });
 
 const counters = computed(() => dashboard.value?.counters || {});
@@ -461,11 +375,41 @@ const retentionTitle = computed(() => {
   if (r.excluded) text += ` ${r.excluded} départ(s) sans date ne sont pas comptés.`;
   return text;
 });
-
 // Couleur d'une évolution : verte si ça monte, rouge si ça baisse (au-delà d'un seuil).
 const toneOf = (delta, threshold = 1) => (delta == null || Math.abs(delta) < threshold ? 'flat' : delta > 0 ? 'good' : 'bad');
 // « Recrutés par vous » n'a de sens que pour qui recrute.
 const showRecruitedByMe = computed(() => isAdmin.value || (counters.value.recruitedByMe?.value || 0) > 0);
+
+// Tuiles d'outils : mêmes liens, textes et conditions que l'ancienne page (admin / membre).
+const ICONS = {
+  wheel: 'M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 5z',
+  classes: 'M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z',
+  members: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z',
+  blacklist: 'M6 18L18 6M6 6l12 12',
+  warnings: 'M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z',
+  stats: 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z',
+};
+const tools = computed(() => {
+  if (isAdmin.value) {
+    return [
+      { to: '/wheel', name: 'Roue des Membres', desc: 'Sélection aléatoire parmi les membres de la guilde. Tirage au sort équitable', icon: ICONS.wheel, tone: 'gold' },
+      { to: '/wheel-classes', name: 'Roue des Classes', desc: "Choisissez votre prochaine classe pour un nouveau personnage ou un reroll si vous êtes un goat", icon: ICONS.classes, tone: 'gold' },
+      { to: '/membres', name: 'Membres', desc: 'Le registre de la guilde', icon: ICONS.members, tone: 'gold' },
+      { to: '/blacklist', name: 'Blacklist', desc: 'Joueurs refusés', icon: ICONS.blacklist, tone: 'error' },
+      ...(canSeeWarnings.value ? [{ to: '/warnings-management', name: 'Avertissements', desc: 'Suivi des avertissements', icon: ICONS.warnings, tone: 'warning' }] : []),
+      { to: '/statistiques', name: 'Statistiques', desc: "Vue d'ensemble de la guilde", icon: ICONS.stats, tone: 'success' },
+    ];
+  }
+  return [
+    { to: '/wheel', name: 'Roue Dofus', desc: 'Sélection aléatoire parmi les membres de la guilde. Tirage au sort équitable avec élimination progressive', icon: ICONS.wheel, tone: 'gold' },
+    { to: '/wheel-classes', name: 'Roue des Classes', desc: 'Choisissez votre prochaine classe pour un nouveau personnage', icon: ICONS.classes, tone: 'gold' },
+    { to: '/statistiques', name: 'Statistiques', desc: "Vue d'ensemble de la guilde", icon: ICONS.stats, tone: 'success' },
+  ];
+});
+
+function toggleFeed(kind) {
+  openFeed.value = openFeed.value === kind ? null : kind;
+}
 
 async function loadDashboard() {
   loading.value = true;
@@ -478,7 +422,7 @@ async function loadDashboard() {
       feed.hasMore = feed.items.length === feed.pageSize;
     }
   } catch (error) {
-    console.error("Erreur lors du chargement du tableau de bord :", error);
+    console.error('Erreur lors du chargement du tableau de bord :', error);
     loadError.value = true;
   } finally {
     loading.value = false;
@@ -493,7 +437,7 @@ async function loadMore(kind) {
     feed.items = [...feed.items, ...page.items];
     feed.hasMore = page.hasMore;
   } catch (error) {
-    console.error("Erreur lors du chargement du fil :", error);
+    console.error('Erreur lors du chargement du fil :', error);
   } finally {
     feed.loadingMore = false;
   }
@@ -504,261 +448,460 @@ onMounted(() => {
   // Rafraîchit aussi les rôles gardés en localStorage (menu, autres pages).
   authStore.syncRoles();
 });
-
 </script>
 
 <style scoped>
-/* Lueurs ambiantes très douces, rouge en haut à gauche / or en bas à droite */
-.home-glow {
-  background-image:
-    radial-gradient(700px 420px at -5% -10%, rgba(var(--primary-rgb), 0.10), transparent 60%),
-    radial-gradient(600px 460px at 105% 105%, rgba(var(--accent-rgb), 0.08), transparent 55%);
-  background-repeat: no-repeat;
+/* Page vitrine du thème Royaume. Couleurs et polices : uniquement les tokens (docs/design/tokens.md). */
+.home-royaume {
+  min-height: 100%;
+  background: var(--er-bg-glow), var(--er-bg);
+  color: var(--er-text);
+  font-family: var(--er-font-body);
 }
 
-.section-title {
-  @apply text-xl font-serif font-bold text-theme-text mb-4 flex items-center;
-}
-
-/* ---------- Haut de page : bienvenue + ma progression ---------- */
-.bento-top {
-  display: grid;
-  grid-template-columns: 1.6fr 1fr;
-  gap: 1rem;
-  margin-bottom: 1rem;
-  align-items: stretch;
-}
-
-.hero-tile {
-  position: relative;
-  overflow: hidden;
-  border-radius: 0.9rem;
-  padding: 2rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem;
-  background-image: linear-gradient(155deg, rgba(var(--primary-rgb), 0.18), rgba(var(--accent-rgb), 0.05));
-  border: 1px solid rgba(var(--accent-rgb), 0.38);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 18px 40px -26px rgba(0, 0, 0, 0.65);
-}
-
-/* Même liseré rouge → or que les cartes du tableau de bord */
-.hero-tile::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 1.5rem;
-  right: 1.5rem;
-  height: 2px;
-  border-radius: 2px;
-  background-image: linear-gradient(90deg, transparent, var(--primary) 20%, var(--accent) 50%, var(--primary) 80%, transparent);
-}
-
-.hero-eyebrow {
-  font-family: ui-monospace, "SF Mono", Menlo, monospace;
-  font-size: 0.68rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--accent);
-  margin: 0 0 0.5rem;
-}
-
-.hero-title {
-  font-family: ui-serif, Georgia, Cambria, "Times New Roman", serif;
-  font-weight: 700;
-  font-size: clamp(1.75rem, 3vw, 2.5rem);
-  color: var(--text);
-  margin: 0 0 0.4rem;
-  line-height: 1.1;
-}
-
-.hero-subtitle {
-  color: var(--text-muted);
-  font-size: 0.95rem;
-  margin: 0;
-}
-
-.hero-portrait {
-  flex-shrink: 0;
-  width: 6.5rem;
-  height: 6.5rem;
-  border-radius: 9999px;
-  padding: 3px;
-  background-image: conic-gradient(from 180deg, var(--accent), var(--primary), var(--accent));
-}
-
-.hero-portrait img {
-  width: 100%;
-  height: 100%;
-  border-radius: 9999px;
-  object-fit: cover;
-  background-color: var(--card);
-}
-
-/* ---------- État de la guilde ---------- */
-.dash-section {
+.home-main {
+  max-width: 1340px;
+  margin: 0 auto;
+  padding: 0 40px 72px;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-  margin-bottom: 2.5rem;
+  gap: 40px;
 }
 
+/* ---------- Héros ---------- */
+.home-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 24px;
+}
+
+.home-hero-copy {
+  flex: 1 1 400px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+  position: relative;
+  z-index: 2;
+}
+
+.home-title {
+  margin: 0;
+  font-family: var(--er-font-display);
+  font-weight: 600;
+  font-size: clamp(36px, 4.6vw, 62px);
+  line-height: 1.06;
+  text-wrap: balance;
+  color: var(--er-text);
+}
+
+.home-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font-size: 17px;
+  color: var(--er-text-soft);
+}
+
+.home-portrait {
+  width: 40px;
+  height: 40px;
+  border-radius: 9999px;
+  object-fit: cover;
+  border: 1px solid var(--er-gold);
+}
+
+.home-lead {
+  margin: 0;
+  max-width: 460px;
+  font-size: 20px;
+  color: var(--er-text-soft);
+}
+
+.home-lead strong {
+  color: var(--er-gold-light);
+}
+
+.home-progress {
+  width: 100%;
+  max-width: 440px;
+}
+
+.home-note {
+  margin: 0;
+  max-width: 460px;
+  font-size: 15px;
+  color: var(--er-muted);
+}
+
+.home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.home-hint {
+  margin: 0;
+  font-size: 14px;
+  color: var(--er-muted);
+}
+
+.home-hero-scene {
+  flex: 0 1 780px;
+  min-width: 0;
+  width: 100%;
+}
+
+.home-scene-placeholder {
+  width: 100%;
+  aspect-ratio: 780 / 660;
+}
+
+.home-error {
+  margin: 0;
+  padding: 12px 16px;
+  border: 1px solid var(--er-line);
+  color: var(--er-text);
+  background-color: var(--er-panel);
+}
+
+.home-retry {
+  margin-left: 8px;
+  color: var(--er-gold-light);
+  text-decoration: underline;
+}
+
+/* ---------- Sections ---------- */
+.home-section {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.week-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+  gap: 24px;
+}
+
+.week-subtitle {
+  margin: 4px 0 8px;
+  font-family: var(--er-font-display);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--er-muted);
+}
+
+.week-empty {
+  margin: 0 0 6px;
+  color: var(--er-muted);
+}
+
+.week-list,
+.council-list {
+  list-style: none;
+  margin: 0 0 6px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.week-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.week-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid var(--er-line);
+}
+
+.week-name {
+  font-weight: 700;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.week-rank {
+  color: var(--er-gold-light);
+  white-space: nowrap;
+}
+
+.week-when {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--er-muted);
+  white-space: nowrap;
+}
+
+.week-more {
+  padding: 0;
+  font-size: 15px;
+  color: var(--er-gold-light);
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.week-more:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.council-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.council-rank {
+  font-family: var(--er-font-display);
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  color: var(--er-gold-light);
+}
+
+.council-members {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+
+.council-member {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+}
+
+.home-feed-panel:empty {
+  display: none;
+}
+
+/* ---------- Escalier ---------- */
+.stairs-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 24px;
+  padding: 32px;
+}
+
+.stairs-copy {
+  flex: 1 1 280px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.stairs-title {
+  margin: 0;
+  font-family: var(--er-font-display);
+  font-weight: 600;
+  font-size: clamp(24px, 2.4vw, 30px);
+  line-height: 1.15;
+}
+
+.stairs-text {
+  margin: 0;
+  color: var(--er-text-soft);
+}
+
+.stairs-link,
+.tool-link {
+  color: var(--er-gold-light);
+}
+
+.stairs-scene {
+  flex: 2 1 640px;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.stairs-scene:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* ---------- La guilde ce mois-ci ---------- */
 .counter-row {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1rem;
+  gap: 24px;
 }
 
 .counter-row--two {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.dash-grid {
+/* Les cartes historiques (DashCard, StatCounter) prennent l'habit Royaume sur cette page seulement :
+   DashCard sert aussi à la page Recrutement, qui garde son style. */
+.home-royaume :deep(.dash-card),
+.home-royaume :deep(.stat-counter) {
+  border-radius: 0;
+  background-color: var(--er-panel);
+  background-image: linear-gradient(160deg, var(--er-panel-2), var(--er-panel));
+  border: 1px solid var(--er-line);
+  box-shadow: var(--er-shadow-panel);
+  backdrop-filter: none;
+}
+
+.home-royaume :deep(.dash-card)::before,
+.home-royaume :deep(.dash-card)::after,
+.home-royaume :deep(.stat-counter)::before {
+  display: none;
+}
+
+.home-royaume :deep(.dash-card-title) {
+  font-family: var(--er-font-display);
+  color: var(--er-gold-light);
+}
+
+.home-royaume :deep(.stat-counter-value) {
+  font-family: var(--er-font-display);
+}
+
+/* ---------- Bientôt ---------- */
+.soon-grid {
   display: grid;
-  gap: 1rem;
-  align-items: stretch;
+  grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr));
+  gap: 24px;
 }
 
-.dash-grid--flow {
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+/* ---------- Espace de gestion (style outil : sobre, sans relief) ---------- */
+.manage-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr));
+  gap: 24px;
+  align-items: start;
 }
 
-.dash-grid--halves {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+.manage :deep(.dash-card) {
+  background-image: none;
+  box-shadow: none;
 }
 
-.dash-error {
-  margin: 0 0 1rem;
-  padding: 0.75rem 1rem;
-  border-radius: 0.75rem;
-  font-size: 0.85rem;
-  color: var(--error);
-  background-color: rgba(var(--primary-rgb), 0.08);
-  border: 1px solid rgba(var(--primary-rgb), 0.25);
+/* ---------- Outils ---------- */
+.tools-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: 16px;
 }
 
-.dash-retry {
-  margin-left: 0.5rem;
-  text-decoration: underline;
-  background: none;
-  border: 0;
-  color: inherit;
-  cursor: pointer;
-}
-
-/* Séparateur avant les outils historiques */
-.tools-divider {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin: 0 0 1.5rem;
-  font-family: ui-monospace, "SF Mono", Menlo, monospace;
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-}
-
-.tools-divider::before,
-.tools-divider::after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  background-image: linear-gradient(90deg, transparent, rgba(var(--accent-rgb), 0.45), transparent);
-}
-
-/* ---------- Tuiles "Roue" : verre + anneau dégradé ---------- */
-.wheel-tile {
-  position: relative;
-  overflow: hidden;
-  border-radius: 1.25rem;
-  padding: 1.75rem;
+.tool-link {
+  display: block;
   height: 100%;
-  background-image: linear-gradient(160deg, rgba(var(--primary-rgb), 0.14), rgba(var(--accent-rgb), 0.03));
-  border: 1px solid rgba(var(--primary-rgb), 0.35);
-  transition: transform 0.3s, box-shadow 0.3s;
+  text-decoration: none;
 }
 
-.group:hover .wheel-tile {
-  transform: translateY(-2px);
-  box-shadow: 0 20px 45px -20px rgba(var(--primary-rgb), 0.45);
+.tool-link:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
 }
 
-.wheel-tile-ring {
-  position: absolute;
-  top: -1.5rem;
-  right: -1.5rem;
-  width: 5rem;
-  height: 5rem;
-  border-radius: 9999px;
-  border: 6px solid transparent;
-  border-top-color: var(--accent);
-  border-right-color: var(--primary);
-  opacity: 0.35;
-}
-
-/* ---------- Rangée compacte d'outils secondaires ---------- */
-.tool-rail {
+.tool-tile {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
+  align-items: flex-start;
+  gap: 16px;
+  height: 100%;
+  padding: 20px;
+  transition: border-color 0.2s ease;
 }
 
-.tool-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.6rem 1rem;
-  border-radius: 9999px;
-  background-color: var(--card);
-  border: 1px solid var(--border);
-  color: var(--text);
-  font-size: 0.88rem;
-  font-weight: 500;
-  transition: border-color 0.3s, transform 0.3s, background-color 0.3s;
+.tool-link:hover .tool-tile {
+  border-color: var(--er-gold);
 }
 
-.tool-chip:hover {
-  border-color: var(--accent);
-  background-color: rgba(var(--accent-rgb), 0.06);
-  transform: translateY(-1px);
+.tool-icon {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--er-line);
+  background-color: var(--er-panel-2);
 }
 
-/* ---------- Carte pleine largeur (thème, statistiques...) ---------- */
-.feature-card {
+.tool-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.tool-icon--gold { color: var(--er-gold-light); }
+.tool-icon--error { color: var(--error); }
+.tool-icon--warning { color: var(--warning); }
+.tool-icon--success { color: var(--success); }
+
+.tool-text {
   display: flex;
-  align-items: center;
-  border-radius: 1rem;
-  padding: 1.25rem 1.5rem;
-  background-color: var(--card);
-  border: 1px solid var(--border);
-  transition: border-color 0.3s, box-shadow 0.3s;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
 }
 
-.group:hover .feature-card {
-  border-color: var(--primary);
-  box-shadow: 0 12px 32px -18px rgba(var(--primary-rgb), 0.5);
+.tool-name {
+  font-family: var(--er-font-display);
+  font-weight: 600;
+  font-size: 18px;
+  color: var(--er-text);
 }
 
-@media (max-width: 1024px) {
-  .dash-grid--flow,
-  .dash-grid--halves {
-    grid-template-columns: 1fr;
+.tool-desc {
+  font-size: 15px;
+  color: var(--er-muted);
+}
+
+/* ---------- Mobile ---------- */
+@media (max-width: 900px) {
+  .counter-row,
+  .counter-row--two {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (max-width: 640px) {
-  .bento-top {
-    grid-template-columns: 1fr;
+  .home-main {
+    padding: 0 16px 48px;
+    gap: 32px;
   }
-  .counter-row {
-    gap: 0.5rem;
+
+  .home-lead {
+    font-size: 18px;
   }
-  .hero-tile {
-    flex-direction: column;
-    text-align: center;
+
+  .stairs-panel {
+    padding: 20px;
+  }
+
+  /* Laisse la place à l'étiquette « toi » posée au-dessus du sommet */
+  .home-hero {
+    gap: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tool-tile {
+    transition: none;
   }
 }
 </style>

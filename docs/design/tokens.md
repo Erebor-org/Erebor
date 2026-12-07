@@ -1,0 +1,107 @@
+# Tokens de design (thème « Royaume »)
+
+À implémenter en **variables CSS** (`:root` ou classe de thème), exposées à Tailwind via `theme.extend` (`colors`, `fontFamily`, `boxShadow`…), pour que les classes utilitaires et les composants utilisent les mêmes valeurs. Noms de variables proposés : ajuster à la convention du dépôt si elle existe.
+
+## Couleurs
+
+| Rôle | Variable | Valeur | Usage |
+|---|---|---|---|
+| Fond le plus profond | `--er-bg` | `#0e0809` | fond de page |
+| Fond page (dégradé) | `--er-bg-glow` | `#3d1219` | halo radial en haut à droite : `radial-gradient(ellipse 80% 55% at 68% 18%, #3d1219 0%, #170b0d 45%, #0e0809 75%)` |
+| Panneau | `--er-panel` | `#1c1012` | cartes et cadres (variante dégradée : `linear-gradient(160deg, #2a1518, #170c0e)`) |
+| Panneau clair | `--er-panel-2` | `#241417` | en-têtes de cartes, survols |
+| Or | `--er-gold` | `#d4a648` | bordures, boutons principaux, losanges de rang |
+| Or clair | `--er-gold-light` | `#e8c46a` | liens, sur-titres (kickers), chiffres mis en avant |
+| Or pâle | `--er-gold-pale` | `#f6dc97` | « toi » / état actif, survol des liens |
+| Rouge Erebor | `--er-red` | `#8e1b2a` | boutons secondaires pleins, avatar, rang actuel |
+| Rouge vif | `--er-red-bright` | `#b3263a` | losange du rang actuel, puces importantes |
+| Texte | `--er-text` | `#f1e6d2` | texte principal |
+| Texte doux | `--er-text-soft` | `#d9cbb2` | paragraphes secondaires |
+| Texte discret | `--er-muted` | `#c2b39b` | légendes (contraste correct sur `--er-panel`) |
+| Texte très discret | `--er-faint` | `#a8987f` | dates, mentions (petits textes : vérifier le contraste sur le fond réel) |
+| Filet | `--er-line` | `rgba(212,166,72,.35)` | bordures de cartes |
+| Filet léger | `--er-line-soft` | `rgba(212,166,72,.2)` | séparateurs internes |
+| Braise | `--er-ember` | `#ffb070` (lueur `#e8622c`) | particules décoratives seulement |
+
+**Rangs franchis, actuel et à venir** (losanges, jalons, marches) :
+- rang franchi : remplissage `--er-gold` ;
+- rang actuel : remplissage `--er-red-bright` sur fond or, ou or pâle avec halo ;
+- rang à venir : contour or, remplissage transparent.
+
+## Typographies
+
+| Rôle | Police | Graisse | Taille |
+|---|---|---|---|
+| Titre de page (h1) | **Cinzel** | 600 | `clamp(40px, 4.6vw, 62px)`, interligne 1.06, `text-wrap: balance` |
+| Titre de section (h2) | Cinzel | 600 | 28 à 30 px |
+| Titre de carte (h3) | Cinzel | 600 | 20 à 21 px |
+| Sur-titre (kicker) | Cinzel | 500 | 12 à 14 px, MAJUSCULES, `letter-spacing: .2em` à `.3em`, couleur `--er-gold-light` |
+| Navigation | Cinzel | 500 | 14 px, `letter-spacing: .08em` |
+| Texte | **Alegreya Sans** | 400/500/700 | 17 px, interligne 1.5 (16 px dans les pages outils) |
+| Petit texte | Alegreya Sans | 400 | 13 à 15 px |
+
+Chargement : de préférence en auto-hébergé (paquets `@fontsource/cinzel` et `@fontsource/alegreya-sans`), sinon Google Fonts. Polices de repli : `Georgia, serif` pour Cinzel, `'Trebuchet MS', sans-serif` pour Alegreya Sans.
+
+## Espacements, rayons, ombres
+
+- **Grille de page** : conteneur `max-width: 1340px`, marges latérales 40 px (16 à 20 px sur mobile).
+- **Espaces verticaux** : 40 px entre les sections de l'accueil, 22 à 24 px dans une section, 24 px de marge intérieure dans les cartes.
+- **Rayons** : **0** sur les cadres, cartes et boutons (le style est taillé, pas arrondi). Seuls les avatars et pastilles sont ronds.
+- **Ombres** :
+  - au repos : aucune, ou `0 30px 60px rgba(0,0,0,.45)` pour les grands panneaux ;
+  - au survol : `0 24px 40px rgba(0,0,0,.55), 0 0 0 1px #d4a648` ;
+  - texte sur visuel : `0 4px 24px rgba(0,0,0,.6)`.
+
+## Ornements
+
+- **Coins dorés** : chaque panneau encadré porte deux équerres dorées, en haut à gauche et en bas à droite (18 × 18 px, trait de 2 px, `--er-gold`), en pseudo-éléments `::before` et `::after`. C'est la signature visuelle du thème.
+- **Losange** : un carré tourné de 45°, avec une bordure de 2 px en or. Il sert d'icône de rang, de puce de liste et de séparateur.
+- **Emblème** : une montagne et une couronne au trait doré (voir la maquette, en-tête).
+
+## Animations
+
+| Nom | Effet | Durée |
+|---|---|---|
+| `lift` | Carte au survol : `perspective(900px) rotateX(5deg) translateY(-6px)` + ombre de survol | 250 ms |
+| `bob` | Repère flottant (étiquette « toi ») : monte et descend de 7 px | 2,4 s en boucle |
+| `drift` | Nuages : translation horizontale de ±40 px | 14 à 21 s en boucle |
+| `rise` | Braises : montent de 300 px en s'estompant | 5 à 9 s en boucle |
+
+Toutes s'arrêtent avec `@media (prefers-reduced-motion: reduce)`. Les pages outils n'utilisent que les transitions courtes (survol, focus).
+
+## Intégration au thème existant (`themeStore.js`, `index.css`, `tailwind.config.js`)
+
+Le site a déjà un système de thème : des variables `--bg`, `--card`, `--primary`, `--accent`, etc., des palettes clair et sombre, une personnalisation via `/theme-customizer` (**retirée dans le lot 01**), et les classes Tailwind `theme-*`. **On s'appuie dessus, on ne le remplace pas.**
+
+**1. Ajouter une palette `royaume`** à côté de `light` et `dark` dans `themeStore.js` et `index.css`, en renseignant les variables existantes :
+
+| Variable existante | Valeur « royaume » |
+|---|---|
+| `--bg` | `#0e0809` |
+| `--bg-muted` | `#170b0d` |
+| `--card` | `#1c1012` |
+| `--card-hover` | `#241417` |
+| `--border` | `rgba(212,166,72,.35)` (ou `#4a3520` si une couleur pleine est nécessaire) |
+| `--border-hover` | `#d4a648` |
+| `--text` | `#f1e6d2` |
+| `--text-muted` | `#c2b39b` |
+| `--primary` | `#8e1b2a` |
+| `--primary-hover` | `#b3263a` |
+| `--accent` | `#d4a648` |
+| `--accent-hover` | `#e8c46a` |
+| `--link` | `#e8c46a` |
+| `--ring` | `#e8c46a` |
+| `--success`, `--warning`, `--error` | reprendre ceux du thème sombre actuel |
+
+Les variables `-rgb` correspondantes sont à ajouter aussi.
+
+**2. Ajouter les variables propres au thème**, qui n'existent pas aujourd'hui :
+- `--er-gold-light` (`#e8c46a`), `--er-gold-pale` (`#f6dc97`), `--er-red-bright` (`#b3263a`), `--er-faint` (`#a8987f`) ;
+- `--er-bg-glow`, la valeur du dégradé de page ;
+- `--er-line-soft`.
+
+Les définir pour **chaque** palette (clair, sombre, royaume), afin que les nouveaux composants restent lisibles quel que soit le thème choisi. En thème clair, l'or sur fond blanc doit rester contrasté : utiliser un or foncé, par exemple `#8a6220`.
+
+**3. Les nouveaux composants n'utilisent que des variables**, existantes ou `--er-*`, jamais de couleurs en dur. Exception : **la scène de la montagne**, qui reste une « fenêtre » sombre dans tous les thèmes (fond sombre dans son cadre).
+
+**4. Thème par défaut** (validé le 7 décembre 2026, avec le retrait de la personnalisation des couleurs) : **« royaume » par défaut** pour les nouveaux visiteurs. Ceux qui ont déjà choisi clair ou sombre (stocké dans `localStorage`) gardent leur choix. Le sélecteur de thème propose les trois, et la personnalisation des couleurs continue de fonctionner par-dessus. **À valider avec Damien à l'étape 0.**

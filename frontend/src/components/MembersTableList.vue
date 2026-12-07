@@ -7,7 +7,7 @@
       <span>Recruteur</span>
       <span>Arrivée</span>
       <span>Mules</span>
-      <span>Avert.</span>
+      <span>{{ canViewWarnings ? 'Avert.' : '' }}</span>
       <span></span>
     </div>
 
@@ -67,6 +67,7 @@
         </button>
 
         <button
+          v-if="canViewWarnings"
           class="ladder-col ladder-col--btn ladder-col--warnings"
           :class="{ 'ladder-col--warning': characterWarningCounts[member.id] > 0 }"
           @click="viewWarnings(member.id, member.pseudo)"
@@ -75,6 +76,7 @@
           <span class="ladder-col-label">Avert.</span>
           <span class="ladder-col-value">{{ characterWarningCounts[member.id] || 0 }}</span>
         </button>
+        <span v-else class="ladder-col ladder-col--warnings" aria-hidden="true"></span>
 
         <div class="ladder-actions">
           <button v-if="canManage" @click="$emit('open-notes-modal', member)" class="p-2 text-theme-primary hover:bg-theme-primary/10 rounded-lg transition-all duration-200" title="Note">
@@ -209,7 +211,10 @@ export default {
     RankBadge,
     UpdateRecruitmentModal,
   },
-  inject: { canManage: { from: 'canManageMembers', default: true } },
+  inject: {
+    canManage: { from: 'canManageMembers', default: true },
+    canViewWarnings: { from: 'canViewWarnings', default: false },
+  },
   props: {
     filteredMembers: {
       type: Array,

@@ -67,7 +67,7 @@ defineProps({
   color: var(--dash-gold);
 }
 
-:global(:root:not([data-theme="dark"])) .stat-counter {
+:global(:root:not([data-mode="dark"])) .stat-counter {
   --dash-gold: var(--accent-hover);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 12px 28px -22px rgba(var(--primary-rgb), 0.3);
 }

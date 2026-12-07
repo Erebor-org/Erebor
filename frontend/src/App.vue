@@ -1,6 +1,7 @@
 <script setup>
 import { RouterView } from 'vue-router'
 import NavigationBar from './components/NavigationBar.vue'
+import AppFooter from './components/royaume/AppFooter.vue'
 import { useAuthStore } from './stores/authStore'
 import { onMounted, onBeforeUnmount } from 'vue'
 import { startDisconnectPolling, stopDisconnectPolling } from './config/axios'
@@ -26,12 +27,14 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="h-screen">
-    <header class="w-full bg-theme-card">
-        <nav>
+    <header class="w-full">
         <NavigationBar />
-        </nav>
     </header>
-    <RouterView class="h-[calc(100vh-128px)] overflow-auto"/>
+    <!-- Conteneur défilant de la page : PrintMembers le retrouve par cette classe de hauteur. -->
+    <div class="h-[calc(100vh-128px)] overflow-auto app-scroll">
+      <RouterView class="app-page" />
+      <AppFooter />
+    </div>
   </div>
 </template>
 

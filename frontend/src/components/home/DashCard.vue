@@ -160,7 +160,7 @@ defineProps({
 }
 
 /* Thème clair : or plus soutenu pour rester lisible sur fond clair */
-:global(:root:not([data-theme="dark"])) .dash-card {
+:global(:root:not([data-mode="dark"])) .dash-card {
   --dash-gold: var(--accent-hover);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.7),

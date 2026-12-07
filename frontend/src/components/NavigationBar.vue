@@ -3,7 +3,6 @@
   import { computed, ref, onMounted, onBeforeUnmount } from 'vue';
   import { useRouter, useRoute } from 'vue-router';
   import ThemeToggle from './ThemeToggle.vue';
-  import erebor_logo from '@/assets/erebor_logo.png';
   import profile_icon from '@/assets/profile_icon.png';
 
   // Import class icons
@@ -144,6 +143,9 @@
   });
 
   // Get character icon if user has a character
+  // Rang affiché sous le pseudo (rang enregistré : rang de fonction ou d'ancienneté)
+  const rankName = computed(() => user.value?.character?.rank?.name || '');
+
   const characterIcon = computed(() => {
     if (user.value?.character?.class) {
       return classes[user.value.character.class] || profile_icon;
@@ -172,40 +174,35 @@
 <template>
   <nav class="nav-glass">
     <!-- Main Navigation Container -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="nav-inner">
       <div class="flex items-center justify-between h-16">
         <!-- Left Section - Logo & Brand -->
         <RouterLink
           v-if="isLoggedIn"
           to="/home"
-          class="flex items-center space-x-3 hover:opacity-80 transition-opacity"
+          class="brand"
+          aria-label="Erebor, accueil"
         >
-          <div class="logo-roundel flex-shrink-0">
-            <img :src="erebor_logo" alt="Erebor" />
-          </div>
-          <div class="hidden md:block">
-            <h1 class="text-xl font-serif font-bold tracking-wide brand-gradient-text">
-              EREBOR
-            </h1>
-          </div>
+          <svg class="brand-emblem" viewBox="0 0 34 34" aria-hidden="true">
+            <path d="M3 29 L13 11 L17 17 L21 9 L31 29 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+            <path d="M11 6 L13 9 L17 4 L21 9 L23 6 L23 11 L11 11 Z" fill="currentColor" />
+          </svg>
+          <span class="brand-name">Erebor</span>
         </RouterLink>
         <div
           v-else
-          class="flex items-center space-x-3"
+          class="brand"
         >
-          <div class="logo-roundel flex-shrink-0">
-            <img :src="erebor_logo" alt="Erebor" />
-          </div>
-          <div class="hidden md:block">
-            <h1 class="text-xl font-serif font-bold tracking-wide brand-gradient-text">
-              EREBOR
-            </h1>
-          </div>
+          <svg class="brand-emblem" viewBox="0 0 34 34" aria-hidden="true">
+            <path d="M3 29 L13 11 L17 17 L21 9 L31 29 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+            <path d="M11 6 L13 9 L17 4 L21 9 L23 6 L23 11 L11 11 Z" fill="currentColor" />
+          </svg>
+          <span class="brand-name">Erebor</span>
         </div>
 
         <!-- Center Section - Navigation Links (Desktop) -->
         <!-- The GW2 menu (ROLE_DAMS only) adds an entry: tighter spacing so the bar still fits at 1024px -->
-        <div class="hidden lg:flex items-center" :class="isDams ? 'space-x-3 xl:space-x-6' : 'space-x-6'">
+        <div class="hidden lg:flex items-center" :class="isDams ? 'gap-3 xl:gap-6' : 'gap-4 xl:gap-7'">
 
           <RouterLink
             to="/home"
@@ -261,14 +258,14 @@
             <div
               v-if="showGw2Dropdown"
               id="gw2-dropdown-menu"
-              class="dropdown-glass absolute left-0 mt-2 w-52 z-50"
+              class="dropdown-glass absolute left-0 mt-3 w-56 z-50"
             >
               <RouterLink
                 v-for="page in gw2Pages"
                 :key="page.to"
                 :to="page.to"
-                class="block px-4 py-3 nav-link"
-                :class="{ 'nav-link-active': route.path === page.to }"
+                class="dropdown-link"
+                :class="{ 'dropdown-link-active': route.path === page.to }"
                 @click="closeGw2Dropdown"
               >
                 {{ page.label }}
@@ -291,28 +288,28 @@
             <div
               v-if="showWheelDropdown"
               id="wheel-dropdown-menu"
-              class="dropdown-glass absolute left-0 mt-2 w-52 z-50"
+              class="dropdown-glass absolute left-0 mt-3 w-56 z-50"
             >
               <RouterLink
                 to="/wheel"
-                class="block px-4 py-3 nav-link"
-                :class="{ 'nav-link-active': route.path === '/wheel' }"
+                class="dropdown-link"
+                :class="{ 'dropdown-link-active': route.path === '/wheel' }"
                 @click="closeWheelDropdown"
               >
                 Roue des Membres
               </RouterLink>
               <RouterLink
                 to="/wheel-classes"
-                class="block px-4 py-3 nav-link"
-                :class="{ 'nav-link-active': route.path === '/wheel-classes' }"
+                class="dropdown-link"
+                :class="{ 'dropdown-link-active': route.path === '/wheel-classes' }"
                 @click="closeWheelDropdown"
               >
                 Roue des Classes
               </RouterLink>
               <RouterLink
                 to="/wheel-numbers"
-                class="block px-4 py-3 nav-link"
-                :class="{ 'nav-link-active': route.path === '/wheel-numbers' }"
+                class="dropdown-link"
+                :class="{ 'dropdown-link-active': route.path === '/wheel-numbers' }"
                 @click="closeWheelDropdown"
               >
                 Roue des Nombres
@@ -336,28 +333,28 @@
             <div
               v-if="showManageDropdown"
               id="manage-dropdown-menu"
-              class="dropdown-glass absolute left-0 mt-2 w-52 z-50"
+              class="dropdown-glass absolute left-0 mt-3 w-56 z-50"
             >
               <RouterLink
                 to="/recrutement"
-                class="block px-4 py-3 nav-link"
-                :class="{ 'nav-link-active': route.path === '/recrutement' }"
+                class="dropdown-link"
+                :class="{ 'dropdown-link-active': route.path === '/recrutement' }"
                 @click="closeManageDropdown"
               >
                 Dashboard recrutement
               </RouterLink>
               <RouterLink
                 to="/blacklist"
-                class="block px-4 py-3 nav-link"
-                :class="{ 'nav-link-active': route.path === '/blacklist' }"
+                class="dropdown-link"
+                :class="{ 'dropdown-link-active': route.path === '/blacklist' }"
                 @click="closeManageDropdown"
               >
                 Blacklist
               </RouterLink>
               <RouterLink
                 to="/archivage-log"
-                class="block px-4 py-3 nav-link"
-                :class="{ 'nav-link-active': route.path === '/archivage-log' }"
+                class="dropdown-link"
+                :class="{ 'dropdown-link-active': route.path === '/archivage-log' }"
                 @click="closeManageDropdown"
               >
                 Tri des inactifs
@@ -365,8 +362,8 @@
               <RouterLink
                 v-if="canViewWarnings"
                 to="/warnings-management"
-                class="block px-4 py-3 nav-link"
-                :class="{ 'nav-link-active': route.path === '/warnings-management' }"
+                class="dropdown-link"
+                :class="{ 'dropdown-link-active': route.path === '/warnings-management' }"
                 @click="closeManageDropdown"
               >
                 Avertissements
@@ -374,8 +371,8 @@
               <RouterLink
                 v-if="isOwner"
                 to="/rangs-fonction"
-                class="block px-4 py-3 nav-link"
-                :class="{ 'nav-link-active': route.path === '/rangs-fonction' }"
+                class="dropdown-link"
+                :class="{ 'dropdown-link-active': route.path === '/rangs-fonction' }"
                 @click="closeManageDropdown"
               >
                 Rangs de fonction
@@ -383,8 +380,8 @@
               <RouterLink
                 v-if="isOwner"
                 to="/admin/users"
-                class="block px-4 py-3 nav-link"
-                :class="{ 'nav-link-active': route.path === '/admin/users' }"
+                class="dropdown-link"
+                :class="{ 'dropdown-link-active': route.path === '/admin/users' }"
                 @click="closeManageDropdown"
               >
                 Utilisateurs
@@ -394,7 +391,7 @@
         </div>
 
         <!-- Right Section - User Menu & Auth -->
-        <div class="flex items-center space-x-4">
+        <div class="flex items-center gap-3">
 
           <!-- Theme Toggle -->
           <ThemeToggle />
@@ -403,7 +400,7 @@
           <div v-if="!isLoggedIn" class="flex items-center space-x-3">
             <RouterLink
               to="/inscription"
-              class="px-6 py-2.5 bg-theme-primary hover:bg-theme-primary-hover text-white font-semibold rounded-xl transition-all duration-300 transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-theme-ring focus:ring-opacity-30 shadow-lg"
+              class="nav-cta"
             >
               S'inscrire
             </RouterLink>
@@ -414,50 +411,38 @@
             <button
               id="profile-dropdown-btn"
               class="profile-pill"
+              aria-label="Menu du profil"
               @click="toggleProfileDropdown"
               :aria-expanded="showProfileDropdown"
               aria-haspopup="true"
               type="button"
             >
-              <span class="relative flex-shrink-0">
-                <img
-                  :src="characterIcon"
-                  alt="Profile"
-                  class="w-8 h-8 rounded-full object-cover"
-                  title="Menu profil"
-                />
-                <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-theme-success rounded-full border-2 border-theme-card"></span>
+              <span class="profile-avatar">
+                <img :src="characterIcon" alt="" />
               </span>
-              <span class="hidden md:block text-sm font-medium text-theme-text pr-1" :class="{ 'lg:hidden xl:block': isDams }">
-                {{ user?.character?.pseudo || user?.username }}
+              <span class="profile-text hidden md:flex" :class="{ 'lg:hidden xl:flex': isDams }">
+                <span class="profile-name">{{ user?.character?.pseudo || user?.username }}</span>
+                <span v-if="rankName" class="profile-rank">{{ rankName }}</span>
               </span>
-              <svg class="hidden md:block w-4 h-4 text-theme-text-muted mr-1" :class="{ 'lg:hidden xl:block': isDams }" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+              <svg class="hidden md:block w-4 h-4 profile-caret" :class="{ 'lg:hidden xl:block': isDams }" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
             </button>
             <div
               v-if="showProfileDropdown"
               id="profile-dropdown-menu"
-              class="dropdown-glass absolute right-0 mt-2 w-48 z-50"
+              class="dropdown-glass absolute right-0 mt-3 w-52 z-50"
             >
               <RouterLink
                 to="/profil"
-                class="block px-4 py-3 nav-link"
-                :class="{ 'nav-link-active': route.path === '/profil' }"
+                class="dropdown-link"
+                :class="{ 'dropdown-link-active': route.path === '/profil' }"
                 @click="closeProfileDropdown"
               >
                 Profil
               </RouterLink>
-              <RouterLink
-                to="/theme-customizer"
-                class="block px-4 py-3 nav-link"
-                :class="{ 'nav-link-active': route.path === '/theme-customizer' }"
-                @click="closeProfileDropdown"
-              >
-                Thème
-              </RouterLink>
               <div class="dropdown-divider"></div>
               <button
                 @click="closeProfileDropdown(); logout();"
-                class="block w-full text-left px-4 py-3 nav-link nav-link-danger"
+                class="dropdown-link dropdown-link-danger w-full text-left"
                 type="button"
               >
                 Déconnexion
@@ -468,7 +453,10 @@
           <!-- Mobile Menu Button -->
           <button
             @click="toggleMobileMenu"
-            class="lg:hidden p-2 rounded-lg bg-theme-bg-muted hover:bg-theme-border text-theme-text transition-colors duration-200"
+            class="mobile-toggle lg:hidden"
+            type="button"
+            :aria-expanded="isMobileMenuOpen"
+            :aria-label="isMobileMenuOpen ? 'Fermer le menu' : 'Ouvrir le menu'"
           >
             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path v-if="!isMobileMenuOpen" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
@@ -482,7 +470,7 @@
     <!-- Mobile Menu -->
     <div
       v-if="isMobileMenuOpen"
-      class="lg:hidden bg-theme-bg-muted border-t border-theme-border shadow-xl"
+      class="mobile-menu lg:hidden"
     >
       <div class="px-4 py-6 space-y-4">
         <RouterLink
@@ -527,7 +515,7 @@
         </RouterLink>
 
         <div v-if="isLoggedIn && isAdmin" class="">
-          <div class="font-semibold text-theme-primary mb-1">Gestion</div>
+          <div class="mobile-group-title">Gestion</div>
           <RouterLink
             to="/recrutement"
             class="mobile-nav-link"
@@ -582,7 +570,7 @@
         </div>
 
         <div v-if="isLoggedIn" class="">
-          <div class="font-semibold text-theme-primary mb-1">Roue</div>
+          <div class="mobile-group-title">Roue</div>
           <RouterLink
             to="/wheel"
             class="mobile-nav-link"
@@ -610,7 +598,7 @@
         </div>
 
         <div v-if="isLoggedIn && isDams" class="">
-          <div class="font-semibold text-theme-primary mb-1">Guild Wars 2</div>
+          <div class="mobile-group-title">Guild Wars 2</div>
           <RouterLink
             v-for="page in gw2Pages"
             :key="page.to"
@@ -624,7 +612,7 @@
         </div>
 
         <div v-if="isLoggedIn" class="">
-          <div class="font-semibold text-theme-primary mb-1">Mon Compte</div>
+          <div class="mobile-group-title">Mon Compte</div>
           <RouterLink
             to="/profil"
             class="mobile-nav-link"
@@ -632,14 +620,6 @@
             @click="isMobileMenuOpen = false"
           >
             Profil
-          </RouterLink>
-          <RouterLink
-            to="/theme-customizer"
-            class="mobile-nav-link"
-            :class="{ 'mobile-nav-link-active': route.path === '/theme-customizer' }"
-            @click="isMobileMenuOpen = false"
-          >
-            Thème
           </RouterLink>
           <button
             @click="isMobileMenuOpen = false; logout();"
@@ -654,9 +634,9 @@
     <button
       v-if="showScrollToTop"
       @click="scrollToTop"
-      class="fixed bottom-8 right-8 z-[9999] w-14 h-14 bg-theme-primary hover:bg-theme-primary-hover text-white rounded-full shadow-2xl flex items-center justify-center transition-all duration-300 focus:outline-none focus:ring-4 focus:ring-theme-primary/30 border-2 border-theme-primary/50 hover:border-theme-primary"
+      class="scroll-top"
       title="Remonter en haut de la page"
-      style="box-shadow: 0 8px 32px rgba(0,0,0,0.18);"
+      aria-label="Remonter en haut de la page"
     >
       <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18" />
@@ -666,117 +646,283 @@
 </template>
 
 <style scoped>
-/* Barre en verre dépoli avec liseré dégradé rouge -> or en pied de barre */
+/* En-tête du thème « Royaume » (docs/design/composants.md, AppHeader).
+   Fond plein (pas de backdrop-filter : il ferait des enfants position:fixed
+   des enfants de la barre, cf. le bouton « remonter »). */
 .nav-glass {
-  background-color: rgba(var(--bg-rgb), 0.72);
-  backdrop-filter: blur(14px) saturate(140%);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
   position: relative;
-  /* z-index garantit que la nav (et ses menus) reste au-dessus de tout
-     contenu de page utilisant position:relative/absolute, quel que soit
-     l'ordre du DOM (cf. bug où une carte pleine largeur passait devant
-     le menu profil pour les comptes non-admin). */
-  z-index: 30;
+  z-index: 30; /* menus au-dessus du contenu des pages */
+  background-color: rgba(var(--bg-rgb), 0.94);
+  border-bottom: 1px solid var(--er-line-soft);
+  font-family: var(--er-font-display);
 }
 
-.nav-glass::after {
+.nav-inner {
+  max-width: 1340px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+@media (min-width: 768px) {
+  .nav-inner { padding: 0 2.5rem; }
+}
+.nav-inner > div {
+  height: 4rem;
+}
+
+/* Marque : emblème montagne + couronne, nom en Cinzel */
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--er-gold);
+  text-decoration: none;
+}
+.brand-emblem {
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+}
+.brand-name {
+  display: none;
+  font-family: var(--er-font-display);
+  font-weight: 600;
+  font-size: 22px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--er-text);
+}
+@media (min-width: 768px) {
+  .brand-name { display: inline; }
+}
+a.brand:hover .brand-name { color: var(--er-gold-pale); }
+a.brand:focus-visible { outline: 2px solid var(--ring); outline-offset: 4px; }
+
+/* Liens de navigation : Cinzel 14 px, actif en or clair souligné d'or */
+.nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.5rem 0.15rem;
+  font-family: var(--er-font-display);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--er-text-soft);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.nav-link::after {
   content: '';
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  height: 1px;
-  background-image: linear-gradient(90deg, transparent, rgba(var(--primary-rgb), 0.55), rgba(var(--accent-rgb), 0.55), transparent);
+  height: 2px;
+  background-color: var(--er-gold);
+  transform: scaleX(0);
+  transition: transform 0.25s;
+}
+.nav-link:hover {
+  color: var(--er-gold-light);
+}
+.nav-link-active {
+  color: var(--er-gold-light);
+}
+.nav-link-active::after {
+  transform: scaleX(1);
+}
+.nav-link:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 4px;
 }
 
-/* Médaillon du logo : anneau dégradé rouge -> or */
-.logo-roundel {
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: 0.65rem;
-  padding: 2px;
-  background-image: linear-gradient(140deg, var(--accent), var(--primary));
-}
-
-.logo-roundel img {
-  width: 100%;
-  height: 100%;
-  border-radius: 0.5rem;
-  object-fit: cover;
-  background-color: var(--card);
-}
-
-/* Menus déroulants en verre dépoli */
+/* Menus déroulants : panneau taillé (rayon 0), coins dorés */
 .dropdown-glass {
-  background-color: rgba(var(--bg-rgb), 0.92);
-  backdrop-filter: blur(16px) saturate(140%);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
-  border: 1px solid rgba(var(--accent-rgb), 0.2);
-  border-radius: 0.75rem;
-  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.4);
-  overflow: hidden;
+  background-color: var(--er-panel);
+  border: 1px solid var(--er-line);
+  box-shadow: var(--er-shadow-panel);
   padding: 0.35rem;
+}
+.dropdown-glass::before,
+.dropdown-glass::after {
+  content: '';
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-color: var(--er-gold);
+  border-style: solid;
+  pointer-events: none;
+}
+.dropdown-glass::before {
+  top: -1px;
+  left: -1px;
+  border-width: 2px 0 0 2px;
+}
+.dropdown-glass::after {
+  bottom: -1px;
+  right: -1px;
+  border-width: 0 2px 2px 0;
+}
+
+.dropdown-link {
+  display: block;
+  padding: 0.7rem 0.9rem;
+  font-family: var(--er-font-body);
+  font-size: 15px;
+  color: var(--er-text-soft);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.dropdown-link:hover,
+.dropdown-link:focus-visible {
+  color: var(--er-gold-pale);
+  background-color: var(--er-panel-2);
+  outline: none;
+}
+.dropdown-link-active {
+  color: var(--er-gold-light);
+  box-shadow: inset 2px 0 0 var(--er-gold);
+}
+.dropdown-link.dropdown-link-danger {
+  color: var(--error);
 }
 
 .dropdown-divider {
   height: 1px;
   margin: 0.35rem 0.5rem;
-  background-color: var(--border);
+  background-color: var(--er-line-soft);
 }
 
-/* Pastille profil : avatar + pseudo, un seul point de clic */
+/* Bouton « S'inscrire » (style ButtonRoyal primary) */
+.nav-cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  font-family: var(--er-font-display);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  color: var(--er-on-gold);
+  background-color: var(--er-gold);
+  border: 1px solid var(--er-gold);
+}
+.nav-cta:hover {
+  background-color: var(--er-gold-light);
+}
+.nav-cta:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+/* Profil : avatar rond cerclé d'or, pseudo et rang en or */
 .profile-pill {
   display: flex;
   align-items: center;
-  gap: 0.55rem;
-  padding: 0.25rem;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background-color: rgba(var(--accent-rgb), 0.04);
-  transition: border-color 0.3s, background-color 0.3s;
+  gap: 0.65rem;
+  min-height: 2.75rem;
+  padding: 0.15rem 0.25rem;
+  background: none;
+  border: 1px solid transparent;
+  cursor: pointer;
 }
-
 .profile-pill:hover {
-  border-color: var(--accent);
-  background-color: rgba(var(--accent-rgb), 0.08);
+  border-color: var(--er-line);
+}
+.profile-pill:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.profile-avatar {
+  width: 2.5rem;
+  height: 2.5rem;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  border: 2px solid var(--er-gold);
+  background-color: var(--er-red);
+  overflow: hidden;
+}
+.profile-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.profile-text {
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.15;
+  font-family: var(--er-font-body);
+  text-align: left;
+}
+.profile-name {
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--er-text);
+}
+.profile-rank {
+  font-size: 13px;
+  color: var(--er-gold-light);
+}
+.profile-caret {
+  color: var(--er-muted);
 }
 
-/* Navigation Link Styles */
-.nav-link {
-  @apply text-theme-text-muted hover:text-theme-primary px-2 py-1.5 rounded-lg text-sm font-medium transition-all duration-300 relative;
+/* Menu mobile */
+.mobile-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--er-gold-light);
+  background: transparent;
+  border: 1px solid var(--er-line);
 }
-
-.nav-link::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  width: 0;
-  height: 2px;
-  background-image: linear-gradient(90deg, var(--primary), var(--accent));
-  transition: all 0.3s;
-  transform: translateX(-50%);
+@media (min-width: 1024px) {
+  .mobile-toggle { display: none; }
 }
-
-.nav-link:hover::after {
-  @apply w-full;
+.mobile-toggle:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
 }
-
-.nav-link-active {
-  @apply text-theme-primary;
+.mobile-menu {
+  background-color: var(--er-panel);
+  border-top: 1px solid var(--er-line-soft);
+  border-bottom: 1px solid var(--er-line);
+  box-shadow: var(--er-shadow-panel);
 }
-
-.nav-link-active::after {
-  @apply w-full;
+.mobile-group-title {
+  margin: 0.5rem 0 0.25rem;
+  padding: 0 1rem;
+  font-family: var(--er-font-display);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--er-gold-light);
 }
-
-/* Mobile Navigation Link Styles */
 .mobile-nav-link {
-  @apply block px-4 py-3 text-theme-text-muted hover:text-theme-primary hover:bg-theme-bg-muted rounded-lg text-base font-medium transition-all duration-300;
+  display: block;
+  padding: 0.75rem 1rem;
+  font-family: var(--er-font-display);
+  font-size: 15px;
+  letter-spacing: 0.06em;
+  color: var(--er-text-soft);
 }
-
+.mobile-nav-link:hover {
+  color: var(--er-gold-pale);
+  background-color: var(--er-panel-2);
+}
 .mobile-nav-link-active {
-  @apply text-theme-primary bg-theme-bg-muted;
+  color: var(--er-gold-light);
+  box-shadow: inset 2px 0 0 var(--er-gold);
+  background-color: var(--er-panel-2);
+}
+.mobile-nav-link.nav-link-danger {
+  color: var(--error);
 }
 
 /* Étiquette "Bêta" : discrète, ne doit pas rivaliser avec le libellé du lien */
@@ -784,10 +930,10 @@
   display: inline-flex;
   align-items: center;
   padding: 0.05rem 0.4rem;
-  border-radius: 9999px;
-  border: 1px solid rgba(var(--accent-rgb), 0.4);
-  color: var(--accent);
-  font-size: 0.6rem;
+  border: 1px solid var(--er-line);
+  color: var(--er-gold-light);
+  font-family: var(--er-font-body);
+  font-size: 0.62rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -795,40 +941,39 @@
   white-space: nowrap;
 }
 
-/* Priment sur .nav-link / .mobile-nav-link grâce à la double classe */
-.nav-link.nav-link-danger,
-.mobile-nav-link.nav-link-danger {
-  color: var(--error);
+/* Bouton « remonter » */
+.scroll-top {
+  position: fixed;
+  right: 2rem;
+  bottom: 2rem;
+  z-index: 9999;
+  width: 3.25rem;
+  height: 3.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--er-on-gold);
+  background-color: var(--er-gold);
+  border: 1px solid var(--er-gold-light);
+  box-shadow: var(--er-shadow-panel);
 }
 
-.nav-link.nav-link-danger:hover,
-.mobile-nav-link.nav-link-danger:hover {
-  color: var(--error);
-  opacity: 0.85;
-}
-
-/* Smooth transitions */
-* {
-  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;
-  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-  transition-duration: 300ms;
-}
-
-/* Custom scrollbar for webkit browsers */
+/* Barre de défilement (navigateurs WebKit) */
 ::-webkit-scrollbar {
   width: 8px;
 }
-
 ::-webkit-scrollbar-track {
   background-color: var(--bg-muted);
 }
-
 ::-webkit-scrollbar-thumb {
   background-color: var(--border);
   border-radius: 9999px;
 }
-
 ::-webkit-scrollbar-thumb:hover {
   background-color: var(--text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-link::after { transition: none; }
 }
 </style>

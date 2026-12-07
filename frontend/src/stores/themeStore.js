@@ -1,178 +1,86 @@
 import { defineStore } from 'pinia'
-import { ref, watch, computed } from 'vue'
+import { ref, computed } from 'vue'
 
-// Palette par défaut (doit être déclarée avant le store !)
-const defaultColors = {
-  light: {
-    bg: '#ffffff',
-    'bg-muted': '#FAF7F2',
-    card: '#ffffff',
-    'card-hover': '#FBF4E9',
-    border: '#ECE6DC',
-    'border-hover': '#DCD3C4',
-    text: '#1A1412',
-    'text-muted': '#6B625B',
-    primary: '#9E1B32',
-    'primary-hover': '#7E1527',
-    accent: '#C9A227',
-    'accent-hover': '#A98620',
-    link: '#9E1B32',
-    ring: '#E3AEB8',
-    success: '#16a34a',
-    warning: '#C9A227',
-    error: '#DC2626'
-  },
-  dark: {
-    bg: '#0F0B0A',
-    'bg-muted': '#17110F',
-    card: '#1C1512',
-    'card-hover': '#241A16',
-    border: '#2E211C',
-    'border-hover': '#3D2B23',
-    text: '#F5EFE6',
-    'text-muted': '#B3A79B',
-    primary: '#E14456',
-    'primary-hover': '#C22E3F',
-    accent: '#E3B23C',
-    'accent-hover': '#C9992A',
-    link: '#E3B23C',
-    ring: '#6B2530',
-    success: '#22c55e',
-    warning: '#E3B23C',
-    error: '#ef4444'
+// Trois palettes, définies entièrement en CSS (index.css, [data-theme="…"]).
+// « royaume » est le thème par défaut de qui n'a pas enregistré de choix.
+// La personnalisation des couleurs (/theme-customizer) a été retirée : l'ancienne
+// clé localStorage est nettoyée au démarrage.
+export const THEMES = [
+  { id: 'royaume', label: 'Royaume', dark: true },
+  { id: 'dark', label: 'Sombre', dark: true },
+  { id: 'light', label: 'Clair', dark: false },
+]
+export const DEFAULT_THEME = 'royaume'
+const STORAGE_KEY = 'theme'
+const LEGACY_CUSTOM_COLORS_KEY = 'erebor-custom-colors'
+
+const isKnown = (id) => THEMES.some(t => t.id === id)
+
+const readSaved = () => {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY)
+    return isKnown(saved) ? saved : null
+  } catch {
+    return null
   }
 }
 
 export const useThemeStore = defineStore('theme', () => {
-  const currentTheme = ref('light')
-  const isSystemTheme = ref(false)
+  const currentTheme = ref(readSaved() || DEFAULT_THEME)
+  const isDark = computed(() => THEMES.find(t => t.id === currentTheme.value)?.dark ?? true)
 
-  // Initialiser le thème
-  const initializeTheme = () => {
-    // Vérifier localStorage d'abord
-    const savedTheme = localStorage.getItem('theme')
-    
-    if (savedTheme) {
-      currentTheme.value = savedTheme
-      isSystemTheme.value = false
-    } else {
-      // Fallback sur prefers-color-scheme
-      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
-      currentTheme.value = prefersDark ? 'dark' : 'light'
-      isSystemTheme.value = true
-    }
-    
-    applyTheme()
-  }
-
-  // Appliquer le thème au document
+  // Pose data-theme (palette) et data-mode (clair / sombre) sur <html>.
+  // Les styles qui distinguent seulement clair et sombre ciblent [data-mode="dark"].
   const applyTheme = () => {
-    document.documentElement.setAttribute('data-theme', currentTheme.value)
-    
-    // Apply custom colors if they exist
-    applyCustomColors()
-  }
-
-  // Basculer le thème
-  const toggleTheme = () => {
-    currentTheme.value = currentTheme.value === 'light' ? 'dark' : 'light'
-    isSystemTheme.value = false
-    localStorage.setItem('theme', currentTheme.value)
-    applyTheme()
-  }
-
-  // Définir un thème spécifique
-  const setTheme = (theme) => {
-    if (['light', 'dark'].includes(theme)) {
-      currentTheme.value = theme
-      isSystemTheme.value = false
-      localStorage.setItem('theme', theme)
-      applyTheme()
-    }
-  }
-
-  // Réinitialiser au thème système
-  const resetToSystemTheme = () => {
-    localStorage.removeItem('theme')
-    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
-    currentTheme.value = prefersDark ? 'dark' : 'light'
-    isSystemTheme.value = true
-    applyTheme()
-  }
-
-  // Apply custom colors from localStorage
-  const applyCustomColors = () => {
-    const customColors = localStorage.getItem('erebor-custom-colors')
-    let currentColors
-    if (customColors) {
-      try {
-        const colors = JSON.parse(customColors)
-        currentColors = colors[currentTheme.value] || colors.light
-      } catch (e) {
-        console.error('Failed to apply custom colors:', e)
-        currentColors = defaultColors[currentTheme.value]
-      }
-    } else {
-      // Aucune couleur custom, applique la palette par défaut (noir/gold pour dark)
-      currentColors = defaultColors[currentTheme.value]
-    }
     const root = document.documentElement
-    Object.entries(currentColors).forEach(([key, value]) => {
-      root.style.setProperty(`--${key}`, value)
-      // Also set RGB versions for opacity usage
-      if (value && value.startsWith('#')) {
-        const rgb = hexToRgb(value)
-        if (rgb) {
-          root.style.setProperty(`--${key}-rgb`, `${rgb.r}, ${rgb.g}, ${rgb.b}`)
-        }
-      }
-    })
+    root.setAttribute('data-theme', currentTheme.value)
+    root.setAttribute('data-mode', isDark.value ? 'dark' : 'light')
   }
 
-  // Convert hex to RGB
-  const hexToRgb = (hex) => {
-    const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex)
-    return result ? {
-      r: parseInt(result[1], 16),
-      g: parseInt(result[2], 16),
-      b: parseInt(result[3], 16)
-    } : null
-  }
-
-  // Écouter les changements de prefers-color-scheme
-  const setupSystemThemeListener = () => {
-    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
-    
-    const handleChange = (e) => {
-      if (isSystemTheme.value) {
-        currentTheme.value = e.matches ? 'dark' : 'light'
-        applyTheme()
-      }
+  const initializeTheme = () => {
+    try {
+      localStorage.removeItem(LEGACY_CUSTOM_COLORS_KEY)
+    } catch { /* stockage indisponible : rien à nettoyer */ }
+    // Anciennes versions : les couleurs personnalisées étaient posées en style inline.
+    const style = document.documentElement.style
+    for (const prop of Array.from(style)) {
+      if (prop.startsWith('--')) style.removeProperty(prop)
     }
-    
-    mediaQuery.addEventListener('change', handleChange)
-    
-    // Retourner la fonction de nettoyage
-    return () => mediaQuery.removeEventListener('change', handleChange)
+    currentTheme.value = readSaved() || DEFAULT_THEME
+    applyTheme()
   }
 
-  // Surveiller les changements de thème
-  watch(currentTheme, () => {
+  const setTheme = (theme) => {
+    if (!isKnown(theme)) return
+    currentTheme.value = theme
+    try {
+      localStorage.setItem(STORAGE_KEY, theme)
+    } catch { /* stockage indisponible : le choix vaut pour la session */ }
     applyTheme()
-  })
+  }
 
-  // Computed property for isDark
-  const isDark = computed(() => currentTheme.value === 'dark')
+  // Passe au thème suivant (royaume → sombre → clair → royaume).
+  const toggleTheme = () => {
+    const i = THEMES.findIndex(t => t.id === currentTheme.value)
+    setTheme(THEMES[(i + 1) % THEMES.length].id)
+  }
+
+  // Oublie le choix enregistré : retour au thème par défaut.
+  const resetToDefaultTheme = () => {
+    try {
+      localStorage.removeItem(STORAGE_KEY)
+    } catch { /* rien */ }
+    currentTheme.value = DEFAULT_THEME
+    applyTheme()
+  }
 
   return {
+    themes: THEMES,
     currentTheme,
-    isSystemTheme,
     isDark,
     initializeTheme,
-    toggleTheme,
     setTheme,
-    resetToSystemTheme,
-    setupSystemThemeListener,
-    applyCustomColors
+    toggleTheme,
+    resetToDefaultTheme,
   }
 })

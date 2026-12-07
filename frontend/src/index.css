@@ -3,9 +3,17 @@
 @tailwind components;
 @tailwind utilities;
 
-/* CSS Custom Properties pour le système de thèmes */
-:root {
-  /* Light theme - "Rouge & Or" */
+/* ==========================================================================
+   Thèmes : trois palettes complètes, choisies par data-theme sur <html>
+   (posé par stores/themeStore.js et par le script de index.html).
+   data-mode="dark|light" sert aux styles qui ne distinguent que clair et sombre.
+   Les variables --er-* sont propres au thème « Royaume » (docs/design/tokens.md)
+   mais définies pour chaque palette, pour que les composants restent lisibles.
+   ========================================================================== */
+
+/* Clair - "Rouge & Or" */
+:root,
+[data-theme="light"] {
   --bg: #ffffff;
   --bg-muted: #FAF7F2;
   --card: #ffffff;
@@ -16,6 +24,7 @@
   --text-muted: #6B625B;
   --primary: #9E1B32;
   --primary-hover: #7E1527;
+  --primary-text: var(--primary);
   --accent: #C9A227;
   --accent-hover: #A98620;
   --link: #9E1B32;
@@ -24,16 +33,35 @@
   --warning: #C9A227;
   --error: #DC2626;
 
-  /* Variables RGB pour les opacités */
   --text-rgb: 26, 20, 18;
   --bg-rgb: 255, 255, 255;
+  --card-rgb: 255, 255, 255;
   --primary-rgb: 158, 27, 50;
   --accent-rgb: 201, 162, 39;
   --border-rgb: 236, 230, 220;
+  --error-rgb: 220, 38, 38;
+
+  /* Royaume, version claire : or foncé pour rester contrasté sur blanc */
+  --er-bg: #FAF7F2;
+  --er-bg-glow: radial-gradient(ellipse 80% 55% at 68% 18%, #F6E9D3 0%, #FAF7F2 45%, #ffffff 75%);
+  --er-panel: #ffffff;
+  --er-panel-2: #FBF4E9;
+  --er-gold: #8a6220;
+  --er-gold-light: #8a6220;
+  --er-gold-pale: #6b4a14;
+  --er-red: #9E1B32;
+  --er-red-bright: #9E1B32;
+  --er-text: #1A1412;
+  --er-text-soft: #3d332d;
+  --er-muted: #6B625B;
+  --er-faint: #7a6f66;
+  --er-line: rgba(138, 98, 32, .45);
+  --er-line-soft: rgba(138, 98, 32, .25);
+  --er-on-gold: #ffffff;
 }
 
+/* Sombre - "Noir & Or" */
 [data-theme="dark"] {
-  /* Dark theme - "Noir & Or" */
   --bg: #0F0B0A;
   --bg-muted: #17110F;
   --card: #1C1512;
@@ -44,6 +72,7 @@
   --text-muted: #B3A79B;
   --primary: #E14456;
   --primary-hover: #C22E3F;
+  --primary-text: var(--primary);
   --accent: #E3B23C;
   --accent-hover: #C9992A;
   --link: #E3B23C;
@@ -52,12 +81,90 @@
   --warning: #E3B23C;
   --error: #ef4444;
 
-  /* Variables RGB pour les opacités */
   --text-rgb: 245, 239, 230;
   --bg-rgb: 15, 11, 10;
+  --card-rgb: 28, 21, 18;
   --primary-rgb: 225, 68, 86;
   --accent-rgb: 227, 178, 60;
   --border-rgb: 46, 33, 28;
+  --error-rgb: 239, 68, 68;
+
+  --er-bg: #0F0B0A;
+  --er-bg-glow: radial-gradient(ellipse 80% 55% at 68% 18%, #241A16 0%, #17110F 45%, #0F0B0A 75%);
+  --er-panel: #1C1512;
+  --er-panel-2: #241A16;
+  --er-gold: #E3B23C;
+  --er-gold-light: #e8c46a;
+  --er-gold-pale: #f6dc97;
+  --er-red: #C22E3F;
+  --er-red-bright: #E14456;
+  --er-text: #F5EFE6;
+  --er-text-soft: #d9cbb2;
+  --er-muted: #B3A79B;
+  --er-faint: #a8987f;
+  --er-line: rgba(227, 178, 60, .35);
+  --er-line-soft: rgba(227, 178, 60, .2);
+  --er-on-gold: #1a0e0a;
+}
+
+/* Royaume - noir bordeaux, rouge et or (thème par défaut) */
+[data-theme="royaume"] {
+  --bg: #0e0809;
+  --bg-muted: #170b0d;
+  --card: #1c1012;
+  --card-hover: #241417;
+  --border: #4a3520;
+  --border-hover: #d4a648;
+  --text: #f1e6d2;
+  --text-muted: #c2b39b;
+  --primary: #8e1b2a;
+  --primary-hover: #b3263a;
+  /* Le rouge Erebor n'est pas lisible en texte sur ce fond : le texte « primaire » passe en or clair */
+  --primary-text: #e8c46a;
+  --accent: #d4a648;
+  --accent-hover: #e8c46a;
+  --link: #e8c46a;
+  --ring: #e8c46a;
+  --success: #22c55e;
+  --warning: #E3B23C;
+  --error: #ef4444;
+
+  --text-rgb: 241, 230, 210;
+  --bg-rgb: 14, 8, 9;
+  --card-rgb: 28, 16, 18;
+  --primary-rgb: 142, 27, 42;
+  --accent-rgb: 212, 166, 72;
+  --border-rgb: 74, 53, 32;
+  --error-rgb: 239, 68, 68;
+
+  --er-bg: #0e0809;
+  --er-bg-glow: radial-gradient(ellipse 80% 55% at 68% 18%, #3d1219 0%, #170b0d 45%, #0e0809 75%);
+  --er-panel: #1c1012;
+  --er-panel-2: #241417;
+  --er-gold: #d4a648;
+  --er-gold-light: #e8c46a;
+  --er-gold-pale: #f6dc97;
+  --er-red: #8e1b2a;
+  --er-red-bright: #b3263a;
+  --er-text: #f1e6d2;
+  --er-text-soft: #d9cbb2;
+  --er-muted: #c2b39b;
+  --er-faint: #a8987f;
+  --er-line: rgba(212, 166, 72, .35);
+  --er-line-soft: rgba(212, 166, 72, .2);
+  --er-on-gold: #1a0e0a;
+}
+
+/* Communs à tous les thèmes */
+:root {
+  --er-on-red: #f1e6d2; /* texte sur rouge Erebor, dans tous les thèmes */
+  --er-ember: #ffb070;
+  --er-ember-glow: #e8622c;
+  --er-shadow-panel: 0 30px 60px rgba(0, 0, 0, .45);
+  --er-shadow-hover: 0 24px 40px rgba(0, 0, 0, .55), 0 0 0 1px var(--er-gold);
+  --er-shadow-text: 0 4px 24px rgba(0, 0, 0, .6);
+  --er-font-display: 'Cinzel', Georgia, serif;
+  --er-font-body: 'Alegreya Sans', 'Trebuchet MS', sans-serif;
 }
 
 /* Styles de base avec les variables CSS */
@@ -71,8 +178,16 @@ html, body, #app {
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
+/* Fond de page : halo radial du thème (bordeaux en Royaume) derrière les pages transparentes */
+#app {
+  background-image: var(--er-bg-glow);
+  background-repeat: no-repeat;
+}
+
 body {
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: var(--er-font-body);
+  font-size: 16px; /* 17 px sur les pages vitrines (classe .er-vitrine) */
+  line-height: 1.5;
 }
 
 /* Classes utilitaires pour les couleurs */
@@ -87,7 +202,7 @@ body {
 
 .text-theme-text { color: var(--text); }
 .text-theme-text-muted { color: var(--text-muted); }
-.text-theme-primary { color: var(--primary); }
+.text-theme-primary { color: var(--primary-text, var(--primary)); }
 .text-theme-primary-hover { color: var(--primary-hover); }
 .text-theme-link { color: var(--link); }
 .text-theme-success { color: var(--success); }
@@ -124,7 +239,7 @@ body {
    ========================================================================== */
 
 /* Portrait de classe entouré d'un anneau dégradé rouge/or, à la place
-   d'une simple bordure grise plate. Se combine avec w-*/h-* Tailwind. */
+   d'une simple bordure grise plate. Se combine avec les classes Tailwind de largeur et hauteur. */
 .portrait-ring {
   display: inline-flex;
   padding: 3px;

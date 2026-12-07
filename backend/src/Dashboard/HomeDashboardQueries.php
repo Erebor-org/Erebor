@@ -388,6 +388,103 @@ class HomeDashboardQueries
     }
 
     /**
+     * Échelle des rangs d'ancienneté (la montagne et l'escalier de l'accueil), en une requête.
+     *
+     * Pour chaque rang classique, trié par seuil : le nombre de personnages principaux actifs
+     * dont le rang d'ancienneté calculé (même règle que myProgress, au moins 1 jour le jour de
+     * l'arrivée) est ce rang, et les $sampleSize plus anciens d'entre eux. Un membre qui porte
+     * un rang de fonction est compté à son rang d'ancienneté. Les mules (table à part) et les
+     * archivés ne comptent pas.
+     *
+     * @return list<array{id: int, name: string, requiredDays: int, description: string, memberCount: int, sample: list<string>}>
+     */
+    public function ranksLadder(\DateTimeImmutable $now, int $sampleSize = 3): array
+    {
+        // Rang classique (voir CLASSIC_RANK), ici avec l'alias r.
+        $rows = $this->connection->fetchAllAssociative(<<<'SQL'
+            WITH seniority AS (
+              SELECT c.id, c.pseudo, c.recruited_at,
+                     (SELECT r.id FROM ranks r
+                       WHERE r.lead = false AND r.required_days IS NOT NULL
+                         AND r.required_days <= GREATEST(CAST(:today AS date) - c.recruited_at::date, 1)
+                       ORDER BY r.required_days DESC LIMIT 1) AS rank_id
+              FROM characters c
+              WHERE NOT c.is_archived
+            ),
+            ranked AS (
+              SELECT rank_id, pseudo,
+                     ROW_NUMBER() OVER (PARTITION BY rank_id ORDER BY recruited_at, pseudo, id) AS rn,
+                     COUNT(*) OVER (PARTITION BY rank_id) AS n
+              FROM seniority
+              WHERE rank_id IS NOT NULL
+            )
+            SELECT r.id, r.name, r.required_days, r.description,
+                   COALESCE(MAX(k.n), 0) AS member_count,
+                   COALESCE(json_agg(k.pseudo ORDER BY k.rn) FILTER (WHERE k.rn <= CAST(:sample AS int)), '[]') AS sample
+            FROM ranks r
+            LEFT JOIN ranked k ON k.rank_id = r.id
+            WHERE r.lead = false AND r.required_days IS NOT NULL
+            GROUP BY r.id
+            ORDER BY r.required_days, r.id
+        SQL, [
+            'today' => $now->format('Y-m-d'),
+            'sample' => $sampleSize,
+        ]);
+
+        return array_map(fn (array $r) => [
+            'id' => (int) $r['id'],
+            'name' => $r['name'],
+            'requiredDays' => (int) $r['required_days'],
+            'description' => $r['description'],
+            'memberCount' => (int) $r['member_count'],
+            'sample' => json_decode($r['sample'], true),
+        ], $rows);
+    }
+
+    /**
+     * Le Conseil : les personnages actifs dont le rang enregistré est un rang de fonction
+     * (lead, ou sans seuil d'ancienneté), groupés par rang. Ordre validé à l'étape 0 :
+     * Vieux roi, Main du roi, Conseiller, Enroleur, Troubadour ; les autres rangs de fonction
+     * ensuite (lead, puis recruiter, puis par nom). Pseudo et classe seulement.
+     *
+     * @return list<array{rank: string, lead: bool, recruiter: bool, members: list<array{characterId: int, pseudo: string, class: ?string}>}>
+     */
+    public function council(): array
+    {
+        $rows = $this->connection->fetchAllAssociative(<<<'SQL'
+            SELECT r.id AS rank_id, r.name AS rank_name, r.lead, r.recruiter,
+                   c.id, c.pseudo, c.class
+            FROM characters c
+            JOIN ranks r ON r.id = c.rank_id
+            WHERE NOT c.is_archived
+              AND (r.lead OR r.required_days IS NULL)
+            ORDER BY CASE r.name
+                       WHEN 'Vieux roi' THEN 1 WHEN 'Main du roi' THEN 2 WHEN 'Conseiller' THEN 3
+                       WHEN 'Enroleur' THEN 4 WHEN 'Troubadour' THEN 5 ELSE 6
+                     END,
+                     r.lead DESC, r.recruiter DESC, r.name, r.id, c.pseudo, c.id
+        SQL);
+
+        $groups = [];
+        foreach ($rows as $r) {
+            $id = (int) $r['rank_id'];
+            $groups[$id] ??= [
+                'rank' => $r['rank_name'],
+                'lead' => (bool) $r['lead'],
+                'recruiter' => (bool) $r['recruiter'],
+                'members' => [],
+            ];
+            $groups[$id]['members'][] = [
+                'characterId' => (int) $r['id'],
+                'pseudo' => $r['pseudo'],
+                'class' => $r['class'],
+            ];
+        }
+
+        return array_values($groups);
+    }
+
+    /**
      * Fil d'activité, du plus récent au plus ancien, limité aux types demandés (voir
      * FEED_MOVEMENTS et FEED_PROMOTIONS) : arrivées (recruited_at), montées d'ancienneté
      * (calculées) et événements du journal.

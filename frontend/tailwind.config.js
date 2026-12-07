@@ -12,7 +12,38 @@ export default {
           '100%': { transform: 'translateX(100%)' },
         },
       },
+      // Thème « Royaume » (docs/design/tokens.md) : variables --er-* définies pour chaque palette.
+      fontFamily: {
+        display: ['Cinzel', 'Georgia', 'serif'],
+        body: ['"Alegreya Sans"', '"Trebuchet MS"', 'sans-serif'],
+        sans: ['"Alegreya Sans"', '"Trebuchet MS"', 'sans-serif'],
+        serif: ['Cinzel', 'Georgia', 'serif'],
+      },
+      boxShadow: {
+        'er-panel': 'var(--er-shadow-panel)',
+        'er-hover': 'var(--er-shadow-hover)',
+      },
+      maxWidth: {
+        'er-page': '1340px',
+      },
       colors: {
+        'er': {
+          'bg': 'var(--er-bg)',
+          'panel': 'var(--er-panel)',
+          'panel-2': 'var(--er-panel-2)',
+          'gold': 'var(--er-gold)',
+          'gold-light': 'var(--er-gold-light)',
+          'gold-pale': 'var(--er-gold-pale)',
+          'red': 'var(--er-red)',
+          'red-bright': 'var(--er-red-bright)',
+          'text': 'var(--er-text)',
+          'text-soft': 'var(--er-text-soft)',
+          'muted': 'var(--er-muted)',
+          'faint': 'var(--er-faint)',
+          'line': 'var(--er-line)',
+          'line-soft': 'var(--er-line-soft)',
+          'on-gold': 'var(--er-on-gold)',
+        },
         'theme': {
           'bg': 'var(--bg)',
           'bg-muted': 'var(--bg-muted)',
@@ -52,7 +83,8 @@ export default {
         'theme': {
           'text': 'var(--text)',
           'text-muted': 'var(--text-muted)',
-          'primary': 'var(--primary)',
+          // En thème Royaume, le rouge n'est pas lisible en texte : --primary-text passe en or.
+          'primary': 'var(--primary-text, var(--primary))',
           'primary-hover': 'var(--primary-hover)',
           'accent': 'var(--accent)',
           'accent-hover': 'var(--accent-hover)',

@@ -33,18 +33,7 @@
       <!-- Réservé aux ROLE_ADMIN et plus : le serveur n'envoie pas les recrues aux autres -->
       <section v-if="recruits" class="rankups-col">
         <h3 class="upcoming-heading">Recrues du dernier mois · {{ recruits.length }}</h3>
-        <p v-if="!recruits.length" class="dash-empty">Aucune recrue ces 30 derniers jours.</p>
-        <ul v-else class="fresh-list col-scroll">
-          <li v-for="r in recruits" :key="r.characterId" class="fresh-row">
-            <img :src="getClassIcon(r.class)" alt="" class="fresh-icon" />
-            <div class="fresh-who">
-              <span class="fresh-name">{{ r.pseudo }}</span>
-              <span class="fresh-meta">{{ arrivedLabel(r.days) }}<template v-if="r.recruiter"> · par {{ r.recruiter }}</template></span>
-            </div>
-            <span v-if="r.warnings" class="fresh-flag fresh-flag--warn">⚠ {{ r.warnings }} avertissement{{ r.warnings > 1 ? 's' : '' }}</span>
-            <span v-if="r.ghostVotes" class="fresh-flag fresh-flag--ghost">👻 signalé{{ r.ghostVotes > 1 ? ` ${r.ghostVotes} fois` : '' }} inactif</span>
-          </li>
-        </ul>
+        <FreshRecruits :recruits="recruits" class="col-scroll" />
       </section>
     </div>
   </DashCard>
@@ -53,9 +42,9 @@
 <script setup>
 import DashCard from './DashCard.vue';
 import FeedList from './FeedList.vue';
+import FreshRecruits from './FreshRecruits.vue';
 import { getClassIcon } from '@/config/classIcons';
 import { upcomingDay } from '@/utils/dashboardFormat';
-import { arrivedLabel } from '@/utils/plainLanguage';
 
 defineProps({
   // Montées d'ancienneté qui tombent dans les 7 prochains jours.
@@ -175,67 +164,6 @@ defineEmits(['load-more']);
   white-space: nowrap;
 }
 
-.fresh-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.fresh-row {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-}
-
-.fresh-icon {
-  width: 1.75rem;
-  height: 1.75rem;
-  border-radius: 9999px;
-  object-fit: cover;
-  flex-shrink: 0;
-}
-
-.fresh-who {
-  display: flex;
-  flex: 1;
-  min-width: 0;
-  flex-direction: column;
-}
-
-.fresh-name {
-  font-size: 0.86rem;
-  font-weight: 500;
-  color: var(--text);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.fresh-meta {
-  font-size: 0.72rem;
-  color: var(--text-muted);
-}
-
-.fresh-flag {
-  flex-shrink: 0;
-  padding: 0.1rem 0.5rem;
-  border-radius: 9999px;
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-
-.fresh-flag--warn {
-  color: var(--warning);
-  background-color: rgba(var(--accent-rgb), 0.14);
-}
-
-.fresh-flag--ghost {
-  color: var(--primary);
-  background-color: rgba(var(--primary-rgb), 0.12);
-}
 
 .dash-empty {
   margin: 0;
