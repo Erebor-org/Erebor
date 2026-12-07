@@ -56,6 +56,15 @@
           </div>
 
           <div class="fs-group">
+            <label class="fs-group-title">Ancienneté</label>
+            <ThemeSelect
+              v-model="filterSeniority"
+              :options="seniorityFilterOptions"
+              placeholder="Toutes"
+            />
+          </div>
+
+          <div class="fs-group">
             <label class="fs-group-title">Recruteur</label>
             <ThemeSelect
               v-model="filterRecruiter"
@@ -297,6 +306,7 @@ import { fetchCurrentGhostRound, voteGhost, unvoteGhost, fetchGhostTotals as fet
 import VoteReasonModal from '@/components/ghost/VoteReasonModal.vue';
 import { computed } from 'vue';
 import { useThemeStore } from '@/stores/themeStore';
+import { classicRanks, seniorityDays, seniorityRankIndex } from '@/utils/seniority';
 
 const images = import.meta.glob('@/assets/icon_classe/*.avif', { eager: true });
 
@@ -399,6 +409,8 @@ export default {
       filterPseudo: '',
       filterRecruiter: '',
       filterRank: '',
+      // Rang d'ancienneté calculé (date d'arrivée et seuils), lié à ?anciennete= dans l'URL
+      filterSeniority: '',
       filterDateRange: [], // Tableau de deux objets Date ou []
       filterMulesMin: null,
       filterMulesMax: null,
@@ -449,6 +461,7 @@ export default {
           if (this.filterPseudo && !member.pseudo.toLowerCase().includes(this.filterPseudo.toLowerCase())) return false;
           if (this.filterRecruiter && (!member.recruiter || member.recruiter.pseudo !== this.filterRecruiter)) return false;
           if (this.filterRank && (!member.rank || member.rank.name !== this.filterRank)) return false;
+          if (this.filterSeniority && this.seniorityRankById[member.id] !== this.filterSeniority) return false;
           if (this.filterDateRange && Array.isArray(this.filterDateRange) && this.filterDateRange.length === 2) {
             const [startDate, endDate] = this.filterDateRange;
             // Utilise createdAt (format 'YYYY-MM-DD')
@@ -547,6 +560,7 @@ export default {
       if (this.filterPseudo) chips.push({ label: `Pseudo: ${this.filterPseudo}`, clear: () => (this.filterPseudo = '') });
       if (this.filterRecruiter) chips.push({ label: `Recruteur: ${this.filterRecruiter}`, clear: () => (this.filterRecruiter = '') });
       if (this.filterRank) chips.push({ label: `Rang: ${this.filterRank}`, clear: () => (this.filterRank = '') });
+      if (this.filterSeniority) chips.push({ label: `Ancienneté: ${this.filterSeniority}`, clear: () => (this.filterSeniority = '') });
       if (this.filterDateRange && this.filterDateRange.length === 2) {
         chips.push({ label: `Date: ${this.filterDateRange[0]} - ${this.filterDateRange[1]}`, clear: () => (this.filterDateRange = null) });
       }
@@ -564,6 +578,24 @@ export default {
         return Array.from(inUse).sort();
       }
       return this.allRanksOrdered.map(r => r.name).filter(name => inUse.has(name));
+    },
+    // Rangs d'ancienneté (classiques), triés par seuil
+    seniorityRanks() {
+      return classicRanks(this.allRanksOrdered);
+    },
+    // Rang d'ancienneté calculé de chaque membre actif : même règle que la montagne et le serveur
+    seniorityRankById() {
+      const ranks = this.seniorityRanks;
+      const today = new Date();
+      const byId = {};
+      this.charactersNotArchived.forEach(member => {
+        const index = seniorityRankIndex(seniorityDays(member.createdAt, today), ranks);
+        byId[member.id] = index >= 0 ? ranks[index].name : null;
+      });
+      return byId;
+    },
+    seniorityFilterOptions() {
+      return [{ value: '', label: 'Toutes' }, ...this.seniorityRanks.map(r => ({ value: r.name, label: r.name }))];
     },
     rankFilterOptions() {
       return [{ value: '', label: 'Tous' }, ...this.availableRanks.map(r => ({ value: r, label: r }))];
@@ -1064,6 +1096,29 @@ export default {
       this.filterDateRange = [];
       this.sortColumn = null;
       this.sortOrder = 'asc';
+    },
+  },
+  watch: {
+    // ?anciennete=Gardien (lien « Voir les Gardiens dans le registre ») ⇄ filtre Ancienneté
+    '$route.query.anciennete': {
+      immediate: true,
+      handler(value) {
+        const wanted = typeof value === 'string' ? value : '';
+        if (wanted !== this.filterSeniority) this.filterSeniority = wanted;
+      },
+    },
+    filterSeniority(value) {
+      if ((this.$route.query.anciennete || '') === value) return;
+      const query = { ...this.$route.query };
+      if (value) query.anciennete = value;
+      else delete query.anciennete;
+      this.$router.replace({ query });
+    },
+    // Accepte « gardien » ou « Gardien » dans l'URL : on reprend l'orthographe du rang.
+    seniorityRanks(ranks) {
+      if (!this.filterSeniority) return;
+      const match = ranks.find(r => r.name.toLowerCase() === this.filterSeniority.toLowerCase());
+      if (match && match.name !== this.filterSeniority) this.filterSeniority = match.name;
     },
   },
   async mounted() {
