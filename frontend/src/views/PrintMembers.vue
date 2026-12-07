@@ -72,7 +72,7 @@
             </div>
           </div>
 
-          <div class="fs-group">
+          <div v-if="canViewWarnings" class="fs-group">
             <label class="fs-group-title">Avertissements (min / max)</label>
             <div class="flex gap-2">
               <input v-model.number="filterWarningsMin" type="number" min="0" placeholder="min" class="fs-input" />
@@ -80,7 +80,7 @@
             </div>
           </div>
 
-          <div class="fs-group">
+          <div v-if="canSeeGhosts" class="fs-group">
             <label class="fs-group-title">Signalements fantôme (min / max)</label>
             <div class="flex gap-2">
               <input v-model.number="filterGhostMin" type="number" min="0" placeholder="min" class="fs-input" />
@@ -320,8 +320,14 @@ export default {
   },
   setup() {
     const themeStore = useThemeStore();
-    const isDarkTheme = computed(() => themeStore.currentTheme === 'dark');
-    return { isDarkTheme };
+    const isDarkTheme = computed(() => themeStore.isDark);
+    const authStore = useAuthStore();
+    const roles = computed(() => authStore.user?.roles || []);
+    // Avertissements : lus par SUPER_ADMIN et OWNERS seulement (comme /warnings côté serveur).
+    const canViewWarnings = computed(() => ['ROLE_SUPER_ADMIN', 'ROLE_OWNERS'].some(r => roles.value.includes(r)));
+    // Votes fantômes : Enroleur et plus (comme /ghost côté serveur).
+    const canSeeGhosts = computed(() => ['ROLE_ADMIN', 'ROLE_SUPER_ADMIN', 'ROLE_OWNERS'].some(r => roles.value.includes(r)));
+    return { isDarkTheme, canViewWarnings, canSeeGhosts };
   },
   // Actions d'écriture (archiver, renommer, notes, recrutement, mules…) : Enroleur et plus,
   // comme le serveur. Les composants enfants les lisent via inject('canManageMembers').
@@ -331,6 +337,11 @@ export default {
       canManageMembers: computed(() => {
         const roles = authStore.user?.roles || [];
         return ['ROLE_ADMIN', 'ROLE_SUPER_ADMIN', 'ROLE_OWNERS'].some(role => roles.includes(role));
+      }),
+      // Avertissements : SUPER_ADMIN et OWNERS seulement (tuile et colonne « Avert. »).
+      canViewWarnings: computed(() => {
+        const roles = authStore.user?.roles || [];
+        return ['ROLE_SUPER_ADMIN', 'ROLE_OWNERS'].some(role => roles.includes(role));
       }),
     };
   },
@@ -561,7 +572,7 @@ export default {
       return [{ value: '', label: 'Tous' }, ...this.availableRecruiters.map(r => ({ value: r, label: r }))];
     },
     sortColumnOptions() {
-      return [
+      const options = [
         { value: null, label: 'Aucun tri' },
         { value: 'pseudo', label: 'Pseudo' },
         { value: 'rank', label: 'Rang' },
@@ -571,6 +582,8 @@ export default {
         { value: 'warnings', label: 'Avertissements' },
         { value: 'ghost', label: 'Signalements fantôme' },
       ];
+      return options.filter(o =>
+        (o.value !== 'warnings' || this.canViewWarnings) && (o.value !== 'ghost' || this.canSeeGhosts));
     },
     availableRecruiters() {
       const recruiters = new Set(this.charactersNotArchived.map(c => c.recruiter?.pseudo).filter(Boolean));
@@ -601,6 +614,7 @@ export default {
 
     // Fetch warning counts for each character
     async fetchWarningCounts() {
+      if (!this.canViewWarnings) return;
       try {
         const response = await axios.get(`${API_URL}/warnings`);
         const warnings = response.data;
@@ -972,6 +986,7 @@ export default {
     },
     // Membres fantômes : récupère qui l'utilisateur courant a déjà signalé ce mois-ci, et le nombre de votes de chacun
     async fetchGhostRound() {
+      if (!this.canSeeGhosts) return;
       try {
         const { nominees } = await fetchCurrentGhostRound();
         this.ghostVotedCharacterIds = new Set(
@@ -986,6 +1001,7 @@ export default {
     },
     // Membres fantômes : signalements récents (manche en cours + 3 dernières), pour la pastille et le tri
     async fetchGhostTotals() {
+      if (!this.canSeeGhosts) return;
       try {
         this.ghostTotalVotes = await fetchGhostTotalsApi();
       } catch (error) {
