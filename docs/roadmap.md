@@ -19,15 +19,15 @@
 
 ## Phase 1 : socle visuel
 
-- [ ] 1.1 Tokens, polices, fond et ornements (avec le lot 01)
-- [ ] 1.2 Header, footer, structure de page (avec le lot 01)
-- [ ] 1.3 Composants de base et page `/styleguide` (avec le lot 01)
+- [x] 1.1 Tokens, polices, fond et ornements (avec le lot 01) (7 décembre 2026)
+- [x] 1.2 Header, footer, structure de page (avec le lot 01) (7 décembre 2026)
+- [x] 1.3 Composants de base et page `/styleguide` (avec le lot 01) (7 décembre 2026)
 - [ ] 1.4 Recherche globale Ctrl+K et aide « ? »
 - [ ] 1.5 Bouton « ! » Signaler / Proposer, envoyé vers Discord via n8n
 
 ## Phase 2 : nouveau style pour l'existant, et nouveautés sans nouvelles données
 
-- [ ] 2.1 **Accueil avec la montagne 3D** : spec `docs/specs/01-accueil.md`
+- [x] 2.1 **Accueil avec la montagne 3D** : spec `docs/specs/01-accueil.md` (7 décembre 2026)
 - [ ] 2.2 Membres (fiches et tableau)
 - [ ] 2.3 Fiche publique du membre et Chemin des rangs
 - [ ] 2.4 Le Conseil
