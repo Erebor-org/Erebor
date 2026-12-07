@@ -398,7 +398,7 @@ class HomeDashboardQueries
     {
         $rows = $this->connection->fetchAllAssociative(self::FEED_SQL . <<<'SQL'
               AND type IN (:types)
-            ORDER BY occurred_at DESC, character_pseudo
+            ORDER BY occurred_at DESC, character_pseudo, character_id
             LIMIT CAST(:limit AS int) OFFSET CAST(:offset AS int)
         SQL, [
             'now' => $this->ts($now),
@@ -436,7 +436,7 @@ class HomeDashboardQueries
         // Un type appartient à un seul fil (FEED_MOVEMENTS et FEED_PROMOTIONS sont disjoints).
         $rows = $this->connection->fetchAllAssociative(sprintf(<<<'SQL'
             SELECT * FROM (
-              SELECT f.*, ROW_NUMBER() OVER (PARTITION BY f.feed_idx ORDER BY f.occurred_at DESC, f.character_pseudo) AS rn
+              SELECT f.*, ROW_NUMBER() OVER (PARTITION BY f.feed_idx ORDER BY f.occurred_at DESC, f.character_pseudo, f.character_id) AS rn
               FROM (SELECT e.*, CASE %s END AS feed_idx FROM (%s) e) f
               WHERE f.feed_idx IS NOT NULL
             ) ranked
