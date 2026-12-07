@@ -11,6 +11,8 @@
     "format": "prettier --write src/"
   },
   "dependencies": {
+    "@fontsource/alegreya-sans": "^5.3.1",
+    "@fontsource/cinzel": "^5.3.1",
     "@vuepic/vue-datepicker": "^10.0.0",
     "axios": "^1.7.8",
     "canvas-confetti": "^1.9.3",

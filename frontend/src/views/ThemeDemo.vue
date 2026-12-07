@@ -155,7 +155,7 @@
             <h3 class="text-lg font-semibold text-theme-text mb-2">Thème Actuel</h3>
             <p class="text-theme-text-muted">
               <strong>Nom:</strong> {{ themeStore.currentTheme === 'light' ? 'Blanc & Bleu' : 'Noir & Magenta' }}<br>
-              <strong>Type:</strong> {{ themeStore.isSystemTheme ? 'Système' : 'Personnalisé' }}<br>
+              <strong>Type:</strong> {{ themeStore.currentTheme }}<br>
               <strong>Attribut HTML:</strong> data-theme="{{ themeStore.currentTheme }}"
             </p>
           </div>
@@ -175,7 +175,7 @@
                 Forcer Dark
               </button>
               <button 
-                @click="themeStore.resetToSystemTheme"
+                @click="themeStore.resetToDefaultTheme"
                 class="w-full px-4 py-2 bg-theme-bg-muted text-theme-text rounded-lg hover:bg-theme-border transition-colors"
               >
                 Réinitialiser au Système

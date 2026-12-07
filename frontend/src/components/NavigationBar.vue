@@ -446,14 +446,6 @@
               >
                 Profil
               </RouterLink>
-              <RouterLink
-                to="/theme-customizer"
-                class="block px-4 py-3 nav-link"
-                :class="{ 'nav-link-active': route.path === '/theme-customizer' }"
-                @click="closeProfileDropdown"
-              >
-                Thème
-              </RouterLink>
               <div class="dropdown-divider"></div>
               <button
                 @click="closeProfileDropdown(); logout();"
@@ -632,14 +624,6 @@
             @click="isMobileMenuOpen = false"
           >
             Profil
-          </RouterLink>
-          <RouterLink
-            to="/theme-customizer"
-            class="mobile-nav-link"
-            :class="{ 'mobile-nav-link-active': route.path === '/theme-customizer' }"
-            @click="isMobileMenuOpen = false"
-          >
-            Thème
           </RouterLink>
           <button
             @click="isMobileMenuOpen = false; logout();"
