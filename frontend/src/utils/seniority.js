@@ -75,7 +75,7 @@ export function formatDuration(days) {
   const d = Math.max(0, Math.round(days));
   if (d < 60) return `${d} jour${d > 1 ? 's' : ''}`;
   const totalMonths = d / 30.44;
-  if (totalMonths < 12) {
+  if (d < 350) {
     const whole = Math.floor(totalMonths);
     const rest = totalMonths - whole;
     if (rest >= 0.375 && rest < 0.875) return `${whole} mois et demi`;
