@@ -266,6 +266,76 @@ class HomeDashboardQueriesTest extends DatabaseTestCase
         $this->assertNull($this->queries->myProgress($this->now, null));
     }
 
+    // ---------------------------------------------------------------- échelle des rangs et Conseil
+
+    public function testRanksLadderCountsMembersAtTheirComputedSeniorityRank(): void
+    {
+        // NOW = 26/11/2026
+        $this->member('Arrivant', '2026-11-26 09:00:00');                 // 0 jour → 1 jour minimum : Néophyte
+        $this->member('PileGardien', '2026-07-27', 'Sentinelle');         // 122 jours pile : Gardien (rang enregistré en retard)
+        $this->member('VeilleGardien', '2026-07-28', 'Gardien');          // 121 jours : Sentinelle (rang enregistré en avance)
+        $conseil = $this->member('Conseil', '2024-01-01', 'Conseiller'); // rang de fonction : compté à son ancienneté
+        $this->makeMule('SaMule', $conseil);                              // les mules ne comptent pas
+        $this->leave($this->member('Parti', '2025-01-01', 'Gardien'), '2026-10-01');
+        $this->em->flush();
+
+        $ladder = $this->queries->ranksLadder($this->now);
+
+        $this->assertSame(['Néophyte', 'Explorateur', 'Sentinelle', 'Gardien', 'Vétéran'], array_column($ladder, 'name'), 'rangs classiques seulement, triés par seuil');
+        $this->assertSame([1, 0, 1, 1, 1], array_column($ladder, 'memberCount'));
+        $this->assertSame(['Arrivant'], $ladder[0]['sample']);
+        $this->assertSame([], $ladder[1]['sample']);
+        $this->assertSame(['VeilleGardien'], $ladder[2]['sample']);
+        $this->assertSame(['PileGardien'], $ladder[3]['sample']);
+        $this->assertSame(['Conseil'], $ladder[4]['sample']);
+        $this->assertSame(['id', 'name', 'requiredDays', 'description', 'memberCount', 'sample'], array_keys($ladder[3]));
+        $this->assertSame(122, $ladder[3]['requiredDays']);
+    }
+
+    public function testRanksLadderSampleIsTheThreeOldestOfTheRank(): void
+    {
+        foreach (['2026-10-04' => 'E4', '2026-10-02' => 'E2', '2026-10-01' => 'E1', '2026-10-03' => 'E3'] as $on => $pseudo) {
+            $this->member($pseudo, $on, 'Explorateur');
+        }
+        $this->em->flush();
+
+        $explorateur = $this->queries->ranksLadder($this->now)[1];
+
+        $this->assertSame(4, $explorateur['memberCount']);
+        $this->assertSame(['E1', 'E2', 'E3'], $explorateur['sample']);
+    }
+
+    public function testCouncilGroupsActiveFunctionRanksInTheValidatedOrder(): void
+    {
+        $roi = $this->makeRank('Vieux roi', null, true, true);
+        $this->makeRank('Main du roi', null, true, true);                  // personne : pas de groupe
+        $troubadour = $this->makeRank('Troubadour', null);
+        $scribe = $this->makeRank('Scribe', null);                         // rang de fonction inconnu
+        $archiduc = $this->makeRank('Archiduc', null, true);               // inconnu mais lead
+
+        $this->makeCharacter('Barde', $troubadour, '2025-01-01');
+        $this->makeCharacter('Plume', $scribe, '2025-01-01');
+        $this->makeCharacter('Duc', $archiduc, '2025-01-01');
+        $this->member('Zéphyr', '2025-01-01', 'Enroleur');
+        $this->member('Alba', '2025-01-01', 'Enroleur');
+        $this->member('Sage', '2025-01-01', 'Conseiller');
+        $this->makeCharacter('Vorgan', $roi, '2019-01-01')->setClass('sacrieur');
+        $this->leave($this->makeCharacter('AncienRoi', $roi, '2019-01-01'), '2026-01-01');
+        $this->member('Simple', '2024-01-01', 'Vétéran');                 // rang classique : pas au Conseil
+        $this->em->flush();
+
+        $council = $this->queries->council();
+
+        $this->assertSame(['Vieux roi', 'Conseiller', 'Enroleur', 'Troubadour', 'Archiduc', 'Scribe'], array_column($council, 'rank'));
+        $this->assertSame(['Vorgan'], array_column($council[0]['members'], 'pseudo'), 'les archivés sont exclus');
+        $this->assertSame(['Alba', 'Zéphyr'], array_column($council[2]['members'], 'pseudo'));
+        $this->assertTrue($council[0]['lead']);
+        $this->assertFalse($council[2]['lead']);
+        $this->assertTrue($council[2]['recruiter']);
+        $this->assertSame(['characterId', 'pseudo', 'class'], array_keys($council[0]['members'][0]), 'aucune autre donnée');
+        $this->assertSame('sacrieur', $council[0]['members'][0]['class']);
+    }
+
     // ---------------------------------------------------------------- fil
 
     public function testActivityMergesArrivalsPromotionsAndJournal(): void

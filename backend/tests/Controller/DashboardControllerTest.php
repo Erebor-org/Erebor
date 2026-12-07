@@ -26,6 +26,28 @@ class DashboardControllerTest extends DatabaseTestCase
         $this->assertNull($body['admin'], 'les blocs de gestion ne sortent pas du serveur pour un simple membre');
     }
 
+    public function testMembersGetTheRanksLadderAndTheCouncil(): void
+    {
+        $neophyte = $this->makeRank('Néophyte', 1);
+        $this->makeRank('Gardien', 122);
+        $roi = $this->makeRank('Vieux roi', null, true, true);
+        $member = $this->makeCharacter('Membre', $neophyte, '-3 days');
+        $this->makeCharacter('Vorgan', $roi, '-200 days');
+        $this->em->flush();
+        $user = $this->makeUser('membre', ['ROLE_USER'], $member);
+        $this->em->flush();
+
+        $body = $this->requestAs($user, 'GET', '/dashboard/home');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSame(['Néophyte', 'Gardien'], array_column($body['ranksLadder'], 'name'));
+        $this->assertSame([1, 1], array_column($body['ranksLadder'], 'memberCount'), 'Vorgan compte au rang Gardien (200 jours)');
+        $this->assertSame([['rank' => 'Vieux roi', 'lead' => true, 'recruiter' => true, 'members' => [
+            ['characterId' => $body['council'][0]['members'][0]['characterId'], 'pseudo' => 'Vorgan', 'class' => 'Iop'],
+        ]]], $body['council']);
+        $this->assertNull($body['admin'], 'un simple membre n\'obtient toujours pas les blocs de gestion');
+    }
+
     public function testAdminsAlsoGetManagementBlocks(): void
     {
         $this->makeCharacter('Recrue', $this->makeRank('Néophyte', 1), '-3 days');
