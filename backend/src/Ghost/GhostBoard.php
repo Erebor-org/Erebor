@@ -34,16 +34,20 @@ class GhostBoard
         )
     SQL;
 
+    /** Identifiants des RECENT_ROUNDS dernières manches closes, en sous-requête. */
+    private const RECENT_CLOSED_ROUNDS = '(SELECT id FROM ghost_round WHERE closed_at IS NOT NULL'
+        . ' ORDER BY closed_at DESC, id DESC LIMIT ' . GhostRules::RECENT_ROUNDS . ')';
+
+    /** Colonnes de bilan d'un membre sur ses lignes de tally (voir flagsFromRow()). */
+    private const FLAG_COLUMNS = <<<'SQL'
+        COUNT(*) FILTER (WHERE t.closed_at IS NOT NULL AND t.reached)                AS flags_total,
+        COUNT(*) FILTER (WHERE t.closed_at IS NOT NULL AND t.reached
+                           AND t.round_id IN %s)                                     AS flags_recent,
+        MAX(t.closed_at) FILTER (WHERE t.closed_at IS NOT NULL AND t.reached)        AS last_flagged
+    SQL;
+
     public function __construct(private readonly Connection $connection)
     {
-    }
-
-    /** Identifiants des N dernières manches closes, de la plus récente à la plus ancienne. */
-    public function recentClosedRoundIds(int $limit = GhostRules::RECENT_ROUNDS): array
-    {
-        return array_map('intval', $this->connection->fetchFirstColumn(
-            'SELECT id FROM ghost_round WHERE closed_at IS NOT NULL ORDER BY closed_at DESC, id DESC LIMIT ' . $limit
-        ));
     }
 
     /**
@@ -228,49 +232,56 @@ class GhostBoard
      */
     public function flagsByCharacter(?array $characterIds = null): array
     {
-        $recent = $this->recentClosedRoundIds();
-        $sql = 'WITH ' . self::TALLY . <<<'SQL'
-            SELECT t.character_id,
-                   COUNT(*) FILTER (WHERE t.closed_at IS NOT NULL AND t.reached)                         AS flags_total,
-                   COUNT(*) FILTER (WHERE t.closed_at IS NOT NULL AND t.reached AND t.round_id IN (:recent)) AS flags_recent,
-                   MAX(t.closed_at) FILTER (WHERE t.closed_at IS NOT NULL AND t.reached)                 AS last_flagged
-            FROM tally t
-        SQL . ($characterIds !== null ? ' WHERE t.character_id IN (:ids)' : '') . ' GROUP BY t.character_id';
+        $sql = 'WITH ' . self::TALLY . ' SELECT t.character_id, ' . $this->flagColumns() . ' FROM tally t'
+            . ($characterIds !== null ? ' WHERE t.character_id IN (:ids)' : '') . ' GROUP BY t.character_id';
 
         $rows = $this->connection->fetchAllAssociative(
             $sql,
-            ['recent' => $recent ?: [0], 'ids' => $characterIds ?? []],
-            ['recent' => ArrayParameterType::INTEGER, 'ids' => ArrayParameterType::INTEGER]
+            ['ids' => $characterIds ?? []],
+            ['ids' => ArrayParameterType::INTEGER]
         );
 
         $result = [];
         foreach ($rows as $r) {
-            $recentFlags = (int) $r['flags_recent'];
-            $result[(int) $r['character_id']] = [
-                'flagsTotal' => (int) $r['flags_total'],
-                'flagsRecent' => $recentFlags,
-                'lastFlaggedAt' => $r['last_flagged'] ? substr($r['last_flagged'], 0, 10) : null,
-                'eligibleExclusion' => $recentFlags >= GhostRules::EXCLUSION_FLAGS,
-            ];
+            $result[(int) $r['character_id']] = $this->flagsFromRow($r);
         }
 
         return $result;
     }
 
+    private function flagColumns(): string
+    {
+        return sprintf(self::FLAG_COLUMNS, self::RECENT_CLOSED_ROUNDS);
+    }
+
+    /** @param array{flags_total: mixed, flags_recent: mixed, last_flagged: ?string} $r */
+    private function flagsFromRow(array $r): array
+    {
+        $recentFlags = (int) $r['flags_recent'];
+
+        return [
+            'flagsTotal' => (int) $r['flags_total'],
+            'flagsRecent' => $recentFlags,
+            'lastFlaggedAt' => $r['last_flagged'] ? substr($r['last_flagged'], 0, 10) : null,
+            'eligibleExclusion' => $recentFlags >= GhostRules::EXCLUSION_FLAGS,
+        ];
+    }
+
     /** Registre : tous les membres déjà signalés, du plus préoccupant au moins préoccupant. */
     public function registry(int $currentRoundId): array
     {
+        // Bilan (flags) calculé dans la même requête : mêmes lignes de tally, même regroupement.
         $rows = $this->connection->fetchAllAssociative('WITH ' . self::TALLY . <<<'SQL'
             SELECT c.id, c.pseudo, c.class, c.is_archived, r.id AS rank_id, r.name AS rank_name,
                    SUM(t.votes) AS total_votes,
-                   COALESCE(MAX(t.retained) FILTER (WHERE t.round_id = :current), 0) AS current_retained
+                   COALESCE(MAX(t.retained) FILTER (WHERE t.round_id = :current), 0) AS current_retained,
+        SQL . $this->flagColumns() . <<<'SQL'
             FROM tally t
             JOIN characters c ON c.id = t.character_id
             JOIN ranks r ON r.id = c.rank_id
             GROUP BY c.id, r.id
         SQL, ['current' => $currentRoundId]);
 
-        $flags = $this->flagsByCharacter();
         $result = array_map(fn (array $r) => [
             'id' => (int) $r['id'],
             'pseudo' => $r['pseudo'],
@@ -279,7 +290,7 @@ class GhostBoard
             'isArchived' => (bool) $r['is_archived'],
             'totalVotes' => (int) $r['total_votes'],
             'currentRoundRetained' => (int) $r['current_retained'],
-        ] + ($flags[(int) $r['id']] ?? $this->noFlags()), $rows);
+        ] + $this->flagsFromRow($r), $rows);
 
         usort($result, fn ($a, $b) => $b['flagsRecent'] <=> $a['flagsRecent']
             ?: $b['flagsTotal'] <=> $a['flagsTotal']
@@ -376,11 +387,11 @@ class GhostBoard
      */
     public function recentSignals(int $currentRoundId): array
     {
-        $ids = array_merge([$currentRoundId], $this->recentClosedRoundIds());
         $rows = $this->connection->fetchAllAssociative(
-            'SELECT character_id, COUNT(*) AS total FROM ghost_vote WHERE round_id IN (:ids) GROUP BY character_id',
-            ['ids' => $ids],
-            ['ids' => ArrayParameterType::INTEGER]
+            'SELECT character_id, COUNT(*) AS total FROM ghost_vote'
+            . ' WHERE round_id = :current OR round_id IN ' . self::RECENT_CLOSED_ROUNDS
+            . ' GROUP BY character_id',
+            ['current' => $currentRoundId]
         );
 
         $result = [];
