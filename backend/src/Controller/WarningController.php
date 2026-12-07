@@ -34,7 +34,7 @@ class WarningController extends AbstractController
     public function getAllWarnings(
         WarningRepository $warningRepository
     ): JsonResponse {
-        $warnings = $warningRepository->findAll();
+        $warnings = $warningRepository->findAllWithCharacters();
         
         // Format the response
         $formattedWarnings = array_map(function ($warning) {

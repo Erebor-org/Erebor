@@ -21,6 +21,23 @@ class WarningRepository extends ServiceEntityRepository
     }
 
     /**
+     * Tous les avertissements avec le personnage averti et l'auteur, en une seule requête.
+     *
+     * @return Warning[]
+     */
+    public function findAllWithCharacters(): array
+    {
+        return $this->createQueryBuilder('w')
+            ->innerJoin('w.character', 'c')
+            ->addSelect('c')
+            ->leftJoin('w.authorCharacter', 'a')
+            ->addSelect('a')
+            ->orderBy('w.id', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
      * Find all warnings for a specific character
      */
     public function findByCharacter(Characters $character)
