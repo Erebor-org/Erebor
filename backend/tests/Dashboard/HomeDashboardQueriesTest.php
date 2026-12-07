@@ -308,6 +308,32 @@ class HomeDashboardQueriesTest extends DatabaseTestCase
         );
     }
 
+    public function testActivityFeedsMatchSeparateActivityCalls(): void
+    {
+        $recruiter = $this->member('Recruteur', '2024-01-01', 'Vétéran');
+        $newbie = $this->member('Nouveau', '2026-11-10', 'Explorateur', $recruiter);
+        $this->member('Autre', '2025-06-15', 'Gardien', $recruiter);
+        $this->em->flush();
+        $newbie->setIsArchived(true);
+        $this->em->flush();
+        $newbie->setArchivedAt(new \DateTime('2026-11-25 20:00:00'));
+        $this->em->flush();
+
+        foreach ([1, 2, 5, 30] as $limit) {
+            $this->assertSame(
+                [
+                    'movements' => $this->queries->activity($this->now, HomeDashboardQueries::FEED_MOVEMENTS, $limit),
+                    'promotions' => $this->queries->activity($this->now, HomeDashboardQueries::FEED_PROMOTIONS, $limit + 1),
+                ],
+                $this->queries->activityFeeds($this->now, [
+                    'movements' => [HomeDashboardQueries::FEED_MOVEMENTS, $limit],
+                    'promotions' => [HomeDashboardQueries::FEED_PROMOTIONS, $limit + 1],
+                ]),
+                "limite $limit"
+            );
+        }
+    }
+
     public function testRankChangesMadeOnTheSiteAppearWithPromotions(): void
     {
         $member = $this->member('Promu', '2026-11-20');

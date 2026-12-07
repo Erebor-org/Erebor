@@ -14,6 +14,22 @@ class MuleRepository extends ServiceEntityRepository
     }
 
     /**
+     * Toutes les mules avec leur personnage principal, en une seule requête (évite un
+     * SELECT par mule quand on lit getMainCharacter()).
+     *
+     * @return Mule[]
+     */
+    public function findAllWithMainCharacter(): array
+    {
+        return $this->createQueryBuilder('m')
+            ->innerJoin('m.mainCharacter', 'mc')
+            ->addSelect('mc')
+            ->orderBy('m.id', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
      * Batch lookup by pseudo, case-insensitive. Returns all matching Mules in one query,
      * with their main character eagerly loaded to avoid N+1 lookups when displaying results.
      *

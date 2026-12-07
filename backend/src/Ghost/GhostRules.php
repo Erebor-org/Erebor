@@ -11,6 +11,7 @@ use App\Repository\UserRepository;
 use App\Service\AppSettings;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Security\Core\Role\RoleHierarchyInterface;
+use Symfony\Contracts\Service\ResetInterface;
 
 /**
  * Règles du vote fantômes.
@@ -27,13 +28,20 @@ use Symfony\Component\Security\Core\Role\RoleHierarchyInterface;
  *  - On ne signale ni son propre personnage, ni une recrue du dernier mois (déjà suivie dans
  *    « Recrues à surveiller »), ni un membre archivé.
  */
-class GhostRules
+class GhostRules implements ResetInterface
 {
     public const RECENT_ROUNDS = 3;
     public const EXCLUSION_FLAGS = 2;
     public const REASON_MIN_LENGTH = 10;
     public const TEXT_MAX_LENGTH = 1000;
     private const ROUND_LOCK = 724601; // verrou applicatif PostgreSQL de l'ouverture de manche
+
+    /**
+     * Nombre de votants possibles, mémorisé pour que describeRound() réutilise le calcul de
+     * currentRound() dans la même requête. currentRound() et closeRound() le recalculent
+     * toujours ; reset() le vide entre deux requêtes.
+     */
+    private ?int $eligibleVoterCount = null;
 
     public function __construct(
         private readonly EntityManagerInterface $em,
@@ -57,7 +65,13 @@ class GhostRules
 
     public function eligibleVoterCount(): int
     {
-        return count($this->eligibleVoters());
+        return $this->eligibleVoterCount ??= count($this->eligibleVoters());
+    }
+
+    /** Appelé par Symfony entre deux requêtes (kernel.reset) : le nombre de votants est recalculé. */
+    public function reset(): void
+    {
+        $this->eligibleVoterCount = null;
     }
 
     public function thresholdPercent(): int
@@ -81,6 +95,15 @@ class GhostRules
      */
     public function currentRound(\DateTimeImmutable $now): GhostRound
     {
+        $this->reset();
+        // Cas courant, sans transaction ni verrou : la manche du mois est déjà ouverte et son
+        // seuil est à jour, il n'y a rien à écrire.
+        $monthStart = $now->modify('first day of this month')->setTime(0, 0);
+        $open = $this->rounds->findOpenRound();
+        if ($open && $open->getOpenedAt() >= $monthStart && $open->getThreshold() === $this->currentThreshold()) {
+            return $open;
+        }
+
         $autoClosedId = null;
         $round = $this->em->wrapInTransaction(function () use ($now, &$autoClosedId): GhostRound {
             $this->em->getConnection()->executeQuery('SELECT pg_advisory_xact_lock(?)', [self::ROUND_LOCK]);
@@ -124,6 +147,7 @@ class GhostRules
     /** Clôture manuelle (Meneur) : fige le seuil et ouvre immédiatement une nouvelle manche. */
     public function closeRound(GhostRound $round, User $closedBy, \DateTimeImmutable $now): GhostRound
     {
+        $this->reset();
         return $this->em->wrapInTransaction(function () use ($round, $closedBy, $now): GhostRound {
             $this->em->getConnection()->executeQuery('SELECT pg_advisory_xact_lock(?)', [self::ROUND_LOCK]);
             // Relu sous le verrou : deux clôtures simultanées ne doivent pas fermer la même manche

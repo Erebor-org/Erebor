@@ -21,6 +21,22 @@ class BlacklistRepository extends ServiceEntityRepository
         parent::__construct($registry, Blacklist::class);
     }
 
+    /**
+     * Toutes les entrées avec leurs personnages associés, en une seule requête.
+     *
+     * @return Blacklist[]
+     */
+    public function findAllWithCharacters(): array
+    {
+        return $this->createQueryBuilder('b')
+            ->leftJoin('b.associatedCharacters', 'ac')
+            ->addSelect('ac')
+            ->orderBy('b.id', 'ASC')
+            ->addOrderBy('ac.id', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
     /** Même règle que le front (utils/blacklist.js) : entrée principale ou personnage associé, casse ignorée. */
     public function matchesPseudo(string $pseudo): bool
     {
