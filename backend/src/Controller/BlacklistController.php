@@ -46,7 +46,7 @@ class BlacklistController extends AbstractController
     #[Route('/blacklist', name: 'blacklist_get', methods: ['GET'])]
     public function getBlacklist(BlacklistRepository $blacklistRepository): JsonResponse
     {
-        $blacklists = $blacklistRepository->findAll();
+        $blacklists = $blacklistRepository->findAllWithCharacters();
 
         return $this->json(array_map(fn (Blacklist $b) => $this->formatBlacklist($b), $blacklists));
     }
