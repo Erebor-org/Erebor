@@ -13,9 +13,8 @@ RUN apt-get update && apt-get install -y \
 # Install Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
-# Install Symfony CLI
-RUN curl -sS https://get.symfony.com/cli/installer | bash \
-    && mv /root/.config/symfony-cli/bin/symfony /usr/local/bin/symfony
+# Pas de Symfony CLI ici : rien ne s'en sert au build, et seul /app passe dans l'image finale.
+# Son téléchargement depuis GitHub faisait échouer la CI (connexions coupées, curl code 35).
 COPY ./backend/composer.* ./
 RUN composer install --no-dev --no-scripts --no-autoloader
 
