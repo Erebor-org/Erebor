@@ -120,7 +120,8 @@ jobs:
           retry ghcr_login
 
           # Build and tag Docker image with the new version
-          docker build -f ./backend/docker/Dockerfile.prod . --tag ghcr.io/$REPO_NAME/symfony:$VERSION
+          # The build pulls base images and Composer packages over the same flaky path: retry it too.
+          retry docker build -f ./backend/docker/Dockerfile.prod . --tag ghcr.io/$REPO_NAME/symfony:$VERSION
           retry docker push ghcr.io/$REPO_NAME/symfony:$VERSION
 
           # 'latest' is for development environments only: the deployment uses the version tag,
