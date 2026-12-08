@@ -129,6 +129,6 @@ Les variables `-rgb` correspondantes sont à ajouter aussi.
 
 Les définir pour **chaque** palette (clair, sombre, royaume), afin que les nouveaux composants restent lisibles quel que soit le thème choisi. En thème clair, l'or sur fond blanc doit rester contrasté : utiliser un or foncé, par exemple `#8a6220`.
 
-**3. Les nouveaux composants n'utilisent que des variables**, existantes ou `--er-*`, jamais de couleurs en dur. Exception : **la scène de la montagne**, qui reste une « fenêtre » sombre dans tous les thèmes (fond sombre dans son cadre).
+**3. Les nouveaux composants n'utilisent que des variables**, existantes ou `--er-*`, jamais de couleurs en dur. Exception : **la scène de la montagne**, qui reste une « fenêtre » sombre dans tous les thèmes (fond sombre dans son cadre). En v2, son ciel crépuscule est la variable locale `--m3d-sky` de `Mountain3D.vue`, reprise de la maquette.
 
 **4. Thème par défaut** (validé le 7 décembre 2026, avec le retrait de la personnalisation des couleurs) : **« royaume » par défaut** pour les nouveaux visiteurs. Ceux qui ont déjà choisi clair ou sombre (stocké dans `localStorage`) gardent leur choix. Le sélecteur de thème propose les trois, et la personnalisation des couleurs continue de fonctionner par-dessus. **À valider avec Damien à l'étape 0.**

@@ -4,11 +4,12 @@ import { nextTick, onBeforeUnmount, onMounted, ref, shallowRef, unref, watch } f
 // - Three.js n'est chargé qu'ici, par import dynamique : il ne pèse pas sur le premier affichage.
 // - Une seule boucle d'animation, en pause quand le bloc sort de l'écran ou que l'onglet est caché.
 // - prefers-reduced-motion : la scène est figée (rendue, mais sans mouvement).
-// - Grille de 90 sur mobile ou écran étroit (< 768 px), 150 sinon.
+// - Relief de 120 × 65 sur mobile ou écran étroit (< 768 px), 240 × 130 sinon.
 // - status : 'loading' → 'ready', ou 'fallback' (pas de WebGL, contexte perdu, erreur de chargement).
 
-export const MOBILE_GRID = 90;
-export const DESKTOP_GRID = 150;
+/** Nombre de colonnes de la grille du relief (les lignes suivent : 65 et 130). */
+export const MOBILE_GRID = 120;
+export const DESKTOP_GRID = 240;
 
 export function pickGridSize(width, coarsePointer) {
   return width < 768 || coarsePointer ? MOBILE_GRID : DESKTOP_GRID;
@@ -30,7 +31,7 @@ function hasWebGL() {
 /**
  * @param {import('vue').Ref<HTMLCanvasElement|null>} canvasRef
  * @param {{ currentRank: import('vue').Ref<number>|number, observeRef?: import('vue').Ref<HTMLElement|null>,
- *   onFrame?: (markers: number[][]) => void, forceFallback?: import('vue').Ref<boolean>|boolean }} options
+ *   onFrame?: (markers: number[][], pois: number[][]) => void, forceFallback?: import('vue').Ref<boolean>|boolean }} options
  */
 export function useMountain(canvasRef, options = {}) {
   const status = ref('loading');
@@ -70,7 +71,7 @@ export function useMountain(canvasRef, options = {}) {
       currentRank: unref(options.currentRank) ?? -1,
       reducedMotion: reducedMotion.value,
       gridSize: pickGridSize(window.innerWidth, coarse),
-      onFrame: (markers) => options.onFrame?.(markers),
+      onFrame: (markers, pois) => options.onFrame?.(markers, pois),
       onReady: () => { status.value = 'ready'; },
       onError: (reason) => fail(reason),
     });

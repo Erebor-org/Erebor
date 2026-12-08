@@ -128,6 +128,7 @@
         </div>
         <div class="sg-mountain">
           <RankList
+            layout="row"
             :ranks="ranks"
             :current-index="mountainRank"
             :active-index="mountainHover"
@@ -338,10 +339,10 @@ const colors = [
 }
 .sg-mountain {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
+  flex-direction: column;
+  gap: 18px;
+  --m3d-height: 600px;
+  --m3d-height-sm: 420px;
 }
 .sg-grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 24px; }
 .sg-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 24px; }
