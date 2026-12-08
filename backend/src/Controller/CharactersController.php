@@ -587,25 +587,9 @@ class CharactersController extends AbstractController
     }
 
 
-    #[Route('/characters/lead', name: 'characters_with_lead', methods: ['GET'])]
-    public function getCharactersWithLead(CharactersRepository $repository): JsonResponse
-    {
-        $characters = $repository->createQueryBuilder('c')
-            ->join('c.rank', 'r')
-            ->where('r.lead = :lead')
-            ->setParameter('lead', true)
-            ->orderBy('r.requiredDays', 'DESC')
-            ->addOrderBy('c.id', 'ASC')
-            ->getQuery()
-            ->getResult();
+    // GET /characters/lead (characters_with_lead) est servie par WarningController : format
+    // explicite, membres actifs seulement. L'ancien doublon d'ici était masqué par celle-là.
 
-        return $this->json($characters, 200, [], [
-            'groups' => 'characters_list',
-            'circular_reference_handler' => function ($object) {
-                return $object->getId();
-            }
-        ]);
-    }
     #[Route('/characters/{id}/update-class', name: 'update_character_class', methods: ['PUT'])]
     public function updateClass(Request $request, CharactersRepository $repository, EntityManagerInterface $em, int $id): JsonResponse
     {
