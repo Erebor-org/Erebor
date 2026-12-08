@@ -45,7 +45,7 @@ defineProps({
 
 /* Dalle de pierre (thème Royaume) : texture sous un voile bordeaux, biseau en ombres
    internes, double équerre dorée aux 4 angles. */
-:global([data-theme='royaume']) .frame-panel--pierre {
+[data-theme='royaume'] .frame-panel--pierre {
   background:
     var(--er-slab-tint),
     url('@/assets/textures/pierre.webp') 0 0 / 380px;
@@ -53,15 +53,15 @@ defineProps({
   box-shadow: var(--er-slab-shadow);
   transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s;
 }
-:global([data-theme='royaume']) .frame-panel--pierre:hover,
-:global([data-theme='royaume']) .frame-panel--pierre:focus-within {
+[data-theme='royaume'] .frame-panel--pierre:hover,
+[data-theme='royaume'] .frame-panel--pierre:focus-within {
   border-color: var(--er-slab-line-hover);
   box-shadow: var(--er-slab-shadow-hover);
 }
-:global([data-theme='royaume']) .frame-panel--pierre::after {
+[data-theme='royaume'] .frame-panel--pierre::after {
   display: none;
 }
-:global([data-theme='royaume']) .frame-panel--pierre::before {
+[data-theme='royaume'] .frame-panel--pierre::before {
   inset: 4px;
   width: auto;
   height: auto;

@@ -749,7 +749,7 @@ onMounted(() => {
 
 /* ---------- La guilde ce mois-ci ---------- */
 /* Dans la dalle du mois, les compteurs s'effacent derrière la pierre (Royaume) */
-:global([data-theme='royaume']) .month-slab :deep(.stat-counter) {
+[data-theme='royaume'] .month-slab :deep(.stat-counter) {
   background: transparent;
   border-color: transparent;
 }
