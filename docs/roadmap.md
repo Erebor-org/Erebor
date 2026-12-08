@@ -58,4 +58,4 @@
 
 ## Correctifs hors lots
 
-- [x] Sécurité de l'API personnages (R4, R6a, R6b, R6c) : registre complet réservé aux comptes, liste d'inscription minimale, doublon `/characters/lead` retiré, mules au format explicite, rang classique à l'import (8 décembre 2026)
+- [x] Sécurité de l'API personnages (R4, R6a, R6b, R6c) : registre complet réservé aux comptes, liste d'inscription minimale, doublon `/characters/lead` retiré, mules au format explicite, rang classique à l'import, routes brutes `/characters/all` et `/characters/with-recruiters` supprimées (8 décembre 2026)
