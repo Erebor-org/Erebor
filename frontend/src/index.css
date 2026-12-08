@@ -165,7 +165,83 @@
   --er-shadow-text: 0 4px 24px rgba(0, 0, 0, .6);
   --er-font-display: 'Cinzel', Georgia, serif;
   --er-font-body: 'Alegreya Sans', 'Trebuchet MS', sans-serif;
+
+  /* Parchemin (fiche du registre, lot 2.2) : un objet « physique », identique dans tous les thèmes */
+  --er-parchment: #ead8b0;
+  --er-parchment-light: rgba(255, 250, 232, .55);
+  --er-parchment-stain: rgba(122, 74, 30, .3);
+  --er-parchment-fold: rgba(90, 55, 25, .18);
+  --er-parchment-line: rgba(90, 55, 25, .45);
+  --er-ink: #3a2414;
+  --er-ink-soft: #6a4c30;
+  --er-ink-muted: #7a5a34;
+  --er-ink-red: #7a1422;
+  --er-ink-gold: #a87a2c;
+  --er-wax: radial-gradient(circle at 35% 30%, #c2384a, #8e1b2a 55%, #5c0f1a);
+  --er-wax-text: #f3c7b0;
+  --er-overlay: rgba(8, 4, 5, .72);
 }
+
+/* Royaume : textures de pierre (spec 02 § 6). Seul ce thème les utilise ;
+   clair et sombre gardent leurs fonds unis. */
+[data-theme="royaume"] {
+  --er-stone-glow: radial-gradient(ellipse 80% 40% at 60% 12%, rgba(90, 24, 32, .55) 0%, rgba(23, 11, 13, .2) 50%, transparent 75%);
+  --er-slab-tint: linear-gradient(165deg, rgba(84, 34, 38, .62), rgba(18, 9, 11, .92) 72%);
+  --er-slab-line: rgba(212, 166, 72, .3);
+  --er-slab-line-hover: rgba(212, 166, 72, .7);
+  --er-slab-shadow: inset 0 1px 0 rgba(255, 214, 150, .18), inset 0 -4px 8px rgba(0, 0, 0, .6), inset 0 0 0 4px rgba(0, 0, 0, .18), 0 14px 24px rgba(0, 0, 0, .55);
+  --er-slab-shadow-hover: inset 0 1px 0 rgba(255, 214, 150, .25), inset 0 -4px 8px rgba(0, 0, 0, .6), 0 0 0 1px var(--er-gold), 0 0 28px rgba(212, 166, 72, .22), 0 22px 36px rgba(0, 0, 0, .6);
+  --er-carved: linear-gradient(180deg, #fbe7b0 0%, #e2b65a 45%, #a8772a 100%);
+}
+
+/* Fond de page Royaume : lueur rouge en haut, pierre sombre en mosaïque (512 px) */
+[data-theme="royaume"] #app {
+  background:
+    var(--er-stone-glow),
+    url('./assets/textures/pierre-sombre.webp') 0 0 / 512px repeat,
+    var(--er-bg);
+}
+
+/* Montagnes en illustration au bas de chaque page (Royaume seulement) */
+.er-peaks-bottom {
+  display: none;
+}
+[data-theme="royaume"] .er-peaks-bottom {
+  display: block;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 640px;
+  background: url('./assets/textures/montagnes.webp') center bottom / 2000px auto no-repeat;
+  opacity: .55;
+  pointer-events: none;
+}
+
+/* Titre gravé or (h1 et titres de section des vitrines) ; repli or uni hors Royaume */
+.er-carved {
+  color: var(--er-gold);
+}
+[data-theme="royaume"] .er-carved {
+  background: var(--er-carved);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .85)) drop-shadow(0 0 22px rgba(212, 166, 72, .2));
+}
+
+/* Champ « creusé dans la pierre » (recherche et menus du registre). Hors Royaume : panneau uni. */
+.er-stone-in {
+  background: var(--er-panel);
+  color: var(--er-text);
+  border: 1px solid var(--er-line);
+}
+[data-theme="royaume"] .er-stone-in {
+  background: url('./assets/textures/pierre-sombre.webp') 0 0 / 300px, var(--er-panel);
+  box-shadow: inset 0 2px 7px rgba(0, 0, 0, .75), 0 1px 0 rgba(255, 214, 150, .08);
+  border-color: rgba(212, 166, 72, .4);
+}
+.er-stone-in option { background: var(--er-panel); color: var(--er-text); }
 
 /* Styles de base avec les variables CSS */
 html, body, #app {

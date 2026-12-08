@@ -1,48 +1,54 @@
 <template>
   <div class="home-royaume">
     <main class="home-main">
-      <!-- 1. Héros « Ascension » : texte à gauche, montagne à droite (dessous sur mobile) -->
+      <!-- 1. Héros « Ascension » : texte et légende des paliers au-dessus, montagne sur toute la largeur -->
       <section class="home-hero" aria-labelledby="home-title">
         <div class="home-hero-copy">
-          <Kicker size="lg">Guilde Dofus · depuis 2019</Kicker>
-          <h1 id="home-title" class="home-title">{{ heroTitle }}</h1>
+          <div class="home-hero-head">
+            <Kicker size="lg">Guilde Dofus · depuis 2019</Kicker>
+            <h1 id="home-title" class="home-title">{{ heroTitle }}</h1>
 
-          <p v-if="character" class="home-identity">
-            <img :src="characterIcon" alt="" class="home-portrait" width="40" height="40" />
-            <span>{{ characterSubtitle }}</span>
-          </p>
-
-          <template v-if="progress">
-            <p class="home-lead">
-              <template v-if="progress.nextRank">
-                Tu tiens le palier <strong>{{ progress.seniorityRank?.name || '—' }}</strong> :
-                encore {{ progress.nextRank.daysLeft }} jour{{ progress.nextRank.daysLeft > 1 ? 's' : '' }}
-                avant {{ progress.nextRank.name }}.
-              </template>
-              <template v-else>Tu as atteint le sommet : <strong>{{ progress.seniorityRank?.name || 'Légende' }}</strong>.</template>
+            <p v-if="character" class="home-identity">
+              <img :src="characterIcon" alt="" class="home-portrait" width="40" height="40" />
+              <span>{{ characterSubtitle }}</span>
             </p>
-            <ProgressBar
-              class="home-progress"
-              :value="progress.progressPercent"
-              :label="progress.nextRank ? `Progression vers ${progress.nextRank.name}` : 'Sommet atteint'"
-              :value-text="progress.nextRank ? `${progress.progressPercent} % du chemin vers ${progress.nextRank.name}` : 'Sommet atteint'"
-            />
-            <p v-if="progress.storedRankIsSpecial" class="home-note">
-              Ton rôle de <strong>{{ progress.storedRank }}</strong> passe avant, mais l'ancienneté continue de compter.
-            </p>
-          </template>
-          <p v-else-if="!loading" class="home-lead">
-            Relie ton personnage pour suivre ton ascension, de Néophyte à Légende.
-          </p>
+          </div>
 
-          <div class="home-actions">
-            <ButtonRoyal v-if="progress || loading" to="/profil" size="lg">Voir mon ascension</ButtonRoyal>
-            <ButtonRoyal v-else to="/profil" size="lg">Relie ton personnage</ButtonRoyal>
-            <ButtonRoyal to="/membres" variant="secondary" size="lg">Ouvrir le registre</ButtonRoyal>
+          <div class="home-hero-side">
+            <template v-if="progress">
+              <p class="home-lead">
+                <template v-if="progress.nextRank">
+                  Tu tiens le palier <strong>{{ progress.seniorityRank?.name || '—' }}</strong> :
+                  encore {{ progress.nextRank.daysLeft }} jour{{ progress.nextRank.daysLeft > 1 ? 's' : '' }}
+                  avant {{ progress.nextRank.name }}.
+                </template>
+                <template v-else>Tu as atteint le sommet : <strong>{{ progress.seniorityRank?.name || 'Légende' }}</strong>.</template>
+              </p>
+              <ProgressBar
+                class="home-progress"
+                :value="progress.progressPercent"
+                :label="progress.nextRank ? `Progression vers ${progress.nextRank.name}` : 'Sommet atteint'"
+                :value-text="progress.nextRank ? `${progress.progressPercent} % du chemin vers ${progress.nextRank.name}` : 'Sommet atteint'"
+              />
+              <p v-if="progress.storedRankIsSpecial" class="home-note">
+                Ton rôle de <strong>{{ progress.storedRank }}</strong> passe avant, mais l'ancienneté continue de compter.
+              </p>
+            </template>
+            <p v-else-if="!loading" class="home-lead">
+              Relie ton personnage pour suivre ton ascension, de Néophyte à Légende.
+            </p>
+
+            <div class="home-actions">
+              <ButtonRoyal v-if="progress || loading" to="/profil" size="lg">Voir mon ascension</ButtonRoyal>
+              <ButtonRoyal v-else to="/profil" size="lg">Relie ton personnage</ButtonRoyal>
+              <ButtonRoyal to="/membres" variant="secondary" size="lg">Ouvrir le registre</ButtonRoyal>
+            </div>
           </div>
 
           <template v-if="ladder.length">
             <RankList
+              class="home-ranks"
+              layout="row"
               :ranks="ladder"
               :current-index="currentIndex"
               :active-index="hovered"
@@ -125,11 +131,11 @@
             </template>
           </WeekCard>
 
-          <WeekCard icon="roundtable" kicker="La table ronde" title="Le Conseil">
-            <p v-if="!council.length" class="week-empty">{{ loading ? 'Chargement…' : 'Aucun membre du Conseil pour l’instant.' }}</p>
+          <WeekCard icon="roundtable" kicker="La direction" title="La table ronde">
+            <p v-if="!council.length" class="week-empty">{{ loading ? 'Chargement…' : 'Personne à la table ronde pour l’instant.' }}</p>
             <ul v-else class="council-list">
               <li v-for="group in council" :key="group.rank" class="council-group">
-                <span class="council-rank">{{ group.rank }}</span>
+                <span class="council-rank"><RankBadge :rank="{ name: group.rank, lead: true }" size="sm" :show-label="false" />{{ group.rank }}</span>
                 <span class="council-members">
                   <span v-for="m in group.members" :key="m.characterId" class="council-member">
                     <img :src="getClassIcon(m.class)" alt="" class="week-icon" width="28" height="28" />
@@ -168,7 +174,7 @@
       </section>
 
       <!-- 3. L'escalier des rangs -->
-      <FramePanel v-if="ladder.length" as="section" variant="plain" class="stairs-panel" aria-labelledby="stairs-title">
+      <FramePanel v-if="ladder.length" as="section" variant="pierre" class="stairs-panel" aria-labelledby="stairs-title">
         <div class="stairs-copy">
           <Kicker>L'escalier des rangs</Kicker>
           <h2 id="stairs-title" class="stairs-title">Une marche à chaque étape de ta vie de guilde</h2>
@@ -185,6 +191,8 @@
       <!-- 4. La guilde ce mois-ci -->
       <section class="home-section" aria-labelledby="month-title">
         <SectionTitle id="month-title" link-to="/statistiques" link-label="Toutes les statistiques">La guilde ce mois-ci</SectionTitle>
+        <!-- Bandeau du mois en dalle de pierre (spec 02 § 6) -->
+        <FramePanel variant="pierre" class="month-slab">
         <div class="counter-row" :class="{ 'counter-row--two': !showRecruitedByMe && !mySeniority }">
           <StatCounter
             label="Membres"
@@ -225,6 +233,7 @@
             :loading="loading"
           />
         </div>
+        </FramePanel>
         <FlowCard
           :flow="counters.flow30"
           :monthly="dashboard?.monthly || []"
@@ -293,6 +302,7 @@ import FreshRecruits from '@/components/home/FreshRecruits.vue';
 import GhostVoteStatus from '@/components/home/GhostVoteStatus.vue';
 import PeopleDots from '@/components/home/PeopleDots.vue';
 import RankUpsCard from '@/components/home/RankUpsCard.vue';
+import RankBadge from '@/components/RankBadge.vue';
 import StatCounter from '@/components/home/StatCounter.vue';
 import ButtonRoyal from '@/components/royaume/ButtonRoyal.vue';
 import ComingSoonCard from '@/components/royaume/ComingSoonCard.vue';
@@ -454,9 +464,15 @@ onMounted(() => {
 /* Page vitrine du thème Royaume. Couleurs et polices : uniquement les tokens (docs/design/tokens.md). */
 .home-royaume {
   min-height: 100%;
+  /* la montagne déborde du contenu jusqu'aux bords de la fenêtre : pas de défilement horizontal */
+  overflow-x: clip;
   background: var(--er-bg-glow), var(--er-bg);
   color: var(--er-text);
   font-family: var(--er-font-body);
+}
+/* En Royaume, la page laisse voir le fond pierre et les montagnes posés par App.vue */
+[data-theme='royaume'] .home-royaume {
+  background: transparent;
 }
 
 .home-main {
@@ -471,21 +487,33 @@ onMounted(() => {
 /* ---------- Héros ---------- */
 .home-hero {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
+  flex-direction: column;
+  gap: 18px;
   padding-top: 24px;
 }
 
+/* Texte sur 2 colonnes (titre | accroche et boutons), légende des paliers en dessous */
 .home-hero-copy {
-  flex: 1 1 400px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 14px 56px;
+  position: relative;
+  z-index: 2;
+}
+
+.home-hero-head,
+.home-hero-side {
   min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 20px;
-  position: relative;
-  z-index: 2;
+  gap: 16px;
+}
+
+.home-ranks,
+.home-hint {
+  grid-column: 1 / -1;
 }
 
 .home-title {
@@ -550,15 +578,17 @@ onMounted(() => {
   color: var(--er-muted);
 }
 
+/* La scène sort du max-width du contenu : bord à bord de la fenêtre. Les panneaux de la
+   montagne s'alignent sur la colonne de contenu (1340 px, marges de 40 px). */
 .home-hero-scene {
-  flex: 0 1 780px;
-  min-width: 0;
-  width: 100%;
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
+  --m3d-inset: max(16px, calc((100vw - 1340px) / 2 + 40px));
 }
 
 .home-scene-placeholder {
   width: 100%;
-  aspect-ratio: 780 / 660;
+  height: 900px;
 }
 
 .home-error {
@@ -671,6 +701,9 @@ onMounted(() => {
 }
 
 .council-rank {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-family: var(--er-font-display);
   font-size: 13px;
   letter-spacing: 0.1em;
@@ -741,6 +774,11 @@ onMounted(() => {
 }
 
 /* ---------- La guilde ce mois-ci ---------- */
+/* Dans la dalle du mois, les compteurs s'effacent derrière la pierre (Royaume) */
+[data-theme='royaume'] .month-slab :deep(.stat-counter) {
+  background: transparent;
+  border-color: transparent;
+}
 .counter-row {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -873,9 +911,19 @@ onMounted(() => {
 
 /* ---------- Mobile ---------- */
 @media (max-width: 900px) {
+  .home-hero-copy {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .counter-row,
   .counter-row--two {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 767px) {
+  .home-scene-placeholder {
+    height: 520px;
   }
 }
 
@@ -893,9 +941,8 @@ onMounted(() => {
     padding: 20px;
   }
 
-  /* Laisse la place à l'étiquette « toi » posée au-dessus du sommet */
-  .home-hero {
-    gap: 40px;
+  .home-hero-scene {
+    --m3d-inset: 8px;
   }
 }
 

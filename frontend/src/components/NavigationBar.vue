@@ -4,6 +4,11 @@
   import { useRouter, useRoute } from 'vue-router';
   import ThemeToggle from './ThemeToggle.vue';
   import profile_icon from '@/assets/profile_icon.png';
+  // Logo d'Erebor affiché en 46 px, net sur écran haute densité (1x, 2x, 3x)
+  import logo46 from '@/assets/logo/logo-erebor-46.png';
+  import logo92 from '@/assets/logo/logo-erebor-92.png';
+  import logo138 from '@/assets/logo/logo-erebor-138.png';
+  const logoSrcset = `${logo46} 1x, ${logo92} 2x, ${logo138} 3x`;
 
   // Import class icons
   const images = import.meta.glob('@/assets/icon_classe/*.avif', { eager: true });
@@ -183,20 +188,14 @@
           class="brand"
           aria-label="Erebor, accueil"
         >
-          <svg class="brand-emblem" viewBox="0 0 34 34" aria-hidden="true">
-            <path d="M3 29 L13 11 L17 17 L21 9 L31 29 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
-            <path d="M11 6 L13 9 L17 4 L21 9 L23 6 L23 11 L11 11 Z" fill="currentColor" />
-          </svg>
+          <img class="brand-emblem" :src="logo46" :srcset="logoSrcset" width="46" height="46" alt="" />
           <span class="brand-name">Erebor</span>
         </RouterLink>
         <div
           v-else
           class="brand"
         >
-          <svg class="brand-emblem" viewBox="0 0 34 34" aria-hidden="true">
-            <path d="M3 29 L13 11 L17 17 L21 9 L31 29 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
-            <path d="M11 6 L13 9 L17 4 L21 9 L23 6 L23 11 L11 11 Z" fill="currentColor" />
-          </svg>
+          <img class="brand-emblem" :src="logo46" :srcset="logoSrcset" width="46" height="46" alt="" />
           <span class="brand-name">Erebor</span>
         </div>
 
@@ -678,9 +677,10 @@
   text-decoration: none;
 }
 .brand-emblem {
-  width: 2rem;
-  height: 2rem;
+  width: 46px;
+  height: 46px;
   flex-shrink: 0;
+  object-fit: contain;
 }
 .brand-name {
   display: none;

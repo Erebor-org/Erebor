@@ -34,6 +34,12 @@ class GuildEvent
     /** Une mule devient le personnage principal. */
     public const MAIN_SWITCHED = 'main_switched';
     public const CHARACTER_DELETED = 'character_deleted';
+    /** Pseudo changé sur le site (personnage, ou mule si mule renseignée). */
+    public const RENAMED = 'renamed';
+    /** Classe changée sur le site (personnage, ou mule si mule renseignée). */
+    public const CLASS_CHANGED = 'class_changed';
+    /** Date d'arrivée ou recruteur corrigés. */
+    public const RECRUITMENT_CORRECTED = 'recruitment_corrected';
 
     #[ORM\Id]
     #[ORM\GeneratedValue]

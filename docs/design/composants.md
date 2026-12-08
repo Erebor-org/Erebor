@@ -38,6 +38,6 @@ Chaque composant est montré sur la page interne **`/styleguide`** (accessible a
 - **`HeroAscension`** :
   - à gauche, sur-titre, h1 personnalisé, phrase de progression, `RankList` et boutons ;
   - à droite, **`Mountain3D`** (voir `montagne-3d.md`).
-- **`WeekCard`** : une carte `FramePanel lift` avec `IsoIcon`, sur-titre, titre et contenu libre. Elle sert pour l'événement, les mouvements et le Conseil.
+- **`WeekCard`** : une carte `FramePanel lift` avec `IsoIcon`, sur-titre, titre et contenu libre. Elle sert pour l'événement, les mouvements et la table ronde.
 - **`RankStaircase`** : l'escalier des 8 rangs en **fausse 3D**, dessiné en SVG isométrique (marches de plus en plus hautes, la marche actuelle dorée avec un repère flottant). Sous chaque marche : le nom, la condition et le nombre de membres. Le code de calcul est dans la maquette (fonction `S(x, y, z)` et la boucle `steps`).
 - **`ComingSoonCard`** : une carte à l'état « bientôt » pour une fonctionnalité pas encore développée. Elle garde le cadre et l'icône, montre un texte court et éventuellement un lien utile (par exemple le salon Discord). Elle disparaît quand la fonctionnalité arrive.

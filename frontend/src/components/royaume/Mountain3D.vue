@@ -12,11 +12,18 @@
 
       <canvas v-show="status !== 'fallback'" ref="canvasRef" class="m3d-canvas" role="img" :aria-label="sceneLabel"></canvas>
       <template v-if="status === 'fallback'">
-        <img :src="fallbackSrc" class="m3d-fallback" :alt="sceneLabel" width="780" height="660" />
+        <img :src="fallbackSrc" class="m3d-fallback" :alt="sceneLabel" width="1440" height="900" />
         <p class="m3d-fallback-note">Ton navigateur n’affiche pas la 3D : une illustration prend le relais.</p>
       </template>
 
       <span v-for="(c, i) in cloudsFront" :key="`f${i}`" class="m3d-cloud m3d-cloud--front" :style="cloudStyle(c)" aria-hidden="true"></span>
+
+      <!-- Étiquettes de la porte et de l'autel, placées à chaque image par onFrame -->
+      <template v-if="status === 'ready'">
+        <div v-for="(text, i) in poiLabels" :key="text" :ref="(el) => { poiRefs[i] = el; }" class="m3d-anchor is-on" aria-hidden="true">
+          <span class="m3d-poi" :class="{ 'm3d-poi--side': i === 1 && atSummit }">{{ text }}</span>
+        </div>
+      </template>
 
       <!-- Étiquette « RANG · TOI », placée à chaque image par onFrame (ref, pas d'état réactif) -->
       <div v-if="currentIndex >= 0 && status === 'ready'" ref="labelRef" class="m3d-anchor" :class="{ 'is-on': labelOn }" aria-hidden="true">
@@ -29,7 +36,7 @@
       <!-- Bulle de survol -->
       <div v-if="status === 'ready'" ref="tipRef" class="m3d-anchor" :class="{ 'is-on': hovered >= 0 && visited < 0 }" aria-hidden="true">
         <div v-if="tip" class="m3d-tip">
-          <span class="m3d-kicker">{{ tip.kicker }}</span>
+          <span class="m3d-kicker"><img v-if="tip.icon" :src="tip.icon" alt="" class="m3d-icon" width="26" height="26" />{{ tip.kicker }}</span>
           <strong class="m3d-tip-name">{{ tip.name }}</strong>
           <span class="m3d-status" :class="`m3d-status--${tip.state}`">{{ tip.status }}</span>
           <span class="m3d-tip-cond">{{ tip.cond }}<template v-if="tip.count"> · {{ tip.count }}</template></span>
@@ -50,7 +57,7 @@
 
     <!-- Panneau de visite : marche aussi sans 3D (RankList le pilote) -->
     <aside v-if="visit" ref="panelRef" class="m3d-panel" tabindex="-1" :aria-labelledby="panelTitleId">
-      <span class="m3d-kicker">{{ visit.kicker }}</span>
+      <span class="m3d-kicker"><img v-if="visit.icon" :src="visit.icon" alt="" class="m3d-icon m3d-icon--lg" width="40" height="40" />{{ visit.kicker }}</span>
       <strong :id="panelTitleId" class="m3d-panel-name">{{ visit.name }}</strong>
       <span class="m3d-status" :class="`m3d-status--${visit.state}`">{{ visit.status }}</span>
       <span class="m3d-panel-cond">{{ visit.condLong }}</span>
@@ -75,12 +82,15 @@ import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from 'vue';
 import ButtonRoyal from './ButtonRoyal.vue';
 import { useMountain } from '@/composables/useMountain';
 import { formatRequiredDays, longCondition, pluralRank, tierState, tierStatus } from '@/utils/seniority';
+import { rankLogo } from '@/utils/rankTiers';
 import fallbackImage from '@/assets/montagne-secours.webp';
 
 // Montagne d'Erebor en 3D (Three.js, chargé à la demande) avec tout l'habillage HTML :
-// nuages, étiquette « toi », bulle de survol, panneau de visite, bouton pause et version
-// de secours. Le survol et la visite se partagent avec RankList via v-model:hovered et
-// v-model:visited. ranks : [{ id?, name, requiredDays, memberCount?, sample? }] triés par seuil.
+// nuages, étiquettes de la porte et de l'autel, étiquette « toi », bulle de survol, panneau
+// de visite, bouton pause et version de secours. La scène prend toute la largeur de son
+// parent ; sa hauteur vient de --m3d-height (900 px par défaut) et --m3d-height-sm
+// (520 px, écran étroit) ; les panneaux s'écartent du bord de --m3d-inset (8 px).
+// Le survol et la visite se partagent avec RankList via v-model:hovered et v-model:visited. ranks : [{ id?, name, requiredDays, memberCount?, sample? }] triés par seuil.
 const props = defineProps({
   ranks: { type: Array, required: true },
   currentIndex: { type: Number, default: -1 },
@@ -100,13 +110,16 @@ const canvasRef = ref(null);
 const labelRef = ref(null);
 const tipRef = ref(null);
 const panelRef = ref(null);
+const poiRefs = [];
+const poiLabels = ['La porte d’Erebor', 'L’autel des légendes'];
 const panelTitleId = `m3d-panel-${useId()}`;
 const paused = ref(false);
 const pointerOverMarker = ref(false);
 
 // Positions écran des jalons : mises à jour à chaque image, sans réactivité.
 const place = (el, p, dy) => { if (el && p) el.style.transform = `translate3d(${p[0].toFixed(1)}px, ${(p[1] - dy).toFixed(1)}px, 0)`; };
-const onFrame = (markers) => {
+const onFrame = (markers, pois = []) => {
+  pois.forEach((p, i) => place(poiRefs[i], p, 0));
   place(labelRef.value, markers[props.currentIndex], 16);
   if (props.hovered >= 0) place(tipRef.value, markers[props.hovered], 18);
 };
@@ -130,6 +143,7 @@ const info = (i) => {
   const count = rank.memberCount ?? null;
   return {
     kicker: `Palier ${i + 1} sur ${props.ranks.length}`,
+    icon: rankLogo(rank, i),
     name: rank.name,
     state: tierState(i, props.currentIndex),
     status: tierStatus(i, props.currentIndex, props.ranks, props.days),
@@ -144,11 +158,13 @@ const info = (i) => {
 const tip = computed(() => (props.hovered >= 0 ? info(props.hovered) : null));
 const visit = computed(() => (props.visited >= 0 ? info(props.visited) : null));
 const labelOn = computed(() => props.hovered !== props.currentIndex);
+// Le membre est au sommet : son étiquette « toi » prend la place de celle de l'autel, qui passe à droite.
+const atSummit = computed(() => props.currentIndex >= 0 && props.currentIndex === props.ranks.length - 1);
 const sceneLabel = computed(() => {
   const n = props.ranks.length;
   const me = props.ranks[props.currentIndex];
-  const base = `La montagne d’Erebor en 3D : un pic enneigé sur une île rocheuse qui flotte. Un sentier doré grimpe en lacets jusqu’au sommet, jalonné de ${n} paliers`;
-  return me ? `${base} ; le palier ${me.name}, le tien, brille.` : `${base}.`;
+  const base = `La montagne d’Erebor en 3D : un massif enneigé qui occupe toute la largeur. En bas, la grande porte d’Erebor brille ; un sentier doré grimpe en lacets jusqu’à l’autel des légendes, au sommet. ${n} paliers jalonnent le sentier, marqués par leur icône de rang`;
+  return me ? `${base} ; ton palier, ${me.name}, est mis en avant.` : `${base}.`;
 });
 
 // ---------- Souris ----------
@@ -161,7 +177,7 @@ const onMove = (e) => {
   if (!m) return;
   const p = local(e);
   m.setPointer(p.x / p.w - 0.5, p.y / p.h - 0.5);
-  const i = m.pickMarker(p.x, p.y, 22);
+  const i = m.pickMarker(p.x, p.y);
   pointerOverMarker.value = i >= 0;
   if (i !== props.hovered) emit('update:hovered', i);
 };
@@ -174,7 +190,7 @@ const onClick = (e) => {
   const m = api.value;
   if (!m) return;
   const p = local(e);
-  const i = m.pickMarker(p.x, p.y, 22);
+  const i = m.pickMarker(p.x, p.y);
   if (i >= 0) { emit('update:hovered', -1); emit('update:visited', i); }
 };
 
@@ -197,29 +213,34 @@ watch(() => props.visited, async (now, before) => {
 });
 onBeforeUnmount(() => window.removeEventListener('keydown', onKey));
 
-// ---------- Nuages (positions de la maquette, en % du bloc 780 × 660) ----------
+// ---------- Nuages (positions de la maquette, en % de la scène 1440 × 900) ----------
 const cloudsBack = [{ x: 30, y: 90, w: 340, h: 120, d: 16 }, { x: 430, y: 40, w: 340, h: 130, d: 19 }, { x: 560, y: 260, w: 220, h: 90, d: 14 }];
 const cloudsFront = [{ x: -40, y: 470, w: 460, h: 150, d: 17 }, { x: 360, y: 500, w: 440, h: 140, d: 21 }, { x: 150, y: 560, w: 420, h: 110, d: 15 }];
 const pct = (v, total) => `${((v / total) * 100).toFixed(2)}%`;
-const cloudStyle = (c) => ({ left: pct(c.x, 780), top: pct(c.y, 660), width: pct(c.w, 780), height: pct(c.h, 660), animationDuration: `${c.d}s` });
+const cloudStyle = (c) => ({ left: pct(c.x, 1440), top: pct(c.y, 900), width: pct(c.w, 1440), height: pct(c.h, 900), animationDuration: `${c.d}s` });
 </script>
 
 <style scoped>
 .m3d {
   --m3d-cloud: var(--er-text);
   --m3d-veil: color-mix(in srgb, var(--er-bg) 92%, transparent);
+  /* Ciel de crépuscule derrière le canvas (maquette accueil v2). La scène reste une « fenêtre »
+     sombre dans tous les thèmes : exception aux tokens prévue dans docs/design/tokens.md. */
+  --m3d-sky:
+    radial-gradient(ellipse 55% 45% at 72% 62%, rgba(214, 120, 70, 0.32), transparent 70%),
+    linear-gradient(180deg, rgba(14, 8, 9, 0) 0%, rgba(40, 26, 44, 0.55) 30%, rgba(92, 48, 48, 0.5) 62%, rgba(14, 8, 9, 0) 100%);
   position: relative;
-  width: 780px;
-  max-width: 100%;
+  width: 100%;
 }
 :global([data-mode='light']) .m3d { --m3d-cloud: var(--er-panel); }
 
 .m3d-stage {
   position: relative;
   width: 100%;
-  aspect-ratio: 780 / 660;
-  overflow: visible;
+  height: var(--m3d-height, 900px);
+  overflow: hidden;
   user-select: none;
+  background: var(--m3d-sky);
 }
 .m3d-canvas,
 .m3d-fallback {
@@ -229,7 +250,7 @@ const cloudStyle = (c) => ({ left: pct(c.x, 780), top: pct(c.y, 660), width: pct
   height: 100%;
   display: block;
 }
-.m3d-fallback { object-fit: contain; }
+.m3d-fallback { object-fit: cover; }
 .m3d-fallback-note {
   position: absolute;
   left: 0;
@@ -273,6 +294,22 @@ const cloudStyle = (c) => ({ left: pct(c.x, 780), top: pct(c.y, 660), width: pct
 }
 .m3d-anchor.is-on { opacity: 1; }
 
+.m3d-poi {
+  display: block;
+  transform: translate(-50%, -100%);
+  padding: 3px 10px;
+  background: var(--m3d-veil);
+  border: 1px solid color-mix(in srgb, var(--er-gold) 70%, transparent);
+  font-family: var(--er-font-display);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--er-gold-pale);
+  white-space: nowrap;
+}
+
+.m3d-poi--side { transform: translate(78px, -50%); }
+
 .m3d-me {
   display: flex;
   flex-direction: column;
@@ -311,12 +348,17 @@ const cloudStyle = (c) => ({ left: pct(c.x, 780), top: pct(c.y, 660), width: pct
   color: var(--er-text);
 }
 .m3d-kicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   font-family: var(--er-font-display);
   font-size: 11px;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--er-gold-light);
 }
+.m3d-icon { flex: none; width: 26px; height: 26px; }
+.m3d-icon--lg { width: 40px; height: 40px; }
 .m3d-tip-name { font-family: var(--er-font-display); font-size: 19px; font-weight: 600; }
 .m3d-tip-cond { font-size: 14px; color: var(--er-text-soft); }
 .m3d-tip-hint { padding-top: 2px; font-size: 13px; color: var(--er-gold-light); }
@@ -327,8 +369,8 @@ const cloudStyle = (c) => ({ left: pct(c.x, 780), top: pct(c.y, 660), width: pct
 
 .m3d-pause {
   position: absolute;
-  right: 6px;
-  bottom: 6px;
+  right: var(--m3d-inset, 8px);
+  bottom: 8px;
   min-height: 40px;
   padding: 0 14px;
   font-family: var(--er-font-body);
@@ -349,7 +391,7 @@ const cloudStyle = (c) => ({ left: pct(c.x, 780), top: pct(c.y, 660), width: pct
 /* Panneau de visite */
 .m3d-panel {
   position: absolute;
-  right: 8px;
+  right: var(--m3d-inset, 8px);
   top: 8px;
   z-index: 2;
   width: 300px;
@@ -396,7 +438,12 @@ const cloudStyle = (c) => ({ left: pct(c.x, 780), top: pct(c.y, 660), width: pct
 .m3d-panel-back:hover { color: var(--er-gold-pale); }
 
 /* Écran étroit : le panneau passe sous la montagne */
+@media (max-width: 767px) {
+  .m3d-stage { height: var(--m3d-height-sm, 520px); }
+}
 @media (max-width: 640px) {
+  /* Pas de place à droite du sommet : l'étiquette « toi » posée sur l'autel suffit */
+  .m3d-poi--side { display: none; }
   .m3d-panel {
     position: relative;
     right: auto;

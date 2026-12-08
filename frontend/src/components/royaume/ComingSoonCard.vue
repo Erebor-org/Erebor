@@ -1,5 +1,5 @@
 <template>
-  <FramePanel as="article" class="coming-soon" variant="plain">
+  <FramePanel as="article" class="coming-soon" variant="pierre">
     <IsoIcon :name="icon" :size="48" class="coming-soon-icon" />
     <div class="coming-soon-text">
       <span class="coming-soon-head">

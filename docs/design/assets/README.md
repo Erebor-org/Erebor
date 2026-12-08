@@ -1,0 +1,36 @@
+# Visuels de la refonte (lots 02 à 04)
+
+| Dossier | Contenu | Où le mettre dans le dépôt |
+|---|---|---|
+| `rangs/` | Les 8 logos des rangs d'ancienneté et les 5 logos des rangs de fonction (Enrôleur, Troubadour, Conseiller, Main du roi, Vieux roi, avec un détail bordeaux), en SVG (source) et PNG 128 px. Atlas : `rangs-atlas.png` (8 cases, Néophyte → Légende, pour les jalons 3D et les étendards), `rangs-fonction-atlas.png` (5 cases), `rangs-tous-atlas.png` (13 cases) | `frontend/src/assets/rangs/` |
+| `logo/` | Le logo d'Erebor, en 88 px et 512 px | `frontend/src/assets/` (menu, emblème de la porte et du sol de la salle) |
+| `personnages/perso-{classe}.webp` | Les 19 classes en pied, fond transparent : la figure animée de la fiche parchemin | `frontend/src/assets/personnages/` |
+| `personnages/armee-atlas.webp` | L'atlas des personnages de la salle 3D : 2048×1024, cases de 128×256, case `2·i + f` (classe `i`, image `f`), ordre des classes dans `salle-armee.reference.js` → `meta().classes` | `frontend/src/assets/personnages/` |
+| `textures/pierre.webp`, `pierre-sombre.webp` | Textures de pierre en mosaïque : les cartes en dalle et le fond de page | `frontend/src/assets/textures/` |
+| `textures/montagnes.webp` | L'illustration des montagnes au bas de la page | `frontend/src/assets/textures/` |
+
+Portraits ronds de classe : ce sont ceux du dépôt, `frontend/src/assets/icon_classe/*.avif`.
+
+## Droits
+
+- **Les personnages de classe** (atlas et `perso-*`) sont faits à partir des rendus officiels des pages classes de l'encyclopédie dofus.com. Ils restent la propriété d'Ankama. Usage de site de fans, non commercial, avec la mention « Dofus et les illustrations de classes © Ankama Games. Site de fans non officiel. » dans le pied de page.
+- **Les logos de rang, les textures et le logo d'Erebor** sont propres à la guilde.
+- **Bellaphone** : aucun visuel ici. À fournir plus tard, avec un repli en attendant.
+
+## Correspondance avec les maquettes
+
+Les maquettes (`docs/design/maquettes/*.maquette.html`) référencent les images par `/_blob/<id>` (format de l'outil de maquettage) :
+
+| id dans la maquette | fichier |
+|---|---|
+| `6e7c3eeb…` | `rangs/rangs-atlas.png` |
+| `bba64d47…` `568742b8…` `4a9f0438…` `9c03de95…` `927a11a4…` `21c8ce9d…` `8ba5e6f4…` `00397093…` | `rangs/rang-{neophyte, explorateur, sentinelle, gardien, veteran, seigneur, hero, legende}.png` |
+| `ad756951…` | `logo/logo-erebor.png` |
+| `5ff1803c…` | `logo/logo-erebor-512.png` |
+| `0c2eb64d…` | `personnages/armee-atlas.webp` |
+| `82e56e54…`, `bdf0e61d…`, etc. (méthode `figs()`) | `personnages/perso-{classe}.webp` |
+| `a2ae2dd7…`, `8493b253…`, etc. (méthode `imgs()` hors ranks, logo et atlas) | `icon_classe/{classe}.avif` du dépôt |
+| `1a747e07…` | `textures/pierre.webp` |
+| `5e5e97fa…` | `textures/pierre-sombre.webp` |
+| `ef6d9f3a…` | `textures/montagnes.webp` |
+| `972050bd…` | `members_bg.webp` du dépôt |

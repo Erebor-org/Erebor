@@ -271,7 +271,7 @@ const handleDismiss = () => {
 
 // Initialize theme
 onMounted(() => {
-  const savedTheme = localStorage.getItem('theme') || 'light'
+  const savedTheme = localStorage.getItem('theme-v2') || 'royaume'
   currentTheme.value = savedTheme
   document.documentElement.setAttribute('data-theme', savedTheme)
 })

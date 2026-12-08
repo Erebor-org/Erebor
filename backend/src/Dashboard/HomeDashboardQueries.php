@@ -442,10 +442,10 @@ class HomeDashboardQueries
     }
 
     /**
-     * Le Conseil : les personnages actifs dont le rang enregistré est un rang de fonction
-     * (lead, ou sans seuil d'ancienneté), groupés par rang. Ordre validé à l'étape 0 :
-     * Vieux roi, Main du roi, Conseiller, Enroleur, Troubadour ; les autres rangs de fonction
-     * ensuite (lead, puis recruiter, puis par nom). Pseudo et classe seulement.
+     * La table ronde (clé d'API « council ») : les personnages actifs dont le rang enregistré
+     * est un rang `lead`, groupés par rang. Ordre : Vieux roi, Main du roi, Conseiller, puis
+     * les autres rangs lead par nom. Enrôleur et Troubadour n'y siègent pas (décision de
+     * Damien, 8 décembre 2026). Pseudo et classe seulement.
      *
      * @return list<array{rank: string, lead: bool, recruiter: bool, members: list<array{characterId: int, pseudo: string, class: ?string}>}>
      */
@@ -457,12 +457,11 @@ class HomeDashboardQueries
             FROM characters c
             JOIN ranks r ON r.id = c.rank_id
             WHERE NOT c.is_archived
-              AND (r.lead OR r.required_days IS NULL)
+              AND r.lead
             ORDER BY CASE r.name
-                       WHEN 'Vieux roi' THEN 1 WHEN 'Main du roi' THEN 2 WHEN 'Conseiller' THEN 3
-                       WHEN 'Enroleur' THEN 4 WHEN 'Troubadour' THEN 5 ELSE 6
+                       WHEN 'Vieux roi' THEN 1 WHEN 'Main du roi' THEN 2 WHEN 'Conseiller' THEN 3 ELSE 4
                      END,
-                     r.lead DESC, r.recruiter DESC, r.name, r.id, c.pseudo, c.id
+                     r.name, r.id, c.pseudo, c.id
         SQL);
 
         $groups = [];

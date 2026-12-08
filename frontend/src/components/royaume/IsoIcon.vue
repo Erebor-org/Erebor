@@ -14,7 +14,7 @@
       <path d="M60 16 L28 30 L28 62 L60 48 Z" class="f-paper-dark" />
       <path d="M34 38 L54 30 M34 44 L54 36 M34 50 L48 44" class="s-ink" stroke-width="2" />
     </g>
-    <!-- Table ronde (le Conseil) -->
+    <!-- Table ronde -->
     <g v-else-if="name === 'roundtable'">
       <ellipse cx="36" cy="30" rx="28" ry="15" class="f-wood" />
       <path d="M8 30 L8 40 A28 15 0 0 0 64 40 L64 30 A28 15 0 0 1 8 30 Z" class="f-wood-dark" />

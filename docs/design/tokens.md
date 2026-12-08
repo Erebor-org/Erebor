@@ -58,6 +58,56 @@ Chargement : de préférence en auto-hébergé (paquets `@fontsource/cinzel` et 
 - **Losange** : un carré tourné de 45°, avec une bordure de 2 px en or. Il sert d'icône de rang, de puce de liste et de séparateur.
 - **Emblème** : une montagne et une couronne au trait doré (voir la maquette, en-tête).
 
+## Pierre (thème Royaume, lot 2.1b)
+
+Le fond de page et les cartes « dalle » ne s'appliquent **qu'en thème Royaume** (`[data-theme="royaume"]`). Les thèmes clair et sombre gardent leurs fonds unis. Royaume est le thème par défaut : le 8 décembre 2026, la clé d'enregistrement est passée à `theme-v2`, si bien que tout le monde y est revenu une fois, puis chacun garde son nouveau choix (`stores/themeStore.js`, `index.html`).
+
+| Rôle | Variable ou classe | Valeur |
+|---|---|---|
+| Lueur de page | `--er-stone-glow` | `radial-gradient(ellipse 80% 40% at 60% 12%, rgba(90,24,32,.55) 0%, rgba(23,11,13,.2) 50%, transparent 75%)` |
+| Fond de page | `#app` (Royaume) | lueur, puis `textures/pierre-sombre.webp` en mosaïque de 512 px, sur `--er-bg` |
+| Montagnes du bas de page | `.er-peaks-bottom` (posé dans `App.vue`) | `textures/montagnes.webp`, calé en bas, 640 px de haut, opacité .55, sans souris |
+| Montagnes du haut (registre) | `.rg-page` (`RegistreView.vue`) | `textures/montagnes.webp`, centré, 2400 px de large, derrière le titre et la salle (maquette `.realm`) |
+| Voile de la dalle | `--er-slab-tint` | `linear-gradient(165deg, rgba(84,34,38,.62), rgba(18,9,11,.92) 72%)` sur `textures/pierre.webp` (380 px) |
+| Liseré de la dalle | `--er-slab-line` / `--er-slab-line-hover` | or à 30 % / 70 % |
+| Biseau | `--er-slab-shadow` / `--er-slab-shadow-hover` | ombres internes (lumière en haut, ombre en bas) ; au survol, filet or et halo `rgba(212,166,72,.22)` |
+| Titre gravé | `.er-carved`, `--er-carved` | `linear-gradient(180deg, #fbe7b0, #e2b65a 45%, #a8772a)` en texte, ombre portée noire ; or uni hors Royaume |
+
+- **Carte dalle** : `FramePanel variant="pierre"`. Double équerre dorée aux **4 angles** (au lieu de 2 pour les autres variantes). Combinable avec `lift` sur les vitrines. Hors Royaume, elle s'affiche comme `variant="gradient"`.
+- **Textures** : `frontend/src/assets/textures/` (`pierre-sombre.webp` 9 Ko, `pierre.webp` 20 Ko, `montagnes.webp` 27 Ko).
+
+## Parchemin (fiche du registre, lot 2.2)
+
+La fiche d'un membre est un parchemin clair, identique dans les trois thèmes (encre sombre sur papier). Variables communes, déclarées dans `:root` :
+
+| Rôle | Variable | Valeur |
+|---|---|---|
+| Papier | `--er-parchment` | `#ead8b0` |
+| Reflet clair | `--er-parchment-light` | `rgba(255,250,232,.55)` |
+| Tache | `--er-parchment-stain` | `rgba(122,74,30,.3)` |
+| Pli | `--er-parchment-fold` | `rgba(90,55,25,.18)` |
+| Filet | `--er-parchment-line` | `rgba(90,55,25,.45)` |
+| Encre | `--er-ink` | `#3a2414` |
+| Encre douce | `--er-ink-soft` | `#6a4c30` |
+| Encre discrète | `--er-ink-muted` | `#7a5a34` |
+| Encre rouge | `--er-ink-red` | `#7a1422` |
+| Encre or | `--er-ink-gold` | `#a87a2c` |
+| Cire du sceau | `--er-wax` | dégradé radial `#c2384a` → `#8e1b2a` → `#5c0f1a` |
+| Texte sur la cire | `--er-wax-text` | `#f3c7b0` |
+| Voile des dialogues | `--er-overlay` | `rgba(8,4,5,.72)` |
+
+Bords déchirés par `clip-path`, grain par un filtre SVG `feTurbulence` en surimpression (`mix-blend-mode: multiply`).
+
+## Logos des rangs
+
+- 8 logos d'ancienneté et 5 de fonction (Enrôleur, Troubadour, Conseiller, Main du roi, Vieux roi), dorés à contour sombre, détail bordeaux pour les rangs de fonction. Fichiers : `frontend/src/assets/rangs/rang-*.svg`, atlas `rangs-atlas.png` (8 cases) et `rangs-tous-atlas.png` (13 cases).
+- **Toujours passer par `utils/rankTiers.js`** : `getRankVisual(rank).img` (reconnaissance par nom, variantes d'accents comprises), `rankLogo(rank, index)` (repli sur le logo du palier), `SENIORITY_LOGOS`. Un rang inconnu garde un glyphe générique.
+- Tailles : 22 px dans les badges et la légende des paliers, 30 px sur l'escalier. Lisibles sur fond clair grâce au contour sombre.
+
+## Logo d'Erebor
+
+- Source : `frontend/src/assets/logo/logo-erebor-512.png`. Les tailles servies (menu 46 px en 1x/2x/3x, page d'inscription, favicons 16/32/48, icônes Apple et Android) sont produites par `node scripts/generate-favicons.js` (redimensionnement `sips`, macOS).
+
 ## Animations
 
 | Nom | Effet | Durée |
@@ -102,6 +152,6 @@ Les variables `-rgb` correspondantes sont à ajouter aussi.
 
 Les définir pour **chaque** palette (clair, sombre, royaume), afin que les nouveaux composants restent lisibles quel que soit le thème choisi. En thème clair, l'or sur fond blanc doit rester contrasté : utiliser un or foncé, par exemple `#8a6220`.
 
-**3. Les nouveaux composants n'utilisent que des variables**, existantes ou `--er-*`, jamais de couleurs en dur. Exception : **la scène de la montagne**, qui reste une « fenêtre » sombre dans tous les thèmes (fond sombre dans son cadre).
+**3. Les nouveaux composants n'utilisent que des variables**, existantes ou `--er-*`, jamais de couleurs en dur. Exception : **la scène de la montagne**, qui reste une « fenêtre » sombre dans tous les thèmes (fond sombre dans son cadre). En v2, son ciel crépuscule est la variable locale `--m3d-sky` de `Mountain3D.vue`, reprise de la maquette.
 
 **4. Thème par défaut** (validé le 7 décembre 2026, avec le retrait de la personnalisation des couleurs) : **« royaume » par défaut** pour les nouveaux visiteurs. Ceux qui ont déjà choisi clair ou sombre (stocké dans `localStorage`) gardent leur choix. Le sélecteur de thème propose les trois, et la personnalisation des couleurs continue de fonctionner par-dessus. **À valider avec Damien à l'étape 0.**

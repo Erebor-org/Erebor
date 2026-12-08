@@ -30,15 +30,33 @@ onBeforeUnmount(() => {
     <header class="w-full">
         <NavigationBar />
     </header>
-    <!-- Conteneur défilant de la page : PrintMembers le retrouve par cette classe de hauteur. -->
+    <!-- Conteneur défilant de la page : le registre (/membres) le retrouve par cette classe. -->
     <div class="h-[calc(100vh-128px)] overflow-auto app-scroll">
-      <RouterView class="app-page" />
-      <AppFooter />
+      <div class="app-realm">
+        <RouterView class="app-page" />
+        <AppFooter />
+        <!-- Montagnes en illustration au bas de la page (thème Royaume, index.css) -->
+        <div class="er-peaks-bottom" aria-hidden="true"></div>
+      </div>
     </div>
   </div>
 </template>
 
 <style scoped>
+/* Le contenu passe au-dessus de l'illustration des montagnes */
+.app-realm {
+  position: relative;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.app-realm > :not(.er-peaks-bottom) {
+  position: relative;
+  z-index: 1;
+}
+.app-realm > .app-page {
+  flex: 1 0 auto;
+}
 /*header {
   line-height: 1.5;
   max-height: 100vh;
