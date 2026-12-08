@@ -5,7 +5,10 @@
 ## Décisions
 
 - **Direction artistique** : thème « Royaume » (noir bordeaux, rouge et or, Cinzel, cadres à coins dorés), avec la montagne comme métaphore de progression.
-- **Relief** : fausse 3D partout (SVG isométrique et CSS), **au plus une scène en vraie 3D par page**, avec Three.js. Pour l'instant : la montagne de l'accueil.
+- **Relief** : fausse 3D partout (SVG isométrique et CSS), **au plus une scène en vraie 3D par page**, avec Three.js. La montagne de l'accueil, et la salle de l'armée du registre (8 décembre 2026).
+- **Fond Royaume** : texture de pierre sombre, cartes en « dalle » de pierre à coins dorés, montagnes au bas de la page (8 décembre 2026).
+- **Vocabulaire** : le groupe dirigeant s'appelle « la table ronde » (plus « le Conseil »). Le rang « Conseiller » garde son nom (8 décembre 2026).
+- **Rangs** : chacun des 8 rangs d'ancienneté a son logo (`docs/design/assets/rangs/`) (8 décembre 2026).
 - **Thème** : clair, sombre et royaume (par défaut). La personnalisation des couleurs (`/theme-customizer`) est retirée (décision du 7 décembre 2026).
 - **En pause** : le voyage d'arrivée et la salle du trône.
 - **Aucune fonctionnalité existante supprimée.**
@@ -13,7 +16,7 @@
 ## Phase 0 : cadrage (fait avec Claude, hors dépôt)
 
 - [x] 0.1 Direction artistique
-- [x] 0.2 Maquette de l'accueil
+- [x] 0.2 Maquettes de l'accueil (v1 et v2) et du registre
 - [ ] 0.3 Design system complet (complété au fil des lots)
 - [ ] 0.4 Modèle de données des nouveautés (événements, entraide, titres, journal)
 
@@ -28,9 +31,10 @@
 ## Phase 2 : nouveau style pour l'existant, et nouveautés sans nouvelles données
 
 - [x] 2.1 **Accueil avec la montagne 3D** : spec `docs/specs/01-accueil.md` (7 décembre 2026)
-- [ ] 2.2 Membres (fiches et tableau)
+- [ ] 2.1b **Accueil v2** : montagne sur toute la largeur avec porte et autel, logos de rang, logo dans le menu, table ronde, fond pierre. Spec `docs/specs/02-accueil-v2.md`
+- [ ] 2.2 **Le registre (Membres)** : salle de l'armée en 3D, cartes, fiches parchemin (spec `docs/specs/03-registre.md`), et toute la gestion (spec `docs/specs/04-registre-gestion.md`)
 - [ ] 2.3 Fiche publique du membre et Chemin des rangs
-- [ ] 2.4 Le Conseil
+- [ ] 2.4 La table ronde
 - [ ] 2.5 Pages admin au style outil
 - [ ] 2.6 Tableau de bord de la direction et dashboard recruteur
 - [ ] 2.7 Gazette et chronologie d'un membre (le journal `GuildEvent` et le fil d'activité existent déjà : il reste les pages)
