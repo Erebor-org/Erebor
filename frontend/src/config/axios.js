@@ -107,16 +107,6 @@ axios.interceptors.response.use(
   },
   (error) => {
     if (error.response?.status === 401) {
-      // Don't redirect on 401 for characters endpoint if we're on the register page
-      const isRegisterPage = window.location.pathname.includes('/inscription');
-      const isCharactersEndpoint = error.config?.url?.includes('/characters/');
-      
-      // If it's the characters endpoint and we're on the register page, just reject the promise
-      // The component will handle the error gracefully
-      if (isRegisterPage && isCharactersEndpoint) {
-        return Promise.reject(error);
-      }
-      
       // Don't redirect on 401 for profile endpoint on initial page load (refresh)
       // This allows the app to gracefully handle expired tokens without forcing logout
       const isProfileEndpoint = error.config?.url?.includes('/user/profile');

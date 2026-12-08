@@ -64,7 +64,6 @@ class MemberAccessTest extends DatabaseTestCase
         yield 'échanger perso et mule' => ['POST', '/characters/{other}/switch-with-mule/{otherMule}'];
         yield 'renommer le personnage d\'un autre' => ['PUT', '/characters/{other}/update-pseudo', ['pseudo' => 'Pirate']];
         yield 'changer la classe d\'un autre' => ['PUT', '/characters/{other}/update-class', ['class' => 'cra']];
-        yield 'lire la liste brute des membres' => ['GET', '/characters/all'];
         yield 'chercher un pseudo (registre)' => ['GET', '/characters/lookup?pseudo=Autre'];
 
         // Mules
@@ -176,13 +175,15 @@ class MemberAccessTest extends DatabaseTestCase
         $this->assertStringNotContainsString('note de gestion confidentielle', json_encode($list));
     }
 
-    public function testAnonymousPublicListHasNoNotes(): void
+    /** Le registre complet n'est plus public : l'inscription passe par GET /register/characters. */
+    public function testAnonymousCannotReadTheMemberList(): void
     {
         $this->setUpGuild();
 
         $this->client->request('GET', '/characters/');
-        $this->assertSame(200, $this->client->getResponse()->getStatusCode());
+        $this->assertSame(401, $this->client->getResponse()->getStatusCode());
         $this->assertStringNotContainsString('note de gestion confidentielle', (string) $this->client->getResponse()->getContent());
+        $this->assertStringNotContainsString('#0000', (string) $this->client->getResponse()->getContent());
     }
 
     public function testRecruiterStillReadsNotes(): void
