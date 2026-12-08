@@ -75,6 +75,28 @@ Le fond de page et les cartes « dalle » ne s'appliquent **qu'en thème Royaume
 - **Carte dalle** : `FramePanel variant="pierre"`. Double équerre dorée aux **4 angles** (au lieu de 2 pour les autres variantes). Combinable avec `lift` sur les vitrines. Hors Royaume, elle s'affiche comme `variant="gradient"`.
 - **Textures** : `frontend/src/assets/textures/` (`pierre-sombre.webp` 9 Ko, `pierre.webp` 20 Ko, `montagnes.webp` 27 Ko).
 
+## Parchemin (fiche du registre, lot 2.2)
+
+La fiche d'un membre est un parchemin clair, identique dans les trois thèmes (encre sombre sur papier). Variables communes, déclarées dans `:root` :
+
+| Rôle | Variable | Valeur |
+|---|---|---|
+| Papier | `--er-parchment` | `#ead8b0` |
+| Reflet clair | `--er-parchment-light` | `rgba(255,250,232,.55)` |
+| Tache | `--er-parchment-stain` | `rgba(122,74,30,.3)` |
+| Pli | `--er-parchment-fold` | `rgba(90,55,25,.18)` |
+| Filet | `--er-parchment-line` | `rgba(90,55,25,.45)` |
+| Encre | `--er-ink` | `#3a2414` |
+| Encre douce | `--er-ink-soft` | `#6a4c30` |
+| Encre discrète | `--er-ink-muted` | `#7a5a34` |
+| Encre rouge | `--er-ink-red` | `#7a1422` |
+| Encre or | `--er-ink-gold` | `#a87a2c` |
+| Cire du sceau | `--er-wax` | dégradé radial `#c2384a` → `#8e1b2a` → `#5c0f1a` |
+| Texte sur la cire | `--er-wax-text` | `#f3c7b0` |
+| Voile des dialogues | `--er-overlay` | `rgba(8,4,5,.72)` |
+
+Bords déchirés par `clip-path`, grain par un filtre SVG `feTurbulence` en surimpression (`mix-blend-mode: multiply`).
+
 ## Logos des rangs
 
 - 8 logos d'ancienneté et 5 de fonction (Enrôleur, Troubadour, Conseiller, Main du roi, Vieux roi), dorés à contour sombre, détail bordeaux pour les rangs de fonction. Fichiers : `frontend/src/assets/rangs/rang-*.svg`, atlas `rangs-atlas.png` (8 cases) et `rangs-tous-atlas.png` (13 cases).

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 172 385" width="172" height="385">
+  <!-- Silhouette générique grisée : repli pour une classe sans visuel (Bellaphone, classe inconnue) -->
+  <g fill="#8a8178" opacity=".75">
+    <circle cx="86" cy="62" r="34"/>
+    <path d="M40 120 Q86 96 132 120 L146 236 Q140 246 128 242 L120 186 L118 262 L124 372 Q112 382 100 374 L90 276 L82 276 L72 374 Q60 382 48 372 L54 262 L52 186 L44 242 Q32 246 26 236 Z"/>
+  </g>
+</svg>
