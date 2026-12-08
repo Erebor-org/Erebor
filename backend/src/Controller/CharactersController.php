@@ -17,9 +17,6 @@ use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use App\Repository\BlacklistRepository;
-use App\Repository\UserRepository;
-use Lexik\Bundle\JWTAuthenticationBundle\Encoder\JWTEncoderInterface;
-use Symfony\Component\Security\Core\Role\RoleHierarchyInterface;
 use App\Validation\MemberFields;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
@@ -127,39 +124,14 @@ class CharactersController extends AbstractController
         return $data;
     }
 
-    /** Jeton Bearer valide, compte existant et rôle ROLE_ADMIN atteint (rôles relus en base, pas dans le jeton). */
-    private function bearerCanReadNotes(Request $request, JWTEncoderInterface $jwtEncoder, UserRepository $userRepository, RoleHierarchyInterface $roleHierarchy): bool
-    {
-        $header = (string) $request->headers->get('Authorization', '');
-        if (!str_starts_with($header, 'Bearer ')) {
-            return false;
-        }
-        try {
-            $payload = $jwtEncoder->decode(substr($header, 7));
-        } catch (\Throwable) {
-            return false;
-        }
-        $username = $payload['username'] ?? null;
-        $user = is_string($username) ? $userRepository->findOneBy(['username' => $username]) : null;
-        if (!$user) {
-            return false;
-        }
-
-        return in_array('ROLE_ADMIN', $roleHierarchy->getReachableRoleNames($user->getRoles()), true);
-    }
-
+    // Réservée aux comptes connectés. La page d'inscription utilise GET /register/characters
+    // (AuthController), qui ne renvoie ni pseudo Ankama, ni mules, ni membres archivés.
     #[Route('/characters/', name: 'characters_list', methods: ['GET'])]
-    public function getAllCharacters(
-        CharactersRepository $repository,
-        EntityManagerInterface $em,
-        Request $request,
-        JWTEncoderInterface $jwtEncoder,
-        UserRepository $userRepository,
-        RoleHierarchyInterface $roleHierarchy,
-    ): JsonResponse {
-        // Route publique (page d'inscription) : le firewall ne lit pas le jeton, on le vérifie ici
-        // pour ne renvoyer les notes de gestion qu'aux Enroleurs et plus.
-        $withNotes = $this->bearerCanReadNotes($request, $jwtEncoder, $userRepository, $roleHierarchy);
+    #[IsGranted('ROLE_USER')]
+    public function getAllCharacters(CharactersRepository $repository, EntityManagerInterface $em): JsonResponse
+    {
+        // Notes de gestion : Enroleurs et plus seulement.
+        $withNotes = $this->isGranted('ROLE_ADMIN');
 
         // Force refresh from database by clearing entity manager cache
         $em->clear();

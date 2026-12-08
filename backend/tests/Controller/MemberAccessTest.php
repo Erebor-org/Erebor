@@ -174,13 +174,15 @@ class MemberAccessTest extends DatabaseTestCase
         $this->assertStringNotContainsString('note de gestion confidentielle', json_encode($list));
     }
 
-    public function testAnonymousPublicListHasNoNotes(): void
+    /** Le registre complet n'est plus public : l'inscription passe par GET /register/characters. */
+    public function testAnonymousCannotReadTheMemberList(): void
     {
         $this->setUpGuild();
 
         $this->client->request('GET', '/characters/');
-        $this->assertSame(200, $this->client->getResponse()->getStatusCode());
+        $this->assertSame(401, $this->client->getResponse()->getStatusCode());
         $this->assertStringNotContainsString('note de gestion confidentielle', (string) $this->client->getResponse()->getContent());
+        $this->assertStringNotContainsString('#0000', (string) $this->client->getResponse()->getContent());
     }
 
     public function testRecruiterStillReadsNotes(): void

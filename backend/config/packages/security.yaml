@@ -28,11 +28,6 @@ security:
       pattern: ^/register
       stateless: true
       security: false
-    characters_public:
-      pattern: ^/characters/$
-      methods: [GET]
-      stateless: true
-      security: false
     dev:
       pattern: ^/(_(profiler|wdt)|css|images|js)/
       security: false
@@ -54,13 +49,12 @@ security:
   # Easy way to control access for large sections of your site
   # Note: Only the *first* access control that matches will be used
   access_control:
-    # Public routes (registration and login)
+    # Public routes (registration and login). GET /register/characters is the only public
+    # character list: active members not yet linked to an account, id/pseudo/class only.
+    # The full list GET /characters/ requires an account (rule ^/characters/ below).
     - { path: ^/register, roles: IS_AUTHENTICATED_ANONYMOUSLY }
     - { path: ^/login, roles: IS_AUTHENTICATED_ANONYMOUSLY }
 
-    # Character list GET route - public access (needed for registration page)
-    # This MUST come before the more general /characters/ rule
-    - { path: ^/characters/$, roles: IS_AUTHENTICATED_ANONYMOUSLY }
     # Liste des leads : sert uniquement aux écrans d'avertissements (SUPER_ADMIN+)
     - { path: ^/characters/lead, roles: ROLE_SUPER_ADMIN }
     - { path: ^/characters/recruiters, roles: ROLE_USER }
