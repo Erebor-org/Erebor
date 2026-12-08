@@ -220,3 +220,30 @@ utils/classes.js                    → dictionnaire des 19 classes et repli (au
 10. **Branches** : une branche de travail à part ; tout sera fusionné sur `main` à la fin.
 11. **Captures** : la méthode la plus légère, le navigateur intégré (pas de Playwright).
 12. **Sécurité** (R4, R6) : traitée en parallèle, dans une session et une branche séparées.
+
+## 8. Relecture du tableau de correspondance (fin de l'étape 3, 8 décembre 2026)
+
+Chaque ligne du § 2, case par case. « Navigateur » : vérifié dans le navigateur intégré sur la base de développement, sans écriture. « PHPUnit » : écriture vérifiée par les tests du serveur.
+
+| # | Fonction | Où dans le registre | État |
+|---|---|---|---|
+| 1–3 | Onglets, recherches actifs et archivés | Barre d'outils | Fait (2a), navigateur |
+| 4–14 | Filtres, tri, puces, « Tout effacer », compteur | Barre d'outils, filtres avancés | Fait (2a), navigateur |
+| 15–17 | Bascule mémorisée, retour en haut, cartes par 24 | Page | Fait (2a), navigateur |
+| 18–25 | Cartes, fiche, Ankama masqué, recruteur, arrivée, mules, avertissements, fantôme, tableau, archivés | Cartes, tableau, fiche | Fait (2a) ; « Tout voir » des avertissements est dans la fiche (3b) |
+| 26 | Liens entrants, `?anciennete=` | Inchangés | Fait (2a) |
+| 27 | Ajouter un personnage, avec la note | Registre d'enrôlement, étape 4 « La note » | Fait, navigateur (sans sceller) ; PHPUnit (409, doublon dans l'inscription) |
+| 28 | Ajouter une mule, pseudo Ankama libre | « + Ajouter une mule », case « Même compte » décochée | Fait, navigateur (sans envoyer) ; PHPUnit (409) |
+| 29 | Ajouter une mule depuis la fiche | « + Ajouter une mule » dans la fiche, principal choisi | Fait |
+| 30 | Liste noire en direct | Enrôlement et mule ; chargée seulement à l'ouverture d'un formulaire de gestion | Fait ; le serveur re-contrôle |
+| 31–33 | Renommer, changer de classe (personnage et mules) | Fiche, menu « ⋯ » | Fait, navigateur (contrôle de doublon) ; PHPUnit (409, journal) |
+| 34 | Corriger le recrutement | Bloc de gestion | Fait ; la date part telle quelle (plus de décalage d'un jour) ; PHPUnit (journal) |
+| 35 | Note de gestion | Bloc de gestion | Fait |
+| 36 | Archiver un membre | Bloc de gestion, confirmation (focus sur « Annuler ») | Fait, navigateur (confirmation annulée) |
+| 37 | Réintégrer un archivé | Cartes et tableau des archivés, fiche, enrôlement (« Le réintégrer plutôt ») | Fait, navigateur (affichage) ; PHPUnit |
+| 38 | Échanger principal et mule | Menu « ⋯ », confirmation ; toast seulement en cas de réussite | Fait |
+| 39 | Archiver une mule | Menu « ⋯ », confirmation | Fait ; restauration ajoutée (PHPUnit) |
+| 40–41 | Signaler un fantôme, retirer, compteur de la manche | Bloc de gestion | Fait, navigateur (formulaire) |
+| 42 | Notifications | Toasts parchemin, échecs avec le message du serveur | Fait |
+
+**Non vérifié dans le navigateur** : les écritures elles-mêmes (sceller une inscription, renommer, archiver, échanger…), pour ne pas modifier la base de développement. Elles sont couvertes côté serveur par PHPUnit ; côté front, chaque geste passe par le même `useRegistreActions` (appel, toast, rechargement).

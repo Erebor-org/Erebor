@@ -14,7 +14,7 @@
 | Voir la note de gestion | `ROLE_ADMIN` (le serveur filtre déjà `notes`) | identique |
 | Signaler un fantôme (avec motif) et retirer son signalement | règle actuelle de `GhostController` | identique |
 | Voir les avertissements d'un membre | `ROLE_SUPER_ADMIN` et au-dessus (« table ronde ») | identique |
-| **Ajouter un avertissement depuis la fiche** | **`ROLE_OWNERS`** aujourd'hui (`WarningController::create`) | **Question à Damien** : l'ouvrir à `ROLE_SUPER_ADMIN`, comme dans la maquette ? Sans réponse, garder `ROLE_OWNERS`. |
+| **Ajouter un avertissement depuis la fiche** | **`ROLE_SUPER_ADMIN`** (décision du 8 décembre 2026 ; avant : `ROLE_OWNERS`). L'auteur choisi doit porter un rang `lead`. | modifié à l'étape 3 |
 | Outils du registre : liste noire, fantômes, archivage depuis le log | `ROLE_ADMIN` | identique |
 | Outils : avertissements | `ROLE_SUPER_ADMIN` | identique |
 | Outils : rangs de fonction | `ROLE_OWNERS` | identique |
@@ -36,7 +36,7 @@
   - Rangs de fonction (`/rangs-fonction`) ;
   - chaque entrée filtrée par rôle.
 - **Archivés** : bouton **« Réintégrer »** sur chaque ligne. Il appelle `PUT /characters/{id}/unarchive`, ouvre une confirmation et affiche un message.
-- **Messages** : un toast en bas de l'écran, sobre, qui annonce chaque action réussie ou échouée. Il remplace `ModernNotification` et `CrudNotification` sur cette page, ou les restyle : à décider à l'étape 0.
+- **Messages** : un toast parchemin en bas de l'écran (`RegistreToasts.vue`, `useToasts`) annonce chaque action réussie, ou l'échec avec le message du serveur (décision du 8 décembre 2026).
 
 ## 3. Le registre d'enrôlement (inscrire un membre)
 
@@ -88,7 +88,7 @@ Toutes les éditions se font **dans la fiche**, en place. Il n'y a plus de modal
 | Mules : renommer, changer la classe | menu « ⋯ » de chaque mule | `PUT /mules/{id}/update-pseudo`, `PUT /mules/{id}/update-class` |
 | Mule : en faire le principal | menu « ⋯ », puis une confirmation qui explique l'échange | `POST /characters/{characterId}/switch-with-mule/{muleId}` |
 | Mule : archiver | menu « ⋯ », puis une confirmation (« La mule restera visible, grisée, sur la fiche de… ») | `PUT /mule/archive/{id}` |
-| Mule archivée : restaurer | bouton sur la ligne de la mule | à vérifier dans l'API ; si rien n'existe, **demander** avant de créer |
+| Mule archivée : restaurer | bouton « Restaurer » sur la ligne de la mule | **nouveau** : `PUT /mules/{id}/unarchive` (`ROLE_ADMIN`, refusé si le principal est archivé) |
 | Avertissements | compteur ; « Voir le détail » (liste : date, motif, auteur) ; « Tout voir » vers `/warnings/:id/:pseudo` | `GET /warnings/character/{id}` |
 | Ajouter un avertissement | « + Avertir » : motif d'au moins 5 caractères, plus des motifs suggérés en puces | `POST /warnings` (droits : voir § 1) |
 | Signaler comme fantôme | « Le signaler comme fantôme », puis « Pourquoi ? » (au moins 10 caractères, compteur), puis Envoyer ; « Retirer mon signalement » ensuite | `POST` et `DELETE /ghost/characters/{id}/vote` (même règle de motif que le serveur) |
@@ -118,3 +118,14 @@ Toutes les éditions se font **dans la fiche**, en place. Il n'y a plus de modal
 - L'ajout de mule fonctionne depuis la barre d'outils et depuis la fiche.
 - Aucune fonction de l'ancienne page n'est perdue : relire le tableau de la spec 03 § 6 dans la PR, case par case.
 - **Aucune migration de schéma** n'est attendue. Si une semble nécessaire, demander d'abord. **Ne jamais lancer `doctrine:schema:update --force`**.
+
+## 8. Ce qui a été fait (étape 3, 8 décembre 2026)
+
+- **API** : `GET /characters/lookup` (`ROLE_ADMIN`), `GET /characters/{id}/chronicle` (`ROLE_USER`, avertissements et signalements fantômes seulement pour `ROLE_SUPER_ADMIN`), `PUT /mules/{id}/unarchive`, `POST /warnings` ouvert à `ROLE_SUPER_ADMIN`.
+- **Pseudo unique** : `POST /characters`, `POST /mules` et les deux renommages répondent **409** si le pseudo est déjà porté par un personnage ou une mule, actif ou archivé (comparaison sans casse ni espaces). Des doublons anciens peuvent exister en base : ils ne sont pas touchés, mais on ne peut plus en créer.
+- **Journal** : `GuildEventListener` enregistre aussi `renamed`, `class_changed` (personnages et mules) et `recruitment_corrected` (date ou recruteur réellement changés).
+- **Chronique** : montées de palier déduites comme sur l'accueil, pour tous les membres (y compris ceux qui portent un rang de fonction). Une mule partie ou revenue avec son principal ne fait pas de ligne à part.
+- **Front** : `EnrolmentBook`, `MuleForm`, `SheetManagement`, `SheetMules`, `SheetChronicle`, `ClassPicker`, `RegistreTools`, `RegistreToasts`, `RegistreDialog`, `useRegistreActions`.
+- **Tests** : `RegistreApiTest` (12 tests) et deux routes de plus dans `MemberAccessTest`.
+- **Aucune migration**.
+
