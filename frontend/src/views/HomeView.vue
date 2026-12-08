@@ -462,6 +462,10 @@ onMounted(() => {
   color: var(--er-text);
   font-family: var(--er-font-body);
 }
+/* En Royaume, la page laisse voir le fond pierre et les montagnes posés par App.vue */
+[data-theme='royaume'] .home-royaume {
+  background: transparent;
+}
 
 .home-main {
   max-width: 1340px;
