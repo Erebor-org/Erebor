@@ -513,12 +513,8 @@ class CharactersController extends AbstractController
         // Persist changes
         $em->flush();
 
-        return $this->json($character, 200, [], [
-            'groups' => 'characters_list',
-            'circular_reference_handler' => function ($object) {
-                return $object->getId();
-            }
-        ]);
+        // Même fiche que GET /characters/{id} ; route réservée aux Enroleurs et plus, donc notes comprises.
+        return $this->json($this->formatCharacter($character, true));
     }
 
 

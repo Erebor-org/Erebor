@@ -110,6 +110,27 @@ class CharactersApiSecurityTest extends DatabaseTestCase
         }
     }
 
+    /** PUT /characters/{id} renvoie la fiche formatée (avant : [] à cause d'un groupe de sérialisation inexistant). */
+    public function testUpdateReturnsTheFormattedCharacter(): void
+    {
+        $rank = $this->makeRank('Membre', 0);
+        $recruiter = $this->makeCharacter('Recruteur', $rank, '-400 days');
+        $member = $this->makeCharacter('Membre', $rank, '-30 days', $recruiter);
+        $this->makeMule('MuleMembre', $member);
+        $this->em->flush();
+        $admin = $this->makeUser('enroleur', ['ROLE_ADMIN']);
+        $this->em->flush();
+
+        $body = $this->requestAs($admin, 'PUT', '/characters/' . $member->getId(), ['notes' => 'nouvelle note']);
+
+        $this->assertSame(200, $this->client->getResponse()->getStatusCode());
+        $this->assertSame($member->getId(), $body['id']);
+        $this->assertSame('Membre', $body['pseudo']);
+        $this->assertSame('nouvelle note', $body['notes']);
+        $this->assertSame($recruiter->getId(), $body['recruiter']['id']);
+        $this->assertSame('MuleMembre', $body['mules'][0]['pseudo']);
+    }
+
     /** Un rang lead avec des jours requis ne doit jamais être choisi pour un membre importé. */
     public function testImportedMemberGetsAClassicSeniorityRank(): void
     {
