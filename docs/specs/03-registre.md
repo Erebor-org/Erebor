@@ -5,7 +5,7 @@
 > - `docs/design/maquettes/registre-salle.maquette.html` (artboard **G · Membres-Armée**) : la salle et la consultation ;
 > - `registre-gestion.maquette.html` (artboard **H · Registre-Gestion**) : la même page avec tous les gestes de gestion (spec 04).
 >
-> **Captures** : `registre.png`, `registre-gestion.png`, et `registre-fiche.png` si elle a été ajoutée.
+> **Captures** : `registre.png`, `registre-gestion.png`, `registre-fiche.png` si elle a été ajoutée, et les 4 étapes de l'inscription `registre-inscription-*.png` (fournies).
 > **Extrait de référence 3D** : `salle-armee.reference.js`.
 > **Fonds et cartes** : le fond pierre et les dalles posés au thème Royaume par la spec 02.
 
@@ -42,6 +42,7 @@
 - **Les étendards** : un par bataillon, planté **à côté du bataillon, côté mur**, entre deux piliers, la toile tournée vers l'extérieur. L'**icône du rang** est sur la toile.
   - Au-dessus de chaque étendard, une **étiquette HTML sur une ligne** : icône, nom du palier, effectif. Elle est alignée vers le mur et ne recouvre ni personnage ni autre étendard. Elle est cliquable et filtre le palier.
   - En filtre actif, elle affiche « vus / total ».
+- Dans la bulle de survol, la fiche et la carte, un membre de la table ronde ou un enrôleur montre le **logo de son rang de fonction** (spec 02 § 4).
 - **La table ronde** : au fond de l'allée, devant les marches de la porte, au sol, sans estrade. Une petite table ronde, et autour d'elle **les membres de la direction** (rangs `lead`, Troubadour, et tout rang sans seuil d'ancienneté, sauf l'Enrôleur), placés en arc. Étiquette projetée « LA TABLE RONDE ».
 - **Les enrôleurs** : à l'entrée de la salle, autour du **registre d'enrôlement** (un pupitre avec le livre ouvert, l'encrier et la plume). Ce sont les membres au rang Enrôleur. Étiquette projetée « LES ENRÔLEURS · LE REGISTRE ».
 - Un membre de la table ronde ou enrôleur **n'apparaît pas** dans les bataillons. Ses mules n'apparaissent nulle part dans la 3D.

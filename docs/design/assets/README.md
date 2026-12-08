@@ -2,7 +2,7 @@
 
 | Dossier | Contenu | Où le mettre dans le dépôt |
 |---|---|---|
-| `rangs/` | Les 8 logos des rangs d'ancienneté, en SVG (source) et en PNG 128 px, plus `rangs-atlas.png` (1024×128, 8 cases de 128 px dans l'ordre Néophyte → Légende) pour les jalons 3D de la montagne et les étendards de la salle | `frontend/src/assets/rangs/` |
+| `rangs/` | Les 8 logos des rangs d'ancienneté et les 5 logos des rangs de fonction (Enrôleur, Troubadour, Conseiller, Main du roi, Vieux roi, avec un détail bordeaux), en SVG (source) et PNG 128 px. Atlas : `rangs-atlas.png` (8 cases, Néophyte → Légende, pour les jalons 3D et les étendards), `rangs-fonction-atlas.png` (5 cases), `rangs-tous-atlas.png` (13 cases) | `frontend/src/assets/rangs/` |
 | `logo/` | Le logo d'Erebor, en 88 px et 512 px | `frontend/src/assets/` (menu, emblème de la porte et du sol de la salle) |
 | `personnages/perso-{classe}.webp` | Les 19 classes en pied, fond transparent : la figure animée de la fiche parchemin | `frontend/src/assets/personnages/` |
 | `personnages/armee-atlas.webp` | L'atlas des personnages de la salle 3D : 2048×1024, cases de 128×256, case `2·i + f` (classe `i`, image `f`), ordre des classes dans `salle-armee.reference.js` → `meta().classes` | `frontend/src/assets/personnages/` |

@@ -43,15 +43,18 @@
 Remplace `ImportMember/ImportMemberModal` (onglet « Nouveau personnage »), en **réutilisant la logique** de `MainCharacterForm`, `MulesManager`, `MuleForm` et `RecruiterSelector`. C'est un livre ouvert de 1120 px sur deux pages : le formulaire à gauche, la **fiche qui se remplit** à droite en aperçu vivant.
 
 ### Les 4 étapes (onglets numérotés, chacun validé avant de passer au suivant)
-1. **Le personnage** : pseudo, puis classe dans une grille de 19 portraits.
-2. **Le compte** : pseudo Ankama.
-3. **Le recrutement** :
+Captures de référence : `docs/design/maquettes/registre-inscription-{1-personnage,2-recrutement,3-mules,4-note}.png`.
+1. **Le personnage** : pseudo en jeu, pseudo Ankama, puis classe dans une grille de 19 portraits.
+2. **Le recrutement** :
    - date d'arrivée, aujourd'hui par défaut, jamais dans le futur ;
-   - recruteur, choisi dans `GET /characters/recruiters` ;
-   - l'aperçu affiche **le palier de départ, calculé depuis la date** avec `seniority.js` : « Il commencera au palier Gardien ».
-4. **Les mules** (facultatives) : pseudo, classe, et « Même compte Ankama que {principal} », coché par défaut, qui recopie le pseudo Ankama. Ajout et retrait libres.
+   - recruteur, choisi parmi des cartes (portrait, pseudo, rang) issues de `GET /characters/recruiters` ;
+   - une ligne affiche **le palier de départ, calculé depuis la date** avec `seniority.js` : « Il commencera au palier Vétéran (ancienneté reprise) ».
+3. **Les mules** (facultatives, « tu peux passer cette étape ») : pseudo, classe, et « Même compte Ankama que {principal} », coché par défaut, qui recopie le pseudo Ankama. Ajout et retrait libres.
+4. **La note** (facultative) : note de recrutement, visible seulement des enrôleurs et de la table ronde.
 
-**Fin** : bouton « Apposer le sceau ». Il appelle `POST /characters` avec les mules (inchangé), puis toast « Sceau apposé : {pseudo} rejoint la guilde. ». La fiche du nouveau membre s'ouvre.
+À droite, l'aperçu « La fiche se remplit » se met à jour à chaque frappe : portrait de classe, pseudo, classe, icône et nom du palier, date d'arrivée, recruteur, mules, note. Sous le formulaire, une ligne d'état (« À compléter : le recrutement. » ou « Tout est prêt. ») et les boutons Précédent / Suivant / « Sceller l'inscription » (actif seulement quand tout est valide).
+
+**Fin** : bouton « Sceller l'inscription ». Il appelle `POST /characters` avec les mules (inchangé), puis toast « Sceau apposé : {pseudo} rejoint la guilde. ». La fiche du nouveau membre s'ouvre.
 
 ### Contrôles en direct (pendant la saisie, avant l'envoi)
 - **Liste noire** : pseudo ou pseudo Ankama, pour le principal et les mules. Avertissement rouge (« Ce pseudo est sur la liste noire », ou « Ce compte Ankama est sur la liste noire d'Erebor »), et l'étape est bloquée.

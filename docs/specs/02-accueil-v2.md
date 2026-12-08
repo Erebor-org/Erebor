@@ -48,12 +48,20 @@ Tout est dans `montagne-v2.reference.js`, méthode `init()`. À porter dans `fro
 - **La clé d'API `council` ne change pas**, pour ne rien casser. On ne renomme que ce qui est affiché. Note-le dans la PR.
 - Cherche aussi « Conseil » dans les textes visibles : titres, aria-label, `title`, messages. Le rang « Conseiller » **garde son nom** : c'est le nom d'un rang, pas celui du groupe.
 
-## 4. Nouveaux logos des 8 rangs d'ancienneté
+## 4. Nouveaux logos des rangs (8 d'ancienneté et 5 de fonction)
 
 - **Fichiers** : `docs/design/assets/rangs/rang-{neophyte,explorateur,sentinelle,gardien,veteran,seigneur,hero,legende}.svg`. Il y a aussi des PNG en 128 px et l'atlas `rangs-atlas.png` pour la 3D.
 - À copier dans `frontend/src/assets/rangs/`.
 - **Un seul point d'entrée** : `rankTiers.js` (`getRankVisual`) renvoie désormais, pour un rang classique, l'URL du SVG (par exemple un champ `img`). `RankBadge`, `RankDiamond`, `RankList` et `RankStaircase` l'affichent. Les mêmes icônes servent aussi à la légende des paliers, à la bulle de la montagne, au panneau de visite et aux jalons 3D.
-- **Rangs spéciaux et de direction** (Enrôleur, Troubadour, Conseiller, Main du roi, Vieux roi) : on garde les icônes actuelles. Il n'y a pas encore de logo dédié, c'est une question pour Damien à l'étape 0.
+- **Rangs de fonction** (Enrôleur, Troubadour, Conseiller, Main du roi, Vieux roi) : ils ont aussi leur logo, dans la même famille dorée, avec un **détail rouge bordeaux** qui les distingue des rangs d'ancienneté :
+  - `rang-enroleur.svg` : livre ouvert et plume ;
+  - `rang-troubadour.svg` : luth ;
+  - `rang-conseiller.svg` : parchemin scellé ;
+  - `rang-main-du-roi.svg` : gantelet ;
+  - `rang-vieux-roi.svg` : couronne.
+  - Ils remplacent les glyphes actuels (flag, megaphone, scroll, gauntlet, crown) dans `rankTiers.js`.
+  - Le rang est reconnu **par son nom** (la base n'a pas d'identifiant fixe). Un rang de fonction futur, sans logo, garde un glyphe générique.
+  - Atlas : `rangs-fonction-atlas.png` (5 cases dans l'ordre ci-dessus) et `rangs-tous-atlas.png` (13 cases : les 8 rangs d'ancienneté, puis les 5 de fonction).
 - Les SVG sont dorés avec un contour sombre. Ils doivent rester lisibles à 18 px sur fond clair (thème clair) : vérifie-le, et propose une variante si besoin.
 
 ## 5. Logo du menu
