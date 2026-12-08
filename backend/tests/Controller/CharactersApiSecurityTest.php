@@ -97,6 +97,19 @@ class CharactersApiSecurityTest extends DatabaseTestCase
         $this->assertSame(401, $this->client->getResponse()->getStatusCode());
     }
 
+    /** Routes de lecture brute supprimées (500 permanent, objets vides) : plus rien ne doit y répondre. */
+    public function testRawCharacterRoutesAreGone(): void
+    {
+        $admin = $this->makeUser('enroleur', ['ROLE_ADMIN']);
+        $this->em->flush();
+
+        foreach (['/characters/all', '/characters/with-recruiters'] as $uri) {
+            $this->requestAs($admin, 'GET', $uri);
+            // 405 : le chemin correspond encore à PUT/DELETE /characters/{id}, mais plus aucun GET n'y répond.
+            $this->assertContains($this->client->getResponse()->getStatusCode(), [404, 405], $uri);
+        }
+    }
+
     /** Un rang lead avec des jours requis ne doit jamais être choisi pour un membre importé. */
     public function testImportedMemberGetsAClassicSeniorityRank(): void
     {

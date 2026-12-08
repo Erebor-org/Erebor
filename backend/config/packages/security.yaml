@@ -58,8 +58,6 @@ security:
     # Liste des leads : sert uniquement aux écrans d'avertissements (SUPER_ADMIN+)
     - { path: ^/characters/lead, roles: ROLE_SUPER_ADMIN }
     - { path: ^/characters/recruiters, roles: ROLE_USER }
-    - { path: ^/characters/with-recruiters, roles: ROLE_USER }
-    - { path: ^/characters/all, roles: ROLE_USER }
 
     # Routes accessible by all authenticated users (ROLE_USER and ROLE_ADMIN)
     - { path: ^/statistics, roles: ROLE_USER }

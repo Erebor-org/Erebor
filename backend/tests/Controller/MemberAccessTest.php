@@ -64,7 +64,6 @@ class MemberAccessTest extends DatabaseTestCase
         yield 'échanger perso et mule' => ['POST', '/characters/{other}/switch-with-mule/{otherMule}'];
         yield 'renommer le personnage d\'un autre' => ['PUT', '/characters/{other}/update-pseudo', ['pseudo' => 'Pirate']];
         yield 'changer la classe d\'un autre' => ['PUT', '/characters/{other}/update-class', ['class' => 'cra']];
-        yield 'lire la liste brute des membres' => ['GET', '/characters/all'];
 
         // Mules
         yield 'lister les mules' => ['GET', '/mules'];

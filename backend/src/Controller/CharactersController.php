@@ -333,15 +333,6 @@ class CharactersController extends AbstractController
         
     }
 
-    #[Route('/characters/all', name: 'characters_get_all', methods: ['GET'])]
-    #[IsGranted('ROLE_ADMIN')] // entités brutes, notes comprises ; inutilisée par le front
-    public function getAll(CharactersRepository $repository): JsonResponse
-    {
-        $characters = $repository->findBy([], ['recruitedAt' => 'DESC']); // Tri par date de création descendante
-        return $this->json($characters);
-    }
-    
-
     #[Route('/characters/recruiters', name: 'characters_with_recruiter_rank', methods: ['GET'])]
     public function getCharactersWithRecruiterRank(CharactersRepository $repository): JsonResponse
     {
@@ -542,19 +533,6 @@ class CharactersController extends AbstractController
 
         $repository->remove($character, true);
         return $this->json(['message' => 'Character deleted successfully'], 200, [], [
-            'groups' => 'characters_list',
-            'circular_reference_handler' => function ($object) {
-                return $object->getId();
-            }
-        ]);
-    }
-
-
-    #[Route('/characters/with-recruiters', name: 'characters_with_recruiters', methods: ['GET'])]
-    public function getCharactersWithRecruiters(CharactersRepository $repository): JsonResponse
-    {
-        $characters = $repository->findCharactersWithRecruiters();
-        return $this->json($characters, 200, [], [
             'groups' => 'characters_list',
             'circular_reference_handler' => function ($object) {
                 return $object->getId();
