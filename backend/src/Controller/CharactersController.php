@@ -21,6 +21,8 @@ use App\Repository\UserRepository;
 use Lexik\Bundle\JWTAuthenticationBundle\Encoder\JWTEncoderInterface;
 use Symfony\Component\Security\Core\Role\RoleHierarchyInterface;
 use App\Validation\MemberFields;
+use App\Registre\ChronicleQueries;
+use App\Registre\PseudoRegistry;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 
@@ -189,7 +191,8 @@ class CharactersController extends AbstractController
         EntityManagerInterface $em,
         RanksRepository $ranksRepository,
         CharactersRepository $charactersRepository,
-        BlacklistRepository $blacklistRepository
+        BlacklistRepository $blacklistRepository,
+        PseudoRegistry $pseudoRegistry
     ): JsonResponse {
         $data = json_decode($request->getContent(), true);
         if (!is_array($data)) {
@@ -236,6 +239,20 @@ class CharactersController extends AbstractController
                     return $this->json(['error' => sprintf('La mule "%s" est blacklistée.', $mulePseudo)], 400);
                 }
                 $mulesData[] = ['pseudo' => $mulePseudo, 'ankamaPseudo' => $muleAnkama, 'class' => $muleClass];
+            }
+        }
+
+        // Pseudo unique (personnages et mules, actifs ou archivés) : 409 avec le porteur actuel,
+        // pour que le registre propose sa fiche ou sa réintégration.
+        $seen = [];
+        foreach (array_merge([$pseudo], array_column($mulesData, 'pseudo')) as $candidate) {
+            $key = mb_strtolower($candidate);
+            if (isset($seen[$key])) {
+                return $this->json(['error' => sprintf('Le pseudo « %s » est saisi deux fois.', $candidate)], 400);
+            }
+            $seen[$key] = true;
+            if ($found = $pseudoRegistry->find($candidate)) {
+                return $this->json(PseudoRegistry::conflict($found), 409);
             }
         }
 
@@ -401,6 +418,38 @@ class CharactersController extends AbstractController
                 return $object->getId();
             }
         ]);
+    }
+
+    /**
+     * Registre d'enrôlement : ce pseudo est-il déjà connu ? Personnages et mules, actifs ou
+     * archivés. Contrôle en direct seulement : POST /characters et POST /mules refusent eux-mêmes
+     * un doublon (409).
+     */
+    #[Route('/characters/lookup', name: 'characters_lookup', methods: ['GET'])]
+    #[IsGranted('ROLE_ADMIN')]
+    public function lookup(Request $request, PseudoRegistry $pseudoRegistry): JsonResponse
+    {
+        $pseudo = MemberFields::text($request->query->get('pseudo'));
+        if ($pseudo === null) {
+            return $this->json(['error' => 'Le paramètre « pseudo » est obligatoire.'], 400);
+        }
+
+        return $this->json($pseudoRegistry->find($pseudo) ?? ['status' => 'unknown', 'pseudo' => $pseudo]);
+    }
+
+    /**
+     * Chronique d'un membre : arrivée, montées de palier, journal. Avertissements et
+     * signalements fantômes réservés à la table ronde (ROLE_SUPER_ADMIN), filtrés ici.
+     */
+    #[Route('/characters/{id<\d+>}/chronicle', name: 'character_chronicle', methods: ['GET'])]
+    #[IsGranted('ROLE_USER')]
+    public function chronicle(int $id, CharactersRepository $repository, ChronicleQueries $chronicle): JsonResponse
+    {
+        if (!$repository->find($id)) {
+            return $this->json(['error' => 'Membre introuvable.'], 404);
+        }
+
+        return $this->json($chronicle->forCharacter($id, new \DateTimeImmutable(), $this->isGranted('ROLE_SUPER_ADMIN')));
     }
 
     #[Route('/characters/{id}/mules', name: 'character_mules', methods: ['GET'])]
@@ -631,7 +680,7 @@ class CharactersController extends AbstractController
         return $this->json(['message' => 'Class updated successfully'], 200);
     }
     #[Route('/characters/{id}/update-pseudo', name: 'update_character_pseudo', methods: ['PUT'])]
-    public function updatePseudo(Request $request, CharactersRepository $repository, EntityManagerInterface $em, BlacklistRepository $blacklistRepository, int $id): JsonResponse
+    public function updatePseudo(Request $request, CharactersRepository $repository, EntityManagerInterface $em, BlacklistRepository $blacklistRepository, PseudoRegistry $pseudoRegistry, int $id): JsonResponse
     {
         $character = $repository->find($id);
 
@@ -650,6 +699,9 @@ class CharactersController extends AbstractController
         }
         if ($blacklistRepository->matchesPseudo($pseudo)) {
             return $this->json(['error' => sprintf('"%s" est blacklisté.', $pseudo)], 400);
+        }
+        if ($found = $pseudoRegistry->find($pseudo, ['character' => $character->getId()])) {
+            return $this->json(PseudoRegistry::conflict($found), 409);
         }
 
         $character->setPseudo($pseudo);

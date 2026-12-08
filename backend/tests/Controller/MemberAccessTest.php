@@ -65,6 +65,7 @@ class MemberAccessTest extends DatabaseTestCase
         yield 'renommer le personnage d\'un autre' => ['PUT', '/characters/{other}/update-pseudo', ['pseudo' => 'Pirate']];
         yield 'changer la classe d\'un autre' => ['PUT', '/characters/{other}/update-class', ['class' => 'cra']];
         yield 'lire la liste brute des membres' => ['GET', '/characters/all'];
+        yield 'chercher un pseudo (registre)' => ['GET', '/characters/lookup?pseudo=Autre'];
 
         // Mules
         yield 'lister les mules' => ['GET', '/mules'];
@@ -75,6 +76,7 @@ class MemberAccessTest extends DatabaseTestCase
         yield 'modifier une mule' => ['PUT', '/mules/{otherMule}', ['pseudo' => 'X']];
         yield 'supprimer une mule' => ['DELETE', '/mules/{otherMule}'];
         yield 'archiver une mule' => ['PUT', '/mule/archive/{otherMule}', ['isArchived' => true]];
+        yield 'restaurer une mule' => ['PUT', '/mules/{otherMule}/unarchive'];
         yield 'renommer la mule d\'un autre' => ['PUT', '/mules/{otherMule}/update-pseudo', ['pseudo' => 'Pirate']];
         yield 'changer la classe de la mule d\'un autre' => ['PUT', '/mules/{otherMule}/update-class', ['class' => 'iop']];
 

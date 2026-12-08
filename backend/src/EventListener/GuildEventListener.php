@@ -19,7 +19,8 @@ use Symfony\Bundle\SecurityBundle\Security;
  * fonction…). Ainsi aucun contrôleur n'a à penser au journal.
  *
  * Journalisé : départs / réintégrations (personnages et mules), changements de rang faits sur
- * le site, nouvelles mules d'un membre existant, suppressions de personnages.
+ * le site, nouvelles mules d'un membre existant, suppressions de personnages, renommages et
+ * changements de classe (personnages et mules), corrections du recrutement (date, recruteur).
  * Non journalisé : arrivées et montées d'ancienneté (déduites de recruited_at + ranks), mules
  * créées en même temps que leur main, entités créées déjà archivées.
  *
@@ -86,6 +87,28 @@ class GuildEventListener
                         'to' => $this->rankPayload($changes['rank'][1]),
                     ]);
                 }
+                if ($this->changed($changes, 'pseudo')) {
+                    $events[] = (new GuildEvent(GuildEvent::RENAMED, $entity))
+                        ->setPayload(['from' => $changes['pseudo'][0], 'to' => $changes['pseudo'][1]]);
+                }
+                if ($this->changed($changes, 'class')) {
+                    $events[] = (new GuildEvent(GuildEvent::CLASS_CHANGED, $entity))
+                        ->setPayload(['from' => $changes['class'][0], 'to' => $changes['class'][1]]);
+                }
+                $recruitment = $this->recruitmentPayload($changes);
+                if ($recruitment !== []) {
+                    $events[] = (new GuildEvent(GuildEvent::RECRUITMENT_CORRECTED, $entity))->setPayload($recruitment);
+                }
+            }
+
+            if ($entity instanceof Mule && $entity->getMainCharacter()) {
+                foreach (['pseudo' => GuildEvent::RENAMED, 'class' => GuildEvent::CLASS_CHANGED] as $field => $type) {
+                    if ($this->changed($changes, $field)) {
+                        $events[] = (new GuildEvent($type, $entity->getMainCharacter()))
+                            ->setMule($entity)
+                            ->setPayload(['mule' => true, 'from' => $changes[$field][0], 'to' => $changes[$field][1]]);
+                    }
+                }
             }
 
             if ($entity instanceof Mule && $entity->getMainCharacter()
@@ -132,6 +155,35 @@ class GuildEventListener
             'daysInGuild' => (int) $recruitedAt->diff($leftAt)->days,
             'recruiter' => $character->getRecruiter()?->getPseudo(),
         ];
+    }
+
+    /** Texte vraiment modifié (un pseudo ré-enregistré à l'identique ne fait pas d'événement). */
+    private function changed(array $changes, string $field): bool
+    {
+        return isset($changes[$field]) && (string) $changes[$field][0] !== (string) $changes[$field][1];
+    }
+
+    /**
+     * Date d'arrivée (comparée au jour : un nouvel objet DateTime du même jour n'est pas une
+     * correction) et recruteur. Vide si rien n'a vraiment changé.
+     */
+    private function recruitmentPayload(array $changes): array
+    {
+        $payload = [];
+        if (isset($changes['recruitedAt'])) {
+            [$from, $to] = array_map(fn ($d) => $d?->format('Y-m-d'), $changes['recruitedAt']);
+            if ($from !== $to) {
+                $payload['date'] = ['from' => $from, 'to' => $to];
+            }
+        }
+        if (isset($changes['recruiter']) && $changes['recruiter'][0] !== $changes['recruiter'][1]) {
+            $payload['recruiter'] = [
+                'from' => $changes['recruiter'][0]?->getPseudo(),
+                'to' => $changes['recruiter'][1]?->getPseudo(),
+            ];
+        }
+
+        return $payload;
     }
 
     private function rankPayload(?Ranks $rank): ?array

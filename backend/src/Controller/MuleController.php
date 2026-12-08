@@ -9,6 +9,8 @@ use App\Repository\CharactersRepository;
 use App\Repository\BlacklistRepository;
 use App\Entity\User;
 use App\Validation\MemberFields;
+use App\Registre\PseudoRegistry;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -96,7 +98,8 @@ class MuleController extends AbstractController
         Request $request,
         EntityManagerInterface $em,
         CharactersRepository $charactersRepository,
-        BlacklistRepository $blacklistRepository
+        BlacklistRepository $blacklistRepository,
+        PseudoRegistry $pseudoRegistry
     ): JsonResponse {
         $data = json_decode($request->getContent(), true);
         if (!is_array($data)) {
@@ -114,6 +117,10 @@ class MuleController extends AbstractController
         }
         if ($blacklistRepository->matchesPseudo($pseudo) || $blacklistRepository->matchesAnkamaPseudo($ankamaPseudo)) {
             return $this->json(['error' => sprintf('"%s" est blacklisté.', $pseudo)], 400);
+        }
+
+        if ($found = $pseudoRegistry->find($pseudo)) {
+            return $this->json(PseudoRegistry::conflict($found), 409);
         }
 
         $mainCharacter = $charactersRepository->find((int) $data['characterId']);
@@ -221,6 +228,28 @@ class MuleController extends AbstractController
         return $this->json(['message' => 'Mule archived successfully']);
     }
 
+    /** Restaurer une mule archivée (son principal doit être actif). Journalisé : mule_returned. */
+    #[Route('/mules/{id<\d+>}/unarchive', name: 'mule_unarchive', methods: ['PUT'])]
+    #[IsGranted('ROLE_ADMIN')]
+    public function unarchive(MuleRepository $repository, EntityManagerInterface $em, int $id): JsonResponse
+    {
+        $mule = $repository->find($id);
+        if (!$mule) {
+            return $this->json(['error' => 'Mule introuvable.'], 404);
+        }
+        if ($mule->getMainCharacter()?->isArchived()) {
+            return $this->json(['error' => 'Son personnage principal est archivé : réintègre-le d\'abord.'], 400);
+        }
+        if (!$mule->isArchived()) {
+            return $this->json(['message' => 'La mule est déjà active.']);
+        }
+
+        $mule->setIsArchived(false);
+        $em->flush();
+
+        return $this->json(['message' => 'Mule restaurée.']);
+    }
+
     #[Route('/mules/{id}/update-class', name: 'mule_update_class', methods: ['PUT'])]
     public function updateClass(
         Request $request,
@@ -251,7 +280,7 @@ class MuleController extends AbstractController
     }
 
     #[Route('/mules/{id}/update-pseudo', name: 'update_mule_pseudo', methods: ['PUT'])]
-    public function updatePseudo(Request $request, MuleRepository $repository, EntityManagerInterface $em, BlacklistRepository $blacklistRepository, int $id): JsonResponse
+    public function updatePseudo(Request $request, MuleRepository $repository, EntityManagerInterface $em, BlacklistRepository $blacklistRepository, PseudoRegistry $pseudoRegistry, int $id): JsonResponse
     {
         $mule = $repository->find($id);
 
@@ -270,6 +299,9 @@ class MuleController extends AbstractController
         }
         if ($blacklistRepository->matchesPseudo($pseudo)) {
             return $this->json(['error' => sprintf('"%s" est blacklisté.', $pseudo)], 400);
+        }
+        if ($found = $pseudoRegistry->find($pseudo, ['mule' => $mule->getId()])) {
+            return $this->json(PseudoRegistry::conflict($found), 409);
         }
 
         $mule->setPseudo($pseudo);

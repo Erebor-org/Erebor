@@ -148,9 +148,10 @@ class WarningController extends AbstractController
         ValidatorInterface $validator,
         #[CurrentUser] ?\App\Entity\User $user
     ): JsonResponse {
-        // Only OWNERS can create warnings
-        if (!$user || !$this->isGranted('ROLE_OWNERS')) {
-            return $this->json(['error' => 'Access denied. Only Owners can create warnings.'], 403);
+        // La table ronde (ROLE_SUPER_ADMIN et plus) peut avertir, depuis la fiche du registre
+        // (décision du 8 décembre 2026). L'auteur doit toujours porter un rang lead (plus bas).
+        if (!$user || !$this->isGranted('ROLE_SUPER_ADMIN')) {
+            return $this->json(['error' => 'Réservé à la table ronde.'], 403);
         }
         $data = json_decode($request->getContent(), true);
         
