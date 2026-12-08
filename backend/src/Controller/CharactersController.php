@@ -261,8 +261,8 @@ class CharactersController extends AbstractController
         if ($daysDifference === 0) {
             $daysDifference = 1;
         }
-        // Trouver le rang correspondant
-        $rank = $ranksRepository->findRankForDays($daysDifference);
+        // Rang d'ancienneté classique (jamais un rang de fonction lead, attribué à part par les Meneurs)
+        $rank = $ranksRepository->findClassicRankForDays($daysDifference);
 
         if (!$rank || $rank === 0) {
             return $this->json(['error' => 'No suitable rank found'], 404);
