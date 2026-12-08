@@ -156,8 +156,8 @@ Ajouter dans `DashboardController::home`, via `HomeDashboardQueries`, deux clés
 
 ### `council`
 
-- Il contient les personnages actifs dont le **rang enregistré** est un rang de fonction (`lead = true`, ou `required_days IS NULL`).
-- Les rangs sont groupés dans cet ordre : `lead` d'abord (Vieux roi, Main du roi, Conseiller), puis Enrôleur, puis Troubadour. L'ordre exact est à confirmer à partir des données.
+- Il contient les personnages actifs dont le **rang enregistré** est un rang `lead` (Vieux roi, Main du roi, Conseiller). Enrôleur et Troubadour ne siègent pas à la table ronde (décision du 8 décembre 2026).
+- Les rangs sont groupés dans cet ordre : Vieux roi, Main du roi, Conseiller, puis les autres rangs `lead` par nom.
 - Aucune donnée sensible.
 
 ### Tests (PHPUnit)

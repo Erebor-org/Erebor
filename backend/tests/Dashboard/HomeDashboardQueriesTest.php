@@ -305,33 +305,33 @@ class HomeDashboardQueriesTest extends DatabaseTestCase
         $this->assertSame(['E1', 'E2', 'E3'], $explorateur['sample']);
     }
 
-    public function testCouncilGroupsActiveFunctionRanksInTheValidatedOrder(): void
+    public function testCouncilKeepsOnlyActiveLeadRanksInTheValidatedOrder(): void
     {
         $roi = $this->makeRank('Vieux roi', null, true, true);
         $this->makeRank('Main du roi', null, true, true);                  // personne : pas de groupe
+        $conseiller = $this->ranks['Conseiller'];
         $troubadour = $this->makeRank('Troubadour', null);
-        $scribe = $this->makeRank('Scribe', null);                         // rang de fonction inconnu
+        $scribe = $this->makeRank('Scribe', null);                         // rang de fonction non lead
         $archiduc = $this->makeRank('Archiduc', null, true);               // inconnu mais lead
 
         $this->makeCharacter('Barde', $troubadour, '2025-01-01');
         $this->makeCharacter('Plume', $scribe, '2025-01-01');
         $this->makeCharacter('Duc', $archiduc, '2025-01-01');
         $this->member('Zéphyr', '2025-01-01', 'Enroleur');
-        $this->member('Alba', '2025-01-01', 'Enroleur');
-        $this->member('Sage', '2025-01-01', 'Conseiller');
+        $this->makeCharacter('Sage', $conseiller, '2025-01-01');
+        $this->makeCharacter('Ancien', $conseiller, '2025-01-01');
         $this->makeCharacter('Vorgan', $roi, '2019-01-01')->setClass('sacrieur');
         $this->leave($this->makeCharacter('AncienRoi', $roi, '2019-01-01'), '2026-01-01');
-        $this->member('Simple', '2024-01-01', 'Vétéran');                 // rang classique : pas au Conseil
+        $this->member('Simple', '2024-01-01', 'Vétéran');                 // rang classique : pas à la table ronde
         $this->em->flush();
 
         $council = $this->queries->council();
 
-        $this->assertSame(['Vieux roi', 'Conseiller', 'Enroleur', 'Troubadour', 'Archiduc', 'Scribe'], array_column($council, 'rank'));
+        $this->assertSame(['Vieux roi', 'Conseiller', 'Archiduc'], array_column($council, 'rank'), 'ni Enrôleur, ni Troubadour, ni rang non lead');
         $this->assertSame(['Vorgan'], array_column($council[0]['members'], 'pseudo'), 'les archivés sont exclus');
-        $this->assertSame(['Alba', 'Zéphyr'], array_column($council[2]['members'], 'pseudo'));
+        $this->assertSame(['Ancien', 'Sage'], array_column($council[1]['members'], 'pseudo'));
         $this->assertTrue($council[0]['lead']);
-        $this->assertFalse($council[2]['lead']);
-        $this->assertTrue($council[2]['recruiter']);
+        $this->assertTrue($council[1]['lead']);
         $this->assertSame(['characterId', 'pseudo', 'class'], array_keys($council[0]['members'][0]), 'aucune autre donnée');
         $this->assertSame('sacrieur', $council[0]['members'][0]['class']);
     }
