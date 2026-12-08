@@ -30,6 +30,9 @@
       <span role="cell" class="mt-soft">{{ m.activeMules.length }}</span>
       <span v-if="showWarnings" role="cell" :class="m.warnings ? 'mt-warn' : 'mt-soft'">{{ m.warnings ?? '—' }}</span>
       <span v-if="showGhosts" role="cell" class="mt-soft">{{ m.ghosts ?? '—' }}</span>
+      <span v-if="actionLabel" role="cell">
+        <button type="button" class="mt-action" :aria-label="`${actionLabel} ${m.pseudo}`" @click.stop="$emit('action', m)" @keydown.stop>{{ actionLabel }}</button>
+      </span>
     </div>
   </div>
 </template>
@@ -48,8 +51,10 @@ const props = defineProps({
   showWarnings: { type: Boolean, default: false },
   showGhosts: { type: Boolean, default: false },
   label: { type: String, default: 'Membres' },
+  /** Bouton en bout de ligne (ex. « Réintégrer » pour les archivés, gestion seulement). */
+  actionLabel: { type: String, default: '' },
 });
-defineEmits(['open']);
+defineEmits(['open', 'action']);
 
 const dateFormat = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
 const shortDate = (iso) => { const d = parseLocalDate(iso); return d ? dateFormat.format(d) : iso; };
@@ -59,9 +64,10 @@ const columns = computed(() => [
   { key: 'mules', label: 'Mules' },
   ...(props.showWarnings ? [{ key: 'warn', label: 'Avert.' }] : []),
   ...(props.showGhosts ? [{ key: 'ghost', label: 'Fantôme' }] : []),
+  ...(props.actionLabel ? [{ key: 'action', label: 'Action' }] : []),
 ]);
 const grid = computed(() => ({
-  gridTemplateColumns: `minmax(180px, 2fr) 1fr 1.3fr 1fr 1.6fr 1.1fr .6fr${props.showWarnings ? ' .6fr' : ''}${props.showGhosts ? ' .7fr' : ''}`,
+  gridTemplateColumns: `minmax(180px, 2fr) 1fr 1.3fr 1fr 1.6fr 1.1fr .6fr${props.showWarnings ? ' .6fr' : ''}${props.showGhosts ? ' .7fr' : ''}${props.actionLabel ? ' 1fr' : ''}`,
 }));
 </script>
 
@@ -106,4 +112,15 @@ const grid = computed(() => ({
 .mt-soft { color: var(--er-muted); }
 .mt-gold { color: var(--er-gold-light); }
 .mt-warn { color: var(--er-red-bright); font-weight: 700; }
+.mt-action {
+  padding: 4px 10px;
+  border: 1px solid var(--er-gold);
+  background: transparent;
+  color: var(--er-gold-light);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.mt-action:hover { background: color-mix(in srgb, var(--er-gold) 15%, transparent); }
+.mt-action:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 </style>

@@ -36,13 +36,29 @@
           <div class="sh-id">
             <img :src="member.icon" alt="" width="104" height="104" class="sh-portrait" />
             <div class="sh-id-text">
-              <h2 :id="titleId" class="sh-pseudo">{{ member.pseudo }}</h2>
+              <form v-if="renaming" class="sh-rename" @submit.prevent="saveRename">
+                <label class="sr-only" for="sh-rename-input">Nouveau pseudo de {{ member.pseudo }}</label>
+                <input id="sh-rename-input" ref="renameInput" v-model="renameValue" class="sh-input" maxlength="255" autocomplete="off" />
+                <button type="submit" class="sh-btn sh-btn--ink" :disabled="!!renameError || busy">Valider</button>
+                <button type="button" class="sh-btn" @click="renaming = false">Annuler</button>
+                <p v-if="renameError" class="sh-error" role="alert">{{ renameError }}</p>
+              </form>
+              <h2 v-else :id="titleId" class="sh-pseudo">{{ member.pseudo }}</h2>
               <p class="sh-sub">
                 {{ member.classLabel }}<template v-if="member.rank"> · <strong>{{ member.rank.name }}</strong></template>
               </p>
               <p v-if="member.isArchived" class="sh-badge">Archivé</p>
               <p v-else-if="member.title" class="sh-badge">{{ member.title }}</p>
+              <p v-if="canManage && !member.isArchived && !renaming" class="sh-edit-links">
+                <button type="button" class="sh-link" @click="startRename">Renommer</button>
+                <button type="button" class="sh-link" :aria-expanded="classing ? 'true' : 'false'" @click="classing = !classing">Changer de classe</button>
+              </p>
             </div>
+          </div>
+
+          <div v-if="classing" class="sh-classes">
+            <ClassPicker :model-value="member.classKey" :label="`Classe de ${member.pseudo}`" :disabled="busy" @update:model-value="saveClass" />
+            <button type="button" class="sh-btn" @click="classing = false">Annuler</button>
           </div>
 
           <hr class="sh-rule" />
@@ -82,16 +98,11 @@
             </ol>
           </section>
 
-          <section class="sh-block" aria-label="Mules">
-            <h3 class="sh-h">Mules</h3>
-            <ul v-if="member.mules.length" class="sh-mules">
-              <li v-for="m in member.mules" :key="m.id" :class="{ 'is-archived': m.isArchived }">
-                <img :src="m.icon" alt="" width="22" height="22" />
-                {{ m.pseudo }}<span class="sr-only">, {{ m.classLabel }}</span><span v-if="m.isArchived" class="sh-mule-note"> (archivée)</span>
-              </li>
-            </ul>
-            <p v-else class="sh-empty">Aucune mule déclarée.</p>
-          </section>
+          <SheetMules :member="member" :manage="canManage" @confirm="askConfirm" @add-mule="$emit('add-mule', member)" />
+
+          <SheetChronicle :member-id="member.id" :version="version" />
+
+          <SheetManagement v-if="canManage" :member="member" @confirm="askConfirm" />
 
           <nav class="sh-nav" aria-label="Fiches voisines">
             <button type="button" class="sh-btn" :disabled="index <= 0" @click="$emit('prev')">← Fiche précédente</button>
@@ -102,29 +113,137 @@
             <button type="button" class="sh-btn" :disabled="index >= total - 1" @click="$emit('next')">Fiche suivante →</button>
           </nav>
         </div>
+
+        <div v-if="confirm" class="sh-confirm" @mousedown.self="confirm = null">
+          <div class="sh-confirm-card" role="alertdialog" aria-modal="true" :aria-labelledby="`${titleId}-cf`" :aria-describedby="`${titleId}-cfb`">
+            <h3 :id="`${titleId}-cf`" class="sh-confirm-title">{{ confirm.title }}</h3>
+            <p :id="`${titleId}-cfb`" class="sh-confirm-body">{{ confirm.body }}</p>
+            <div class="sh-confirm-actions">
+              <button ref="confirmCancel" type="button" class="sh-btn" @click="confirm = null">Annuler</button>
+              <button ref="confirmOk" type="button" class="sh-btn" :class="confirm.danger ? 'sh-btn--red' : 'sh-btn--ink'" :disabled="busy" @click="runConfirm">{{ confirm.ok }}</button>
+            </div>
+          </div>
+        </div>
       </article>
     </div>
   </Teleport>
 </template>
 
 <script setup>
-import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from 'vue';
+import { computed, inject, nextTick, onBeforeUnmount, ref, useId, watch } from 'vue';
+import ClassPicker from './ClassPicker.vue';
+import SheetChronicle from './SheetChronicle.vue';
+import SheetManagement from './SheetManagement.vue';
+import SheetMules from './SheetMules.vue';
+import { REGISTRE_KEY } from '@/composables/useRegistreActions';
+import { pseudoOwner, pseudoTakenText } from '@/utils/registre';
 import { classFigure, FALLBACK_FIGURE } from '@/utils/classes';
 import { rankLogo } from '@/utils/rankTiers';
 import { formatDuration } from '@/utils/seniority';
 import { parseLocalDate } from '@/utils/dashboardFormat';
+import { lockScroll, unlockScroll } from '@/utils/scrollLock';
 
 // Fiche parchemin d'un membre (lecture) : figure de classe animée, identité, ancienneté,
 // recruteur, compte Ankama masqué, prochain palier, ascension, mules, et navigation dans la
-// liste filtrée (boutons ou flèches ←/→). Dialogue accessible : focus piégé, Échap, clic
-// dehors, défilement de la page bloqué. Les gestes de gestion arrivent à l'étape 3.
+// liste filtrée (boutons ou flèches ←/→), chronique. Dialogue accessible : focus piégé, Échap,
+// clic dehors, défilement de la page bloqué.
+// Gestion (ROLE_ADMIN, le serveur reste juge) : renommer, changer de classe, mules, bloc de
+// gestion, archivage et réintégration, avec une confirmation dans la fiche pour les départs
+// et l'échange principal / mule.
 const props = defineProps({
   member: { type: Object, default: null },
   index: { type: Number, default: 0 },
   total: { type: Number, default: 0 },
   tiers: { type: Array, default: () => [] },
 });
-const emit = defineEmits(['close', 'prev', 'next']);
+const emit = defineEmits(['close', 'prev', 'next', 'add-mule', 'select']);
+
+const registre = inject(REGISTRE_KEY, null);
+const canManage = computed(() => !!registre?.canManage.value);
+const busy = ref(false);
+
+// Une fiche rechargée (même membre, nouvel objet) relit sa chronique ouverte.
+const version = ref(0);
+watch(() => props.member, (m, old) => { if (m && old && m.id === old.id) version.value += 1; });
+
+async function act(call) {
+  busy.value = true;
+  try { return await call(); } finally { busy.value = false; }
+}
+
+// ── renommer, changer de classe ─────────────────────────────────────────
+const renaming = ref(false);
+const renameValue = ref('');
+const renameInput = ref(null);
+const classing = ref(false);
+const renameError = computed(() => {
+  if (!renaming.value) return '';
+  if (!renameValue.value.trim()) return 'Le pseudo ne peut pas être vide.';
+  return pseudoTakenText(pseudoOwner(renameValue.value, registre?.members.value || [], { character: props.member.id }));
+});
+async function startRename() {
+  renameValue.value = props.member.pseudo;
+  renaming.value = true;
+  classing.value = false;
+  await nextTick();
+  renameInput.value?.select();
+}
+async function saveRename() {
+  const value = renameValue.value.trim();
+  if (renameError.value) return;
+  if (value === props.member.pseudo) { renaming.value = false; return; }
+  if (await act(() => registre.rename(props.member, value))) renaming.value = false;
+}
+async function saveClass(cls) {
+  if (cls === props.member.classKey) { classing.value = false; return; }
+  if (await act(() => registre.changeClass(props.member, cls))) classing.value = false;
+}
+
+// ── confirmations : départ, retour, mule archivée, échange ──────────────
+const confirm = ref(null);
+const confirmOk = ref(null);
+const confirmCancel = ref(null);
+function askConfirm({ kind, mule }) {
+  const m = props.member;
+  const mules = m.activeMules.length;
+  const texts = {
+    leave: {
+      title: `Archiver ${m.pseudo} ?`,
+      body: `${m.pseudo} quittera le registre actif${mules ? `, avec ${mules > 1 ? `ses ${mules} mules` : 'sa mule'}` : ''}. Sa fiche, ses notes et son historique sont conservés : il pourra être réintégré depuis l’onglet Archivés.`,
+      ok: 'Archiver', danger: true, run: () => registre.archive(m),
+    },
+    return: {
+      title: `Réintégrer ${m.pseudo} ?`,
+      body: `${m.pseudo} revient dans le registre actif, avec ses mules. Sa date d’arrivée et son historique sont gardés.`,
+      ok: 'Réintégrer', danger: false, run: () => registre.unarchive(m),
+    },
+    muleOut: {
+      title: `Archiver la mule ${mule?.pseudo} ?`,
+      body: `La mule restera visible, grisée, sur la fiche de ${m.pseudo} et pourra être restaurée.`,
+      ok: 'Archiver la mule', danger: true, run: () => registre.archiveMule(m, mule),
+    },
+    switch: {
+      title: `Échanger ${m.pseudo} et ${mule?.pseudo} ?`,
+      body: `${mule?.pseudo} devient le personnage principal et garde l’ancienneté, le recruteur, les notes et les avertissements. ${m.pseudo} devient une mule.`,
+      ok: 'Échanger', danger: false,
+      run: async () => {
+        const newId = await registre.promoteMule(m, mule);
+        if (newId) emit('select', newId);
+        return newId !== null;
+      },
+    },
+  }[kind];
+  if (!texts) return;
+  confirm.value = texts;
+  // un départ ou un archivage : le focus va sur « Annuler », jamais sur le geste risqué
+  nextTick(() => (texts.danger ? confirmCancel : confirmOk).value?.focus());
+}
+async function runConfirm() {
+  const current = confirm.value;
+  if (!current) return;
+  const ok = await act(current.run);
+  if (ok) confirm.value = null;
+}
 
 const titleId = `fiche-${useId()}`;
 const dialog = ref(null);
@@ -155,14 +274,21 @@ const nextTierText = computed(() => {
   return `${next.name}, vers le ${longDate.format(date)} (dans ${formatDuration(next.requiredDays - m.days)})`;
 });
 
-const scroller = () => document.querySelector('.app-scroll');
+let locked = false;
 function lock(on) {
-  const el = scroller();
-  if (el) el.style.overflow = on ? 'hidden' : '';
+  if (on === locked) return;
+  locked = on;
+  if (on) lockScroll(); else unlockScroll();
 }
 
+watch(() => props.member?.id, () => {
+  renaming.value = false;
+  classing.value = false;
+  confirm.value = null;
+});
+
 watch(() => props.member, async (m, old) => {
-  showAnkama.value = false;
+  if (m?.id !== old?.id) showAnkama.value = false;
   if (m && !old) {
     returnFocus = document.activeElement;
     lock(true);
@@ -178,12 +304,20 @@ watch(() => props.member, async (m, old) => {
 onBeforeUnmount(() => lock(false));
 
 function onKeydown(e) {
-  if (e.key === 'Escape') { e.preventDefault(); emit('close'); return; }
   const inField = e.target.closest?.('input, textarea, select');
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    if (confirm.value) { confirm.value = null; return; }
+    if (renaming.value) { renaming.value = false; return; }
+    if (inField) { e.target.blur(); dialog.value?.focus(); return; } // ne pas perdre une saisie
+    emit('close');
+    return;
+  }
   if (!inField && e.key === 'ArrowLeft' && props.index > 0) { e.preventDefault(); emit('prev'); return; }
   if (!inField && e.key === 'ArrowRight' && props.index < props.total - 1) { e.preventDefault(); emit('next'); return; }
   if (e.key !== 'Tab') return;
-  const items = [...dialog.value.querySelectorAll('button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])')];
+  const scope = dialog.value.querySelector('.sh-confirm') || dialog.value;
+  const items = [...scope.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), textarea, select, [tabindex]:not([tabindex="-1"])')];
   if (!items.length) return;
   const first = items[0];
   const last = items[items.length - 1];
@@ -198,13 +332,14 @@ function onKeydown(e) {
   inset: 0;
   z-index: 60;
   display: grid;
-  place-items: center;
+  place-items: start center;
   padding: 24px 12px;
   overflow-y: auto;
   background: var(--er-overlay);
 }
 .sh {
   position: relative;
+  margin: auto 0;
   width: min(900px, 100%);
   display: grid;
   grid-template-columns: 210px 1fr;
@@ -321,13 +456,46 @@ function onKeydown(e) {
 .sh-ascent img { width: 30px; height: 30px; filter: grayscale(1); opacity: .35; }
 .sh-ascent .is-reached img { filter: none; opacity: 1; }
 .sh-ascent .is-current img { outline: 2px solid var(--er-ink-red); outline-offset: 2px; border-radius: 50%; }
-.sh-mules { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.sh-mules li { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px 2px 3px; border: 1px solid var(--er-parchment-line); border-radius: 999px; font-size: 14px; }
-.sh-mules img { width: 22px; height: 22px; border-radius: 50%; }
-.sh-mules .is-archived { opacity: .55; }
-.sh-mules .is-archived img { filter: grayscale(1); }
-.sh-mule-note { color: var(--er-ink-muted); }
-.sh-empty { margin: 0; font-style: italic; color: var(--er-ink-muted); }
+.sh-edit-links { margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.sh-edit-links .sh-link { margin-left: 0; font-size: 15px; }
+.sh-rename { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.sh-input {
+  flex: 1;
+  min-width: 160px;
+  padding: 6px 9px;
+  border: 1px solid var(--er-parchment-line);
+  background: var(--er-parchment-light);
+  color: var(--er-ink);
+  font-family: var(--er-font-display);
+  font-size: 24px;
+}
+.sh-error { flex-basis: 100%; margin: 0; font-size: 14px; color: var(--er-ink-red); }
+.sh-classes { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.sh-classes > :first-child { align-self: stretch; }
+.sh-btn--ink { background: var(--er-ink); border-color: var(--er-ink); color: var(--er-parchment); }
+.sh-btn--red { background: var(--er-ink-red); border-color: var(--er-ink-red); color: var(--er-parchment); }
+.sh-btn--ink:hover:not(:disabled) { background: var(--er-ink); filter: brightness(1.25); }
+.sh-btn--red:hover:not(:disabled) { background: var(--er-ink-red); filter: brightness(1.2); }
+.sh-confirm {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: color-mix(in srgb, var(--er-ink) 45%, transparent);
+}
+.sh-confirm-card {
+  width: min(460px, 100%);
+  padding: 22px 24px 18px;
+  background: var(--er-parchment);
+  border: 1px solid var(--er-parchment-line);
+  box-shadow: 0 16px 36px rgba(20, 12, 6, .5);
+}
+.sh-confirm-title { margin: 0 0 8px; font-family: var(--er-font-display); font-size: 22px; color: var(--er-ink); }
+.sh-confirm-body { margin: 0 0 16px; font-size: 16px; color: var(--er-ink-soft); }
+.sh-confirm-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.sh-input:focus-visible { outline: 2px solid var(--er-ink-red); outline-offset: 2px; }
 .sh-nav { margin-top: auto; padding-top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .sh-btn {
   padding: 8px 14px;

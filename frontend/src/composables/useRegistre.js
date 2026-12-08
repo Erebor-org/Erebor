@@ -2,7 +2,7 @@ import { computed, ref, shallowRef } from 'vue';
 import { useAuthStore } from '@/stores/authStore';
 import { classicRanks } from '@/utils/seniority';
 import { buildMember } from '@/utils/registre';
-import { fetchCharacters, fetchGhostTotals, fetchRanks, fetchWarningCounts } from '@/services/registreApi';
+import { fetchCharacters, fetchCurrentGhostRound, fetchGhostTotals, fetchRanks, fetchWarningCounts } from '@/services/registreApi';
 
 // Données du registre : personnages (avec mules), rangs, et selon le rôle les compteurs
 // d'avertissements (SUPER_ADMIN) et de signalements fantôme (ADMIN). Les rôles sont relus
@@ -20,6 +20,8 @@ export function useRegistre() {
   const ranks = shallowRef([]);
   const warnings = shallowRef(null);
   const ghosts = shallowRef(null);
+  // Manche fantôme en cours : { round, nominees: [{ id, voteCount, hasVoted, … }] } (ROLE_ADMIN).
+  const ghostRound = shallowRef(null);
   const loading = ref(true);
   const error = ref('');
 
@@ -33,15 +35,32 @@ export function useRegistre() {
   const archived = computed(() => members.value.filter((m) => m.isArchived));
   const rankOrder = computed(() => ranks.value.map((r) => r.name));
 
+  const optional = (ok, call, target) => (ok ? call().then((v) => { target.value = v; }).catch(() => { target.value = null; }) : Promise.resolve());
+
+  /**
+   * Rechargement ciblé après une action de gestion : la liste des personnages (et, selon
+   * l'action, les compteurs), sans repasser par l'état « chargement » : la fiche, les cartes
+   * et la salle se mettent à jour en place.
+   */
+  async function refresh({ warningCounts = false, ghostState = false } = {}) {
+    const chars = await fetchCharacters();
+    raw.value = chars || [];
+    await Promise.all([
+      warningCounts ? optional(canViewWarnings.value, fetchWarningCounts, warnings) : null,
+      ghostState ? optional(canSeeGhosts.value, fetchGhostTotals, ghosts) : null,
+      ghostState ? optional(canSeeGhosts.value, fetchCurrentGhostRound, ghostRound) : null,
+    ]);
+  }
+
   async function load() {
     loading.value = true;
     error.value = '';
     try { await auth.syncRoles?.(); } catch { /* rôles du localStorage en repli */ }
-    const optional = (ok, call, target) => (ok ? call().then((v) => { target.value = v; }).catch(() => { target.value = null; }) : Promise.resolve());
     try {
       const [chars, rk] = await Promise.all([fetchCharacters(), fetchRanks(),
         optional(canViewWarnings.value, fetchWarningCounts, warnings),
-        optional(canSeeGhosts.value, fetchGhostTotals, ghosts)]);
+        optional(canSeeGhosts.value, fetchGhostTotals, ghosts),
+        optional(canSeeGhosts.value, fetchCurrentGhostRound, ghostRound)]);
       raw.value = chars || [];
       ranks.value = rk || [];
     } catch {
@@ -51,5 +70,8 @@ export function useRegistre() {
     }
   }
 
-  return { members, active, archived, ranks, tiers, rankOrder, loading, error, load, canManage, canViewWarnings, canSeeGhosts };
+  return {
+    members, active, archived, ranks, tiers, rankOrder, ghostRound, loading, error, load, refresh,
+    canManage, canViewWarnings, canSeeGhosts,
+  };
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildMember, DEFAULT_FILTERS, filterChips, filterMembers, isFunctionRank, matchesQuery, normalize, sortMembers } from '../registre';
+import { buildMember, DEFAULT_FILTERS, filterChips, filterMembers, isFunctionRank, matchesQuery, normalize, pseudoOwner, pseudoTakenText, sortMembers } from '../registre';
 
 const TIERS = [
   { id: 1, name: 'Néophyte', requiredDays: 0 },
@@ -110,5 +110,27 @@ describe('filterChips', () => {
   });
   it('ne renvoie rien sans filtre', () => {
     expect(filterChips(DEFAULT_FILTERS)).toEqual([]);
+  });
+});
+
+describe('pseudoOwner', () => {
+  const members = [
+    { id: 1, pseudo: 'Ismi', isArchived: false, mules: [{ id: 10, pseudo: 'Mulette' }] },
+    { id: 2, pseudo: 'Ancien', isArchived: true, mules: [] },
+  ];
+  it('trouve un personnage ou une mule, sans casse ni espaces', () => {
+    expect(pseudoOwner('  ismi ', members)).toMatchObject({ kind: 'character', member: { id: 1 } });
+    expect(pseudoOwner('MULETTE', members)).toMatchObject({ kind: 'mule', member: { id: 1 }, mule: { id: 10 } });
+    expect(pseudoOwner('Personne', members)).toBeNull();
+    expect(pseudoOwner('', members)).toBeNull();
+  });
+  it('ignore la ligne que l’on renomme', () => {
+    expect(pseudoOwner('Ismi', members, { character: 1 })).toBeNull();
+    expect(pseudoOwner('Mulette', members, { mule: 10 })).toBeNull();
+  });
+  it('donne une phrase lisible', () => {
+    expect(pseudoTakenText(pseudoOwner('ancien', members))).toBe('Ancien a déjà été membre et a été archivé.');
+    expect(pseudoTakenText(pseudoOwner('mulette', members))).toContain('mule de Ismi');
+    expect(pseudoTakenText(null)).toBe('');
   });
 });

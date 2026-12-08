@@ -147,3 +147,30 @@ export function filterChips(f, { classLabelOf = classLabel } = {}) {
   if (f.reverse) chips.push({ keys: ['reverse'], label: 'Ordre inversé' });
   return chips;
 }
+
+/**
+ * Qui porte déjà ce pseudo dans le registre chargé ? Retour immédiat des formulaires ; le
+ * serveur reste juge (409 à l'envoi, GET /characters/lookup pour l'enrôlement).
+ * Renvoie { kind: 'character'|'mule', member, mule? } ou null. except : { character, mule } (ids).
+ */
+export function pseudoOwner(pseudo, members, except = {}) {
+  const needle = (pseudo || '').trim().toLowerCase();
+  if (!needle) return null;
+  const same = (p) => (p || '').trim().toLowerCase() === needle;
+  const character = members.find((m) => m.id !== except.character && same(m.pseudo));
+  if (character) return { kind: 'character', member: character };
+  for (const m of members) {
+    const mule = m.mules.find((x) => x.id !== except.mule && same(x.pseudo));
+    if (mule) return { kind: 'mule', member: m, mule };
+  }
+  return null;
+}
+
+/** Phrase d'erreur d'un pseudo déjà pris, ou '' s'il est libre. */
+export function pseudoTakenText(owner) {
+  if (!owner) return '';
+  if (owner.kind === 'mule') return `Ce pseudo est déjà celui d’une mule de ${owner.member.pseudo}.`;
+  return owner.member.isArchived
+    ? `${owner.member.pseudo} a déjà été membre et a été archivé.`
+    : `${owner.member.pseudo} est déjà dans le registre.`;
+}

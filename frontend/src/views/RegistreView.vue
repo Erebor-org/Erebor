@@ -47,9 +47,13 @@
         @clear-all="clearAll"
       >
         <template #actions>
-          <RouterLink to="/membres/gestion" class="rg-manage">
-            {{ canManage ? 'Gérer les membres' : 'Vote fantôme et ancienne vue' }}
-          </RouterLink>
+          <div class="rg-actions">
+            <template v-if="canManage">
+              <ButtonRoyal size="sm" @click="enrolOpen = true">+ Inscrire un membre</ButtonRoyal>
+              <ButtonRoyal size="sm" variant="secondary" @click="openMuleForm(null)">+ Ajouter une mule</ButtonRoyal>
+            </template>
+            <RegistreTools />
+          </div>
         </template>
       </RegistreToolbar>
 
@@ -64,7 +68,10 @@
           {{ tab === 'active' ? 'Aucun membre ne correspond à ces filtres.' : 'Aucun membre archivé ne correspond à cette recherche.' }}
         </p>
         <ul v-else-if="view === 'cards'" class="rg-grid" :aria-label="tab === 'active' ? 'Membres actifs' : 'Membres archivés'">
-          <li v-for="m in visible" :key="m.id"><MemberSlab :member="m" @open="openSheet" /></li>
+          <li v-for="m in visible" :key="m.id" class="rg-cell">
+            <MemberSlab :member="m" @open="openSheet" />
+            <button v-if="m.isArchived && canManage" type="button" class="rg-return" :aria-label="`Réintégrer ${m.pseudo}`" @click="askReturn(m)">Réintégrer</button>
+          </li>
         </ul>
         <MemberTable
           v-else
@@ -72,7 +79,9 @@
           :show-warnings="tab === 'active' && canViewWarnings && warningsLoaded"
           :show-ghosts="tab === 'active' && canSeeGhosts && ghostsLoaded"
           :label="tab === 'active' ? 'Membres actifs' : 'Membres archivés'"
+          :action-label="tab === 'archived' && canManage ? 'Réintégrer' : ''"
           @open="openSheet"
+          @action="askReturn"
         />
         <div v-if="view === 'cards' && visible.length < shown.length" class="rg-more">
           <ButtonRoyal variant="secondary" @click="limit += PAGE">
@@ -93,14 +102,30 @@
       @close="sheetId = null"
       @prev="step(-1)"
       @next="step(1)"
+      @select="sheetId = $event"
+      @add-mule="openMuleForm"
     />
+
+    <template v-if="canManage">
+      <EnrolmentBook :open="enrolOpen" :tiers="tiers" @close="enrolOpen = false" @open="openCreated" />
+      <MuleForm :open="muleOpen" :main-member="muleMain" @close="muleOpen = false" @added="muleOpen = false" />
+      <RegistreDialog :open="!!returning" :labelledby="'rg-return-title'" close-label="Annuler" @close="returning = null">
+        <h2 id="rg-return-title" class="rg-dialog-title">Réintégrer {{ returning?.pseudo }} ?</h2>
+        <p class="rg-dialog-body">{{ returning?.pseudo }} revient dans le registre actif, avec ses mules. Sa date d’arrivée et son historique sont gardés.</p>
+        <div class="rg-dialog-actions">
+          <button type="button" class="rg-dialog-btn" @click="returning = null">Annuler</button>
+          <button type="button" class="rg-dialog-btn rg-dialog-btn--ink" :disabled="busy" @click="confirmReturn">Réintégrer</button>
+        </div>
+      </RegistreDialog>
+    </template>
+    <RegistreToasts />
 
     <button v-show="showTop" type="button" class="rg-top" aria-label="Revenir en haut de la page" @click="toTop">↑</button>
   </div>
 </template>
 
 <script setup>
-import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue';
 import ButtonRoyal from '@/components/royaume/ButtonRoyal.vue';
 import RegistreHeader from '@/components/registre/RegistreHeader.vue';
 import ClassFrieze from '@/components/registre/ClassFrieze.vue';
@@ -109,19 +134,29 @@ import RegistreToolbar from '@/components/registre/RegistreToolbar.vue';
 import MemberSlab from '@/components/registre/MemberSlab.vue';
 import MemberTable from '@/components/registre/MemberTable.vue';
 import MemberSheet from '@/components/registre/MemberSheet.vue';
+import RegistreTools from '@/components/registre/RegistreTools.vue';
+import RegistreToasts from '@/components/registre/RegistreToasts.vue';
+import RegistreDialog from '@/components/registre/RegistreDialog.vue';
+import { REGISTRE_KEY, useRegistreActions } from '@/composables/useRegistreActions';
+// Les formulaires de gestion ne sont chargés que pour qui peut s'en servir.
+const EnrolmentBook = defineAsyncComponent(() => import('@/components/registre/EnrolmentBook.vue'));
+const MuleForm = defineAsyncComponent(() => import('@/components/registre/MuleForm.vue'));
 // La salle 3D (et Three.js) ne se chargent qu'à la demande.
 const ArmyHall3D = defineAsyncComponent(() => import('@/components/registre/ArmyHall3D.vue'));
 import { useRegistre } from '@/composables/useRegistre';
 import { useRegistreFilters } from '@/composables/useRegistreFilters';
 import { matchesQuery } from '@/utils/registre';
 
-// Le registre (/membres), consultation : en-tête et légende des paliers, frise des classes,
-// barre d'outils et filtres, fiches ou tableau, archivés, fiche parchemin. Les gestes de
-// gestion (enrôler, archiver, renommer, notes…) restent sur /membres/gestion jusqu'à l'étape 3.
+// Le registre (/membres) : en-tête et légende des paliers, salle 3D, frise des classes, barre
+// d'outils et filtres, fiches ou tableau, archivés, fiche parchemin. Gestion (ROLE_ADMIN, le
+// serveur reste juge) : enrôlement, ajout de mule, gestes de la fiche, réintégration, outils.
 const PAGE = 24;
 const VIEW_KEY = 'erebor-default-member-view';
 
-const { active, archived, ranks, tiers, rankOrder, loading, error, load, canManage, canViewWarnings, canSeeGhosts } = useRegistre();
+const {
+  members, active, archived, ranks, tiers, rankOrder, ghostRound, loading, error, load, refresh,
+  canManage, canViewWarnings, canSeeGhosts,
+} = useRegistre();
 const { filters, filtered, chips, clear, clearAll, toggleTier, toggleClass } = useRegistreFilters({ active, tiers, rankOrder });
 
 const tab = ref('active');
@@ -174,6 +209,36 @@ function openFromHall(m) {
 function step(delta) {
   const next = sheetList.value[sheetIndex.value + delta];
   if (next) sheetId.value = next.id;
+}
+
+// Gestion : gestes partagés par la fiche et les formulaires (API, toast, rechargement ciblé).
+const actions = useRegistreActions({ refresh, active });
+provide(REGISTRE_KEY, { ...actions, members, active, ghostRound, canManage, canViewWarnings, canSeeGhosts });
+
+const enrolOpen = ref(false);
+const muleOpen = ref(false);
+const muleMain = ref(null);
+function openMuleForm(member) {
+  muleMain.value = member && !member.isArchived ? member : null;
+  muleOpen.value = true;
+}
+function openCreated(id) {
+  enrolOpen.value = false;
+  tab.value = 'active';
+  sheetId.value = id;
+}
+
+// Réintégrer depuis l'onglet Archivés, après confirmation.
+const returning = ref(null);
+const busy = ref(false);
+const askReturn = (m) => { returning.value = m; };
+async function confirmReturn() {
+  const m = returning.value;
+  if (!m) return;
+  busy.value = true;
+  const ok = await actions.unarchive(m);
+  busy.value = false;
+  if (ok) returning.value = null;
 }
 
 // Salle 3D : mêmes filtres que la liste (estompés hors filtre), survol des paliers partagé.
@@ -237,13 +302,34 @@ onBeforeUnmount(() => scroller?.removeEventListener('scroll', onScroll));
   font: inherit;
   cursor: pointer;
 }
-.rg-manage {
-  font-size: 15px;
+.rg-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+.rg-cell { flex-direction: column; gap: 6px; }
+.rg-return {
+  align-self: flex-end;
+  padding: 4px 12px;
+  border: 1px solid var(--er-gold);
+  background: transparent;
   color: var(--er-gold-light);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
 }
-.rg-manage:hover { color: var(--er-gold-pale); }
+.rg-return:hover { background: color-mix(in srgb, var(--er-gold) 12%, transparent); }
+.rg-dialog-title { margin: 0 40px 8px 0; font-family: var(--er-font-display); font-size: 24px; color: var(--er-ink); }
+.rg-dialog-body { margin: 0 0 18px; font-size: 16px; color: var(--er-ink-soft); }
+.rg-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.rg-dialog-btn {
+  padding: 8px 14px;
+  border: 1px solid var(--er-parchment-line);
+  background: transparent;
+  color: var(--er-ink);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+.rg-dialog-btn--ink { background: var(--er-ink); border-color: var(--er-ink); color: var(--er-parchment); }
+.rg-dialog-btn:disabled { opacity: .45; cursor: default; }
+.rg-return:focus-visible, .rg-dialog-btn:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .rg-top {
   position: fixed;
   right: 24px;
@@ -258,7 +344,7 @@ onBeforeUnmount(() => scroller?.removeEventListener('scroll', onScroll));
   cursor: pointer;
   box-shadow: var(--er-shadow-panel);
 }
-.rg-retry:focus-visible, .rg-manage:focus-visible, .rg-top:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.rg-retry:focus-visible, .rg-top:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 @media (max-width: 767px) {
   .rg-main { padding: 16px 16px 56px; gap: 22px; }
   .rg-grid { grid-template-columns: 1fr; }
