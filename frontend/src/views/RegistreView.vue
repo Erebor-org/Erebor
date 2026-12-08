@@ -6,10 +6,24 @@
         :counts="tierCounts"
         :active-count="active.length"
         :active-tier="filters.tier"
+        :hovered="hoveredTier"
+        :hint="hint"
         @toggle-tier="toggleTier"
+        @hover-tier="hoveredTier = $event"
       />
 
-      <!-- Étape 2b : la salle de l'armée en 3D prendra place ici. -->
+      <ArmyHall3D
+        v-if="active.length"
+        :members="active"
+        :visible-ids="visibleIds"
+        :tiers="tiers"
+        :active-tier="filters.tier"
+        :hovered-tier="hoveredTier"
+        :selected-id="sheetId"
+        @open="openFromHall"
+        @toggle-tier="toggleTier"
+        @hover-tier="hoveredTier = $event"
+      />
 
       <ClassFrieze :members="active" :active="filters.cls" @toggle="toggleClass" />
       <FriezeDivider />
@@ -74,7 +88,7 @@
     <MemberSheet
       :member="sheetMember"
       :index="sheetIndex"
-      :total="shown.length"
+      :total="sheetList.length"
       :tiers="tiers"
       @close="sheetId = null"
       @prev="step(-1)"
@@ -86,7 +100,7 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import ButtonRoyal from '@/components/royaume/ButtonRoyal.vue';
 import RegistreHeader from '@/components/registre/RegistreHeader.vue';
 import ClassFrieze from '@/components/registre/ClassFrieze.vue';
@@ -95,6 +109,8 @@ import RegistreToolbar from '@/components/registre/RegistreToolbar.vue';
 import MemberSlab from '@/components/registre/MemberSlab.vue';
 import MemberTable from '@/components/registre/MemberTable.vue';
 import MemberSheet from '@/components/registre/MemberSheet.vue';
+// La salle 3D (et Three.js) ne se chargent qu'à la demande.
+const ArmyHall3D = defineAsyncComponent(() => import('@/components/registre/ArmyHall3D.vue'));
 import { useRegistre } from '@/composables/useRegistre';
 import { useRegistreFilters } from '@/composables/useRegistreFilters';
 import { matchesQuery } from '@/utils/registre';
@@ -141,15 +157,29 @@ const rankOptions = computed(() => {
   return ranks.value.map((r) => r.name).filter((n) => present.has(n));
 });
 
-// Fiche : on suit l'id, la position se recalcule dans la liste affichée.
+// Fiche : on suit l'id, la position se recalcule dans la liste affichée. Un personnage
+// estompé de la salle (hors filtre) s'ouvre seul, sans voisins.
 const sheetId = ref(null);
-const sheetIndex = computed(() => shown.value.findIndex((m) => m.id === sheetId.value));
-const sheetMember = computed(() => (sheetIndex.value >= 0 ? shown.value[sheetIndex.value] : null));
+const sheetList = computed(() => {
+  if (sheetId.value === null || shown.value.some((m) => m.id === sheetId.value)) return shown.value;
+  return active.value.filter((m) => m.id === sheetId.value);
+});
+const sheetIndex = computed(() => sheetList.value.findIndex((m) => m.id === sheetId.value));
+const sheetMember = computed(() => (sheetIndex.value >= 0 ? sheetList.value[sheetIndex.value] : null));
 const openSheet = (m) => { sheetId.value = m.id; };
+function openFromHall(m) {
+  tab.value = 'active';
+  sheetId.value = m.id;
+}
 function step(delta) {
-  const next = shown.value[sheetIndex.value + delta];
+  const next = sheetList.value[sheetIndex.value + delta];
   if (next) sheetId.value = next.id;
 }
+
+// Salle 3D : mêmes filtres que la liste (estompés hors filtre), survol des paliers partagé.
+const hoveredTier = ref(-1);
+const visibleIds = computed(() => (filtered.value.length < active.value.length ? new Set(filtered.value.map((m) => m.id)) : null));
+const hint = 'Survole un personnage pour le reconnaître, clique pour ouvrir sa fiche. Un étendard ou un palier filtre son bataillon.';
 
 // Retour en haut : le défilement se fait dans .app-scroll (App.vue).
 const showTop = ref(false);

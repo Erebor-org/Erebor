@@ -36,20 +36,21 @@
 ### Disposition (dans `buildScene`)
 - **Les bataillons** :
   - 8 bataillons, un par palier, alternés à gauche (paliers pairs) et à droite de l'allée, du plus jeune (devant) au plus ancien (au fond) ;
-  - grille de 3 à 7 colonnes selon l'effectif, espacement de 0,64 en largeur et 0,74 en profondeur ;
+  - grille de 3 à 8 colonnes selon l'effectif, espacement de 0,64 en largeur et 0,74 en profondeur. Si les bataillons d'un côté ne tiennent pas entre l'entrée et les marches de la porte (88 Seigneurs en décembre 2026), les écarts entre bataillons puis l'espacement des rangées se resserrent ;
   - chaque bataillon est sur une estrade légèrement plus haute que la précédente, avec un liseré à la couleur du palier ;
   - les petits bataillons sont alignés sur la même ligne extérieure que les grands.
 - **Les étendards** : un par bataillon, planté **à côté du bataillon, côté mur**, entre deux piliers, la toile tournée vers l'extérieur. L'**icône du rang** est sur la toile.
   - Au-dessus de chaque étendard, une **étiquette HTML sur une ligne** : icône, nom du palier, effectif. Elle est alignée vers le mur et ne recouvre ni personnage ni autre étendard. Elle est cliquable et filtre le palier.
   - En filtre actif, elle affiche « vus / total ».
 - Dans la bulle de survol, la fiche et la carte, un membre de la table ronde ou un enrôleur montre le **logo de son rang de fonction** (spec 02 § 4).
-- **La table ronde** : au fond de l'allée, devant les marches de la porte, au sol, sans estrade. Une petite table ronde, et autour d'elle **les membres de la direction** (rangs `lead`, Troubadour, et tout rang sans seuil d'ancienneté, sauf l'Enrôleur), placés en arc. Étiquette projetée « LA TABLE RONDE ».
-- **Les enrôleurs** : à l'entrée de la salle, autour du **registre d'enrôlement** (un pupitre avec le livre ouvert, l'encrier et la plume). Ce sont les membres au rang Enrôleur. Étiquette projetée « LES ENRÔLEURS · LE REGISTRE ».
+- **La table ronde** : au fond de l'allée, devant les marches de la porte, au sol, sans estrade. Une petite table ronde, et autour d'elle, placés en arc, les membres aux rangs **« Vieux roi », « Main du roi » et « Conseiller »** (décision de Damien, 8 décembre 2026 ; le Troubadour reste dans le bataillon de son palier). Étiquette projetée « LA TABLE RONDE ».
+- **Les enrôleurs** : à l'entrée de la salle, autour du **registre d'enrôlement** (un pupitre avec le livre ouvert, l'encrier et la plume). Ce sont les membres au rang « Enrôleur » (comparé sans accents : le rang s'écrit « Enroleur » en base). Au-delà de quatre, ils forment une rangée derrière le pupitre. Étiquette projetée « LES ENRÔLEURS · LE REGISTRE ».
 - Un membre de la table ronde ou enrôleur **n'apparaît pas** dans les bataillons. Ses mules n'apparaissent nulle part dans la 3D.
 - **Caméra** :
   - cadrage fixe : cible `[0, 0.2, -4.6]`, distance 17,5, tangage 0,4 ;
   - **aucun mouvement de caméra lié à la souris**. Damien l'a refusé (« donne envie de vomir ») ;
-  - seul un très léger balancement est permis, et rien avec `reducedMotion`.
+  - seul un très léger balancement est permis, et rien avec `reducedMotion`. Implémentation : caméra entièrement fixe (ni balancement, ni rapprochement au clic), ce qui permet de trier les personnages une seule fois ;
+  - écran étroit : la caméra recule et monte pour garder la salle en largeur, et sa cible recule avec elle pour que le bas du cadre reste sur le sol (`cameraFor` dans `hallData.js`).
 - **Ambiance** : lumière de braseros ambre doux, or patiné, tapis bordeaux sombre, couleurs de palier un peu grisées. Valeurs dans `cam` (`lightC`, `sunK`, `fogC`) et dans les shaders.
 
 ### Interactions
@@ -74,10 +75,10 @@
   - la case `2·i + f` correspond à la classe d'index `i` (ordre de `meta().classes` dans la référence : iop, cra, eniripsa, sram, xelor, ecaflip, enutrof, sadida, osamodas, feca, sacrieur, pandawa, roublard, zobal, steamer, eliotrope, huppermage, ouginak, forgelance) et à l'image `f` (0 ou 1) ;
   - billboards toujours face caméra, alpha prémultiplié ;
   - **tri de profondeur stable**, qui corrige le scintillement vu dans la maquette.
-- **Bellaphone** : la classe manque dans les visuels de la maquette et n'est pas dans les 19 icônes du dépôt. Si un membre est Bellaphone, prévoir un repli (silhouette générique ou image à fournir) et **le signaler**.
+- **Bellaphone** (ou classe inconnue) : la classe manque dans l'atlas et dans les 19 icônes. Repli validé : une silhouette grisée (dans la salle, la forme d'une case de l'atlas en gris ; dans la fiche, `assets/personnages/silhouette.svg`).
 - **Performances** :
-  - 150 à 300 personnages en un seul `InstancedMesh` ou `Points` ;
-  - la géométrie de la salle, environ 30 000 triangles à facettes, fusionnée en un seul buffer ;
+  - 150 à 300 personnages en un seul maillage de quads (un appel de dessin), triés une fois de l'arrière vers l'avant ;
+  - la géométrie de la salle, environ 10 000 triangles à facettes, fusionnée en un seul buffer ;
   - objectif de 60 images/s sur un portable récent, et 30 en mobile ;
   - sur mobile, la salle est plus basse (480 px) et la caméra un peu plus haute.
 
