@@ -60,16 +60,14 @@ const filteredCharacters = computed(() => {
     return characters.value;
   }
   const query = characterSearchQuery.value.toLowerCase();
-  return characters.value.filter(char => 
-    char.pseudo.toLowerCase().includes(query) || 
-    char.ankamaPseudo.toLowerCase().includes(query)
-  );
+  return characters.value.filter(char => char.pseudo.toLowerCase().includes(query));
 });
 
 const fetchCharacters = async () => {
   try {
-    const response = await axios.get(`${API_URL}/characters/`);
-    characters.value = response.data.filter(c => !c.isArchived);
+    // Liste publique dédiée à l'inscription : membres actifs pas encore liés à un compte.
+    const response = await axios.get(`${API_URL}/register/characters`);
+    characters.value = response.data;
   } catch (error) {
     console.error('Error fetching characters:', error);
   }
@@ -259,7 +257,6 @@ const togglePassword = () => {
                     />
                     <div class="flex-1">
                       <p class="text-lg font-semibold text-theme-text">{{ selectedCharacter.pseudo }}</p>
-                      <p class="text-sm text-theme-text-muted">{{ selectedCharacter.ankamaPseudo }}</p>
                     </div>
                     <button
                       type="button"
@@ -297,7 +294,6 @@ const togglePassword = () => {
                       />
                       <div class="flex-1">
                         <p class="text-base font-medium text-theme-text">{{ character.pseudo }}</p>
-                        <p class="text-sm text-theme-text-muted">{{ character.ankamaPseudo }}</p>
                       </div>
                       <div v-if="form.characterId === character.id" class="w-6 h-6 bg-theme-primary rounded-full flex items-center justify-center">
                         <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">

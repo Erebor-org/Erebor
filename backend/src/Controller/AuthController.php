@@ -33,6 +33,31 @@ class AuthController extends AbstractController
         $this->charactersRepository = $charactersRepository;
     }
 
+    /**
+     * Seule liste publique de personnages : ceux qu'un nouveau compte peut choisir à l'inscription
+     * (membres actifs, pas encore liés à un compte). Ni pseudo Ankama, ni mules, ni rang : le
+     * registre complet (GET /characters/) est réservé aux comptes connectés.
+     */
+    #[Route('/register/characters', name: 'api_register_characters', methods: ['GET'])]
+    public function registrableCharacters(): JsonResponse
+    {
+        $characters = $this->charactersRepository->createQueryBuilder('c')
+            ->where('c.isArchived = false')
+            ->andWhere(sprintf(
+                'c.id NOT IN (SELECT u.characterId FROM %s u WHERE u.characterId IS NOT NULL)',
+                User::class
+            ))
+            ->orderBy('c.pseudo', 'ASC')
+            ->getQuery()
+            ->getResult();
+
+        return $this->json(array_map(fn ($c) => [
+            'id' => $c->getId(),
+            'pseudo' => $c->getPseudo(),
+            'class' => $c->getClass(),
+        ], $characters));
+    }
+
     #[Route('/register', name: 'api_register', methods: ['POST'])]
     public function register(Request $request, JWTTokenManagerInterface $jwtManager, UserRepository $userRepository): JsonResponse
     {

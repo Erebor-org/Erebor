@@ -31,15 +31,6 @@ class CharactersRepository extends ServiceEntityRepository
             $this->getEntityManager()->flush();
         }
     }
-    public function findCharactersWithRecruiters(): array
-    {
-        return $this->createQueryBuilder('c')
-            ->leftJoin('c.recruiter', 'r')
-            ->addSelect('r')
-            ->getQuery()
-            ->getResult();
-    }
-
     /**
      * Batch lookup by pseudo, case-insensitive. Returns all matching Characters in one query.
      *

@@ -17,9 +17,6 @@ use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use App\Repository\BlacklistRepository;
-use App\Repository\UserRepository;
-use Lexik\Bundle\JWTAuthenticationBundle\Encoder\JWTEncoderInterface;
-use Symfony\Component\Security\Core\Role\RoleHierarchyInterface;
 use App\Validation\MemberFields;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
@@ -82,19 +79,22 @@ class CharactersController extends AbstractController
         return MemberFields::className($value);
     }
 
+    /** Mule telle que l'API la renvoie : jamais l'entité brute (elle remonte au personnage principal et à ses notes). */
+    private function formatMule(Mule $mule): array
+    {
+        return [
+            'id' => $mule->getId(),
+            'pseudo' => $mule->getPseudo(),
+            'ankamaPseudo' => $mule->getAnkamaPseudo(),
+            'class' => $mule->getClass(),
+            'isArchived' => $mule->isArchived(),
+        ];
+    }
+
     /** Fiche renvoyée par la liste et le détail ; les notes de gestion sont réservées aux Enroleurs et plus. */
     private function formatCharacter(Characters $character, bool $withNotes): array
     {
-        $muleList = [];
-        foreach ($character->getMules() as $mule) {
-            $muleList[] = [
-                'id' => $mule->getId(),
-                'pseudo' => $mule->getPseudo(),
-                'ankamaPseudo' => $mule->getAnkamaPseudo(),
-                'class' => $mule->getClass(),
-                'isArchived' => $mule->isArchived(),
-            ];
-        }
+        $muleList = array_values(array_map(fn (Mule $mule) => $this->formatMule($mule), $character->getMules()->toArray()));
 
         $data = [
             'id' => $character->getId(),
@@ -124,39 +124,14 @@ class CharactersController extends AbstractController
         return $data;
     }
 
-    /** Jeton Bearer valide, compte existant et rôle ROLE_ADMIN atteint (rôles relus en base, pas dans le jeton). */
-    private function bearerCanReadNotes(Request $request, JWTEncoderInterface $jwtEncoder, UserRepository $userRepository, RoleHierarchyInterface $roleHierarchy): bool
-    {
-        $header = (string) $request->headers->get('Authorization', '');
-        if (!str_starts_with($header, 'Bearer ')) {
-            return false;
-        }
-        try {
-            $payload = $jwtEncoder->decode(substr($header, 7));
-        } catch (\Throwable) {
-            return false;
-        }
-        $username = $payload['username'] ?? null;
-        $user = is_string($username) ? $userRepository->findOneBy(['username' => $username]) : null;
-        if (!$user) {
-            return false;
-        }
-
-        return in_array('ROLE_ADMIN', $roleHierarchy->getReachableRoleNames($user->getRoles()), true);
-    }
-
+    // Réservée aux comptes connectés. La page d'inscription utilise GET /register/characters
+    // (AuthController), qui ne renvoie ni pseudo Ankama, ni mules, ni membres archivés.
     #[Route('/characters/', name: 'characters_list', methods: ['GET'])]
-    public function getAllCharacters(
-        CharactersRepository $repository,
-        EntityManagerInterface $em,
-        Request $request,
-        JWTEncoderInterface $jwtEncoder,
-        UserRepository $userRepository,
-        RoleHierarchyInterface $roleHierarchy,
-    ): JsonResponse {
-        // Route publique (page d'inscription) : le firewall ne lit pas le jeton, on le vérifie ici
-        // pour ne renvoyer les notes de gestion qu'aux Enroleurs et plus.
-        $withNotes = $this->bearerCanReadNotes($request, $jwtEncoder, $userRepository, $roleHierarchy);
+    #[IsGranted('ROLE_USER')]
+    public function getAllCharacters(CharactersRepository $repository, EntityManagerInterface $em): JsonResponse
+    {
+        // Notes de gestion : Enroleurs et plus seulement.
+        $withNotes = $this->isGranted('ROLE_ADMIN');
 
         // Force refresh from database by clearing entity manager cache
         $em->clear();
@@ -261,8 +236,8 @@ class CharactersController extends AbstractController
         if ($daysDifference === 0) {
             $daysDifference = 1;
         }
-        // Trouver le rang correspondant
-        $rank = $ranksRepository->findRankForDays($daysDifference);
+        // Rang d'ancienneté classique (jamais un rang de fonction lead, attribué à part par les Meneurs)
+        $rank = $ranksRepository->findClassicRankForDays($daysDifference);
 
         if (!$rank || $rank === 0) {
             return $this->json(['error' => 'No suitable rank found'], 404);
@@ -358,15 +333,6 @@ class CharactersController extends AbstractController
         
     }
 
-    #[Route('/characters/all', name: 'characters_get_all', methods: ['GET'])]
-    #[IsGranted('ROLE_ADMIN')] // entités brutes, notes comprises ; inutilisée par le front
-    public function getAll(CharactersRepository $repository): JsonResponse
-    {
-        $characters = $repository->findBy([], ['recruitedAt' => 'DESC']); // Tri par date de création descendante
-        return $this->json($characters);
-    }
-    
-
     #[Route('/characters/recruiters', name: 'characters_with_recruiter_rank', methods: ['GET'])]
     public function getCharactersWithRecruiterRank(CharactersRepository $repository): JsonResponse
     {
@@ -403,12 +369,13 @@ class CharactersController extends AbstractController
         ]);
     }
 
-    #[Route('/characters/{id}/mules', name: 'character_mules', methods: ['GET'])]
+    #[Route('/characters/{id<\d+>}/mules', name: 'character_mules', methods: ['GET'])]
     public function getCharacterMules(Characters $character): JsonResponse
     {
-        $mules = $character->getMules()->toArray();
-    
-        return $this->json($mules);
+        return $this->json(array_values(array_map(
+            fn (Mule $mule) => $this->formatMule($mule),
+            $character->getMules()->toArray()
+        )));
     }
     
     #[Route('/characters/{id}/archive', name: 'characters_update_isArchived', methods: ['PUT'])]
@@ -546,12 +513,8 @@ class CharactersController extends AbstractController
         // Persist changes
         $em->flush();
 
-        return $this->json($character, 200, [], [
-            'groups' => 'characters_list',
-            'circular_reference_handler' => function ($object) {
-                return $object->getId();
-            }
-        ]);
+        // Même fiche que GET /characters/{id} ; route réservée aux Enroleurs et plus, donc notes comprises.
+        return $this->json($this->formatCharacter($character, true));
     }
 
 
@@ -574,38 +537,9 @@ class CharactersController extends AbstractController
     }
 
 
-    #[Route('/characters/with-recruiters', name: 'characters_with_recruiters', methods: ['GET'])]
-    public function getCharactersWithRecruiters(CharactersRepository $repository): JsonResponse
-    {
-        $characters = $repository->findCharactersWithRecruiters();
-        return $this->json($characters, 200, [], [
-            'groups' => 'characters_list',
-            'circular_reference_handler' => function ($object) {
-                return $object->getId();
-            }
-        ]);
-    }
+    // GET /characters/lead (characters_with_lead) est servie par WarningController : format
+    // explicite, membres actifs seulement. L'ancien doublon d'ici était masqué par celle-là.
 
-
-    #[Route('/characters/lead', name: 'characters_with_lead', methods: ['GET'])]
-    public function getCharactersWithLead(CharactersRepository $repository): JsonResponse
-    {
-        $characters = $repository->createQueryBuilder('c')
-            ->join('c.rank', 'r')
-            ->where('r.lead = :lead')
-            ->setParameter('lead', true)
-            ->orderBy('r.requiredDays', 'DESC')
-            ->addOrderBy('c.id', 'ASC')
-            ->getQuery()
-            ->getResult();
-
-        return $this->json($characters, 200, [], [
-            'groups' => 'characters_list',
-            'circular_reference_handler' => function ($object) {
-                return $object->getId();
-            }
-        ]);
-    }
     #[Route('/characters/{id}/update-class', name: 'update_character_class', methods: ['PUT'])]
     public function updateClass(Request $request, CharactersRepository $repository, EntityManagerInterface $em, int $id): JsonResponse
     {
