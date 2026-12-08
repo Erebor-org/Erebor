@@ -9,7 +9,7 @@
       // Pose le thème avant le premier rendu (évite un flash du thème clair). Voir stores/themeStore.js.
       (function () {
         var t = null;
-        try { t = localStorage.getItem('theme'); } catch (e) {}
+        try { t = localStorage.getItem('theme-v2'); } catch (e) {}
         if (['royaume', 'dark', 'light'].indexOf(t) < 0) t = 'royaume';
         document.documentElement.setAttribute('data-theme', t);
         document.documentElement.setAttribute('data-mode', t === 'light' ? 'light' : 'dark');

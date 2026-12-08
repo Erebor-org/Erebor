@@ -11,7 +11,11 @@ export const THEMES = [
   { id: 'light', label: 'Clair', dark: false },
 ]
 export const DEFAULT_THEME = 'royaume'
-const STORAGE_KEY = 'theme'
+// Clé « theme-v2 » (8 décembre 2026) : tout le monde repasse une fois au thème Royaume.
+// L'ancienne clé « theme » est ignorée puis effacée ; un nouveau choix est retenu comme avant.
+// Si la clé change encore, mettre à jour le script de index.html.
+export const STORAGE_KEY = 'theme-v2'
+const LEGACY_THEME_KEY = 'theme'
 const LEGACY_CUSTOM_COLORS_KEY = 'erebor-custom-colors'
 
 const isKnown = (id) => THEMES.some(t => t.id === id)
@@ -40,6 +44,7 @@ export const useThemeStore = defineStore('theme', () => {
   const initializeTheme = () => {
     try {
       localStorage.removeItem(LEGACY_CUSTOM_COLORS_KEY)
+      localStorage.removeItem(LEGACY_THEME_KEY)
     } catch { /* stockage indisponible : rien à nettoyer */ }
     // Anciennes versions : les couleurs personnalisées étaient posées en style inline.
     const style = document.documentElement.style

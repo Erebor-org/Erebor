@@ -271,7 +271,11 @@ onBeforeUnmount(() => scroller?.removeEventListener('scroll', onScroll));
   color: var(--er-text);
   font-family: var(--er-font-body);
 }
-[data-theme='royaume'] .rg-page { background: transparent; }
+/* Royaume : la chaîne de montagnes derrière le titre et la salle (maquette registre, `.realm`),
+   posée sur la pierre du fond de page. Illustration fixe, sans souris. */
+[data-theme='royaume'] .rg-page {
+  background: url('@/assets/textures/montagnes.webp') center -40px / 2400px auto no-repeat;
+}
 .rg-main {
   max-width: 1340px;
   margin: 0 auto;

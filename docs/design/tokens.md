@@ -60,13 +60,14 @@ Chargement : de préférence en auto-hébergé (paquets `@fontsource/cinzel` et 
 
 ## Pierre (thème Royaume, lot 2.1b)
 
-Le fond de page et les cartes « dalle » ne s'appliquent **qu'en thème Royaume** (`[data-theme="royaume"]`). Les thèmes clair et sombre gardent leurs fonds unis.
+Le fond de page et les cartes « dalle » ne s'appliquent **qu'en thème Royaume** (`[data-theme="royaume"]`). Les thèmes clair et sombre gardent leurs fonds unis. Royaume est le thème par défaut : le 8 décembre 2026, la clé d'enregistrement est passée à `theme-v2`, si bien que tout le monde y est revenu une fois, puis chacun garde son nouveau choix (`stores/themeStore.js`, `index.html`).
 
 | Rôle | Variable ou classe | Valeur |
 |---|---|---|
 | Lueur de page | `--er-stone-glow` | `radial-gradient(ellipse 80% 40% at 60% 12%, rgba(90,24,32,.55) 0%, rgba(23,11,13,.2) 50%, transparent 75%)` |
 | Fond de page | `#app` (Royaume) | lueur, puis `textures/pierre-sombre.webp` en mosaïque de 512 px, sur `--er-bg` |
 | Montagnes du bas de page | `.er-peaks-bottom` (posé dans `App.vue`) | `textures/montagnes.webp`, calé en bas, 640 px de haut, opacité .55, sans souris |
+| Montagnes du haut (registre) | `.rg-page` (`RegistreView.vue`) | `textures/montagnes.webp`, centré, 2400 px de large, derrière le titre et la salle (maquette `.realm`) |
 | Voile de la dalle | `--er-slab-tint` | `linear-gradient(165deg, rgba(84,34,38,.62), rgba(18,9,11,.92) 72%)` sur `textures/pierre.webp` (380 px) |
 | Liseré de la dalle | `--er-slab-line` / `--er-slab-line-hover` | or à 30 % / 70 % |
 | Biseau | `--er-slab-shadow` / `--er-slab-shadow-hover` | ombres internes (lumière en haut, ombre en bas) ; au survol, filet or et halo `rgba(212,166,72,.22)` |
