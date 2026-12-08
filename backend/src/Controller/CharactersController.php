@@ -82,19 +82,22 @@ class CharactersController extends AbstractController
         return MemberFields::className($value);
     }
 
+    /** Mule telle que l'API la renvoie : jamais l'entité brute (elle remonte au personnage principal et à ses notes). */
+    private function formatMule(Mule $mule): array
+    {
+        return [
+            'id' => $mule->getId(),
+            'pseudo' => $mule->getPseudo(),
+            'ankamaPseudo' => $mule->getAnkamaPseudo(),
+            'class' => $mule->getClass(),
+            'isArchived' => $mule->isArchived(),
+        ];
+    }
+
     /** Fiche renvoyée par la liste et le détail ; les notes de gestion sont réservées aux Enroleurs et plus. */
     private function formatCharacter(Characters $character, bool $withNotes): array
     {
-        $muleList = [];
-        foreach ($character->getMules() as $mule) {
-            $muleList[] = [
-                'id' => $mule->getId(),
-                'pseudo' => $mule->getPseudo(),
-                'ankamaPseudo' => $mule->getAnkamaPseudo(),
-                'class' => $mule->getClass(),
-                'isArchived' => $mule->isArchived(),
-            ];
-        }
+        $muleList = array_values(array_map(fn (Mule $mule) => $this->formatMule($mule), $character->getMules()->toArray()));
 
         $data = [
             'id' => $character->getId(),
@@ -403,12 +406,13 @@ class CharactersController extends AbstractController
         ]);
     }
 
-    #[Route('/characters/{id}/mules', name: 'character_mules', methods: ['GET'])]
+    #[Route('/characters/{id<\d+>}/mules', name: 'character_mules', methods: ['GET'])]
     public function getCharacterMules(Characters $character): JsonResponse
     {
-        $mules = $character->getMules()->toArray();
-    
-        return $this->json($mules);
+        return $this->json(array_values(array_map(
+            fn (Mule $mule) => $this->formatMule($mule),
+            $character->getMules()->toArray()
+        )));
     }
     
     #[Route('/characters/{id}/archive', name: 'characters_update_isArchived', methods: ['PUT'])]

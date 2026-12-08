@@ -31,6 +31,47 @@ class CharactersApiSecurityTest extends DatabaseTestCase
         $this->assertSame(['id' => $lead->getId(), 'name' => 'Bras droit'], $list[0]['rank']);
     }
 
+    /** Les mules d'un membre : format explicite, sans remonter au personnage principal ni à ses notes. */
+    public function testCharacterMulesAreFormattedWithoutManagementNotes(): void
+    {
+        $rank = $this->makeRank('Membre', 0);
+        $main = $this->makeCharacter('Principal', $rank);
+        $main->setNotes('note de gestion confidentielle');
+        $mule = $this->makeMule('MuleUne', $main);
+        $archivedMule = $this->makeMule('MuleDeux', $main);
+        $archivedMule->setIsArchived(true);
+        $this->em->flush();
+        $member = $this->makeUser('membre', ['ROLE_USER']);
+        $this->em->flush();
+
+        $list = $this->requestAs($member, 'GET', '/characters/' . $main->getId() . '/mules');
+
+        $this->assertSame(200, $this->client->getResponse()->getStatusCode());
+        $this->assertStringNotContainsString('note de gestion confidentielle', (string) $this->client->getResponse()->getContent());
+        $this->assertCount(2, $list);
+        $byPseudo = array_column($list, null, 'pseudo');
+        $this->assertSame([
+            'id' => $mule->getId(),
+            'pseudo' => 'MuleUne',
+            'ankamaPseudo' => 'MuleUne#0000',
+            'class' => 'Cra',
+            'isArchived' => false,
+        ], $byPseudo['MuleUne']);
+        $this->assertTrue($byPseudo['MuleDeux']['isArchived']);
+
+        $this->requestAs($member, 'GET', '/characters/999999/mules');
+        $this->assertSame(404, $this->client->getResponse()->getStatusCode());
+    }
+
+    public function testCharacterMulesRequireAuthentication(): void
+    {
+        $main = $this->makeCharacter('Principal', $this->makeRank('Membre', 0));
+        $this->em->flush();
+
+        $this->client->request('GET', '/characters/' . $main->getId() . '/mules');
+        $this->assertSame(401, $this->client->getResponse()->getStatusCode());
+    }
+
     /** Un rang lead avec des jours requis ne doit jamais être choisi pour un membre importé. */
     public function testImportedMemberGetsAClassicSeniorityRank(): void
     {
