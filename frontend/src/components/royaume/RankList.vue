@@ -13,7 +13,7 @@
         @blur="$emit('hover', -1)"
         @click="$emit('visit', i)"
       >
-        <RankDiamond :state="stateOf(i)" :size="11" />
+        <RankDiamond :state="stateOf(i)" :size="11" :img="rankLogo(rank, i)" :logo-size="22" />
         <span>{{ rank.name }}<template v-if="i === currentIndex">&nbsp;· {{ meLabel }}</template></span>
       </button>
     </li>
@@ -23,6 +23,7 @@
 <script setup>
 import RankDiamond from './RankDiamond.vue';
 import { tierState } from '@/utils/seniority';
+import { rankLogo } from '@/utils/rankTiers';
 
 // Les 8 rangs d'ancienneté en 2 colonnes. Survol ou focus : `hover` (index, -1 en sortie) ;
 // clic ou Entrée : `visit`. Le parent relie ces événements à la montagne.

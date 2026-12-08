@@ -1,6 +1,14 @@
 <template>
   <span class="rank-badge" :class="`rank-badge--${size}`" :title="visual.label">
-    <span class="rank-gem" :class="`tier-${visual.color}`">
+    <img
+      v-if="visual.img"
+      class="rank-logo"
+      :src="visual.img"
+      alt=""
+      aria-hidden="true"
+      draggable="false"
+    />
+    <span v-else class="rank-gem" :class="`tier-${visual.color}`">
       <svg v-if="visual.icon === 'sprout'" class="rank-gem-icon" viewBox="0 0 24 24" fill="currentColor">
         <path d="M12 21V12M12 12C8.5 12 6 9.5 6 6c3.5 0 6 2.5 6 6zm0 0c0-3.5 2.5-6 6-6 0 3.5-2.5 6-6 6z" />
       </svg>
@@ -101,6 +109,19 @@ const visual = computed(() => getRankVisual(props.rank));
 .rank-badge--sm {
   font-size: 0.72rem;
   gap: 0.32rem;
+}
+
+.rank-logo {
+  width: 1.45rem;
+  height: 1.45rem;
+  flex-shrink: 0;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35));
+}
+
+.rank-badge--sm .rank-logo {
+  width: 1.2rem;
+  height: 1.2rem;
 }
 
 .rank-gem {

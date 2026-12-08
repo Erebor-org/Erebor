@@ -1,7 +1,7 @@
 <script setup>
 import { useAuthStore } from '@/stores/authStore';
 import { ref, computed, onMounted } from 'vue';
-import erebor_logo from '@/assets/erebor_logo.png';
+import erebor_logo from '@/assets/logo/logo-erebor-192.png';
 import { useRouter } from 'vue-router';
 import axios from '@/config/axios';
 

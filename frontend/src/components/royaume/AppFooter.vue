@@ -2,7 +2,7 @@
   <footer class="app-footer">
     <div class="app-footer-inner">
       <span class="app-footer-brand">Erebor</span>
-      <span class="app-footer-note">Site de guilde non officiel · DOFUS et son univers © Ankama</span>
+      <span class="app-footer-note">Dofus et les illustrations de classes © Ankama Games. Site de fans non officiel.</span>
     </div>
   </footer>
 </template>

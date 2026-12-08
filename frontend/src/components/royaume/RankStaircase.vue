@@ -11,11 +11,20 @@
         <polygon class="step-left" :points="step.left" />
         <polygon class="step-right" :points="step.right" />
         <polygon class="step-top" :points="step.top" />
+        <image
+          v-if="step.logo"
+          class="step-logo"
+          :href="step.logo"
+          :x="step.lx - 15"
+          :y="step.ly - 24"
+          width="30"
+          height="30"
+        />
       </g>
       <template v-if="marker">
         <circle :cx="marker.x" :cy="marker.y" r="40" :fill="`url(#${haloId})`" />
         <g class="step-marker">
-          <path :d="`M${marker.x} ${marker.y - 52} l11 15 l-11 15 l-11 -15 z`" class="step-marker-diamond" />
+          <path :d="`M${marker.x} ${marker.y - 64} l11 15 l-11 15 l-11 -15 z`" class="step-marker-diamond" />
         </g>
       </template>
       <g v-for="label in labels" :key="`l-${label.key}`" class="step-label" :class="`step-label--${label.state}`">
@@ -30,6 +39,7 @@
 <script setup>
 import { computed, useId } from 'vue';
 import { formatRequiredDays, tierState } from '@/utils/seniority';
+import { rankLogo } from '@/utils/rankTiers';
 
 // Escalier des rangs en fausse 3D (SVG isométrique, calcul repris de la maquette :
 // fonction S(x, y, z) et boucle des marches). La marche du membre est dorée, avec un
@@ -53,6 +63,10 @@ const geometry = computed(() => props.ranks.map((rank, i) => {
 
 const steps = computed(() => geometry.value.map(g => ({
   key: g.rank.id ?? g.rank.name,
+  // Logo du rang posé sur le dessus de la marche
+  logo: rankLogo(g.rank, g.i),
+  lx: +S(g.x0 + 0.6, g.y0 + 0.6, g.z1)[0].toFixed(1),
+  ly: +S(g.x0 + 0.6, g.y0 + 0.6, g.z1)[1].toFixed(1),
   state: g.state,
   summit: g.i === props.ranks.length - 1 && g.state === 'upcoming',
   left: pts([S(g.x0, g.y1, g.z1), S(g.x1, g.y1, g.z1), S(g.x1, g.y1, 0), S(g.x0, g.y1, 0)]),
@@ -123,6 +137,14 @@ const ariaLabel = computed(() => {
 .step--summit .step-top { fill: #ece4d6; }
 .step--summit .step-left { fill: #bdb3a6; }
 .step--summit .step-right { fill: #9d9387; }
+
+.step-logo {
+  filter: drop-shadow(0 2px 1px rgba(0, 0, 0, 0.5));
+}
+.step--upcoming .step-logo {
+  opacity: 0.55;
+  filter: grayscale(0.6) drop-shadow(0 2px 1px rgba(0, 0, 0, 0.5));
+}
 
 .step-marker {
   animation: stair-bob 2.4s ease-in-out infinite;

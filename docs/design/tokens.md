@@ -58,6 +58,33 @@ Chargement : de préférence en auto-hébergé (paquets `@fontsource/cinzel` et 
 - **Losange** : un carré tourné de 45°, avec une bordure de 2 px en or. Il sert d'icône de rang, de puce de liste et de séparateur.
 - **Emblème** : une montagne et une couronne au trait doré (voir la maquette, en-tête).
 
+## Pierre (thème Royaume, lot 2.1b)
+
+Le fond de page et les cartes « dalle » ne s'appliquent **qu'en thème Royaume** (`[data-theme="royaume"]`). Les thèmes clair et sombre gardent leurs fonds unis.
+
+| Rôle | Variable ou classe | Valeur |
+|---|---|---|
+| Lueur de page | `--er-stone-glow` | `radial-gradient(ellipse 80% 40% at 60% 12%, rgba(90,24,32,.55) 0%, rgba(23,11,13,.2) 50%, transparent 75%)` |
+| Fond de page | `#app` (Royaume) | lueur, puis `textures/pierre-sombre.webp` en mosaïque de 512 px, sur `--er-bg` |
+| Montagnes du bas de page | `.er-peaks-bottom` (posé dans `App.vue`) | `textures/montagnes.webp`, calé en bas, 640 px de haut, opacité .55, sans souris |
+| Voile de la dalle | `--er-slab-tint` | `linear-gradient(165deg, rgba(84,34,38,.62), rgba(18,9,11,.92) 72%)` sur `textures/pierre.webp` (380 px) |
+| Liseré de la dalle | `--er-slab-line` / `--er-slab-line-hover` | or à 30 % / 70 % |
+| Biseau | `--er-slab-shadow` / `--er-slab-shadow-hover` | ombres internes (lumière en haut, ombre en bas) ; au survol, filet or et halo `rgba(212,166,72,.22)` |
+| Titre gravé | `.er-carved`, `--er-carved` | `linear-gradient(180deg, #fbe7b0, #e2b65a 45%, #a8772a)` en texte, ombre portée noire ; or uni hors Royaume |
+
+- **Carte dalle** : `FramePanel variant="pierre"`. Double équerre dorée aux **4 angles** (au lieu de 2 pour les autres variantes). Combinable avec `lift` sur les vitrines. Hors Royaume, elle s'affiche comme `variant="gradient"`.
+- **Textures** : `frontend/src/assets/textures/` (`pierre-sombre.webp` 9 Ko, `pierre.webp` 20 Ko, `montagnes.webp` 27 Ko).
+
+## Logos des rangs
+
+- 8 logos d'ancienneté et 5 de fonction (Enrôleur, Troubadour, Conseiller, Main du roi, Vieux roi), dorés à contour sombre, détail bordeaux pour les rangs de fonction. Fichiers : `frontend/src/assets/rangs/rang-*.svg`, atlas `rangs-atlas.png` (8 cases) et `rangs-tous-atlas.png` (13 cases).
+- **Toujours passer par `utils/rankTiers.js`** : `getRankVisual(rank).img` (reconnaissance par nom, variantes d'accents comprises), `rankLogo(rank, index)` (repli sur le logo du palier), `SENIORITY_LOGOS`. Un rang inconnu garde un glyphe générique.
+- Tailles : 22 px dans les badges et la légende des paliers, 30 px sur l'escalier. Lisibles sur fond clair grâce au contour sombre.
+
+## Logo d'Erebor
+
+- Source : `frontend/src/assets/logo/logo-erebor-512.png`. Les tailles servies (menu 46 px en 1x/2x/3x, page d'inscription, favicons 16/32/48, icônes Apple et Android) sont produites par `node scripts/generate-favicons.js` (redimensionnement `sips`, macOS).
+
 ## Animations
 
 | Nom | Effet | Durée |

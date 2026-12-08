@@ -125,11 +125,11 @@
             </template>
           </WeekCard>
 
-          <WeekCard icon="roundtable" kicker="La table ronde" title="Le Conseil">
-            <p v-if="!council.length" class="week-empty">{{ loading ? 'Chargement…' : 'Aucun membre du Conseil pour l’instant.' }}</p>
+          <WeekCard icon="roundtable" kicker="La direction" title="La table ronde">
+            <p v-if="!council.length" class="week-empty">{{ loading ? 'Chargement…' : 'Personne à la table ronde pour l’instant.' }}</p>
             <ul v-else class="council-list">
               <li v-for="group in council" :key="group.rank" class="council-group">
-                <span class="council-rank">{{ group.rank }}</span>
+                <span class="council-rank"><RankBadge :rank="{ name: group.rank, lead: true }" size="sm" :show-label="false" />{{ group.rank }}</span>
                 <span class="council-members">
                   <span v-for="m in group.members" :key="m.characterId" class="council-member">
                     <img :src="getClassIcon(m.class)" alt="" class="week-icon" width="28" height="28" />
@@ -168,7 +168,7 @@
       </section>
 
       <!-- 3. L'escalier des rangs -->
-      <FramePanel v-if="ladder.length" as="section" variant="plain" class="stairs-panel" aria-labelledby="stairs-title">
+      <FramePanel v-if="ladder.length" as="section" variant="pierre" class="stairs-panel" aria-labelledby="stairs-title">
         <div class="stairs-copy">
           <Kicker>L'escalier des rangs</Kicker>
           <h2 id="stairs-title" class="stairs-title">Une marche à chaque étape de ta vie de guilde</h2>
@@ -185,6 +185,8 @@
       <!-- 4. La guilde ce mois-ci -->
       <section class="home-section" aria-labelledby="month-title">
         <SectionTitle id="month-title" link-to="/statistiques" link-label="Toutes les statistiques">La guilde ce mois-ci</SectionTitle>
+        <!-- Bandeau du mois en dalle de pierre (spec 02 § 6) -->
+        <FramePanel variant="pierre" class="month-slab">
         <div class="counter-row" :class="{ 'counter-row--two': !showRecruitedByMe && !mySeniority }">
           <StatCounter
             label="Membres"
@@ -225,6 +227,7 @@
             :loading="loading"
           />
         </div>
+        </FramePanel>
         <FlowCard
           :flow="counters.flow30"
           :monthly="dashboard?.monthly || []"
@@ -293,6 +296,7 @@ import FreshRecruits from '@/components/home/FreshRecruits.vue';
 import GhostVoteStatus from '@/components/home/GhostVoteStatus.vue';
 import PeopleDots from '@/components/home/PeopleDots.vue';
 import RankUpsCard from '@/components/home/RankUpsCard.vue';
+import RankBadge from '@/components/RankBadge.vue';
 import StatCounter from '@/components/home/StatCounter.vue';
 import ButtonRoyal from '@/components/royaume/ButtonRoyal.vue';
 import ComingSoonCard from '@/components/royaume/ComingSoonCard.vue';
@@ -671,6 +675,9 @@ onMounted(() => {
 }
 
 .council-rank {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-family: var(--er-font-display);
   font-size: 13px;
   letter-spacing: 0.1em;
@@ -741,6 +748,11 @@ onMounted(() => {
 }
 
 /* ---------- La guilde ce mois-ci ---------- */
+/* Dans la dalle du mois, les compteurs s'effacent derrière la pierre (Royaume) */
+:global([data-theme='royaume']) .month-slab :deep(.stat-counter) {
+  background: transparent;
+  border-color: transparent;
+}
 .counter-row {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

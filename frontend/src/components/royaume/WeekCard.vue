@@ -1,5 +1,5 @@
 <template>
-  <FramePanel as="article" lift class="week-card" :aria-labelledby="titleId">
+  <FramePanel as="article" variant="pierre" lift class="week-card" :aria-labelledby="titleId">
     <header class="week-card-head">
       <IsoIcon :name="icon" />
       <span class="week-card-titles">

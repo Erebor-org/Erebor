@@ -40,7 +40,7 @@
           <Kicker size="lg">Guilde Dofus · depuis 2019</Kicker>
           <p class="sg-h1 sg-h1--demo">La montagne t'attend, Siisko.</p>
           <p class="sg-h2">Cette semaine au royaume</p>
-          <p class="sg-h3">Le Conseil</p>
+          <p class="sg-h3">La table ronde</p>
           <p class="sg-body">
             Alegreya Sans 17 px pour le texte des pages vitrines (16 px dans les pages outils) : « Huit paliers,
             de Néophyte à Légende. Tu tiens le palier <strong class="sg-gold">Gardien</strong> : encore 43 jours avant Vétéran. »
@@ -63,6 +63,11 @@
           <FramePanel lift tabindex="0"><Kicker>Panneau lift</Kicker><p class="sg-body">Bascule au survol ou au focus.</p></FramePanel>
           <FramePanel variant="tool"><Kicker>Panneau outil</Kicker><p class="sg-body">Sobre, pour les pages denses.</p></FramePanel>
         </div>
+        <div class="sg-grid-3">
+          <FramePanel variant="pierre" tabindex="0"><Kicker>Dalle de pierre</Kicker><p class="sg-body">Texture, biseau, coins dorés ; le liseré s'éclaire au survol (Royaume seulement).</p></FramePanel>
+          <FramePanel variant="pierre" lift tabindex="0"><Kicker>Dalle lift</Kicker><p class="sg-body">Dalle avec bascule, pour les cartes des vitrines.</p></FramePanel>
+          <FramePanel variant="pierre"><p class="sg-h1 er-carved">Titre gravé</p><p class="sg-small">Classe <code>.er-carved</code> : or gravé en Royaume, or uni ailleurs.</p></FramePanel>
+        </div>
       </section>
 
       <!-- Rangs -->
@@ -72,6 +77,18 @@
           <span class="sg-inline"><RankDiamond state="done" /> franchi</span>
           <span class="sg-inline"><RankDiamond state="current" /> actuel</span>
           <span class="sg-inline"><RankDiamond state="upcoming" /> à venir</span>
+        </div>
+        <div class="sg-row">
+          <span v-for="(r, i) in ranks" :key="`logo-${r.name}`" class="sg-inline">
+            <RankDiamond :state="i < 3 ? 'done' : i === 3 ? 'current' : 'upcoming'" :img="rankLogo(r, i)" :logo-size="22" />
+          </span>
+        </div>
+        <p class="sg-small">Badges de rang (<code>RankBadge</code>, via <code>rankTiers.js</code>) : les 8 paliers d'ancienneté, puis les 5 rangs de fonction, puis un rang inconnu.</p>
+        <div class="sg-row">
+          <RankBadge v-for="r in badgeRanks" :key="`badge-${r.name}`" :rank="r" />
+        </div>
+        <div class="sg-row">
+          <RankBadge v-for="r in badgeRanks" :key="`badge-sm-${r.name}`" :rank="r" size="sm" />
         </div>
         <FramePanel class="sg-stack">
           <RankList
@@ -146,9 +163,9 @@
             </div>
             <ProgressBar :value="87" label="Remplissage" />
           </WeekCard>
-          <WeekCard icon="roundtable" kicker="La table ronde" title="Le Conseil">
+          <WeekCard icon="roundtable" kicker="La direction" title="La table ronde">
             <ul class="sg-feed">
-              <li v-for="m in council" :key="m.n"><strong>{{ m.n }}</strong><span class="sg-gold">{{ m.r }}</span></li>
+              <li v-for="m in council" :key="m.n"><strong>{{ m.n }}</strong><RankBadge :rank="{ name: m.r }" size="sm" /></li>
             </ul>
             <template #footer><RouterLink to="/home">À qui s'adresser ?</RouterLink></template>
           </WeekCard>
@@ -198,6 +215,8 @@ import StatFigure from '@/components/royaume/StatFigure.vue';
 import WeekCard from '@/components/royaume/WeekCard.vue';
 import ComingSoonCard from '@/components/royaume/ComingSoonCard.vue';
 import RankStaircase from '@/components/royaume/RankStaircase.vue';
+import RankBadge from '@/components/RankBadge.vue';
+import { rankLogo } from '@/utils/rankTiers';
 // Chargée à la demande : Three.js n'est téléchargé que si la section est affichée.
 const Mountain3D = defineAsyncComponent(() => import('@/components/royaume/Mountain3D.vue'));
 
@@ -233,6 +252,15 @@ const ranks = [
   { name: 'Seigneur', requiredDays: 547, memberCount: 21, sample: ['Vorgan', 'Mélisse', 'Dravik'] },
   { name: 'Héro', requiredDays: 730, memberCount: 16, sample: ['Aldaric', 'Sylvène', 'Torvak'] },
   { name: 'Légende', requiredDays: 912, memberCount: 22, sample: ['Ombrelune', 'Galadrin', 'Fenrir'] },
+];
+const badgeRanks = [
+  ...ranks,
+  { name: 'Enroleur', requiredDays: null },
+  { name: 'Troubadour', requiredDays: null },
+  { name: 'Conseiller', lead: true, requiredDays: null },
+  { name: 'Main du roi', lead: true, requiredDays: null },
+  { name: 'Vieux roi', lead: true, requiredDays: null },
+  { name: 'Rang inconnu', requiredDays: null },
 ];
 const movements = [
   { t: 'Brumefer rejoint la guilde', d: 'il y a 2 h', s: 'done' },

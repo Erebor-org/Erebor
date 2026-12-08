@@ -10,11 +10,13 @@
 
 <script setup>
 // Panneau encadré du thème Royaume : fond panneau, filet or et coins dorés (signature du thème).
-// variant : 'gradient' (cartes vitrines), 'plain' (fond uni), 'tool' (pages outils, sans relief).
+// variant : 'gradient' (cartes vitrines), 'plain' (fond uni), 'tool' (pages outils, sans relief),
+//   'pierre' (dalle de pierre : texture, biseau, coins dorés aux 4 angles ; en thème Royaume
+//   seulement, les autres thèmes l'affichent comme 'gradient').
 // lift : bascule légère au survol, réservée aux pages vitrines.
 defineProps({
   as: { type: String, default: 'div' },
-  variant: { type: String, default: 'gradient', validator: v => ['gradient', 'plain', 'tool'].includes(v) },
+  variant: { type: String, default: 'gradient', validator: v => ['gradient', 'plain', 'tool', 'pierre'].includes(v) },
   lift: { type: Boolean, default: false },
   flush: { type: Boolean, default: false },
 });
@@ -36,6 +38,53 @@ defineProps({
 }
 .frame-panel--tool {
   background-image: none;
+}
+.frame-panel--pierre {
+  background-image: linear-gradient(160deg, var(--er-panel-2), var(--er-panel));
+}
+
+/* Dalle de pierre (thème Royaume) : texture sous un voile bordeaux, biseau en ombres
+   internes, double équerre dorée aux 4 angles. */
+:global([data-theme='royaume']) .frame-panel--pierre {
+  background:
+    var(--er-slab-tint),
+    url('@/assets/textures/pierre.webp') 0 0 / 380px;
+  border-color: var(--er-slab-line);
+  box-shadow: var(--er-slab-shadow);
+  transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s;
+}
+:global([data-theme='royaume']) .frame-panel--pierre:hover,
+:global([data-theme='royaume']) .frame-panel--pierre:focus-within {
+  border-color: var(--er-slab-line-hover);
+  box-shadow: var(--er-slab-shadow-hover);
+}
+:global([data-theme='royaume']) .frame-panel--pierre::after {
+  display: none;
+}
+:global([data-theme='royaume']) .frame-panel--pierre::before {
+  inset: 4px;
+  width: auto;
+  height: auto;
+  border: 0;
+  opacity: 0.85;
+  --c: var(--er-gold);
+  background:
+    linear-gradient(var(--c), var(--c)) 0 0 / 16px 2px no-repeat,
+    linear-gradient(var(--c), var(--c)) 0 0 / 2px 16px no-repeat,
+    linear-gradient(var(--c), var(--c)) 100% 0 / 16px 2px no-repeat,
+    linear-gradient(var(--c), var(--c)) 100% 0 / 2px 16px no-repeat,
+    linear-gradient(var(--c), var(--c)) 0 100% / 16px 2px no-repeat,
+    linear-gradient(var(--c), var(--c)) 0 100% / 2px 16px no-repeat,
+    linear-gradient(var(--c), var(--c)) 100% 100% / 16px 2px no-repeat,
+    linear-gradient(var(--c), var(--c)) 100% 100% / 2px 16px no-repeat,
+    linear-gradient(var(--c), var(--c)) 5px 5px / 7px 2px no-repeat,
+    linear-gradient(var(--c), var(--c)) 5px 5px / 2px 7px no-repeat,
+    linear-gradient(var(--c), var(--c)) calc(100% - 5px) 5px / 7px 2px no-repeat,
+    linear-gradient(var(--c), var(--c)) calc(100% - 5px) 5px / 2px 7px no-repeat,
+    linear-gradient(var(--c), var(--c)) 5px calc(100% - 5px) / 7px 2px no-repeat,
+    linear-gradient(var(--c), var(--c)) 5px calc(100% - 5px) / 2px 7px no-repeat,
+    linear-gradient(var(--c), var(--c)) calc(100% - 5px) calc(100% - 5px) / 7px 2px no-repeat,
+    linear-gradient(var(--c), var(--c)) calc(100% - 5px) calc(100% - 5px) / 2px 7px no-repeat;
 }
 
 /* Coins dorés : équerres 18 × 18, trait de 2 px, en haut à gauche et en bas à droite */
