@@ -3,7 +3,7 @@ import axios from '@/config/axios';
 const API_URL = import.meta.env.VITE_API_URL;
 
 // Single source of truth for the Ghost Members API calls — used by both
-// GhostMembers.vue (dedicated page) and PrintMembers.vue (Members page button),
+// GhostMembers.vue (dedicated page) and the registre (fiche d'un membre),
 // so voting behaves identically from either place.
 
 export function fetchCurrentGhostRound() {

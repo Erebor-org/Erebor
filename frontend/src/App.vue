@@ -30,7 +30,7 @@ onBeforeUnmount(() => {
     <header class="w-full">
         <NavigationBar />
     </header>
-    <!-- Conteneur défilant de la page : PrintMembers le retrouve par cette classe de hauteur. -->
+    <!-- Conteneur défilant de la page : le registre (/membres) le retrouve par cette classe. -->
     <div class="h-[calc(100vh-128px)] overflow-auto app-scroll">
       <div class="app-realm">
         <RouterView class="app-page" />

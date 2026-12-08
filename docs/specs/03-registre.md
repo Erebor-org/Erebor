@@ -1,6 +1,6 @@
 # Spec 03 : le registre (page Membres) : salle 3D, liste, fiches
 
-> Lot 2.2 de la roadmap. Route `/membres`, vue `PrintMembers.vue`. Le libellé de navigation « Membres » reste ; le titre de page devient « Le registre ».
+> Lot 2.2 de la roadmap. Route `/membres`, vue `RegistreView.vue` (l'ancienne `PrintMembers.vue` est supprimée depuis la fin de l'étape 3, et `/membres/gestion` redirige vers `/membres`). Le libellé de navigation « Membres » reste ; le titre de page devient « Le registre ».
 > **Maquettes validées** :
 > - `docs/design/maquettes/registre-salle.maquette.html` (artboard **G · Membres-Armée**) : la salle et la consultation ;
 > - `registre-gestion.maquette.html` (artboard **H · Registre-Gestion**) : la même page avec tous les gestes de gestion (spec 04).

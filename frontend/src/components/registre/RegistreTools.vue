@@ -1,5 +1,5 @@
 <template>
-  <div ref="root" class="rt" @keydown.esc="close(true)" @focusout="onFocusOut">
+  <div v-if="tools.length" ref="root" class="rt" @keydown.esc="close(true)" @focusout="onFocusOut">
     <button
       ref="trigger"
       type="button"
@@ -28,7 +28,8 @@ import { useAuthStore } from '@/stores/authStore';
 
 // Menu « Outils du registre » (spec 04 § 2) : les pages de gestion existantes, filtrées par
 // rôle (le routeur et le serveur gardent leurs propres contrôles). Le journal de guilde n'a
-// pas encore de page : son entrée reste masquée jusqu'au lot 2.7.
+// pas encore de page : son entrée reste masquée jusqu'au lot 2.7. Sans aucun outil permis (simple
+// membre), le menu n'apparaît pas.
 const auth = useAuthStore();
 const roles = computed(() => auth.user?.roles || []);
 const has = (...list) => list.some((r) => roles.value.includes(r));
@@ -39,7 +40,6 @@ const tools = computed(() => [
   { to: '/archivage-log', label: 'Archivage depuis le log', hint: 'Archiver les départs du jeu', show: has('ROLE_ADMIN', 'ROLE_SUPER_ADMIN', 'ROLE_OWNERS', 'ROLE_DAMS') },
   { to: '/warnings-management', label: 'Avertissements', hint: 'Tous les avertissements', show: has('ROLE_SUPER_ADMIN', 'ROLE_OWNERS', 'ROLE_DAMS') },
   { to: '/rangs-fonction', label: 'Rangs de fonction', hint: 'Table ronde, enrôleurs, troubadours', show: has('ROLE_OWNERS', 'ROLE_DAMS') },
-  { to: '/membres/gestion', label: 'Ancienne page des membres', hint: 'Gardée jusqu’à validation du registre', show: true },
 ].filter((t) => t.show));
 
 const open = ref(false);

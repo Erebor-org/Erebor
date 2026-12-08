@@ -247,3 +247,5 @@ Chaque ligne du § 2, case par case. « Navigateur » : vérifié dans le naviga
 | 42 | Notifications | Toasts parchemin, échecs avec le message du serveur | Fait |
 
 **Non vérifié dans le navigateur** : les écritures elles-mêmes (sceller une inscription, renommer, archiver, échanger…), pour ne pas modifier la base de développement. Elles sont couvertes côté serveur par PHPUnit ; côté front, chaque geste passe par le même `useRegistreActions` (appel, toast, rechargement).
+
+**Ancienne page supprimée** (accord de Damien, 8 décembre 2026) : `PrintMembers.vue` et les 17 composants qui ne servaient qu'à elle sont retirés. `/membres/gestion` redirige vers `/membres`, et le menu « Outils du registre » n'apparaît plus pour un simple membre, qui n'a aucun outil.

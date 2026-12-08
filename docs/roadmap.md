@@ -32,7 +32,7 @@
 
 - [x] 2.1 **Accueil avec la montagne 3D** : spec `docs/specs/01-accueil.md` (7 décembre 2026)
 - [x] 2.1b **Accueil v2** : montagne sur toute la largeur avec porte et autel, logos de rang, logo dans le menu, table ronde, fond pierre. Spec `docs/specs/02-accueil-v2.md` (8 décembre 2026)
-- [x] 2.2 **Le registre (Membres)** : salle de l'armée en 3D, cartes, fiches parchemin (spec `docs/specs/03-registre.md`), et toute la gestion (spec `docs/specs/04-registre-gestion.md`) (8 décembre 2026). L'ancienne page `/membres/gestion` reste accessible depuis « Outils du registre » jusqu'à la validation de Damien.
+- [x] 2.2 **Le registre (Membres)** : salle de l'armée en 3D, cartes, fiches parchemin (spec `docs/specs/03-registre.md`), et toute la gestion (spec `docs/specs/04-registre-gestion.md`) (8 décembre 2026). L'ancienne page `/membres/gestion` est supprimée avec ses composants : l'adresse redirige vers `/membres`.
 - [ ] 2.3 Fiche publique du membre et Chemin des rangs
 - [ ] 2.4 La table ronde
 - [ ] 2.5 Pages admin au style outil

@@ -1,7 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import { useAuthStore } from '@/stores/authStore';
 import HomeView from '../views/HomeView.vue';
-import PrintMembers from '../views/PrintMembers.vue';
 import RegistreView from '../views/RegistreView.vue';
 import Blacklist from '../views/CreateBlacklist.vue';
 import Register from '../views/RegisterPage.vue';
@@ -35,9 +34,8 @@ const routes = [
   { path: '/home', name: 'Home', component: HomeView, meta: { requiresAuth: true } },
   { path: '/inscription', name: 'Register', component: Register },
   { path: '/membres', name: 'Registre', component: RegistreView, meta: { requiresAuth: true } },
-  // Ancienne page des membres : gardée tant que l'étape 3 n'a pas rapatrié les gestes de gestion
-  // (enrôler, archiver, renommer, notes…) et le vote fantôme dans le registre.
-  { path: '/membres/gestion', name: 'PrintMembers', component: PrintMembers, meta: { requiresAuth: true } },
+  // ancienne page de gestion des membres, remplacée par le registre (étape 3) : les liens restent valides
+  { path: '/membres/gestion', redirect: '/membres' },
   { path: '/fantomes', name: 'GhostMembers', component: GhostMembers, meta: { requiresAuth: true, requiresRoles: ADMIN_ROLES } },
   { path: '/blacklist', name: 'Blacklist', component: Blacklist, meta: { requiresAuth: true, requiresRoles: ADMIN_ROLES } },
   { path: '/archivage-log', name: 'ArchiveFromLog', component: ArchiveFromLog, meta: { requiresAuth: true, requiresRoles: ADMIN_ROLES } },
