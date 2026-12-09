@@ -13,9 +13,16 @@
               v-if="entry.kind !== 'vote' && (entry.mine || canModerate)"
               type="button"
               class="th-delete"
-              :aria-label="'Supprimer ce message'"
+              :aria-label="`Supprimer le message de ${entry.author.pseudo}`"
               @click="$emit('delete', entry.id)"
             >Supprimer</button>
+            <button
+              v-else-if="entry.kind === 'vote' && !entry.mine && canModerate"
+              type="button"
+              class="th-delete"
+              :aria-label="`Supprimer le signalement de ${entry.author.pseudo}`"
+              @click="$emit('delete-vote', entry)"
+            >Supprimer le signalement</button>
           </p>
           <p v-if="entry.text" class="th-text">{{ entry.text }}</p>
           <p v-else class="th-text th-text--empty">Signalement enregistré avant l'ajout des motifs.</p>
@@ -27,7 +34,7 @@
     <form class="th-reply" @submit.prevent="send('comment')">
       <textarea
         v-model="draft"
-        class="th-field"
+        class="er-stone-in tool-input"
         rows="2"
         maxlength="1000"
         :placeholder="`Répondre à propos de ${pseudo}…`"
@@ -37,12 +44,12 @@
         <button
           v-if="!hasVoted && !hasSeenActive"
           type="button"
-          class="th-btn th-btn--active"
+          class="tool-btn tool-btn--sm"
           :disabled="busy"
-          title="Annule un signalement : vous l'avez vu jouer ou participer récemment"
+          title="Annule un signalement : tu l'as vu jouer ou participer récemment"
           @click="send('seen_active')"
         >👋 Je l'ai vu actif</button>
-        <button type="submit" class="th-btn" :disabled="busy || draft.trim().length < 2">Répondre</button>
+        <button type="submit" class="tool-btn tool-btn--sm" :disabled="busy || draft.trim().length < 2">Répondre</button>
       </div>
     </form>
   </div>
@@ -53,7 +60,10 @@ import { ref } from 'vue';
 import { getClassIcon } from '@/config/classIcons';
 import { relativeDay } from '@/utils/dashboardFormat';
 
-const props = defineProps({
+// Fil de discussion d'un membre signalé : signalements, réponses, « vu actif ». L'auteur
+// supprime son message ; le Meneur (`canModerate`) supprime les messages et les signalements
+// des autres (la confirmation est posée par la page).
+defineProps({
   thread: { type: Array, default: () => [] },
   pseudo: { type: String, default: '' },
   hasVoted: { type: Boolean, default: false },
@@ -61,7 +71,7 @@ const props = defineProps({
   canModerate: { type: Boolean, default: false },
   busy: { type: Boolean, default: false },
 });
-const emit = defineEmits(['reply', 'delete']);
+const emit = defineEmits(['reply', 'delete', 'delete-vote']);
 
 const draft = ref('');
 
@@ -77,136 +87,21 @@ function send(kind) {
 </script>
 
 <style scoped>
-.th-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-  margin: 0 0 0.75rem;
-  padding: 0 0.25rem 0 0;
-  list-style: none;
-  max-height: 18rem;
-  overflow-y: auto;
-  text-align: left;
-}
-
-.th-entry {
-  display: flex;
-  gap: 0.55rem;
-}
-
-.th-avatar {
-  flex-shrink: 0;
-  width: 1.6rem;
-  height: 1.6rem;
-  border-radius: 9999px;
-  object-fit: cover;
-}
-
-.th-avatar--blank {
-  background-color: var(--bg-muted);
-}
-
-.th-body {
-  flex: 1;
-  min-width: 0;
-  padding: 0.45rem 0.65rem;
-  border-radius: 0.6rem;
-  background-color: var(--bg-muted);
-  border: 1px solid var(--border);
-}
-
-.th-entry--vote .th-body {
-  border-left: 3px solid var(--primary);
-}
-
-.th-entry--seen_active .th-body {
-  border-left: 3px solid var(--success);
-  background-color: rgba(34, 197, 94, 0.06);
-}
-
-.th-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.35rem;
-  margin: 0 0 0.15rem;
-  font-size: 0.78rem;
-  color: var(--text);
-}
-
-.th-kind,
-.th-time {
-  color: var(--text-muted);
-}
-
-.th-time {
-  margin-left: auto;
-  font-size: 0.7rem;
-}
-
-.th-delete {
-  font-size: 0.68rem;
-  color: var(--text-muted);
-  background: none;
-  border: 0;
-  text-decoration: underline;
-  cursor: pointer;
-}
-
-.th-text {
-  margin: 0;
-  font-size: 0.85rem;
-  color: var(--text);
-  white-space: pre-line;
-  word-break: break-word;
-}
-
-.th-text--empty {
-  font-style: italic;
-  color: var(--text-muted);
-}
-
-.th-field {
-  width: 100%;
-  padding: 0.45rem 0.65rem;
-  border-radius: 0.6rem;
-  font-size: 0.85rem;
-  color: var(--text);
-  background-color: var(--bg-muted);
-  border: 1px solid var(--border);
-  resize: vertical;
-}
-
-.th-field:focus {
-  outline: none;
-  border-color: var(--accent);
-}
-
-.th-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.4rem;
-  margin-top: 0.4rem;
-}
-
-.th-btn {
-  padding: 0.35rem 0.8rem;
-  border-radius: 0.55rem;
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--text);
-  background-color: var(--card);
-  border: 1px solid rgba(var(--accent-rgb), 0.35);
-  cursor: pointer;
-}
-
-.th-btn--active {
-  color: var(--success);
-  border-color: rgba(34, 197, 94, 0.45);
-}
-
-.th-btn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
+.th { display: flex; flex-direction: column; gap: 10px; }
+.th-list { display: flex; flex-direction: column; gap: 8px; max-height: 18rem; overflow-y: auto; margin: 0; padding: 0; list-style: none; }
+.th-entry { display: flex; gap: 10px; padding: 8px 10px; border-left: 3px solid var(--er-line); background: rgba(0, 0, 0, .22); }
+.th-entry--vote { border-left-color: var(--er-red-bright); }
+.th-entry--seen_active { border-left-color: var(--er-gold); }
+.th-avatar { flex: none; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--er-line); object-fit: cover; }
+.th-avatar--blank { display: inline-block; background: var(--er-panel-2); }
+.th-body { flex: 1; min-width: 0; }
+.th-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin: 0; font-size: 14px; }
+.th-kind { color: var(--er-muted); }
+.th-time { color: var(--er-faint); font-size: 13px; }
+.th-delete { margin-left: auto; padding: 0 2px; border: 0; background: none; color: var(--er-gold-light); font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; }
+.th-delete:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.th-text { margin: 2px 0 0; white-space: pre-line; overflow-wrap: anywhere; }
+.th-text--empty { color: var(--er-faint); font-style: italic; }
+.th-reply { display: flex; flex-direction: column; gap: 8px; }
+.th-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
 </style>

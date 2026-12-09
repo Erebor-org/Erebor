@@ -1,296 +1,163 @@
 <template>
-  <div class="min-h-screen">
-    <Notification ref="notificationRef" />
-
-    <div class="container mx-auto px-4 py-8">
-      <!-- Page Header -->
-      <div class="text-center mb-10">
-        <div class="inline-flex items-center gap-2.5">
-          <h1 class="text-4xl md:text-5xl font-serif font-bold brand-gradient-text mb-4">Membres Fantômes</h1>
-          <span class="gh-page-beta-tag">Bêta</span>
-        </div>
-        <div class="w-24 h-1 rounded-full mx-auto" style="background-image: linear-gradient(90deg, var(--primary), var(--accent));"></div>
-        <p class="text-theme-text-muted mt-4">Repérer ensemble les membres présents dans la guilde mais absents de sa vie</p>
-      </div>
-
-      <!-- Manche du mois -->
-      <div class="glass-card rounded-2xl p-5 mb-6">
-        <div class="flex flex-col md:flex-row md:items-start gap-4 md:justify-between">
-          <div>
-            <p class="text-xs font-bold uppercase tracking-wide text-theme-text-muted mb-1">
-              Manche {{ round ? ofMonth(round.openedAt) : '' }}
-            </p>
-            <p v-if="round" class="text-theme-text">
-              Un membre est retenu comme inactif quand
-              <strong class="text-theme-primary">{{ round.threshold }} lead{{ round.threshold > 1 ? 's' : '' }}</strong>
-              l'ont signalé ({{ ruleLabel(round.thresholdPercent) }} des {{ round.eligibleVoters }} leads).
-            </p>
-            <p v-if="round" class="text-sm text-theme-text-muted mt-1">
-              Chaque « vu actif » annule un signalement. La manche se termine d'elle-même le {{ longDate(round.closesOn) }}.
-            </p>
-          </div>
-
-          <div v-if="canConfigure" class="flex flex-wrap items-center gap-3">
-            <label class="text-sm text-theme-text-muted flex items-center gap-2">
-              Seuil
-              <select
-                v-model.number="percentDraft"
-                :disabled="isSubmittingThreshold"
-                class="bg-theme-bg-muted border border-theme-border text-theme-text rounded-lg px-2.5 py-1.5 text-sm"
-                @change="submitThreshold"
-              >
-                <option :value="33">un tiers des leads</option>
-                <option :value="50">la moitié des leads</option>
-                <option :value="67">deux tiers des leads</option>
-              </select>
-            </label>
-            <button
-              @click="showCloseModal = true"
-              class="px-4 py-2.5 bg-theme-primary hover:bg-theme-primary-hover text-white font-semibold text-sm rounded-xl transition-all duration-200 shadow-sm hover:shadow-md whitespace-nowrap"
-            >
-              Clôturer maintenant
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Recherche / nomination -->
-      <div class="glass-card rounded-2xl p-5 mb-6">
-        <label class="block text-sm font-medium text-theme-text mb-2">Signaler un membre</label>
-        <input
-          type="text"
-          v-model="nominateSearchQuery"
-          placeholder="Rechercher un pseudo..."
-          class="w-full bg-theme-bg-muted border border-theme-border text-theme-text rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-theme-primary focus:border-theme-primary transition-all duration-200 mb-2"
-        />
-        <p class="text-xs text-theme-text-muted">
-          Les recrues du dernier mois n'apparaissent pas : elles sont suivies dans « Recrues à surveiller » du dashboard recrutement.
-        </p>
-        <div v-if="nominateSearchQuery" class="gh-picklist mt-2">
-          <button
-            v-for="character in filteredCharactersToNominate"
-            :key="character.id"
-            type="button"
-            @click="openVoteModal(character)"
-            class="gh-pick-option"
-          >
-            <img :src="getClassIcon(character.class)" :alt="`Classe ${character.class}`" class="gh-pick-icon" />
-            <span>{{ character.pseudo }} <span class="text-theme-text-muted">— {{ character.rank?.name }}</span></span>
-          </button>
-          <p v-if="filteredCharactersToNominate.length === 0" class="text-sm text-theme-text-muted px-2 py-3">Aucun membre correspondant</p>
-        </div>
-      </div>
-
-      <!-- Membres signalés ce mois-ci -->
-      <div v-if="nominees.length === 0" class="glass-card rounded-2xl text-center py-16 text-theme-text-muted">
-        <p class="text-lg font-medium mb-1">Personne n'a été signalé ce mois-ci</p>
-        <p class="text-sm">Utilisez la recherche ci-dessus, ou le bouton « Signaler comme fantôme » sur la page Membres</p>
-      </div>
-
-      <div v-else class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
-        <div v-for="nominee in paginatedNominees" :key="nominee.id" class="glass-card gh-fiche rounded-2xl p-5">
-          <span
-            v-if="nominee.eligibleExclusion"
-            class="gh-fiche-exclusion-pastille"
-            :title="`Retenu ${nominee.flagsRecent} fois sur les ${exclusionRounds} dernières manches`"
-          >
-            ⚠️ à exclure ?
-          </span>
-
-          <div class="fiche-portrait-wrap">
-            <span class="portrait-ring w-20 h-20">
-              <img :src="getClassIcon(nominee.class)" :alt="`Classe ${nominee.class}`" />
-            </span>
-            <span class="fiche-rank-pill"><RankBadge :rank="nominee.rank" size="sm" /></span>
-          </div>
-
-          <h3 class="fiche-name">{{ nominee.pseudo }}</h3>
-
-          <div class="fiche-tiles">
-            <div class="fiche-tile">
-              <span class="l">Recruteur</span>
-              <span class="v">{{ nominee.recruiter?.pseudo || '—' }}</span>
+  <RegistreToolsLayout
+    tool="ghosts"
+    title="Membres fantômes"
+    badge="Bêta"
+    intro="Repérer ensemble les membres présents dans la guilde mais absents de sa vie."
+  >
+    <div class="gh">
+      <div class="gh-main">
+        <!-- Manche en cours : règle, seuil (Meneur), clôture, puis la recherche pour signaler -->
+        <FramePanel variant="pierre" still class="gh-round" aria-labelledby="gh-round-title">
+          <div class="gh-round-head">
+            <div>
+              <h2 id="gh-round-title" class="gh-h2">Manche {{ round ? ofMonth(round.openedAt) : '' }}</h2>
+              <p v-if="round" class="gh-rule">
+                Un membre est retenu comme inactif quand
+                <strong>{{ round.threshold }} lead{{ round.threshold > 1 ? 's' : '' }}</strong>
+                l'ont signalé ({{ ruleLabel(round.thresholdPercent) }} des {{ round.eligibleVoters }} leads).
+              </p>
+              <p v-if="round" class="tool-soft gh-small">
+                Chaque « vu actif » annule un signalement. La manche se termine d'elle-même le {{ longDate(round.closesOn) }}.
+              </p>
+              <p v-else-if="roundError" class="tool-error">
+                La manche en cours n'a pas pu être chargée.
+                <button type="button" class="tool-btn tool-btn--sm" @click="fetchRound">Réessayer</button>
+              </p>
             </div>
-            <div class="fiche-tile">
-              <span class="l">Mules</span>
-              <span class="v">{{ nominee.mulesCount }}</span>
+            <div v-if="canConfigure && round" class="gh-owner">
+              <label class="tool-field gh-threshold">Seuil
+                <select
+                  v-model.number="percentDraft"
+                  class="er-stone-in tool-input"
+                  :disabled="isSubmittingThreshold"
+                  @change="submitThreshold"
+                >
+                  <option :value="33">un tiers des leads</option>
+                  <option :value="50">la moitié des leads</option>
+                  <option :value="67">deux tiers des leads</option>
+                </select>
+              </label>
+              <ButtonRoyal variant="danger" size="sm" @click="showCloseModal = true">Clôturer maintenant</ButtonRoyal>
             </div>
-            <button
-              v-if="!nominee.hasVoted"
-              @click="openVoteModal(nominee)"
-              class="fiche-tile gh-vote-tile"
-              :disabled="nominee.hasSeenActive"
-              :title="nominee.hasSeenActive ? 'Vous avez indiqué l\'avoir vu actif' : 'Signaler ce membre'"
-            >
-              <span class="l">Signaler</span>
-              <span class="v gh-vote-tile-value">👻</span>
-            </button>
-            <div v-else class="fiche-tile gh-vote-tile gh-vote-tile--active">
-              <span class="l">Mon signalement</span>
-              <span class="gh-my-vote-actions">
-                <button type="button" @click="openVoteModal(nominee, myReason(nominee))">Modifier</button>
-                <button type="button" @click="unvote(nominee)">Retirer</button>
-              </span>
-            </div>
+            <p v-else-if="round" class="tool-muted gh-small">Seuil et clôture réglés par les Meneurs.</p>
           </div>
 
-          <!-- Où en est-il par rapport au seuil -->
-          <div class="w-full">
-            <div class="gh-progress">
-              <div
-                class="gh-progress-fill"
-                :class="{ 'gh-progress-fill--reached': isRetained(nominee) }"
-                :style="{ width: progressPercent(nominee) + '%' }"
-              ></div>
-            </div>
-            <p class="gh-progress-label">
-              <template v-if="isRetained(nominee)">
-                <span class="text-theme-primary font-semibold">Retenu comme inactif ce mois-ci</span>
-              </template>
-              <template v-else>
-                {{ nominee.retained }} signalement{{ nominee.retained > 1 ? 's' : '' }} sur {{ round?.threshold }} nécessaires
-              </template>
-              <span v-if="nominee.seenActiveCount" class="block text-xs text-theme-text-muted">
-                {{ nominee.voteCount }} signalement{{ nominee.voteCount > 1 ? 's' : '' }},
-                {{ nominee.seenActiveCount }} lead{{ nominee.seenActiveCount > 1 ? 's l\'ont' : ' l\'a' }} vu actif
-              </span>
-            </p>
-          </div>
-
-          <div v-if="nominee.eligibleExclusion" class="gh-exclusion-banner w-full">
-            <span>⚠️ Retenu {{ nominee.flagsRecent }} fois sur les {{ exclusionRounds }} derniers mois — à exclure ?</span>
-            <button @click="openArchiveModal(nominee)" class="gh-exclusion-action">Archiver ce personnage</button>
-          </div>
-
-          <!-- Discussion entre leads, à leur rythme -->
-          <div class="w-full gh-thread-wrap">
-            <span class="gh-voters-label">Discussion</span>
-            <GhostThread
-              :thread="nominee.thread"
-              :pseudo="nominee.pseudo"
-              :has-voted="nominee.hasVoted"
-              :has-seen-active="nominee.hasSeenActive"
-              :can-moderate="canConfigure"
-              :busy="busyIds.has(nominee.id)"
-              @reply="(payload) => reply(nominee, payload)"
-              @delete="(commentId) => deleteComment(nominee, commentId)"
+          <div class="gh-search">
+            <label class="tool-field" for="gh-search">Signaler un membre</label>
+            <input
+              id="gh-search"
+              v-model="nominateSearchQuery"
+              type="search"
+              class="er-stone-in tool-input"
+              placeholder="Rechercher un pseudo…"
+              autocomplete="off"
             />
-          </div>
-
-          <button class="gh-history-toggle" @click="toggleHistory(nominee.id)">
-            {{ expandedHistory[nominee.id] ? 'Masquer les mois précédents ▲' : 'Voir les mois précédents ▼' }}
-          </button>
-
-          <div v-if="expandedHistory[nominee.id]" class="gh-history w-full text-left">
-            <p v-if="!historyByCharacter[nominee.id]" class="text-sm text-theme-text-muted">Chargement…</p>
-            <p v-else-if="historyByCharacter[nominee.id].rounds.length === 0" class="text-sm text-theme-text-muted">
-              Jamais signalé les mois précédents.
+            <p class="tool-note">
+              Les recrues du dernier mois n'apparaissent pas : elles sont suivies dans « Recrues à surveiller » du tableau de bord du recrutement.
             </p>
-            <div v-else class="space-y-3">
-              <div v-for="pastRound in historyByCharacter[nominee.id].rounds" :key="pastRound.roundId" class="gh-history-row gh-history-row--stacked">
-                <span class="gh-history-date">{{ monthName(pastRound.openedAt) }}</span>
-                <span :class="pastRound.thresholdReached ? 'text-theme-primary font-semibold' : 'text-theme-text-muted'">
-                  {{ pastRound.thresholdReached ? 'Retenu comme inactif' : 'Pas retenu' }}
-                  ({{ pastRound.retained }} sur {{ pastRound.threshold }})
-                </span>
-                <ul class="gh-history-reasons">
-                  <li v-for="(v, i) in pastRound.votes" :key="i"><strong>{{ v.author }}</strong> : {{ v.reason || 'sans motif' }}</li>
-                </ul>
-              </div>
-            </div>
+            <ul v-if="nominateSearchQuery" class="gh-picks">
+              <li v-for="c in filteredCharactersToNominate" :key="c.id">
+                <button type="button" class="gh-pick" @click="openVoteModal(c)">
+                  <MemberCell :pseudo="c.pseudo" :cls="c.class" :rank="c.rank" />
+                </button>
+              </li>
+              <li v-if="!filteredCharactersToNominate.length" class="tool-muted gh-pick-empty">Aucun membre correspondant</li>
+            </ul>
           </div>
+        </FramePanel>
+
+        <h2 class="gh-h2 gh-section">Signalés ce mois-ci · {{ nominees.length }}</h2>
+        <FramePanel v-if="!nominees.length" variant="pierre" still class="gh-empty">
+          <p class="gh-empty-title">Personne n'a été signalé ce mois-ci.</p>
+          <p class="tool-soft">Utilise la recherche ci-dessus, ou « Signaler comme fantôme » sur la fiche d'un membre.</p>
+        </FramePanel>
+        <div v-else class="gh-cards">
+          <GhostNomineeCard
+            v-for="n in paginatedNominees"
+            :key="n.id"
+            :nominee="n"
+            :threshold="round?.threshold || 0"
+            :exclusion-rounds="exclusionRounds"
+            :can-moderate="canConfigure"
+            :busy="busyIds.has(n.id)"
+            @vote="openVoteModal"
+            @unvote="unvote"
+            @reply="reply"
+            @delete-comment="deleteComment"
+            @delete-vote="askDeleteVote"
+            @archive="openArchiveModal"
+          />
         </div>
+        <Pagination :page="currentPage" :total-pages="totalPages" @update:page="currentPage = $event" />
       </div>
 
-      <Pagination :page="currentPage" :total-pages="totalPages" @update:page="currentPage = $event" />
-
-      <!-- Registre : qui a déjà été signalé -->
-      <div class="glass-card rounded-2xl p-5 mt-8 mb-6">
-        <h2 class="text-lg font-serif font-bold text-theme-primary mb-1">Registre des membres signalés</h2>
-        <p class="text-sm text-theme-text-muted mb-4">
-          Tous les membres déjà signalés. « À exclure » : retenus au moins {{ exclusionFlags }} fois sur les {{ exclusionRounds }} derniers mois.
-        </p>
-
-        <div v-if="registry.length === 0" class="text-center py-8 text-theme-text-muted text-sm">
-          Personne n'a encore été signalé.
-        </div>
-        <div v-else class="gh-registry">
-          <div
-            v-for="entry in registry"
-            :key="entry.id"
-            class="gh-registry-row"
-            :class="{ 'gh-registry-row--archived': entry.isArchived }"
-          >
-            <img :src="getClassIcon(entry.class)" :alt="`Classe ${entry.class}`" class="gh-registry-icon" />
-
-            <div class="gh-registry-identity">
-              <span class="gh-registry-pseudo">{{ entry.pseudo }}</span>
-              <RankBadge :rank="entry.rank" size="sm" />
-            </div>
-
-            <div class="gh-col">
-              <span class="gh-col-label">{{ exclusionRounds }} derniers mois</span>
-              <span class="gh-col-value" :class="{ 'gh-col-value--reached': entry.flagsRecent > 0 }">
-                {{ entry.flagsRecent ? `retenu ${entry.flagsRecent} fois` : '—' }}
-              </span>
-            </div>
-
-            <div class="gh-col">
-              <span class="gh-col-label">Depuis toujours</span>
-              <span class="gh-col-value">{{ entry.flagsTotal ? `${entry.flagsTotal} fois` : '—' }}</span>
-            </div>
-
-            <div class="gh-col">
-              <span class="gh-col-label">Ce mois-ci</span>
-              <span class="gh-col-value">{{ entry.currentRoundRetained ? `${entry.currentRoundRetained} signalement${entry.currentRoundRetained > 1 ? 's' : ''}` : '—' }}</span>
-            </div>
-
-            <div class="gh-registry-status">
-              <span v-if="entry.isArchived" class="meta-chip">Déjà parti</span>
-              <span v-else-if="entry.eligibleExclusion" class="gh-registry-badge gh-registry-badge--exclusion">⚠️ À exclure</span>
-              <span v-else-if="entry.flagsRecent >= 1" class="gh-registry-badge gh-registry-badge--warning">À surveiller</span>
-              <span v-else class="text-theme-text-muted text-xs">—</span>
-            </div>
-
+      <aside class="gh-side">
+        <!-- Registre de tous les membres déjà signalés -->
+        <FramePanel variant="pierre" still class="gh-panel" aria-labelledby="gh-reg-title">
+          <h2 id="gh-reg-title" class="gh-h2">Registre des signalés</h2>
+          <p class="tool-soft gh-small">
+            « À exclure » : retenus au moins {{ exclusionFlags }} fois sur les {{ exclusionRounds }} derniers mois.
+          </p>
+          <div class="gh-tabs" role="tablist" aria-label="Période du registre">
             <button
-              v-if="entry.eligibleExclusion && !entry.isArchived"
-              @click="openArchiveModal(entry)"
-              class="gh-exclusion-action"
-            >
-              Archiver
-            </button>
+              v-for="t in registryTabs"
+              :key="t.key"
+              type="button"
+              role="tab"
+              class="gh-tab"
+              :aria-selected="registryTab === t.key"
+              @click="registryTab = t.key"
+            >{{ t.label }} <span class="tool-muted">{{ t.rows.length }}</span></button>
           </div>
-        </div>
-      </div>
-
-      <!-- Manches précédentes -->
-      <div class="glass-card rounded-2xl p-5 mb-6">
-        <h2 class="text-lg font-serif font-bold text-theme-primary mb-1">Manches précédentes</h2>
-        <p class="text-sm text-theme-text-muted mb-4">Qui a été retenu comme inactif, mois par mois.</p>
-
-        <div v-if="closedRounds.length === 0" class="text-center py-8 text-theme-text-muted text-sm">
-          Aucune manche terminée pour l'instant.
-        </div>
-        <div v-else class="space-y-2">
-          <div v-for="closedRound in closedRounds" :key="closedRound.id" class="gh-round-row">
-            <button class="gh-round-header" @click="toggleRoundExpand(closedRound.id)">
-              <span class="font-semibold">{{ monthName(closedRound.openedAt) }}</span>
-              <span class="text-theme-text-muted text-sm">
-                {{ closedRound.nomineeCount }} membre{{ closedRound.nomineeCount > 1 ? 's' : '' }} signalé{{ closedRound.nomineeCount > 1 ? 's' : '' }}
-                · {{ closedRound.reachedThresholdCount }} retenu{{ closedRound.reachedThresholdCount > 1 ? 's' : '' }}
-                · terminée le {{ longDate(closedRound.closedAt) }}{{ closedRound.autoClosed ? ' (automatiquement)' : '' }}
-              </span>
-              <span class="gh-chevron">{{ expandedRounds[closedRound.id] ? '−' : '+' }}</span>
-            </button>
-            <div v-if="expandedRounds[closedRound.id]" class="gh-round-detail">
-              <p v-if="closedRound.reachedThreshold.length === 0" class="text-sm text-theme-text-muted">Personne n'a été retenu ce mois-là.</p>
-              <div v-else class="flex flex-wrap gap-2">
-                <span v-for="c in closedRound.reachedThreshold" :key="c.characterId" class="meta-chip">{{ c.pseudo }}</span>
+          <p v-if="registryError" class="tool-error">
+            Le registre n'a pas pu être chargé.
+            <button type="button" class="tool-btn tool-btn--sm" @click="fetchRegistry">Réessayer</button>
+          </p>
+          <p v-else-if="!activeRegistry.rows.length" class="tool-muted gh-small">{{ activeRegistry.empty }}</p>
+          <ul v-else class="gh-reg" role="tabpanel">
+            <li v-for="e in activeRegistry.rows" :key="e.id" class="gh-reg-row" :class="{ 'is-archived': e.isArchived }">
+              <MemberCell :pseudo="e.pseudo" :cls="e.class" :rank="e.rank" :muted="e.isArchived">
+                <span class="tool-soft">{{ activeRegistry.count(e) }}</span>
+              </MemberCell>
+              <div class="gh-reg-end">
+                <span v-if="e.isArchived" class="tool-tag tool-tag--neutral">Déjà parti</span>
+                <span v-else-if="e.eligibleExclusion" class="tool-tag tool-tag--red">⚠️ À exclure</span>
+                <span v-else-if="e.flagsRecent >= 1" class="tool-tag tool-tag--gold">À surveiller</span>
+                <button
+                  v-if="e.eligibleExclusion && !e.isArchived"
+                  type="button"
+                  class="tool-btn tool-btn--sm tool-btn--danger"
+                  @click="openArchiveModal(e)"
+                >Archiver</button>
               </div>
-            </div>
-          </div>
-        </div>
-      </div>
+            </li>
+          </ul>
+        </FramePanel>
+
+        <!-- Manches précédentes -->
+        <FramePanel variant="pierre" still class="gh-panel" aria-labelledby="gh-rounds-title">
+          <h2 id="gh-rounds-title" class="gh-h2">Manches précédentes</h2>
+          <p class="tool-soft gh-small">Qui a été retenu comme inactif, mois par mois.</p>
+          <p v-if="!closedRounds.length" class="tool-muted gh-small">Aucune manche terminée pour l'instant.</p>
+          <ul v-else class="gh-rounds">
+            <li v-for="r in closedRounds" :key="r.id">
+              <button type="button" class="gh-round-btn" :aria-expanded="!!expandedRounds[r.id]" @click="expandedRounds[r.id] = !expandedRounds[r.id]">
+                <span class="gh-round-month">{{ monthName(r.openedAt) }}</span>
+                <span class="tool-soft gh-small">
+                  {{ r.nomineeCount }} signalé{{ r.nomineeCount > 1 ? 's' : '' }} · {{ r.reachedThresholdCount }} retenu{{ r.reachedThresholdCount > 1 ? 's' : '' }}
+                  · terminée le {{ longDate(r.closedAt) }}{{ r.autoClosed ? ' (automatiquement)' : '' }}
+                </span>
+                <span class="gh-chev" aria-hidden="true">{{ expandedRounds[r.id] ? '−' : '+' }}</span>
+              </button>
+              <div v-if="expandedRounds[r.id]" class="gh-round-detail">
+                <p v-if="!r.reachedThreshold.length" class="tool-muted gh-small">Personne n'a été retenu ce mois-là.</p>
+                <span v-for="c in r.reachedThreshold" v-else :key="c.characterId" class="tool-chip">{{ c.pseudo }}</span>
+              </div>
+            </li>
+          </ul>
+        </FramePanel>
+      </aside>
     </div>
 
     <VoteReasonModal
@@ -303,38 +170,62 @@
       @cancel="voteModal.show = false"
     />
 
-    <ConfirmModal
-      :show="showCloseModal"
-      title="Clôturer la manche maintenant"
-      :message="closeConfirmMessage"
-      confirmText="Clôturer"
+    <ToolConfirm
+      :open="showCloseModal"
+      title="Clôturer la manche maintenant ?"
+      confirm-label="Clôturer"
       :busy="isClosingRound"
-      @confirm="confirmClose"
       @cancel="showCloseModal = false"
-    />
+      @confirm="confirmClose"
+    >
+      <p v-if="!retainedNow.length">Personne n'est retenu comme inactif pour l'instant.</p>
+      <p v-else>
+        {{ retainedNow.length }} membre{{ retainedNow.length > 1 ? 's seront retenus' : ' sera retenu' }} comme inactif{{ retainedNow.length > 1 ? 's' : '' }} :
+        <strong>{{ retainedNow.map((n) => n.pseudo).join(', ') }}</strong>.
+      </p>
+      <p>Une nouvelle manche démarrera aussitôt.</p>
+    </ToolConfirm>
 
-    <ConfirmModal
-      :show="showArchiveModal"
-      title="Archiver ce personnage"
-      :message="characterToArchive ? `Voulez-vous archiver ${characterToArchive.pseudo} ?` : ''"
-      confirmText="Archiver"
+    <ToolConfirm
+      :open="!!characterToArchive"
+      :title="characterToArchive ? `Archiver ${characterToArchive.pseudo} ?` : ''"
+      confirm-label="Archiver"
       :busy="isArchiving"
+      @cancel="characterToArchive = null"
       @confirm="confirmArchive"
-      @cancel="showArchiveModal = false"
-    />
-  </div>
+    >
+      <p>Ses mules sont archivées avec lui. Il reste consultable dans les membres archivés et pourra être réintégré.</p>
+    </ToolConfirm>
+
+    <ToolConfirm
+      :open="!!voteToDelete"
+      :title="voteToDelete ? `Supprimer le signalement de ${voteToDelete.entry.author.pseudo} ?` : ''"
+      confirm-label="Supprimer le signalement"
+      :busy="isDeletingVote"
+      @cancel="voteToDelete = null"
+      @confirm="confirmDeleteVote"
+    >
+      <p v-if="voteToDelete">
+        Le signalement de {{ voteToDelete.entry.author.pseudo }} sur {{ voteToDelete.nominee.pseudo }} sera retiré de la manche en cours, avec son motif.
+      </p>
+      <p>Cette suppression est définitive.</p>
+    </ToolConfirm>
+  </RegistreToolsLayout>
 </template>
 
-<script>
+<script setup>
+import { computed, onMounted, reactive, ref, watch } from 'vue';
 import axios from '@/config/axios';
-import Notification from '@/components/NotificationCenter.vue';
-import ConfirmModal from '@/components/ConfirmModal.vue';
+import RegistreToolsLayout from '@/components/registre/tools/RegistreToolsLayout.vue';
+import ToolConfirm from '@/components/registre/tools/ToolConfirm.vue';
+import MemberCell from '@/components/registre/tools/MemberCell.vue';
+import FramePanel from '@/components/royaume/FramePanel.vue';
+import ButtonRoyal from '@/components/royaume/ButtonRoyal.vue';
 import Pagination from '@/components/Pagination.vue';
-import RankBadge from '@/components/RankBadge.vue';
 import VoteReasonModal from '@/components/ghost/VoteReasonModal.vue';
-import GhostThread from '@/components/ghost/GhostThread.vue';
-import { getClassIcon } from '@/config/classIcons';
+import GhostNomineeCard from '@/components/ghost/GhostNomineeCard.vue';
 import { useAuthStore } from '@/stores/authStore';
+import { useToasts } from '@/composables/useToasts';
 import { parseLocalDate } from '@/utils/dashboardFormat';
 import {
   fetchCurrentGhostRound,
@@ -342,9 +233,9 @@ import {
   unvoteGhost,
   addGhostComment,
   deleteGhostComment,
+  deleteGhostVote,
   updateGhostThreshold,
   closeGhostRound,
-  fetchGhostHistory,
   fetchGhostRegistry,
   fetchGhostRounds,
   ghostErrorMessage,
@@ -353,720 +244,325 @@ import {
 const API_URL = import.meta.env.VITE_API_URL;
 // Même délai que le serveur (RecruitmentQueries::WATCH_DAYS) : les recrues plus jeunes ne se signalent pas.
 const RECENT_RECRUIT_DAYS = 30;
+const PAGE_SIZE = 24;
 
-export default {
-  components: {
-    Notification,
-    ConfirmModal,
-    Pagination,
-    RankBadge,
-    VoteReasonModal,
-    GhostThread,
+const auth = useAuthStore();
+const { toast, toastError } = useToasts();
+
+const round = ref(null);
+const roundError = ref(false);
+const canConfigure = ref(false);
+const nominees = ref([]);
+const allCharacters = ref([]);
+const registry = ref([]);
+const registryError = ref(false);
+const closedRounds = ref([]);
+const expandedRounds = reactive({});
+const nominateSearchQuery = ref('');
+const percentDraft = ref(50);
+const isSubmittingThreshold = ref(false);
+const showCloseModal = ref(false);
+const isClosingRound = ref(false);
+const characterToArchive = ref(null);
+const isArchiving = ref(false);
+const voteToDelete = ref(null);
+const isDeletingVote = ref(false);
+const busyIds = ref(new Set());
+const currentPage = ref(1);
+const registryTab = ref('month');
+const voteModal = reactive({ show: false, character: null, initialReason: '', busy: false, error: '' });
+
+const exclusionFlags = computed(() => round.value?.exclusionRule?.flags ?? 2);
+const exclusionRounds = computed(() => round.value?.exclusionRule?.rounds ?? 3);
+const myCharacterId = computed(() => auth.user?.character?.id ?? auth.user?.characterId ?? null);
+
+const filteredCharactersToNominate = computed(() => {
+  const query = nominateSearchQuery.value.trim().toLowerCase();
+  const limit = new Date();
+  limit.setDate(limit.getDate() - RECENT_RECRUIT_DAYS);
+  const nominated = new Set(nominees.value.map((n) => n.id));
+  return allCharacters.value
+    .filter((c) => !c.isArchived && !nominated.has(c.id) && c.id !== myCharacterId.value)
+    .filter((c) => !c.createdAt || parseLocalDate(c.createdAt) <= limit)
+    .filter((c) => c.pseudo.toLowerCase().includes(query))
+    .slice(0, 20);
+});
+
+const totalPages = computed(() => Math.max(1, Math.ceil(nominees.value.length / PAGE_SIZE)));
+const paginatedNominees = computed(() => nominees.value.slice((currentPage.value - 1) * PAGE_SIZE, currentPage.value * PAGE_SIZE));
+watch(totalPages, (n) => { if (currentPage.value > n) currentPage.value = n; });
+
+const isRetained = (n) => !!round.value && n.retained >= round.value.threshold;
+const retainedNow = computed(() => nominees.value.filter(isRetained));
+
+const plural = (n, word) => `${n} ${word}${n > 1 ? 's' : ''}`;
+const registryTabs = computed(() => [
+  {
+    key: 'month',
+    label: 'Ce mois-ci',
+    rows: registry.value.filter((e) => e.currentRoundRetained > 0),
+    count: (e) => plural(e.currentRoundRetained, 'signalement'),
+    empty: 'Personne n’est signalé ce mois-ci.',
   },
-  setup() {
-    const authStore = useAuthStore();
-    return { authStore };
+  {
+    key: 'recent',
+    label: `${exclusionRounds.value} derniers mois`,
+    rows: registry.value.filter((e) => e.flagsRecent > 0),
+    count: (e) => `retenu ${e.flagsRecent} fois`,
+    empty: `Personne n’a été retenu sur les ${exclusionRounds.value} derniers mois.`,
   },
-  data() {
-    return {
-      round: null,
-      canConfigure: false,
-      nominees: [],
-      allCharacters: [],
-      nominateSearchQuery: '',
-      percentDraft: 50,
-      isSubmittingThreshold: false,
-      isClosingRound: false,
-      isArchiving: false,
-      showCloseModal: false,
-      expandedHistory: {},
-      historyByCharacter: {},
-      showArchiveModal: false,
-      characterToArchive: null,
-      currentPage: 1,
-      pageSize: 24,
-      registry: [],
-      closedRounds: [],
-      expandedRounds: {},
-      busyIds: new Set(),
-      voteModal: { show: false, character: null, initialReason: '', busy: false, error: '' },
-    };
+  {
+    key: 'all',
+    label: 'Depuis toujours',
+    rows: registry.value,
+    count: (e) => (e.flagsTotal ? `retenu ${e.flagsTotal} fois` : 'jamais retenu'),
+    empty: 'Personne n’a encore été signalé.',
   },
-  computed: {
-    exclusionFlags() {
-      return this.round?.exclusionRule?.flags ?? 2;
-    },
-    exclusionRounds() {
-      return this.round?.exclusionRule?.rounds ?? 3;
-    },
-    nominatedIds() {
-      return new Set(this.nominees.map(n => n.id));
-    },
-    myCharacterId() {
-      return this.authStore.user?.character?.id ?? this.authStore.user?.characterId ?? null;
-    },
-    filteredCharactersToNominate() {
-      const query = this.nominateSearchQuery.trim().toLowerCase();
-      const limit = new Date();
-      limit.setDate(limit.getDate() - RECENT_RECRUIT_DAYS);
-      return this.allCharacters
-        .filter(c => !c.isArchived && !this.nominatedIds.has(c.id) && c.id !== this.myCharacterId)
-        .filter(c => !c.createdAt || parseLocalDate(c.createdAt) <= limit)
-        .filter(c => c.pseudo.toLowerCase().includes(query))
-        .slice(0, 20);
-    },
-    totalPages() {
-      return Math.max(1, Math.ceil(this.nominees.length / this.pageSize));
-    },
-    paginatedNominees() {
-      const start = (this.currentPage - 1) * this.pageSize;
-      return this.nominees.slice(start, start + this.pageSize);
-    },
-    closeConfirmMessage() {
-      if (!this.round) return '';
-      const retained = this.nominees.filter(n => this.isRetained(n));
-      if (retained.length === 0) {
-        return "Personne n'est retenu comme inactif pour l'instant. Une nouvelle manche démarrera aussitôt.";
-      }
-      const names = retained.map(n => n.pseudo).join(', ');
-      return `${retained.length} membre(s) seront retenus comme inactifs pour cette manche : ${names}. Une nouvelle manche démarrera aussitôt.`;
-    },
-  },
-  methods: {
-    getClassIcon,
-    // « novembre 2026 »
-    monthName(dateString) {
-      const d = parseLocalDate(dateString);
-      return d ? new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' }).format(d) : '';
-    },
-    // « de novembre 2026 » / « d'octobre 2026 »
-    ofMonth(dateString) {
-      const m = this.monthName(dateString);
-      return /^[aeiouy]/i.test(m) ? `d'${m}` : `de ${m}`;
-    },
-    longDate(dateString) {
-      const d = parseLocalDate(dateString);
-      if (!d) return '—';
-      const month = new Intl.DateTimeFormat('fr-FR', { month: 'long' }).format(d);
-      return `${d.getDate() === 1 ? '1er' : d.getDate()} ${month}`;
-    },
-    ruleLabel(percent) {
-      return { 33: 'un tiers', 50: 'la moitié', 67: 'deux tiers' }[percent] || `${percent} %`;
-    },
-    isRetained(nominee) {
-      return !!this.round && nominee.retained >= this.round.threshold;
-    },
-    progressPercent(nominee) {
-      if (!this.round?.threshold) return 0;
-      return Math.min(100, (nominee.retained / this.round.threshold) * 100);
-    },
-    myReason(nominee) {
-      return nominee.thread.find(e => e.kind === 'vote' && e.mine)?.text || '';
-    },
-    notify(message, type) {
-      this.$refs.notificationRef.showNotification(message, type);
-    },
-    upsertNominee(state) {
-      if (!state || !state.thread) return;
-      const index = this.nominees.findIndex(n => n.id === state.id);
-      if (state.voteCount === 0) {
-        if (index !== -1) this.nominees.splice(index, 1);
-        return;
-      }
-      if (index === -1) this.nominees.unshift(state);
-      else this.nominees[index] = state;
-    },
-    async fetchRound() {
-      try {
-        const data = await fetchCurrentGhostRound();
-        this.round = data.round;
-        this.nominees = data.nominees;
-        this.canConfigure = data.canConfigure;
-        this.percentDraft = data.round.thresholdPercent;
-      } catch (error) {
-        console.error('Error fetching ghost round:', error.response?.data || error.message);
-        this.notify('Erreur lors du chargement de la manche en cours.', 'error');
-      }
-    },
-    async fetchRegistry() {
-      try {
-        this.registry = await fetchGhostRegistry();
-      } catch (error) {
-        console.error('Error fetching ghost registry:', error.response?.data || error.message);
-      }
-    },
-    async fetchClosedRounds() {
-      try {
-        this.closedRounds = await fetchGhostRounds();
-      } catch (error) {
-        console.error('Error fetching ghost rounds:', error.response?.data || error.message);
-      }
-    },
-    toggleRoundExpand(roundId) {
-      this.expandedRounds[roundId] = !this.expandedRounds[roundId];
-    },
-    async fetchCharacters() {
-      try {
-        const response = await axios.get(`${API_URL}/characters/`);
-        this.allCharacters = response.data;
-      } catch (error) {
-        console.error('Error fetching characters:', error.response?.data || error.message);
-      }
-    },
-    openVoteModal(character, initialReason = '') {
-      this.voteModal = { show: true, character, initialReason, busy: false, error: '' };
-    },
-    async submitVote(reason) {
-      const character = this.voteModal.character;
-      this.voteModal.busy = true;
-      this.voteModal.error = '';
-      try {
-        this.upsertNominee(await voteGhost(character.id, reason));
-        this.voteModal.show = false;
-        this.nominateSearchQuery = '';
-        this.notify(this.voteModal.initialReason ? 'Signalement modifié.' : `${character.pseudo} signalé comme inactif.`);
-        this.fetchRegistry();
-      } catch (error) {
-        this.voteModal.error = ghostErrorMessage(error, 'Le signalement n\'a pas pu être enregistré.');
-      } finally {
-        this.voteModal.busy = false;
-      }
-    },
-    async unvote(nominee) {
-      try {
-        this.upsertNominee(await unvoteGhost(nominee.id));
-        this.notify('Signalement retiré.');
-        this.fetchRegistry();
-      } catch (error) {
-        this.notify(ghostErrorMessage(error, 'Erreur lors du retrait du signalement.'), 'error');
-      }
-    },
-    async reply(nominee, { kind, body, done }) {
-      this.busyIds = new Set(this.busyIds).add(nominee.id);
-      try {
-        this.upsertNominee(await addGhostComment(nominee.id, body, kind));
-        done();
-        if (kind === 'seen_active') this.notify('Merci : un signalement est annulé.');
-      } catch (error) {
-        this.notify(ghostErrorMessage(error, 'Le message n\'a pas pu être envoyé.'), 'error');
-      } finally {
-        const next = new Set(this.busyIds);
-        next.delete(nominee.id);
-        this.busyIds = next;
-      }
-    },
-    async deleteComment(nominee, commentId) {
-      try {
-        this.upsertNominee(await deleteGhostComment(commentId));
-      } catch (error) {
-        this.notify(ghostErrorMessage(error, 'Le message n\'a pas pu être supprimé.'), 'error');
-      }
-    },
-    async submitThreshold() {
-      this.isSubmittingThreshold = true;
-      try {
-        this.round = await updateGhostThreshold(this.percentDraft);
-        this.notify('Règle du seuil mise à jour.');
-      } catch (error) {
-        this.percentDraft = this.round?.thresholdPercent ?? 50;
-        this.notify(ghostErrorMessage(error, 'Erreur lors de la mise à jour du seuil.'), 'error');
-      } finally {
-        this.isSubmittingThreshold = false;
-      }
-    },
-    async confirmClose() {
-      if (this.isClosingRound) return;
-      this.isClosingRound = true;
-      try {
-        const result = await closeGhostRound(this.round?.id);
-        this.round = result.newRound;
-        this.nominees = [];
-        this.expandedHistory = {};
-        this.historyByCharacter = {};
-        this.showCloseModal = false;
-        const count = result.reachedThreshold.length;
-        this.notify(count > 0
-          ? `Manche clôturée : ${count} membre(s) retenu(s) comme inactif(s).`
-          : "Manche clôturée : personne n'a été retenu.");
-        await Promise.all([this.fetchRegistry(), this.fetchClosedRounds()]);
-      } catch (error) {
-        this.notify(ghostErrorMessage(error, 'Erreur lors de la clôture.'), 'error');
-        if (error.response?.status === 409) {
-          this.showCloseModal = false;
-          await this.fetchRound();
-        }
-      } finally {
-        this.isClosingRound = false;
-      }
-    },
-    async toggleHistory(characterId) {
-      this.expandedHistory[characterId] = !this.expandedHistory[characterId];
-      if (this.expandedHistory[characterId] && !this.historyByCharacter[characterId]) {
-        try {
-          this.historyByCharacter[characterId] = await fetchGhostHistory(characterId);
-        } catch (error) {
-          console.error('Error fetching ghost history:', error.response?.data || error.message);
-        }
-      }
-    },
-    openArchiveModal(nominee) {
-      this.characterToArchive = nominee;
-      this.showArchiveModal = true;
-    },
-    async confirmArchive() {
-      if (!this.characterToArchive || this.isArchiving) return;
-      this.isArchiving = true;
-      try {
-        await axios.put(`${API_URL}/characters/${this.characterToArchive.id}/archive`, { isArchived: true });
-        this.nominees = this.nominees.filter(n => n.id !== this.characterToArchive.id);
-        const registryEntry = this.registry.find(entry => entry.id === this.characterToArchive.id);
-        if (registryEntry) registryEntry.isArchived = true;
-        this.notify(`${this.characterToArchive.pseudo} a bien été archivé.`);
-      } catch (error) {
-        console.error('Error archiving character:', error.response?.data || error.message);
-        this.notify('Erreur lors de l\'archivage.', 'error');
-      } finally {
-        this.showArchiveModal = false;
-        this.characterToArchive = null;
-        this.isArchiving = false;
-      }
-    },
-  },
-  async mounted() {
-    await this.fetchRound();
-    await Promise.all([this.fetchCharacters(), this.fetchRegistry(), this.fetchClosedRounds()]);
-  },
-};
+]);
+const activeRegistry = computed(() => registryTabs.value.find((t) => t.key === registryTab.value));
+
+function monthName(value) {
+  const d = parseLocalDate(value);
+  return d ? new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' }).format(d) : '';
+}
+function ofMonth(value) {
+  const m = monthName(value);
+  return /^[aeiouy]/i.test(m) ? `d'${m}` : `de ${m}`;
+}
+function longDate(value) {
+  const d = parseLocalDate(value);
+  if (!d) return '—';
+  return `${d.getDate() === 1 ? '1er' : d.getDate()} ${new Intl.DateTimeFormat('fr-FR', { month: 'long' }).format(d)}`;
+}
+function ruleLabel(percent) {
+  return { 33: 'un tiers', 50: 'la moitié', 67: 'deux tiers' }[percent] || `${percent} %`;
+}
+
+function upsertNominee(state) {
+  if (!state || !state.thread) return;
+  const index = nominees.value.findIndex((n) => n.id === state.id);
+  if (state.voteCount === 0) {
+    if (index !== -1) nominees.value.splice(index, 1);
+    return;
+  }
+  if (index === -1) nominees.value.unshift(state);
+  else nominees.value[index] = state;
+}
+
+async function fetchRound() {
+  roundError.value = false;
+  try {
+    const data = await fetchCurrentGhostRound();
+    round.value = data.round;
+    nominees.value = data.nominees;
+    canConfigure.value = data.canConfigure;
+    percentDraft.value = data.round.thresholdPercent;
+  } catch {
+    roundError.value = true;
+  }
+}
+async function fetchRegistry() {
+  registryError.value = false;
+  try {
+    registry.value = await fetchGhostRegistry();
+  } catch {
+    registryError.value = true;
+  }
+}
+async function fetchClosedRounds() {
+  try {
+    closedRounds.value = await fetchGhostRounds();
+  } catch {
+    closedRounds.value = [];
+  }
+}
+async function fetchCharacters() {
+  try {
+    allCharacters.value = (await axios.get(`${API_URL}/characters/`)).data;
+  } catch {
+    allCharacters.value = [];
+  }
+}
+
+function openVoteModal(character, initialReason = '') {
+  Object.assign(voteModal, { show: true, character, initialReason, busy: false, error: '' });
+}
+async function submitVote(reason) {
+  const character = voteModal.character;
+  voteModal.busy = true;
+  voteModal.error = '';
+  try {
+    upsertNominee(await voteGhost(character.id, reason));
+    voteModal.show = false;
+    nominateSearchQuery.value = '';
+    toast(voteModal.initialReason ? 'Signalement modifié.' : `${character.pseudo} signalé comme inactif.`);
+    fetchRegistry();
+  } catch (error) {
+    voteModal.error = ghostErrorMessage(error, 'Le signalement n’a pas pu être enregistré.');
+  } finally {
+    voteModal.busy = false;
+  }
+}
+async function unvote(nominee) {
+  try {
+    upsertNominee(await unvoteGhost(nominee.id));
+    toast('Signalement retiré.');
+    fetchRegistry();
+  } catch (error) {
+    toastError(ghostErrorMessage(error, 'Le signalement n’a pas pu être retiré.'));
+  }
+}
+function setBusy(id, on) {
+  const next = new Set(busyIds.value);
+  if (on) next.add(id); else next.delete(id);
+  busyIds.value = next;
+}
+async function reply(nominee, { kind, body, done }) {
+  setBusy(nominee.id, true);
+  try {
+    upsertNominee(await addGhostComment(nominee.id, body, kind));
+    done();
+    if (kind === 'seen_active') toast('Merci : un signalement est annulé.');
+  } catch (error) {
+    toastError(ghostErrorMessage(error, 'Le message n’a pas pu être envoyé.'));
+  } finally {
+    setBusy(nominee.id, false);
+  }
+}
+async function deleteComment(nominee, commentId) {
+  try {
+    upsertNominee(await deleteGhostComment(commentId));
+  } catch (error) {
+    toastError(ghostErrorMessage(error, 'Le message n’a pas pu être supprimé.'));
+  }
+}
+function askDeleteVote(nominee, entry) {
+  voteToDelete.value = { nominee, entry };
+}
+async function confirmDeleteVote() {
+  if (!voteToDelete.value || isDeletingVote.value) return;
+  isDeletingVote.value = true;
+  const { entry } = voteToDelete.value;
+  try {
+    upsertNominee(await deleteGhostVote(entry.id));
+    toast(`Signalement de ${entry.author.pseudo} supprimé.`);
+    voteToDelete.value = null;
+    fetchRegistry();
+  } catch (error) {
+    toastError(ghostErrorMessage(error, 'Le signalement n’a pas pu être supprimé.'));
+    if (error.response?.status === 409) {
+      voteToDelete.value = null;
+      fetchRound();
+    }
+  } finally {
+    isDeletingVote.value = false;
+  }
+}
+
+async function submitThreshold() {
+  isSubmittingThreshold.value = true;
+  try {
+    round.value = await updateGhostThreshold(percentDraft.value);
+    toast('Règle du seuil mise à jour.');
+  } catch (error) {
+    percentDraft.value = round.value?.thresholdPercent ?? 50;
+    toastError(ghostErrorMessage(error, 'Le seuil n’a pas pu être mis à jour.'));
+  } finally {
+    isSubmittingThreshold.value = false;
+  }
+}
+async function confirmClose() {
+  if (isClosingRound.value) return;
+  isClosingRound.value = true;
+  try {
+    const result = await closeGhostRound(round.value?.id);
+    round.value = result.newRound;
+    nominees.value = [];
+    showCloseModal.value = false;
+    const count = result.reachedThreshold.length;
+    toast(count > 0 ? `Manche clôturée : ${count} membre(s) retenu(s) comme inactif(s).` : 'Manche clôturée : personne n’a été retenu.');
+    await Promise.all([fetchRegistry(), fetchClosedRounds()]);
+  } catch (error) {
+    toastError(ghostErrorMessage(error, 'La manche n’a pas pu être clôturée.'));
+    if (error.response?.status === 409) {
+      showCloseModal.value = false;
+      await fetchRound();
+    }
+  } finally {
+    isClosingRound.value = false;
+  }
+}
+
+function openArchiveModal(entry) {
+  characterToArchive.value = entry;
+}
+async function confirmArchive() {
+  const target = characterToArchive.value;
+  if (!target || isArchiving.value) return;
+  isArchiving.value = true;
+  try {
+    await axios.put(`${API_URL}/characters/${target.id}/archive`, { isArchived: true });
+    nominees.value = nominees.value.filter((n) => n.id !== target.id);
+    const entry = registry.value.find((e) => e.id === target.id);
+    if (entry) entry.isArchived = true;
+    toast(`${target.pseudo} a bien été archivé.`);
+    characterToArchive.value = null;
+  } catch (error) {
+    toastError(ghostErrorMessage(error, 'L’archivage a échoué.'));
+  } finally {
+    isArchiving.value = false;
+  }
+}
+
+onMounted(async () => {
+  await fetchRound();
+  await Promise.all([fetchCharacters(), fetchRegistry(), fetchClosedRounds()]);
+});
 </script>
 
 <style scoped>
-.gh-my-vote-actions {
-  display: flex;
-  gap: 0.5rem;
-  justify-content: center;
-  font-size: 0.75rem;
-}
-
-.gh-my-vote-actions button {
-  text-decoration: underline;
-  background: none;
-  border: 0;
-  color: inherit;
-  cursor: pointer;
-}
-
-.gh-thread-wrap {
-  margin-top: 0.25rem;
-}
-
-.gh-history-row--stacked {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.2rem;
-}
-
-.gh-history-reasons {
-  margin: 0.2rem 0 0;
-  padding-left: 1rem;
-  font-size: 0.78rem;
-  color: var(--text-muted);
-  list-style: disc;
-}
-
-.gh-page-beta-tag {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.15rem 0.6rem;
-  border-radius: 9999px;
-  border: 1px solid rgba(var(--accent-rgb), 0.4);
-  color: var(--accent);
-  font-size: 0.7rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  white-space: nowrap;
-  transform: translateY(-0.3rem);
-}
-
-.gh-picklist {
-  max-height: 14rem;
-  overflow-y: auto;
-  border: 1px solid var(--border);
-  border-radius: 0.65rem;
-  padding: 0.35rem;
-}
-.gh-pick-option {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.5rem 0.6rem;
-  border-radius: 0.5rem;
-  font-size: 0.85rem;
-  color: var(--text);
-  text-align: left;
-  transition: background-color 0.2s;
-}
-.gh-pick-option:hover {
-  background-color: rgba(var(--primary-rgb), 0.08);
-}
-.gh-pick-icon {
-  width: 1.75rem;
-  height: 1.75rem;
-  border-radius: 0.4rem;
-  border: 1px solid var(--border);
-  object-fit: cover;
-  flex-shrink: 0;
-}
-
-/* ---------- Carte façon fiche membre ---------- */
-.gh-fiche {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-
-.gh-fiche-exclusion-pastille {
-  position: absolute;
-  top: 1rem;
-  left: 1rem;
-  background-color: var(--card);
-  border: 1px solid var(--error);
-  color: var(--error);
-  border-radius: 9999px;
-  padding: 0.2rem 0.55rem;
-  font-size: 0.7rem;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-/* Reprend exactement le style des fiches de la page Membres (portrait-wrap/rank-pill/name
-   sont scopés à MembersTable.vue, donc redéfinis ici à l'identique pour la cohérence visuelle) */
-.fiche-portrait-wrap {
-  position: relative;
-  margin-bottom: 0.6rem;
-}
-.fiche-rank-pill {
-  position: absolute;
-  bottom: -0.5rem;
-  left: 50%;
-  transform: translateX(-50%);
-  background-color: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 9999px;
-  padding: 0.2rem 0.65rem;
-  white-space: nowrap;
-}
-.fiche-name {
-  font-family: ui-serif, Georgia, Cambria, "Times New Roman", serif;
-  font-weight: 700;
-  font-size: 1.4rem;
-  color: var(--primary);
-  margin: 0.6rem 0 0.3rem;
-}
-
-/* Tuiles de stats, identiques à celles de la fiche membre (scopées là-bas, redéfinies ici) */
-.fiche-tiles {
-  width: 100%;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.5rem;
-  margin-bottom: 0.85rem;
-}
-.fiche-tile {
-  background-color: rgba(255, 255, 255, 0.02);
-  border: 1px solid var(--border);
-  border-radius: 0.85rem;
-  padding: 0.55rem 0.5rem;
-  text-align: center;
-  transition: border-color 0.2s, background-color 0.2s;
-}
-.fiche-tile:hover {
-  border-color: var(--primary);
-  background-color: rgba(var(--primary-rgb), 0.05);
-}
-.fiche-tile .l {
-  display: block;
-  font-size: 0.62rem;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-}
-.fiche-tile .v {
-  display: block;
-  font-family: ui-monospace, "SF Mono", Menlo, monospace;
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: var(--text);
-  margin-top: 0.15rem;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* Tuile de vote : même gabarit que les autres tuiles, juste cliquable et colorée selon l'état */
-.gh-vote-tile {
-  grid-column: span 2;
-}
-.gh-vote-tile--active {
-  border-color: var(--primary);
-  background-color: rgba(var(--primary-rgb), 0.1);
-}
-.gh-vote-tile--active .l,
-.gh-vote-tile--active .v {
-  color: var(--primary);
-}
-.gh-vote-tile-value {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.3rem;
-}
-.gh-vote-arrow {
-  width: 0.85rem;
-  height: 0.85rem;
-  flex-shrink: 0;
-}
-
-/* ---------- Barre de progression vers le seuil ---------- */
-.gh-progress {
-  height: 0.45rem;
-  border-radius: 9999px;
-  background-color: var(--bg-muted);
-  overflow: hidden;
-}
-.gh-progress-fill {
-  height: 100%;
-  background-image: linear-gradient(90deg, var(--primary), var(--accent));
-  transition: width 0.3s;
-}
-.gh-progress-fill--reached {
-  background-image: linear-gradient(90deg, var(--accent), var(--primary));
-}
-.gh-progress-label {
-  margin-top: 0.35rem;
-  font-size: 0.78rem;
-  color: var(--text-muted);
-  text-align: center;
-}
-
-/* ---------- Votants : toujours visibles, identifiables d'un coup d'œil ---------- */
-.gh-voters-section {
-  margin-top: 0.85rem;
-  padding-top: 0.75rem;
-  border-top: 1px dashed var(--border);
-}
-.gh-voters-label {
-  display: block;
-  font-size: 0.68rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--text-muted);
-  margin-bottom: 0.45rem;
-  text-align: center;
-}
-.gh-voters-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-}
-.gh-voters-list--center {
-  justify-content: center;
-}
-.gh-voter-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.25rem 0.65rem 0.25rem 0.25rem;
-  border-radius: 9999px;
-  background-color: rgba(var(--primary-rgb), 0.06);
-  border: 1px solid var(--border);
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--text);
-}
-.gh-voter-icon {
-  width: 1.3rem;
-  height: 1.3rem;
-  border-radius: 9999px;
-  object-fit: cover;
-  border: 1px solid var(--border);
-  flex-shrink: 0;
-}
-
-.gh-history-toggle {
-  margin-top: 0.6rem;
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--accent);
-}
-.gh-history-toggle:hover {
-  color: var(--primary);
-}
-
-.gh-exclusion-banner {
-  margin-top: 0.6rem;
-  padding: 0.6rem 0.85rem;
-  border-radius: 0.65rem;
-  background-color: rgba(var(--error-rgb, 220, 38, 38), 0.1);
-  border: 1px solid rgba(var(--error-rgb, 220, 38, 38), 0.3);
-  color: var(--error);
-  font-size: 0.85rem;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-}
-.gh-exclusion-action {
-  padding: 0.35rem 0.75rem;
-  border-radius: 0.5rem;
-  background-color: var(--error);
-  color: white;
-  font-size: 0.78rem;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.gh-exclusion-action:hover {
-  opacity: 0.9;
-}
-
-.gh-history {
-  margin-top: 0.5rem;
-  padding-top: 0.6rem;
-  border-top: 1px solid var(--border);
-}
-.gh-history-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-  font-size: 0.82rem;
-  color: var(--text);
-}
-.gh-history-date {
-  font-weight: 600;
-  color: var(--accent);
-  min-width: 5.5rem;
-}
-.gh-history-voters {
-  color: var(--text-muted);
-}
-
-/* ---------- Registre global ---------- */
-.gh-registry-row {
-  display: flex;
-  align-items: center;
-  gap: 0.85rem;
-  padding: 0.65rem 0;
-  border-bottom: 1px solid var(--border);
-  flex-wrap: wrap;
-}
-.gh-registry-row:last-child {
-  border-bottom: none;
-}
-.gh-registry-row--archived {
-  opacity: 0.55;
-}
-/* Colonnes du registre : libellé au-dessus de la valeur, largeur fixe pour qu'elles s'alignent d'une ligne à l'autre. */
-.gh-col {
-  display: flex;
-  flex-direction: column;
-  min-width: 8.5rem;
-}
-.gh-col-label {
-  font-size: 0.66rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-}
-.gh-col-value {
-  font-size: 0.88rem;
-  color: var(--text);
-}
-.gh-col-value--reached {
-  font-weight: 700;
-  color: var(--primary);
-}
-.gh-registry-identity {
-  min-width: 10rem;
-}
-.gh-registry-status {
-  margin-left: auto;
-}
-
-.gh-registry-icon {
-  width: 2.1rem;
-  height: 2.1rem;
-  border-radius: 9999px;
-  border: 1px solid var(--border);
-  object-fit: cover;
-  flex-shrink: 0;
-}
-
-.gh-registry-identity {
-  min-width: 130px;
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-}
-.gh-registry-pseudo {
-  font-weight: 700;
-  color: var(--primary);
-}
-
-.gh-registry-status {
-  margin-left: auto;
-}
-
-.gh-registry-badge {
-  display: inline-block;
-  padding: 0.25rem 0.6rem;
-  border-radius: 9999px;
-  font-size: 0.72rem;
-  font-weight: 700;
-  white-space: nowrap;
-}
-.gh-registry-badge--exclusion {
-  background-color: rgba(var(--error-rgb, 220, 38, 38), 0.12);
-  color: var(--error);
-  border: 1px solid rgba(var(--error-rgb, 220, 38, 38), 0.3);
-}
-.gh-registry-badge--warning {
-  background-color: rgba(var(--accent-rgb), 0.14);
-  color: var(--accent);
-  border: 1px solid rgba(var(--accent-rgb), 0.35);
-}
-
-/* ---------- Historique des rounds ---------- */
-.gh-round-row {
-  border: 1px solid var(--border);
-  border-radius: 0.75rem;
-  overflow: hidden;
-}
-.gh-round-header {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.75rem 1rem;
-  text-align: left;
-  transition: background-color 0.2s;
-}
-.gh-round-header:hover {
-  background-color: rgba(var(--primary-rgb), 0.05);
-}
-.gh-round-header .gh-chevron {
-  margin-left: auto;
-}
-.gh-round-detail {
-  padding: 0 1rem 0.85rem;
-  border-top: 1px solid var(--border);
-  padding-top: 0.65rem;
+.gh { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 22px; align-items: start; }
+.gh-main, .gh-side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.gh-h2 { margin: 0; font-family: var(--er-font-display); font-size: 20px; font-weight: 600; color: var(--er-gold-pale); }
+.gh-section { margin-top: 6px; }
+.gh-small { margin: 0; font-size: 14px; }
+.gh-round { display: flex; flex-direction: column; gap: 18px; padding: 20px 22px; }
+.gh-round-head { display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+.gh-round-head > div:first-child { flex: 1 1 320px; display: flex; flex-direction: column; gap: 6px; }
+.gh-rule { margin: 0; }
+.gh-rule strong { color: var(--er-gold-light); }
+.gh-owner { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; }
+.gh-threshold { min-width: 200px; }
+.gh-search { display: flex; flex-direction: column; gap: 6px; padding-top: 14px; border-top: 1px solid var(--er-line-soft); }
+.gh-picks { max-height: 18rem; overflow-y: auto; margin: 0; padding: 4px; list-style: none; border: 1px solid var(--er-line); background: rgba(0, 0, 0, .3); }
+.gh-pick { display: block; width: 100%; padding: 6px 8px; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
+.gh-pick:hover, .gh-pick:focus-visible { background: rgba(212, 175, 55, .1); outline: none; box-shadow: inset 0 0 0 1px var(--er-gold); }
+.gh-pick-empty { padding: 10px; }
+.gh-empty { padding: 28px 22px; text-align: center; }
+.gh-empty-title { margin: 0 0 4px; font-size: 18px; }
+.gh-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 16px; }
+.gh-panel { display: flex; flex-direction: column; gap: 10px; padding: 18px; }
+.gh-tabs { display: flex; gap: 4px; flex-wrap: wrap; border-bottom: 1px solid var(--er-line); }
+.gh-tab { min-height: 40px; padding: 6px 10px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--er-text-soft); font: inherit; font-size: 14px; cursor: pointer; }
+.gh-tab[aria-selected='true'] { color: var(--er-gold-pale); border-bottom-color: var(--er-gold); }
+.gh-tab:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+.gh-reg { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; max-height: 32rem; overflow-y: auto; }
+.gh-reg-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--er-line-soft); }
+.gh-reg-row.is-archived { opacity: .6; }
+.gh-reg-end { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex: none; }
+.gh-rounds { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.gh-round-btn { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; width: 100%; padding: 8px 4px; border: 0; border-bottom: 1px solid var(--er-line-soft); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.gh-round-btn:focus-visible { outline: 2px solid var(--ring); }
+.gh-round-month { font-weight: 700; text-transform: capitalize; }
+.gh-round-btn .gh-small { grid-column: 1; }
+.gh-chev { grid-column: 2; grid-row: 1 / span 2; align-self: center; color: var(--er-gold-light); font-size: 20px; }
+.gh-round-detail { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 4px; }
+@media (max-width: 1180px) {
+  .gh { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .gh-round { padding: 16px 14px; }
+  .gh-owner { width: 100%; }
+  .gh-owner > * { flex: 1 1 100%; }
 }
 </style>
