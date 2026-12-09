@@ -25,6 +25,7 @@
 - [x] 1.1 Tokens, polices, fond et ornements (avec le lot 01) (7 décembre 2026)
 - [x] 1.2 Header, footer, structure de page (avec le lot 01) (7 décembre 2026)
 - [x] 1.3 Composants de base et page `/styleguide` (avec le lot 01) (7 décembre 2026)
+- [x] 1.3b **Menu et navigation** : une seule source pour la barre, le mobile et l'accueil ; « Membres » et l'onglet « Outils », adresses en français avec redirections, « Blacklist » partout. Spec `docs/specs/06-navigation.md` (9 décembre 2026)
 - [ ] 1.4 Recherche globale Ctrl+K et aide « ? »
 - [ ] 1.5 Bouton « ! » Signaler / Proposer, envoyé vers Discord via n8n
 
@@ -63,3 +64,4 @@
 ## Correctifs hors lots
 
 - [x] Sécurité de l'API personnages (R4, R6a, R6b, R6c) : registre complet réservé aux comptes, liste d'inscription minimale, doublon `/characters/lead` retiré, mules au format explicite, rang classique à l'import, routes brutes `/characters/all` et `/characters/with-recruiters` supprimées (8 décembre 2026)
+- [x] Bellaphone, 20e classe : partout où l'on choisit ou affiche une classe, avec des visuels provisoires en contour grisé (à remplacer : `docs/design/assets/README.md`) (9 décembre 2026)
