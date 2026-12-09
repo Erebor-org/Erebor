@@ -81,7 +81,7 @@ class GhostController extends AbstractController
 
         $round = $this->rules->currentRound($now);
         if ($commentRepository->findOneBy(['round' => $round, 'character' => $character, 'author' => $user, 'kind' => GhostComment::SEEN_ACTIVE])) {
-            return $this->json(['error' => "Vous avez indiqué l'avoir vu actif ce mois-ci : retirez d'abord ce message."], 400);
+            return $this->json(['error' => "Vous avez indiqué l'avoir vu jouer ce mois-ci : retirez d'abord ce message."], 400);
         }
 
         $vote = $voteRepository->findOneVote($round, $character, $user);
@@ -200,7 +200,7 @@ class GhostController extends AbstractController
                 return $this->json(['error' => "Vous l'avez signalé ce mois-ci : retirez d'abord votre signalement."], 400);
             }
             if ($commentRepository->findOneBy(['round' => $round, 'character' => $character, 'author' => $user, 'kind' => GhostComment::SEEN_ACTIVE])) {
-                return $this->json(['error' => "Vous avez déjà indiqué l'avoir vu actif ce mois-ci."], 400);
+                return $this->json(['error' => "Vous avez déjà indiqué l'avoir vu jouer ce mois-ci."], 400);
             }
         }
 

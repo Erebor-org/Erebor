@@ -63,7 +63,7 @@ const columns = computed(() => [
   { key: 'tier', label: 'Palier' }, { key: 'since', label: 'Arrivée' }, { key: 'rec', label: 'Recruteur' },
   { key: 'mules', label: 'Mules' },
   ...(props.showWarnings ? [{ key: 'warn', label: 'Avert.' }] : []),
-  ...(props.showGhosts ? [{ key: 'ghost', label: 'Fantôme' }] : []),
+  ...(props.showGhosts ? [{ key: 'ghost', label: 'Veille' }] : []),
   ...(props.actionLabel ? [{ key: 'action', label: 'Action' }] : []),
 ]);
 const grid = computed(() => ({

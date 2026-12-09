@@ -77,7 +77,7 @@ export function useRegistreActions(registre) {
     ),
 
     ghostVote: (m, reason) => run(() => api.voteGhost(m.id, reason),
-      `${m.pseudo} est signalé comme inactif. Les autres peuvent répondre sur la page Fantômes.`,
+      `${m.pseudo} est mis sous veille. Les autres leads peuvent répondre sur la page Veille.`,
       { fallback: 'Le signalement n’a pas pu être envoyé.', refresh: { ghostState: true } }),
 
     ghostUnvote: (m) => run(() => api.unvoteGhost(m.id),

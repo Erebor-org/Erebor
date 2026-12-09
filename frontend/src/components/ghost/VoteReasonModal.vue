@@ -1,9 +1,9 @@
 <template>
   <RegistreDialog :open="show" :labelledby="titleId" variant="pierre" @close="cancel">
     <form class="vr" @submit.prevent="submit">
-      <h2 :id="titleId" class="vr-title">{{ editing ? 'Modifier mon signalement' : `Signaler ${pseudo} comme inactif` }}</h2>
+      <h2 :id="titleId" class="vr-title">{{ editing ? 'Modifier mon signalement' : `Mettre ${pseudo} sous veille` }}</h2>
       <p class="vr-help">
-        Dis aux autres leads ce que tu as constaté. Ils pourront te répondre ou indiquer l'avoir vu actif.
+        Dis aux autres leads ce que tu as constaté. Ils pourront te répondre ou indiquer l'avoir vu jouer.
       </p>
       <label :for="fieldId" class="tool-field">Pourquoi ?</label>
       <textarea
@@ -24,7 +24,7 @@
       <div class="vr-actions">
         <button type="button" class="tool-btn" @click="cancel">Annuler</button>
         <ButtonRoyal type="submit" size="sm" :disabled="tooShort || busy">
-          {{ busy ? 'Envoi…' : editing ? 'Enregistrer' : 'Signaler' }}
+          {{ busy ? 'Envoi…' : editing ? 'Enregistrer' : 'Mettre sous veille' }}
         </ButtonRoyal>
       </div>
     </form>
@@ -36,7 +36,7 @@ import { computed, ref, watch } from 'vue';
 import RegistreDialog from '@/components/registre/RegistreDialog.vue';
 import ButtonRoyal from '@/components/royaume/ButtonRoyal.vue';
 
-// Motif d'un signalement fantôme (10 à 1000 caractères). Dalle de pierre : focus piégé, Échap.
+// Motif d'une mise sous veille (10 à 1000 caractères). Dalle de pierre : focus piégé, Échap.
 const props = defineProps({
   show: { type: Boolean, default: false },
   pseudo: { type: String, default: '' },

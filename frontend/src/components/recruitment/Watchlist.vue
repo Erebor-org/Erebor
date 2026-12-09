@@ -15,7 +15,7 @@
           <span v-if="r.lastWarning" class="wl-warning" :title="r.lastWarning">« {{ r.lastWarning }} »</span>
         </div>
         <span v-if="r.warnings" class="wl-flag wl-flag--warn">⚠ {{ r.warnings }} avertissement{{ r.warnings > 1 ? 's' : '' }}</span>
-        <span v-if="r.ghostVotes" class="wl-flag wl-flag--ghost">👻 signalé{{ r.ghostVotes > 1 ? ` ${r.ghostVotes} fois` : '' }} inactif</span>
+        <span v-if="r.ghostVotes" class="wl-flag wl-flag--ghost">👁️ sous veille{{ r.ghostVotes > 1 ? ` · ${r.ghostVotes} signalements` : '' }}</span>
       </li>
     </ul>
   </DashCard>

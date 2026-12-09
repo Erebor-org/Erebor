@@ -222,12 +222,12 @@
           </RouterLink>
 
           <RouterLink
-            to="/fantomes"
+            to="/veille"
             v-if="isLoggedIn && isAdmin"
             class="nav-link inline-flex items-center gap-1.5"
             active-class="nav-link-active"
           >
-            Fantômes
+            Veille
             <span class="beta-tag">Bêta</span>
           </RouterLink>
 
@@ -493,13 +493,13 @@
         </RouterLink>
 
         <RouterLink
-          to="/fantomes"
+          to="/veille"
           v-if="isLoggedIn && isAdmin"
           class="mobile-nav-link inline-flex items-center gap-1.5"
           active-class="mobile-nav-link-active"
           @click="isMobileMenuOpen = false"
         >
-          Fantômes
+          Veille
           <span class="beta-tag">Bêta</span>
         </RouterLink>
 

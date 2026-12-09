@@ -58,14 +58,14 @@ class GhostNotificationsTest extends DatabaseTestCase
         $this->assertSame(['ghost_vote', 'ghost_vote', 'ghost_retained'], $events);
 
         $first = $this->ghostMessages()[0];
-        $this->assertSame('👻 Fantome signalé comme inactif', $first['embeds'][0]['title']);
+        $this->assertSame('👁️ Fantome mis sous veille', $first['embeds'][0]['title']);
         $this->assertStringContainsString('**lead1**', $first['embeds'][0]['description']);
         $this->assertStringContainsString(self::REASON, $first['embeds'][0]['description']);
         $this->assertSame('1 signalement sur 3 nécessaires', $first['embeds'][0]['fields'][0]['value']);
         $this->assertSame(['retained' => 1, 'threshold' => 3, 'reached' => false], array_intersect_key($first['data'], array_flip(['retained', 'threshold', 'reached'])));
 
         $retained = $this->ghostMessages()[2];
-        $this->assertSame('🚨 Fantome est retenu comme inactif', $retained['embeds'][0]['title']);
+        $this->assertSame('🚨 Fantome est retenu par les leads', $retained['embeds'][0]['title']);
         $this->assertTrue($retained['data']['reached']);
     }
 
@@ -142,8 +142,8 @@ class GhostNotificationsTest extends DatabaseTestCase
         $this->vote($this->leads[0]);
         $message = $this->ghostMessages()[0];
 
-        $this->assertSame('https://erebor-dofus.fr/fantomes', $message['embeds'][0]['url']);
-        $this->assertSame('https://erebor-dofus.fr/fantomes', $message['data']['link']);
+        $this->assertSame('https://erebor-dofus.fr/veille', $message['embeds'][0]['url']);
+        $this->assertSame('https://erebor-dofus.fr/veille', $message['data']['link']);
     }
 
     /** @dataProvider invalidSiteUrls */

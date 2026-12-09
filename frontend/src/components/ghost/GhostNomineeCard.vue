@@ -14,11 +14,11 @@
         </p>
       </div>
       <span v-if="nominee.eligibleExclusion" class="tool-tag tool-tag--red gn-flag" :title="`Retenu ${nominee.flagsRecent} fois sur les ${exclusionRounds} dernières manches`">
-        ⚠️ à exclure ?
+        ⚠️ exclusion à discuter
       </span>
     </div>
 
-    <!-- Barre des signalements : retenus (signalements moins « vu actif ») sur le seuil. -->
+    <!-- Barre des signalements : retenus (signalements moins « vu jouer ») sur le seuil. -->
     <div class="gn-bar-wrap">
       <div
         class="gn-bar"
@@ -33,13 +33,13 @@
       <span class="gn-bar-count" :class="{ 'is-reached': retained }">{{ nominee.retained }} / {{ threshold }}</span>
     </div>
     <p class="gn-state">
-      <strong v-if="retained" class="gn-retained">Retenu comme inactif ce mois-ci</strong>
+      <strong v-if="retained" class="gn-retained">Retenu par les leads ce mois-ci</strong>
       <template v-else>{{ nominee.retained }} signalement{{ plural(nominee.retained) }} sur {{ threshold }} nécessaires</template>
       <span v-if="nominee.voters.length" class="tool-soft"> · signalé par {{ nominee.voters.map((v) => v.pseudo).join(', ') }}</span>
     </p>
     <p v-if="nominee.seenActiveCount" class="gn-state tool-muted">
       {{ nominee.voteCount }} signalement{{ plural(nominee.voteCount) }},
-      {{ nominee.seenActiveCount }} lead{{ nominee.seenActiveCount > 1 ? 's l’ont' : ' l’a' }} vu actif
+      {{ nominee.seenActiveCount }} lead{{ nominee.seenActiveCount > 1 ? 's l’ont' : ' l’a' }} vu jouer
     </p>
 
     <div v-if="nominee.hasVoted" class="gn-mine">
@@ -57,7 +57,7 @@
         type="button"
         class="tool-btn tool-btn--sm"
         :disabled="nominee.hasSeenActive"
-        :title="nominee.hasSeenActive ? 'Tu as indiqué l’avoir vu actif' : ''"
+        :title="nominee.hasSeenActive ? 'Tu as indiqué l’avoir vu jouer' : ''"
         @click="$emit('vote', nominee, '')"
       >Signaler, avec un motif</button>
       <button type="button" class="tool-btn tool-btn--sm" :aria-expanded="threadOpen" @click="threadOpen = !threadOpen">
@@ -68,9 +68,9 @@
       </button>
       <ButtonRoyal v-if="nominee.eligibleExclusion" variant="danger" size="sm" @click="$emit('archive', nominee)">Archiver ce personnage</ButtonRoyal>
     </div>
-    <p v-if="nominee.hasSeenActive && !nominee.hasVoted" class="tool-note">Tu as indiqué l’avoir vu actif : tu ne peux plus le signaler ce mois-ci.</p>
+    <p v-if="nominee.hasSeenActive && !nominee.hasVoted" class="tool-note">Tu as indiqué l’avoir vu jouer : tu ne peux plus le signaler ce mois-ci.</p>
     <p v-if="nominee.eligibleExclusion" class="gn-exclusion">
-      ⚠️ Retenu {{ nominee.flagsRecent }} fois sur les {{ exclusionRounds }} derniers mois : à exclure ?
+      ⚠️ Retenu {{ nominee.flagsRecent }} fois sur les {{ exclusionRounds }} derniers mois : exclusion à discuter.
     </p>
 
     <GhostThread
@@ -97,7 +97,7 @@
         <li v-for="r in history.rounds" :key="r.roundId">
           <strong>{{ monthName(r.openedAt) }}</strong>
           <span :class="r.thresholdReached ? 'gn-retained' : 'tool-muted'">
-            {{ r.thresholdReached ? 'Retenu comme inactif' : 'Pas retenu' }} ({{ r.retained }} sur {{ r.threshold }})
+            {{ r.thresholdReached ? 'Retenu par les leads' : 'Pas retenu' }} ({{ r.retained }} sur {{ r.threshold }})
           </span>
           <ul class="gn-history-reasons">
             <li v-for="(v, i) in r.votes" :key="i"><strong>{{ v.author }}</strong> : {{ v.reason || 'sans motif' }}</li>

@@ -20,7 +20,7 @@
       <span>{{ mulesText }}</span>
       <span>{{ member.recruiter ? `Recruté par ${member.recruiter.pseudo}` : 'Recruteur inconnu' }}</span>
       <span v-if="member.warnings" class="ms-warn">{{ member.warnings }} avertissement{{ member.warnings > 1 ? 's' : '' }}</span>
-      <span v-if="member.ghosts" class="ms-ghost">Fantôme · {{ member.ghosts }} signalement{{ member.ghosts > 1 ? 's' : '' }}</span>
+      <span v-if="member.ghosts" class="ms-ghost">Veille · {{ member.ghosts }} signalement{{ member.ghosts > 1 ? 's' : '' }}</span>
     </span>
   </FramePanel>
 </template>

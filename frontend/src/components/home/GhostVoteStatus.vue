@@ -1,10 +1,10 @@
 <template>
-  <DashCard :title="ghost ? `Membres fantômes · manche ${ofMonth(ghost.openedAt)}` : 'Membres fantômes'" :loading="loading">
+  <DashCard :title="ghost ? `La Veille · manche ${ofMonth(ghost.openedAt)}` : 'La Veille'" :loading="loading">
     <template #icon>
       <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 10h.01M15 10h.01M12 2a8 8 0 00-8 8v12l3-3 2.5 3L12 19l2.5 3L17 19l3 3V10a8 8 0 00-8-8z" /></svg>
     </template>
     <template #action>
-      <RouterLink to="/fantomes" class="gs-link">Ouvrir la page →</RouterLink>
+      <RouterLink to="/veille" class="gs-link">Ouvrir la page →</RouterLink>
     </template>
 
     <p v-if="!ghost" class="dash-empty">Aucune manche en cours.</p>
@@ -20,7 +20,7 @@
         <div class="gs-fact">
           <span class="gs-fact-label">Pour être retenu</span>
           <span class="gs-fact-value">{{ ghost.threshold }} signalement{{ ghost.threshold > 1 ? 's' : '' }}</span>
-          <span class="gs-fact-sub">{{ ruleLabel(ghost.thresholdPercent) }} des {{ ghost.eligibleVoters }} leads · un « vu actif » en annule un</span>
+          <span class="gs-fact-sub">{{ ruleLabel(ghost.thresholdPercent) }} des {{ ghost.eligibleVoters }} leads · un « vu jouer » en annule un</span>
         </div>
         <div class="gs-fact">
           <span class="gs-fact-label">Participation</span>
@@ -43,7 +43,7 @@
       <p v-if="!ghost.nominees.length" class="dash-empty">Personne n'est signalé pour l'instant.</p>
       <ul v-else class="gs-list">
         <li v-for="n in ghost.nominees" :key="n.id">
-          <RouterLink to="/fantomes" class="gs-row">
+          <RouterLink to="/veille" class="gs-row">
             <img :src="getClassIcon(n.class)" alt="" class="gs-icon" />
             <div class="gs-who">
               <span class="gs-name">
@@ -60,7 +60,7 @@
               <span v-if="n.reached" class="gs-chip gs-chip--retained">Retenu</span>
               <span v-else class="gs-chip">{{ n.retained }} sur {{ ghost.threshold }}</span>
               <span class="gs-status-sub">
-                <template v-if="n.seenActiveCount">👋 {{ n.seenActiveCount }} vu actif · </template>
+                <template v-if="n.seenActiveCount">👋 {{ n.seenActiveCount }} vu jouer · </template>
                 💬 {{ n.messages }}
               </span>
             </div>
@@ -70,9 +70,9 @@
 
       <!-- Décisions à prendre -->
       <div v-if="ghost.toExclude.length" class="gs-exclude">
-        <h3 class="gs-heading gs-heading--alert">⚠️ À exclure · retenus {{ ghost.exclusionRule.flags }} fois sur les {{ ghost.exclusionRule.rounds }} derniers mois</h3>
+        <h3 class="gs-heading gs-heading--alert">⚠️ Exclusion à discuter · retenus {{ ghost.exclusionRule.flags }} fois sur les {{ ghost.exclusionRule.rounds }} derniers mois</h3>
         <div class="gs-exclude-list">
-          <RouterLink v-for="m in ghost.toExclude" :key="m.id" to="/fantomes" class="gs-exclude-chip">
+          <RouterLink v-for="m in ghost.toExclude" :key="m.id" to="/veille" class="gs-exclude-chip">
             <img :src="getClassIcon(m.class)" alt="" class="gs-icon gs-icon--sm" />
             {{ m.pseudo }}
           </RouterLink>
@@ -107,7 +107,7 @@ function longDate(value) {
 }
 
 const ruleLabel = (percent) => ({ 33: 'un tiers', 50: 'la moitié', 67: 'deux tiers' }[percent] || `${percent} %`);
-const entryVerb = (kind) => ({ vote: 'a signalé', comment: 'a répondu', seen_active: "l'a vu actif" }[kind] || '');
+const entryVerb = (kind) => ({ vote: 'a signalé', comment: 'a répondu', seen_active: "l'a vu jouer" }[kind] || '');
 
 const daysLeftText = computed(() => {
   const d = props.ghost?.daysLeft ?? 0;
@@ -129,13 +129,13 @@ const meSentence = computed(() => {
   const g = props.ghost;
   switch (meState.value) {
     case 'await':
-      return `Votre avis est attendu sur ${g.awaitingMyOpinion} membre${g.awaitingMyOpinion > 1 ? 's' : ''} : signalez-le, répondez dans la discussion ou indiquez l'avoir vu actif.`;
+      return `Votre avis est attendu sur ${g.awaitingMyOpinion} membre${g.awaitingMyOpinion > 1 ? 's' : ''} : signalez-le, répondez dans la discussion ou indiquez l'avoir vu joutif.`;
     case 'voted':
       return `Vous avez signalé ${g.myVotes} membre${g.myVotes > 1 ? 's' : ''} ce mois-ci et donné votre avis sur tous les autres.`;
     case 'done':
       return 'Vous avez donné votre avis sur tous les membres signalés. Merci !';
     default:
-      return "Personne n'est signalé : si un membre ne donne plus signe de vie, signalez-le depuis la page Fantômes ou la page Membres.";
+      return "Personne n'est signalé : si un membre ne donne plus signe de vie, mettez-le sous veille depuis la page Veille ou sa fiche dans le registre.";
   }
 });
 const meIcon = computed(() => ({ await: '✋', voted: '✅', done: '✅', idle: '👀' }[meState.value]));

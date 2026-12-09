@@ -13,5 +13,6 @@
 - À la fin d'un lot, cocher la case dans `docs/roadmap.md` (avec la date) et résumer dans la PR ce qui a changé, ce qui reste ouvert et ce qu'il faut configurer.
 - Si une règle de rang ou de droits est ambiguë, **poser la question** plutôt que de supposer.
 - **Vocabulaire** : le groupe dirigeant s'appelle « la table ronde », jamais « le Conseil » dans l'interface. Le rang « Conseiller » garde son nom.
+- **La Veille** (ex-« Membres fantômes », 9 décembre 2026) : jamais « fantôme » ni 👻 dans l'interface ni dans Discord. On « met un membre sous veille », il est « retenu par les leads », un lead indique l'avoir « vu jouer », et l'on parle d'« exclusion à discuter ». L'adresse est `/veille` (`/fantomes` redirige) ; les noms internes (`ghost…`) ne changent pas.
 - **Visuels Ankama** (personnages de classe) : usage de site de fans, avec la mention « © Ankama Games » dans le pied de page. Voir `docs/design/assets/README.md`.
 - Les logos des rangs d'ancienneté se trouvent dans `frontend/src/assets/rangs/`, et l'on passe toujours par `rankTiers.js` pour les afficher.

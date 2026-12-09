@@ -49,7 +49,7 @@
       <div class="tb-row tb-row--quick">
         <button type="button" class="tb-toggle" :aria-pressed="String(filters.withMules)" @click="set('withMules', !filters.withMules)">Avec mules</button>
         <button v-if="canViewWarnings" type="button" class="tb-toggle" :aria-pressed="String(filters.warned)" @click="set('warned', !filters.warned)">Avertis</button>
-        <button v-if="canSeeGhosts" type="button" class="tb-toggle" :aria-pressed="String(filters.ghosted)" @click="set('ghosted', !filters.ghosted)">Signalés fantômes</button>
+        <button v-if="canSeeGhosts" type="button" class="tb-toggle" :aria-pressed="String(filters.ghosted)" @click="set('ghosted', !filters.ghosted)">Sous veille</button>
         <button type="button" class="tb-toggle tb-toggle--more" :aria-expanded="String(open)" aria-controls="tb-advanced" @click="open = !open">
           {{ open ? 'Masquer les filtres avancés' : moreLabel }}
         </button>
@@ -140,7 +140,7 @@ const sorts = computed(() => SORTS.filter((s) => (s.needs !== 'warnings' || prop
 const ranges = computed(() => [
   { label: 'Nombre de mules', min: 'mulesMin', max: 'mulesMax' },
   ...(props.canViewWarnings ? [{ label: 'Avertissements', min: 'warnMin', max: 'warnMax' }] : []),
-  ...(props.canSeeGhosts ? [{ label: 'Signalements fantôme', min: 'ghostMin', max: 'ghostMax' }] : []),
+  ...(props.canSeeGhosts ? [{ label: 'Signalements (veille)', min: 'ghostMin', max: 'ghostMax' }] : []),
 ]);
 const moreLabel = computed(() => {
   const parts = ['rang', 'dates', 'nombre de mules'];

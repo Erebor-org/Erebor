@@ -9,7 +9,7 @@
           <span class="fresh-meta">{{ arrivedLabel(r.days) }}<template v-if="r.recruiter"> · par {{ r.recruiter }}</template></span>
         </div>
         <span v-if="r.warnings" class="fresh-flag fresh-flag--warn">⚠ {{ r.warnings }} avertissement{{ r.warnings > 1 ? 's' : '' }}</span>
-        <span v-if="r.ghostVotes" class="fresh-flag fresh-flag--ghost">👻 signalé{{ r.ghostVotes > 1 ? ` ${r.ghostVotes} fois` : '' }} inactif</span>
+        <span v-if="r.ghostVotes" class="fresh-flag fresh-flag--ghost">👁️ sous veille{{ r.ghostVotes > 1 ? ` · ${r.ghostVotes} signalements` : '' }}</span>
       </li>
     </ul>
   </div>

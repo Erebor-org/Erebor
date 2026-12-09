@@ -48,7 +48,7 @@
           :disabled="busy"
           title="Annule un signalement : tu l'as vu jouer ou participer récemment"
           @click="send('seen_active')"
-        >👋 Je l'ai vu actif</button>
+        >👋 Je l'ai vu jouer</button>
         <button type="submit" class="tool-btn tool-btn--sm" :disabled="busy || draft.trim().length < 2">Répondre</button>
       </div>
     </form>
@@ -60,7 +60,7 @@ import { ref } from 'vue';
 import { getClassIcon } from '@/config/classIcons';
 import { relativeDay } from '@/utils/dashboardFormat';
 
-// Fil de discussion d'un membre signalé : signalements, réponses, « vu actif ». L'auteur
+// Fil de discussion d'un membre sous veille : signalements, réponses, « vu jouer ». L'auteur
 // supprime son message ; le Meneur (`canModerate`) supprime les messages et les signalements
 // des autres (la confirmation est posée par la page).
 defineProps({
@@ -76,11 +76,11 @@ const emit = defineEmits(['reply', 'delete', 'delete-vote']);
 const draft = ref('');
 
 function kindLabel(kind) {
-  return { vote: 'a signalé', comment: 'a répondu', seen_active: "l'a vu actif 👋" }[kind] || '';
+  return { vote: 'a signalé', comment: 'a répondu', seen_active: "l'a vu jouer 👋" }[kind] || '';
 }
 
 function send(kind) {
-  const body = draft.value.trim() || (kind === 'seen_active' ? "Je l'ai vu actif récemment." : '');
+  const body = draft.value.trim() || (kind === 'seen_active' ? "Je l'ai vu jouer récemment." : '');
   if (!body) return;
   emit('reply', { kind, body, done: () => { draft.value = ''; } });
 }

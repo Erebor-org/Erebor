@@ -93,15 +93,15 @@
       </div>
     </div>
 
-    <!-- Fantôme -->
+    <!-- Veille -->
     <div v-if="registre.canSeeGhosts.value && !member.isArchived" class="mg-row">
-      <div class="mg-label">Fantôme</div>
+      <div class="mg-label">Veille</div>
       <div class="mg-block">
         <div class="mg-value">
           <span>{{ ghostText }}</span>
           <template v-if="!ghostOpen">
             <button v-if="nominee?.hasVoted" type="button" class="mg-link" :disabled="busy" @click="unvote">Retirer mon signalement</button>
-            <button v-else-if="!tooRecent && !isMe" type="button" class="mg-link" @click="startGhost">Le signaler comme fantôme</button>
+            <button v-else-if="!tooRecent && !isMe" type="button" class="mg-link" @click="startGhost">Le mettre sous veille</button>
           </template>
         </div>
         <p v-if="tooRecent" class="mg-muted">Arrivé il y a moins d’un mois : il est déjà suivi dans les recrues à surveiller.</p>

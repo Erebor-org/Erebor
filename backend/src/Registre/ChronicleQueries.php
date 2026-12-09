@@ -125,7 +125,7 @@ final class ChronicleQueries
                 : sprintf('Change de classe : %s.', $arrow($cls($d['from'] ?? null), $cls($d['to'] ?? null))),
             'recruitment_corrected' => self::recruitmentText($d),
             'warning' => sprintf('Avertissement : %s', $d['description'] ?? ''),
-            'ghost_vote' => sprintf('Signalé comme fantôme : %s', $d['reason'] ?? ''),
+            'ghost_vote' => sprintf('Mis sous veille : %s', $d['reason'] ?? ''),
             default => $type,
         };
     }

@@ -1,10 +1,10 @@
 <template>
   <RegistreToolsLayout
     tool="ghosts"
-    title="Membres fantômes"
+    title="La Veille"
     badge="Bêta"
     :counts="round ? { ghosts: nominees.length } : {}"
-    intro="Repérer ensemble les membres présents dans la guilde mais absents de sa vie."
+    intro="Les leads veillent ensemble sur les membres qui ne donnent plus signe de vie ou dont l’attitude pose question."
   >
     <div class="gh">
       <div class="gh-main">
@@ -14,12 +14,12 @@
             <div>
               <h2 id="gh-round-title" class="gh-h2">Manche {{ round ? ofMonth(round.openedAt) : '' }}</h2>
               <p v-if="round" class="gh-rule">
-                Un membre est retenu comme inactif quand
+                Un membre est retenu par les leads quand
                 <strong>{{ round.threshold }} lead{{ round.threshold > 1 ? 's' : '' }}</strong>
                 l'ont signalé ({{ ruleLabel(round.thresholdPercent) }} des {{ round.eligibleVoters }} leads).
               </p>
               <p v-if="round" class="tool-soft gh-small">
-                Chaque « vu actif » annule un signalement. La manche se termine d'elle-même le {{ longDate(round.closesOn) }}.
+                Chaque « vu jouer » annule un signalement. La manche se termine d'elle-même le {{ longDate(round.closesOn) }}.
               </p>
               <p v-else-if="roundError" class="tool-error">
                 La manche en cours n'a pas pu être chargée.
@@ -45,7 +45,7 @@
           </div>
 
           <div class="gh-search">
-            <label class="tool-field" for="gh-search">Signaler un membre</label>
+            <label class="tool-field" for="gh-search">Mettre un membre sous veille</label>
             <input
               id="gh-search"
               v-model="nominateSearchQuery"
@@ -68,10 +68,10 @@
           </div>
         </FramePanel>
 
-        <h2 class="gh-h2 gh-section">Signalés ce mois-ci · {{ nominees.length }}</h2>
+        <h2 class="gh-h2 gh-section">Sous veille ce mois-ci · {{ nominees.length }}</h2>
         <FramePanel v-if="!nominees.length" variant="pierre" still class="gh-empty">
-          <p class="gh-empty-title">Personne n'a été signalé ce mois-ci.</p>
-          <p class="tool-soft">Utilise la recherche ci-dessus, ou « Signaler comme fantôme » sur la fiche d'un membre.</p>
+          <p class="gh-empty-title">Personne n'est sous veille ce mois-ci.</p>
+          <p class="tool-soft">Utilise la recherche ci-dessus, ou « Le mettre sous veille » sur la fiche d'un membre.</p>
         </FramePanel>
         <div v-else class="gh-cards">
           <GhostNomineeCard
@@ -96,9 +96,9 @@
       <aside class="gh-side">
         <!-- Registre de tous les membres déjà signalés -->
         <FramePanel variant="pierre" still class="gh-panel" aria-labelledby="gh-reg-title">
-          <h2 id="gh-reg-title" class="gh-h2">Registre des signalés</h2>
+          <h2 id="gh-reg-title" class="gh-h2">Registre de la Veille</h2>
           <p class="tool-soft gh-small">
-            « À exclure » : retenus au moins {{ exclusionFlags }} fois sur les {{ exclusionRounds }} derniers mois.
+            « Exclusion à discuter » : retenus au moins {{ exclusionFlags }} fois sur les {{ exclusionRounds }} derniers mois.
           </p>
           <div class="gh-tabs" role="tablist" aria-label="Période du registre">
             <button
@@ -123,8 +123,8 @@
               </MemberCell>
               <div class="gh-reg-end">
                 <span v-if="e.isArchived" class="tool-tag tool-tag--neutral">Déjà parti</span>
-                <span v-else-if="e.eligibleExclusion" class="tool-tag tool-tag--red">⚠️ À exclure</span>
-                <span v-else-if="e.flagsRecent >= 1" class="tool-tag tool-tag--gold">À surveiller</span>
+                <span v-else-if="e.eligibleExclusion" class="tool-tag tool-tag--red">⚠️ Exclusion à discuter</span>
+                <span v-else-if="e.flagsRecent >= 1" class="tool-tag tool-tag--gold">À suivre</span>
                 <button
                   v-if="e.eligibleExclusion && !e.isArchived"
                   type="button"
@@ -139,7 +139,7 @@
         <!-- Manches précédentes -->
         <FramePanel variant="pierre" still class="gh-panel" aria-labelledby="gh-rounds-title">
           <h2 id="gh-rounds-title" class="gh-h2">Manches précédentes</h2>
-          <p class="tool-soft gh-small">Qui a été retenu comme inactif, mois par mois.</p>
+          <p class="tool-soft gh-small">Qui a été retenu par les leads, mois par mois.</p>
           <p v-if="!closedRounds.length" class="tool-muted gh-small">Aucune manche terminée pour l'instant.</p>
           <ul v-else class="gh-rounds">
             <li v-for="r in closedRounds" :key="r.id">
@@ -179,9 +179,9 @@
       @cancel="showCloseModal = false"
       @confirm="confirmClose"
     >
-      <p v-if="!retainedNow.length">Personne n'est retenu comme inactif pour l'instant.</p>
+      <p v-if="!retainedNow.length">Personne n'est retenu par les leads pour l'instant.</p>
       <p v-else>
-        {{ retainedNow.length }} membre{{ retainedNow.length > 1 ? 's seront retenus' : ' sera retenu' }} comme inactif{{ retainedNow.length > 1 ? 's' : '' }} :
+        {{ retainedNow.length }} membre{{ retainedNow.length > 1 ? 's seront retenus' : ' sera retenu' }} par les leads :
         <strong>{{ retainedNow.map((n) => n.pseudo).join(', ') }}</strong>.
       </p>
       <p>Une nouvelle manche démarrera aussitôt.</p>
@@ -396,7 +396,7 @@ async function submitVote(reason) {
     upsertNominee(await voteGhost(character.id, reason));
     voteModal.show = false;
     nominateSearchQuery.value = '';
-    toast(voteModal.initialReason ? 'Signalement modifié.' : `${character.pseudo} signalé comme inactif.`);
+    toast(voteModal.initialReason ? 'Signalement modifié.' : `${character.pseudo} mis sous veille.`);
     fetchRegistry();
   } catch (error) {
     voteModal.error = ghostErrorMessage(error, 'Le signalement n’a pas pu être enregistré.');
@@ -481,7 +481,7 @@ async function confirmClose() {
     nominees.value = [];
     showCloseModal.value = false;
     const count = result.reachedThreshold.length;
-    toast(count > 0 ? `Manche clôturée : ${count} membre(s) retenu(s) comme inactif(s).` : 'Manche clôturée : personne n’a été retenu.');
+    toast(count > 0 ? `Manche clôturée : ${count} membre(s) retenu(s) par les leads.` : 'Manche clôturée : personne n’a été retenu.');
     await Promise.all([fetchRegistry(), fetchClosedRounds()]);
   } catch (error) {
     toastError(ghostErrorMessage(error, 'La manche n’a pas pu être clôturée.'));
