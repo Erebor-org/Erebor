@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Erebor · Outils du registre</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&amp;family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&amp;display=swap">
+<style>
+body{margin:0;background:#0e0809}
+a{color:#e8c46a}a:hover{color:#f6dc97}
+button,input,select{font:inherit}
+input::placeholder{color:#a8987f}
+select option{background:#1c1012;color:#f1e6d2}
+:focus-visible{outline:2px solid #f6dc97;outline-offset:2px}
+.lift{transition:transform .25s,box-shadow .25s,border-color .25s}
+.lift:hover{transform:perspective(900px) rotateX(5deg) translateY(-5px);box-shadow:0 22px 36px rgba(0,0,0,.55),0 0 0 1px #d4a648}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.bob{animation:bob 2.6s ease-in-out infinite}
+@keyframes unroll{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes drop{from{transform:translateY(-40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes unfold{0%{transform:perspective(1400px) rotateX(-75deg) scaleY(.4);opacity:0}60%{opacity:1}100%{transform:none;opacity:1}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.unroll{animation:unroll .7s cubic-bezier(.2,.7,.2,1) both}
+.drop{animation:drop .35s ease-out both}
+.unfold{animation:unfold .6s cubic-bezier(.2,.8,.25,1) both;transform-origin:top center}
+.fade{animation:fade .25s ease-out both}
+.roller{position:relative;height:28px;margin:0 -22px;border-radius:14px;background:linear-gradient(180deg,#3a200e 0%,#8a5626 22%,#e0b070 46%,#b07a3c 62%,#5a3418 86%,#2a1608 100%);box-shadow:0 8px 16px rgba(0,0,0,.55)}
+.roller::before,.roller::after{content:"";position:absolute;top:-5px;width:22px;height:38px;border-radius:8px;background:linear-gradient(180deg,#f6dc97,#b8862f 55%,#6b4614)}
+.roller::before{left:-14px}.roller::after{right:-14px}
+.paper{position:relative;color:#3a2414;background:radial-gradient(ellipse 70% 45% at 28% 18%,rgba(255,250,232,.6),transparent 65%),radial-gradient(ellipse 60% 40% at 82% 88%,rgba(122,74,30,.28),transparent 60%),radial-gradient(circle at 12% 70%,rgba(122,74,30,.14),transparent 30%),linear-gradient(90deg,#c4a271 0%,#e6d1a6 7%,#f0e0bb 50%,#e6d1a6 93%,#c4a271 100%)}
+.letter{position:relative;color:#3a2414;background:linear-gradient(180deg,transparent 0,transparent 33.2%,rgba(90,55,25,.18) 33.3%,rgba(255,250,235,.35) 33.6%,transparent 34%,transparent 66.4%,rgba(90,55,25,.18) 66.5%,rgba(255,250,235,.35) 66.8%,transparent 67.2%),radial-gradient(ellipse 70% 50% at 30% 20%,rgba(255,250,232,.55),transparent 65%),radial-gradient(ellipse 60% 40% at 80% 85%,rgba(122,74,30,.3),transparent 60%),#ead8b0;clip-path:polygon(0 1%,3% 0,9% .6%,16% 0,24% .8%,33% .2%,41% .9%,50% .1%,58% .7%,67% 0,75% .8%,83% .2%,91% .9%,97% 0,100% 1.2%,99.4% 12%,100% 25%,99.3% 40%,100% 55%,99.5% 70%,100% 85%,99.4% 99%,94% 100%,86% 99.3%,77% 100%,68% 99.2%,59% 100%,50% 99.4%,41% 100%,32% 99.2%,23% 100%,14% 99.3%,6% 100%,0 99%,.6% 85%,0 70%,.7% 55%,0 40%,.6% 25%,0 12%)}
+.grain{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;opacity:.35}
+.ink{font-family:Cinzel,Georgia,serif;color:#3a2414}
+.pbtn{height:40px;padding:0 14px;background:transparent;border:1px solid rgba(90,55,25,.55);color:#3a2414;cursor:pointer}
+.pbtn:hover{background:rgba(90,55,25,.1)}
+.seal{display:grid;place-items:center;width:78px;height:78px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#c2384a,#8e1b2a 55%,#5c0f1a);box-shadow:0 4px 10px rgba(40,10,10,.45),inset 0 0 0 5px rgba(0,0,0,.12),inset 0 0 0 9px rgba(255,255,255,.06);font-family:Cinzel,serif;font-weight:700;font-size:28px;color:#f3c7b0}
+.row:hover{background:rgba(212,166,72,.08)}
+.realm{background:url(/_blob/ef6d9f3aa63562741044fd173992444b) center 40px/2400px auto no-repeat,radial-gradient(ellipse 80% 40% at 60% 12%,rgba(90,24,32,.55) 0%,rgba(23,11,13,.2) 50%,transparent 75%),url(/_blob/5e5e97fa3d15020f71aa38030eedbc8f) 0 0/512px repeat,#0e0809}
+.peaks-bottom{position:absolute;left:0;right:0;bottom:0;height:640px;background:url(/_blob/ef6d9f3aa63562741044fd173992444b) center bottom/2000px auto no-repeat;opacity:.55;pointer-events:none}
+.slab{position:relative;background:linear-gradient(165deg,rgba(84,34,38,.62),rgba(18,9,11,.92) 72%),url(/_blob/1a747e071c606fc52b8ae42dcfc2afd9) 0 0/380px;border:1px solid rgba(212,166,72,.3);box-shadow:inset 0 1px 0 rgba(255,214,150,.18),inset 0 -4px 8px rgba(0,0,0,.6),inset 0 0 0 4px rgba(0,0,0,.18),0 14px 24px rgba(0,0,0,.55)}
+.slab::before{content:"";position:absolute;inset:4px;pointer-events:none;opacity:.85;background:linear-gradient(#d4a648,#d4a648) 0 0/16px 2px no-repeat,linear-gradient(#d4a648,#d4a648) 0 0/2px 16px no-repeat,linear-gradient(#d4a648,#d4a648) 100% 0/16px 2px no-repeat,linear-gradient(#d4a648,#d4a648) 100% 0/2px 16px no-repeat,linear-gradient(#d4a648,#d4a648) 0 100%/16px 2px no-repeat,linear-gradient(#d4a648,#d4a648) 0 100%/2px 16px no-repeat,linear-gradient(#d4a648,#d4a648) 100% 100%/16px 2px no-repeat,linear-gradient(#d4a648,#d4a648) 100% 100%/2px 16px no-repeat,linear-gradient(#d4a648,#d4a648) 5px 5px/7px 2px no-repeat,linear-gradient(#d4a648,#d4a648) 5px 5px/2px 7px no-repeat,linear-gradient(#d4a648,#d4a648) calc(100% - 5px) 5px/7px 2px no-repeat,linear-gradient(#d4a648,#d4a648) calc(100% - 5px) 5px/2px 7px no-repeat,linear-gradient(#d4a648,#d4a648) 5px calc(100% - 5px)/7px 2px no-repeat,linear-gradient(#d4a648,#d4a648) 5px calc(100% - 5px)/2px 7px no-repeat,linear-gradient(#d4a648,#d4a648) calc(100% - 5px) calc(100% - 5px)/7px 2px no-repeat,linear-gradient(#d4a648,#d4a648) calc(100% - 5px) calc(100% - 5px)/2px 7px no-repeat}
+.slab:hover{border-color:rgba(212,166,72,.7);box-shadow:inset 0 1px 0 rgba(255,214,150,.25),inset 0 -4px 8px rgba(0,0,0,.6),0 0 0 1px #d4a648,0 0 28px rgba(212,166,72,.22),0 22px 36px rgba(0,0,0,.6)}
+.carved{background:linear-gradient(180deg,#fbe7b0 0%,#e2b65a 45%,#a8772a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 rgba(0,0,0,.85)) drop-shadow(0 0 22px rgba(212,166,72,.2))}
+.stone-in{background:url(/_blob/5e5e97fa3d15020f71aa38030eedbc8f) 0 0/300px,#160b0d;box-shadow:inset 0 2px 7px rgba(0,0,0,.75),0 1px 0 rgba(255,214,150,.08)}
+.socket{display:grid;place-items:center;padding:4px;border-radius:50%;background:url(/_blob/1a747e071c606fc52b8ae42dcfc2afd9) center/140px;box-shadow:inset 0 2px 2px rgba(255,214,150,.22),inset 0 -3px 5px rgba(0,0,0,.75),0 8px 16px rgba(0,0,0,.55)}
+.hall{background:radial-gradient(ellipse 60% 55% at 50% 35%,rgba(160,40,40,.22),transparent 70%),linear-gradient(90deg,rgba(0,0,0,.6),transparent 9%,transparent 91%,rgba(0,0,0,.6)),linear-gradient(180deg,rgba(14,8,9,.2),rgba(14,8,9,.75)),url(/_blob/1a747e071c606fc52b8ae42dcfc2afd9) 0 0/420px}
+.pillar{position:absolute;top:0;bottom:0;width:34px;background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(255,214,150,.1) 30%,rgba(0,0,0,.2) 60%,rgba(0,0,0,.65)),url(/_blob/1a747e071c606fc52b8ae42dcfc2afd9) 0 0/200px;border-left:1px solid rgba(212,166,72,.4);border-right:1px solid rgba(212,166,72,.4)}
+.halo{position:absolute;left:50%;top:44%;width:240px;height:300px;margin:-150px 0 0 -120px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,214,130,.55),rgba(212,166,72,.18) 55%,transparent);animation:halo 4s ease-in-out infinite}
+@keyframes halo{0%,100%{opacity:.75;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}
+.fig{transform-origin:50% 92%;animation:figin .9s .5s both cubic-bezier(.2,.8,.2,1),breathe 3.4s 1.4s ease-in-out infinite}
+@keyframes figin{from{opacity:0;transform:translateY(26px) scale(.92);filter:blur(5px) brightness(1.8)}to{opacity:1;transform:none;filter:none}}
+@keyframes breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.012,1.026) translateY(-2px)}}
+.plinth{position:relative;z-index:0;width:170px;height:34px;margin-top:-34px;border-radius:50%;background:radial-gradient(closest-side,rgba(60,32,14,.45),rgba(60,32,14,.15) 70%,transparent);box-shadow:0 0 0 2px rgba(168,122,44,.55) inset}
+.spark{position:absolute;bottom:60px;width:4px;height:4px;border-radius:50%;background:#e8b04a;box-shadow:0 0 6px #e8b04a;animation:spark 4.2s linear infinite;opacity:0}
+@keyframes spark{0%{transform:translateY(0);opacity:0}20%{opacity:.9}100%{transform:translateY(-300px);opacity:0}}
+.flab{font-family:Cinzel,serif;font-size:12px;letter-spacing:.14em;color:#7a5a34}
+.fin{height:40px;padding:0 10px;background:rgba(255,250,235,.55);border:1px solid rgba(90,55,25,.55);color:#3a2414;font:inherit;font-size:16px}
+.fin:focus{outline:2px solid #7a1422;outline-offset:1px}
+.fwarn{margin:0;padding:8px 12px;font-size:15px;border-left:4px solid}
+.fwarn.red{background:rgba(142,27,42,.1);border-color:#7a1422;color:#5c0f1a}
+.fwarn.gold{background:rgba(212,166,72,.18);border-color:#a87a2c;color:#3a2414}
+@keyframes stamp{0%{transform:scale(2.4) rotate(-14deg);opacity:0}60%{transform:scale(.92) rotate(-8deg);opacity:1}100%{transform:scale(1) rotate(-8deg);opacity:1}}
+.stamp{animation:stamp .55s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes toastIn{from{transform:translateY(-14px);opacity:0}to{transform:none;opacity:1}}
+.toast{animation:toastIn .3s ease-out both}
+.slate{background:linear-gradient(180deg,rgba(26,12,14,.85),rgba(14,8,9,.92)),url(/_blob/5e5e97fa3d15020f71aa38030eedbc8f) 0 0/400px}
+
+.frame::before,.frame::after{content:"";position:absolute;z-index:2;width:26px;height:26px;border:2px solid #d4a648;pointer-events:none}
+.frame::before{left:-7px;top:-7px;border-right:0;border-bottom:0}.frame::after{right:-7px;bottom:-7px;border-left:0;border-top:0}
+@keyframes rise{0%{transform:translateY(0);opacity:0}15%{opacity:.9}100%{transform:translateY(-420px);opacity:0}}
+.ember{animation:rise linear infinite}
+.medal img{transition:transform .25s}.medal:hover img{transform:translateY(-4px) scale(1.06)}
+@keyframes sway{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}
+.sway{transform-origin:50% 0;animation:sway 5.5s ease-in-out infinite}
+.etd{transition:transform .25s,filter .25s;transform-origin:50% 0}.etd:hover{transform:translateY(8px) scale(1.05);filter:brightness(1.15)}
+@media (prefers-reduced-motion:reduce){.unroll,.drop,.unfold,.fade,.bob,.ember,.sway,.fig,.halo,.spark,.stamp,.toast{animation:none!important}.lift:hover{transform:none}}
+.still:hover{border-color:rgba(212,166,72,.3);box-shadow:inset 0 1px 0 rgba(255,214,150,.18),inset 0 -4px 8px rgba(0,0,0,.6),inset 0 0 0 4px rgba(0,0,0,.18),0 14px 24px rgba(0,0,0,.55)}
+.tbtn{height:40px;padding:0 14px;background:rgba(20,10,12,.55);border:1px solid rgba(212,166,72,.45);color:#f1e6d2;cursor:pointer;font-size:15px;white-space:nowrap}
+.tbtn:hover{border-color:#d4a648;background:rgba(212,166,72,.12)}
+.gbtn{height:44px;padding:0 18px;background:linear-gradient(180deg,#f6dc97,#d4a648 55%,#a87a2c);border:1px solid #6b4614;color:#1a0e0a;font-weight:700;cursor:pointer;white-space:nowrap}
+.rbtn{height:44px;padding:0 18px;background:linear-gradient(180deg,#a82a3a,#7a1422);border:1px solid #d4a648;color:#fbefd6;font-weight:500;cursor:pointer;white-space:nowrap}
+.sm{height:34px;padding:0 10px;font-size:14px}
+.fld{height:44px;padding:0 12px;border:1px solid rgba(212,166,72,.4);color:#f1e6d2;font-size:16px}
+.lab{display:flex;flex-direction:column;gap:6px;font-family:Cinzel,serif;font-size:12px;letter-spacing:.16em;color:#e8c46a}
+.lab .fld,.lab select,.lab textarea{font-family:'Alegreya Sans',sans-serif;letter-spacing:0}
+.note{margin:0;font-size:14px;color:#a8987f}
+.chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;background:rgba(20,10,12,.6);border:1px solid rgba(212,166,72,.35);color:#f1e6d2;font-size:14px}
+.x{width:22px;height:22px;padding:0;background:transparent;border:0;color:#e8c46a;font-size:18px;line-height:1;cursor:pointer}
+.x.big{width:32px;height:32px;font-size:22px}
+.cnt{padding:1px 8px;background:rgba(212,166,72,.18);border:1px solid rgba(212,166,72,.4);color:#f6dc97;font-size:13px;white-space:nowrap}
+.badge{padding:1px 8px;font-size:13px}
+.badge.red{background:rgba(194,56,74,.25);border:1px solid rgba(194,56,74,.7);color:#f6c1c8}
+.badge.gold{background:rgba(212,166,72,.2);border:1px solid rgba(212,166,72,.6);color:#f6dc97}
+.thead{display:grid;gap:14px;padding:12px 18px;font-family:Cinzel,serif;font-size:12px;letter-spacing:.16em;color:#e8c46a;border-bottom:1px solid rgba(212,166,72,.3);text-transform:uppercase}
+.trow{display:grid;gap:14px;align-items:center;padding:10px 18px;border-bottom:1px solid rgba(212,166,72,.12)}
+.trow:hover{background:rgba(212,166,72,.06)}
+.clip{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e9dcc4}
+.railbtn{display:flex;align-items:center;gap:12px;width:100%;padding:10px 10px 10px 9px;border-top:0;border-right:0;border-bottom:0;color:#e9dcc4;cursor:pointer}
+.railbtn:hover{background:rgba(212,166,72,.08)}
+</style>
+</helmet>
+<div class="realm" style="position: relative; min-height: 1900px; color: #f1e6d2; font-family: 'Alegreya Sans', 'Trebuchet MS', sans-serif; font-size: 17px; line-height: 1.5; overflow: hidden">
+<div class="peaks-bottom" aria-hidden="true"></div>
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 24px; padding: 18px 48px; border-bottom: 1px solid rgba(212,166,72,.22)">
+<a href="D-Montagne3D.dc.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #f1e6d2">
+<img src="/_blob/ad756951796f14877244b90e50099d59" alt="" width="46" height="46" style="width: 46px; height: 46px; filter: drop-shadow(0 3px 8px rgba(0,0,0,.6))">
+<span style="font-family: Cinzel, Georgia, serif; font-weight: 700; font-size: 22px; letter-spacing: .18em">EREBOR</span>
+</a>
+<nav aria-label="Navigation principale" style="display: flex; flex-wrap: wrap; gap: 26px; flex: 1; justify-content: center; font-family: Cinzel, Georgia, serif; font-size: 14px; letter-spacing: .08em">
+<a href="D-Montagne3D.dc.html" style="color: #e9dcc4; text-decoration: none">Accueil</a>
+<a href="#" aria-current="page" style="color: #e8c46a; text-decoration: none; border-bottom: 2px solid #d4a648; padding-bottom: 4px">Membres</a>
+<a href="#" style="color: #e9dcc4; text-decoration: none">Événements</a>
+<a href="#" style="color: #e9dcc4; text-decoration: none">Entraide</a>
+<a href="#" style="color: #e9dcc4; text-decoration: none">Gazette</a>
+<a href="#" style="color: #e9dcc4; text-decoration: none">Recrutement</a>
+</nav>
+<a href="#" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #f1e6d2">
+<span style="width: 40px; height: 40px; border-radius: 50%; background: #8e1b2a; border: 2px solid #d4a648; display: grid; place-items: center; font-family: Cinzel, serif; font-weight: 700">S</span>
+<span style="display: flex; flex-direction: column; line-height: 1.15"><strong>Siisko</strong><span style="font-size: 13px; color: #e8c46a">Main du roi</span></span>
+</a>
+</header>
+<div style="display: flex; justify-content: flex-end; align-items: center; gap: 10px; padding: 10px 48px 0; font-size: 14px; color: #a8987f">
+<span>Maquette · voir la page comme</span>
+<div role="group" aria-label="Voir la page comme" style="display: flex; border: 1px solid rgba(212,166,72,.5)"><sc-for list="{{roleBtns}}" as="r" hint-placeholder-count="3"><button type="button" onClick="{{r.go}}" aria-pressed="{{r.pressed}}" style="height: 32px; padding: 0 12px; background: {{r.bg}}; color: {{r.c}}; border: 0; cursor: pointer; font-size: 14px">{{r.n}}</button></sc-for></div>
+</div>
+
+<main style="position: relative; max-width: 1360px; margin: 0 auto; padding: 18px 40px 72px; display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 28px; align-items: start">
+
+<nav aria-label="Outils du registre" style="display: flex; flex-direction: column; gap: 14px; position: sticky; top: 16px">
+<button type="button" onClick="{{back}}" class="tbtn" style="align-self: flex-start">← Le registre</button>
+<div class="slab still" style="padding: 18px 14px 14px; display: flex; flex-direction: column; gap: 4px">
+<span style="padding: 0 10px 8px; font-family: Cinzel, serif; font-size: 12px; letter-spacing: .22em; color: #e8c46a">OUTILS DU REGISTRE</span>
+<sc-for list="{{rail}}" as="t" hint-placeholder-count="6"><button type="button" onClick="{{t.go}}" aria-current="{{t.cur}}" class="railbtn" style="background: {{t.bg}}; border-left: 3px solid {{t.bd}}">
+<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" style="flex: none"><path d="{{t.ic}}" fill="none" stroke="#d4a648" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path></svg>
+<span style="flex: 1; display: flex; flex-direction: column; line-height: 1.25; text-align: left"><strong style="font-weight: 500; color: {{t.col}}">{{t.n}}</strong><span style="font-size: 13px; color: #a8987f">{{t.h}}</span></span>
+<sc-if value="{{t.hasC}}" hint-placeholder-val="{{ true }}"><span class="cnt">{{t.c}}</span></sc-if>
+</button></sc-for>
+</div>
+<p style="margin: 0; padding: 0 6px; font-size: 13px; color: #a8987f">Chaque outil n'apparaît qu'aux rôles qui ont le droit de s'en servir. Le serveur vérifie toujours.</p>
+</nav>
+
+<section style="display: flex; flex-direction: column; gap: 20px; min-width: 0">
+<header style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-family: Cinzel, serif; font-size: 13px; letter-spacing: .28em; color: #e8c46a">OUTILS DU REGISTRE</span>
+<h1 class="carved" style="margin: 0; font-family: Cinzel, Georgia, serif; font-weight: 700; font-size: 44px; line-height: 1.08">{{toolName}}</h1>
+<p style="margin: 0; max-width: 760px; font-size: 18px; color: #d9cbb2">{{intro}}</p>
+</header>
+
+<!-- ================= LISTE NOIRE ================= -->
+<sc-if value="{{isBlacklist}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+<input class="stone-in fld" value="{{blQ}}" onInput="{{onBlQ}}" placeholder="Pseudo, mule ou compte Ankama…" aria-label="Rechercher dans la liste noire" style="flex: 1; min-width: 280px">
+<span style="font-size: 15px; color: #a8987f">{{blCount}}</span>
+<button type="button" onClick="{{openBl}}" class="gbtn">+ Inscrire sur la liste noire</button>
+</div>
+
+<sc-if value="{{blForm}}" hint-placeholder-val="{{ false }}">
+<div class="slab still drop" style="padding: 22px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: center"><strong style="font-family: Cinzel, serif; font-size: 20px; font-weight: 600">Inscrire sur la liste noire</strong><button type="button" onClick="{{closeBl}}" class="tbtn" aria-label="Fermer">×</button></div>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px">
+<label class="lab">PSEUDO *<input class="stone-in fld" value="Ombrefiel"></label>
+<label class="lab">COMPTE ANKAMA *<input class="stone-in fld" value="ombrefiel#5150"></label>
+</div>
+<label class="lab">RAISON *<textarea class="stone-in fld" rows="2" style="height: auto; padding: 10px">Harcèlement d'un membre en message privé.</textarea></label>
+<div style="display: flex; flex-direction: column; gap: 8px"><span class="lab">AUTRES PERSONNAGES CONNUS (MULES, ALTS)</span>
+<div style="display: flex; gap: 8px; flex-wrap: wrap"><span class="chip">Fiel-Mule · ombrefiel#5150 <button type="button" class="x" aria-label="Retirer Fiel-Mule">×</button></span><button type="button" class="tbtn">+ Ajouter un personnage associé</button></div></div>
+<p class="note">Le pseudo et le compte Ankama, comme ceux des personnages associés, bloqueront toute inscription au registre.</p>
+<div style="display: flex; justify-content: flex-end; gap: 10px"><button type="button" onClick="{{closeBl}}" class="tbtn">Annuler</button><button type="button" onClick="{{saveBl}}" class="rbtn">Inscrire</button></div>
+</div>
+</sc-if>
+
+<div class="slab still" style="padding: 6px 0">
+<div class="thead" style="grid-template-columns: 200px 190px minmax(0, 1fr) 130px 150px"><span>Pseudo</span><span>Compte Ankama</span><span>Raison</span><span>Associés</span><span style="text-align: right">Actions</span></div>
+<sc-for list="{{blRows}}" as="b" hint-placeholder-count="6"><div class="trow-wrap">
+<div class="trow" style="grid-template-columns: 200px 190px minmax(0, 1fr) 130px 150px">
+<strong style="font-weight: 500">{{b.pseudo}}</strong>
+<span style="color: #c2b39b">{{b.ank}}</span>
+<span class="clip">{{b.why}}</span>
+<span style="color: #e8c46a">{{b.nAssoc}}</span>
+<span style="display: flex; justify-content: flex-end; gap: 6px"><button type="button" onClick="{{b.toggle}}" class="tbtn sm">{{b.chev}}</button><button type="button" onClick="{{b.del}}" class="tbtn sm" aria-label="Retirer {{b.pseudo}} de la liste noire">Retirer</button></span>
+</div>
+<sc-if value="{{b.open}}" hint-placeholder-val="{{ false }}"><div class="fade" style="margin: 0 18px 14px; padding: 16px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; background: rgba(0,0,0,.25); border: 1px solid rgba(212,166,72,.2)">
+<div style="display: flex; flex-direction: column; gap: 6px"><span class="lab">RAISON</span><p style="margin: 0">{{b.why}}</p><button type="button" onClick="{{b.edit}}" class="tbtn sm" style="align-self: flex-start; margin-top: 6px">Modifier</button></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><span class="lab">PERSONNAGES ASSOCIÉS</span>
+<sc-if value="{{b.noAssoc}}" hint-placeholder-val="{{ false }}"><span style="color: #a8987f">Aucun personnage associé connu.</span></sc-if>
+<div style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{b.assoc}}" as="a" hint-placeholder-count="2"><span class="chip">{{a.p}} · <span style="color: #a8987f">{{a.a}}</span> <button type="button" class="x" aria-label="Retirer {{a.p}}">×</button></span></sc-for></div>
+<div style="display: flex; gap: 8px"><input class="stone-in fld" placeholder="Pseudo du personnage" aria-label="Pseudo du personnage associé" style="flex: 1; height: 38px"><button type="button" class="tbtn sm">+ Ajouter</button></div>
+</div>
+</div></sc-if>
+</div></sc-for>
+<sc-if value="{{blEmpty}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 28px; text-align: center; color: #a8987f">Personne ne correspond à cette recherche.</p></sc-if>
+</div>
+</div>
+</sc-if>
+
+<!-- ================= FANTÔMES ================= -->
+<sc-if value="{{isGhost}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 18px">
+<div class="slab still" style="padding: 20px 22px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px 24px; align-items: center">
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-family: Cinzel, serif; font-size: 12px; letter-spacing: .22em; color: #e8c46a">MANCHE EN COURS</span><strong style="font-family: Cinzel, serif; font-size: 24px; font-weight: 600">Décembre 2026 · clôture le 31 décembre</strong>
+<span style="color: #d9cbb2">Un membre est retenu comme inactif quand il atteint <strong style="color: #f6dc97">{{seuilTxt}}</strong>.</span></div>
+<div style="display: flex; gap: 10px; align-items: center">
+<sc-if value="{{isOwner}}" hint-placeholder-val="{{ true }}"><label class="lab" style="flex-direction: row; align-items: center; gap: 8px">SEUIL<select class="stone-in fld" aria-label="Seuil" style="height: 40px"><option>Un tiers des leads</option><option selected>La moitié des leads</option><option>Deux tiers des leads</option></select></label><button type="button" onClick="{{closeRound}}" class="rbtn">Clôturer maintenant</button></sc-if>
+<sc-if value="{{notOwner}}" hint-placeholder-val="{{ false }}"><span class="note" style="max-width: 260px">Le seuil et la clôture sont réglés par les Meneurs.</span></sc-if>
+</div>
+<div style="grid-column: 1 / -1; display: flex; gap: 10px; align-items: center"><input class="stone-in fld" placeholder="Signaler un membre : tape son pseudo…" aria-label="Signaler un membre" style="flex: 1"><span class="note">Les recrues du dernier mois n'apparaissent pas : elles sont suivies dans « Recrues à surveiller » du tableau de recrutement.</span></div>
+</div>
+
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 20px; align-items: start">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<sc-for list="{{nominees}}" as="n" hint-placeholder-count="4"><article class="slab still" style="padding: 16px 18px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: grid; grid-template-columns: 58px minmax(0, 1fr) 190px; gap: 14px; align-items: center">
+<span class="socket" style="width: 58px; height: 58px"><img src="{{n.img}}" alt="" width="50" height="50" style="width: 50px; height: 50px; border-radius: 50%"></span>
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap"><strong style="font-family: Cinzel, serif; font-size: 20px; font-weight: 600">{{n.p}}</strong>
+<sc-if value="{{n.retained}}" hint-placeholder-val="{{ true }}"><span class="badge red">Retenu comme inactif ce mois-ci</span></sc-if>
+<sc-if value="{{n.exclude}}" hint-placeholder-val="{{ false }}"><span class="badge gold" title="Retenu 2 fois sur les 3 dernières manches">À exclure ?</span></sc-if></div>
+<span style="display: flex; align-items: center; gap: 6px; font-size: 15px; color: #c2b39b"><img src="{{n.ri}}" alt="" width="18" height="18">{{n.rank}} · {{n.d}} · recruté par {{n.rec}} · {{n.mules}}</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px"><span style="display: flex; justify-content: space-between; font-size: 14px; color: #c2b39b"><span>Signalements</span><strong style="color: #f1e6d2">{{n.votes}}</strong></span><span style="height: 8px; background: rgba(0,0,0,.45); border: 1px solid rgba(212,166,72,.3)"><span style="display: block; height: 100%; width: {{n.pct}}; background: {{n.barC}}"></span></span><span style="font-size: 13px; color: #a8987f">{{n.voters}}</span></div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding-top: 10px; border-top: 1px solid rgba(212,166,72,.18)">
+<sc-if value="{{n.mine}}" hint-placeholder-val="{{ false }}"><span style="flex: 1; min-width: 240px; font-size: 15px; color: #d9cbb2"><strong style="color: #f6dc97">Mon signalement :</strong> « {{n.mineTxt}} »</span><button type="button" class="tbtn sm">Modifier</button><button type="button" onClick="{{n.unvote}}" class="tbtn sm">Retirer</button></sc-if>
+<sc-if value="{{n.notMine}}" hint-placeholder-val="{{ true }}"><span style="flex: 1"></span><button type="button" onClick="{{n.vote}}" class="tbtn sm">Signaler, avec un motif</button></sc-if>
+<button type="button" onClick="{{n.toggleThread}}" class="tbtn sm">{{n.threadBtn}}</button>
+<sc-if value="{{n.retained}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{n.archive}}" class="rbtn sm">Archiver ce personnage</button></sc-if>
+</div>
+<sc-if value="{{n.threadOpen}}" hint-placeholder-val="{{ false }}"><div class="fade" style="display: flex; flex-direction: column; gap: 8px; padding: 12px; background: rgba(0,0,0,.25); border: 1px solid rgba(212,166,72,.2)">
+<sc-for list="{{n.thread}}" as="t" hint-placeholder-count="3"><div style="display: grid; grid-template-columns: 110px minmax(0, 1fr) 90px; gap: 10px; align-items: baseline">
+<span style="display: flex; flex-direction: column"><strong style="font-weight: 500">{{t.who}}</strong><sc-if value="{{t.seen}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #9fd49f">👋 {{t.tag}}</span></sc-if><sc-if value="{{t.vote}}" hint-placeholder-val="{{ true }}"><span style="font-size: 12px; color: #e8c46a">{{t.tag}}</span></sc-if></span>
+<span style="font-size: 15px; color: #e9dcc4">{{t.what}}</span><span style="font-size: 13px; color: #a8987f; text-align: right">{{t.when}}</span></div></sc-for>
+<div style="display: flex; gap: 8px; padding-top: 6px"><input class="stone-in fld" placeholder="Répondre à propos de {{n.p}}…" aria-label="Répondre à propos de {{n.p}}" style="flex: 1; height: 38px"><button type="button" class="tbtn sm" title="Annule un signalement : tu l'as vu jouer ou participer récemment">👋 Je l'ai vu actif</button><button type="button" class="gbtn sm">Répondre</button></div>
+</div></sc-if>
+</article></sc-for>
+</div>
+
+<aside style="display: flex; flex-direction: column; gap: 16px">
+<div class="slab still" style="padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<strong style="font-family: Cinzel, serif; font-size: 18px; font-weight: 600">Registre des signalés</strong>
+<div role="group" aria-label="Période" style="display: flex; border: 1px solid rgba(212,166,72,.45)"><sc-for list="{{ghTabs}}" as="t" hint-placeholder-count="2"><button type="button" onClick="{{t.go}}" aria-pressed="{{t.pressed}}" style="flex: 1; height: 34px; background: {{t.bg}}; border: 0; color: #f1e6d2; cursor: pointer">{{t.n}}</button></sc-for></div>
+<sc-for list="{{regRows}}" as="r" hint-placeholder-count="5"><div style="display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid rgba(212,166,72,.12)">
+<img src="{{r.img}}" alt="" width="30" height="30" style="border-radius: 50%">
+<span style="display: flex; flex-direction: column; line-height: 1.2; min-width: 0"><span>{{r.p}} <span style="color: #a8987f">· {{r.n}}</span></span><sc-if value="{{r.hasSt}}" hint-placeholder-val="{{ true }}"><span style="align-self: flex-start; margin-top: 3px; padding: 0 6px; font-size: 12px; background: {{r.stBg}}; color: {{r.stC}}">{{r.st}}</span></sc-if></span>
+<sc-if value="{{r.canArch}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{r.arch}}" class="tbtn sm">Archiver</button></sc-if>
+</div></sc-for>
+</div>
+<div class="slab still" style="padding: 16px; display: flex; flex-direction: column; gap: 8px">
+<strong style="font-family: Cinzel, serif; font-size: 18px; font-weight: 600">Manches précédentes</strong>
+<span class="note">Qui a été retenu comme inactif, mois par mois.</span>
+<sc-for list="{{rounds}}" as="r" hint-placeholder-count="3"><div style="display: flex; flex-direction: column; padding: 6px 0; border-bottom: 1px solid rgba(212,166,72,.12)"><span style="font-family: Cinzel, serif; font-size: 14px; color: #e8c46a">{{r.m}}</span><span style="font-size: 15px">{{r.who}}</span></div></sc-for>
+</div>
+</aside>
+</div>
+</div>
+</sc-if>
+
+<!-- ================= ARCHIVAGE DEPUIS LE LOG ================= -->
+<sc-if value="{{isArchive}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<ol aria-label="Étapes" style="list-style: none; margin: 0; padding: 0; display: flex; gap: 8px"><sc-for list="{{steps}}" as="st" hint-placeholder-count="3"><li style="flex: 1"><button type="button" onClick="{{st.go}}" aria-current="{{st.cur}}" style="width: 100%; height: 44px; background: {{st.bg}}; border: 1px solid rgba(212,166,72,.45); color: {{st.c}}; font-family: Cinzel, serif; font-size: 15px; cursor: pointer">{{st.n}}. {{st.t}} {{st.mark}}</button></li></sc-for></ol>
+
+<sc-if value="{{ar0}}" hint-placeholder-val="{{ false }}">
+<div class="slab still" style="padding: 22px; display: flex; flex-direction: column; gap: 14px">
+<label class="lab">LE MESSAGE DU JEU<textarea class="stone-in fld" rows="9" style="height: auto; padding: 12px; font-family: ui-monospace, Menlo, monospace; font-size: 14px; line-height: 1.6">[20:39] Red-Huissier ne fait plus partie de la guilde.
+[20:39] Worldeater ne fait plus partie de la guilde.
+[20:41] Gravelune ne fait plus partie de la guilde.
+[20:41] Opaline ne fait plus partie de la guilde.
+[21:02] Pic-Vert ne fait plus partie de la guilde.
+[21:15] Mandragon ne fait plus partie de la guilde.
+[21:15] Xx-Bouftou-xX ne fait plus partie de la guilde.</textarea></label>
+<p class="note">Dans le jeu, ouvre l'onglet Guilde › Historique, sélectionne les lignes de départ, copie-les et colle-les ici. Les doublons sont ignorés.</p>
+<div style="display: flex; justify-content: flex-end"><button type="button" onClick="{{analyze}}" class="rbtn">Analyser les départs</button></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ar1}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; gap: 10px; flex-wrap: wrap"><span class="chip">12 pseudos détectés</span><span class="chip">11 uniques</span><span class="chip" style="border-color: #d4a648; color: #f6dc97">{{nGo}} à archiver</span><span class="chip">2 déjà archivés</span><span class="chip" style="border-color: rgba(194,56,74,.6); color: #f2a1ab">2 introuvables</span></div>
+<div style="display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; align-items: start">
+<div class="slab still" style="padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<strong style="font-family: Cinzel, serif; font-size: 18px; font-weight: 600">À archiver · {{nGo}}</strong>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px">
+<sc-for list="{{arGo}}" as="x" hint-placeholder-count="7"><div style="display: grid; grid-template-columns: 40px minmax(0, 1fr) 32px; gap: 10px; align-items: center; padding: 8px; background: rgba(0,0,0,.25); border: 1px solid rgba(212,166,72,.22)">
+<img src="{{x.img}}" alt="" width="40" height="40" style="border-radius: 50%">
+<span style="display: flex; flex-direction: column; line-height: 1.25; min-width: 0"><strong style="font-weight: 500">{{x.p}}</strong><span style="display: flex; align-items: center; gap: 5px; font-size: 13px; color: #c2b39b"><img src="{{x.ri}}" alt="" width="15" height="15">{{x.rank}} · {{x.mules}}</span></span>
+<button type="button" onClick="{{x.drop}}" class="x big" aria-label="Ne pas archiver {{x.p}}">×</button>
+</div></sc-for>
+</div>
+<div style="display: flex; gap: 8px; padding-top: 4px"><input class="stone-in fld" placeholder="Ajouter un personnage manuellement…" aria-label="Ajouter un personnage manuellement" style="flex: 1; height: 38px"><button type="button" class="tbtn sm">+ Ajouter</button></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 16px">
+<div class="slab still" style="padding: 16px; display: flex; flex-direction: column; gap: 8px">
+<strong style="font-family: Cinzel, serif; font-size: 18px; font-weight: 600">Déjà archivés · 2</strong>
+<sc-for list="{{arDone}}" as="x" hint-placeholder-count="2"><span style="color: #c2b39b">{{x.p}}</span></sc-for>
+</div>
+<div class="slab still" style="padding: 16px; display: flex; flex-direction: column; gap: 8px">
+<strong style="font-family: Cinzel, serif; font-size: 18px; font-weight: 600; color: #f2a1ab">Introuvables · 2</strong>
+<span class="note">Aucune correspondance dans le registre : faute de frappe, ou personnage jamais inscrit.</span>
+<sc-for list="{{arLost}}" as="x" hint-placeholder-count="2"><span>{{x.p}}</span></sc-for>
+<button type="button" onClick="{{arCopy}}" class="tbtn sm" style="align-self: flex-start">Copier les pseudos introuvables</button>
+</div>
+</div>
+</div>
+<div class="slab still" style="padding: 14px 20px; display: flex; align-items: center; gap: 14px"><span style="flex: 1; font-size: 17px">{{arSum}} <span class="note">Ils restent consultables dans les archivés et peuvent être réintégrés à tout moment.</span></span><button type="button" onClick="{{arCancel}}" class="tbtn">Annuler</button><button type="button" onClick="{{arArchive}}" class="rbtn">Archiver les personnages</button></div>
+</sc-if>
+
+<sc-if value="{{ar2}}" hint-placeholder-val="{{ false }}">
+<div class="slab still" style="padding: 30px; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center">
+<span class="seal" aria-hidden="true" style="color: #fbefd6; font-family: Cinzel, serif; font-size: 30px">✓</span>
+<strong style="font-family: Cinzel, serif; font-size: 26px; font-weight: 600">Archivage terminé</strong>
+<div style="display: flex; gap: 28px"><span style="display: flex; flex-direction: column"><strong style="font-family: Cinzel, serif; font-size: 34px; color: #f6dc97">12</strong><span class="note">pseudos détectés</span></span><span style="display: flex; flex-direction: column"><strong style="font-family: Cinzel, serif; font-size: 34px; color: #f6dc97">11</strong><span class="note">uniques</span></span><span style="display: flex; flex-direction: column"><strong style="font-family: Cinzel, serif; font-size: 34px; color: #f6dc97">7</strong><span class="note">archivés, et 9 mules</span></span></div>
+<button type="button" onClick="{{arRestart}}" class="gbtn">Nouvel archivage</button>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<!-- ================= AVERTISSEMENTS ================= -->
+<sc-if value="{{isWarnings}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<sc-if value="{{readOnly}}" hint-placeholder-val="{{ false }}"><p class="fwarn gold" style="margin: 0; background: rgba(212,166,72,.12); color: #f1e6d2">Lecture seule : seuls les Meneurs ajoutent, modifient ou suppriment un avertissement.</p></sc-if>
+<sc-if value="{{waMember}}" hint-placeholder-val="{{ false }}"><div style="display: flex; align-items: center; gap: 10px"><button type="button" onClick="{{waClear}}" class="tbtn sm">← Tous les avertissements</button><span class="chip">Membre : {{waMemberName}} <button type="button" onClick="{{waClear}}" class="x" aria-label="Retirer le filtre">×</button></span><button type="button" class="tbtn sm">Ouvrir sa fiche</button></div></sc-if>
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+<input class="stone-in fld" value="{{waQ}}" onInput="{{onWaQ}}" placeholder="Pseudo ou motif…" aria-label="Rechercher un avertissement" style="flex: 1; min-width: 260px">
+<select class="stone-in fld" value="{{waAuthor}}" onChange="{{onWaAuthor}}" aria-label="Auteur"><option value="">Tous les auteurs</option><sc-for list="{{authors}}" as="a" hint-placeholder-count="5"><option value="{{a.a}}">{{a.a}}</option></sc-for></select>
+<sc-if value="{{canWrite}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{openWa}}" class="gbtn">+ Ajouter un avertissement</button></sc-if>
+</div>
+<span style="font-size: 15px; color: #a8987f">{{waTitle}} · {{waStats}}</span>
+
+<sc-if value="{{waForm}}" hint-placeholder-val="{{ false }}">
+<div class="slab still drop" style="padding: 22px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: center"><strong style="font-family: Cinzel, serif; font-size: 20px; font-weight: 600">Ajouter un avertissement</strong><button type="button" onClick="{{closeWa}}" class="tbtn" aria-label="Fermer">×</button></div>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px">
+<label class="lab">MEMBRE *<input class="stone-in fld" value="Kraknar"></label>
+<label class="lab">AUTEUR *<select class="stone-in fld"><option>Siisko (toi)</option><option>Vorgan</option><option>Oxalis</option></select></label>
+</div>
+<div style="display: flex; gap: 6px; flex-wrap: wrap"><span class="lab" style="width: 100%">MOTIFS FRÉQUENTS</span><button type="button" class="chip">Propos déplacés sur le Discord</button><button type="button" class="chip">Absence prolongée sans prévenir</button><button type="button" class="chip">Non-respect des règles du coffre</button><button type="button" class="chip">Pas présent à une sortie inscrite</button></div>
+<label class="lab">DESCRIPTION *<textarea class="stone-in fld" rows="3" style="height: auto; padding: 10px">Propos déplacés sur le Discord envers un nouveau membre.</textarea></label>
+<p class="note">Kraknar a déjà 2 avertissements. Le membre n'est pas prévenu automatiquement.</p>
+<div style="display: flex; justify-content: flex-end; gap: 10px"><button type="button" onClick="{{closeWa}}" class="tbtn">Annuler</button><button type="button" onClick="{{saveWa}}" class="rbtn">Enregistrer</button></div>
+</div>
+</sc-if>
+
+<div class="slab still" style="padding: 6px 0">
+<div class="thead" style="grid-template-columns: 120px 220px minmax(0, 1fr) 110px 190px"><span>Date</span><span>Membre</span><span>Motif</span><span>Auteur</span><span style="text-align: right">Actions</span></div>
+<sc-for list="{{waRows}}" as="w" hint-placeholder-count="6"><div class="trow-wrap">
+<div class="trow" style="grid-template-columns: 120px 220px minmax(0, 1fr) 110px 190px">
+<span style="color: #c2b39b">{{w.date}}</span>
+<span style="display: flex; align-items: center; gap: 8px; min-width: 0"><img src="{{w.img}}" alt="" width="34" height="34" style="border-radius: 50%"><span style="display: flex; flex-direction: column; line-height: 1.2"><strong style="font-weight: 500">{{w.p}}</strong><span style="display: flex; align-items: center; gap: 4px; font-size: 13px; color: #a8987f"><img src="{{w.ri}}" alt="" width="14" height="14">{{w.rank}}<sc-if value="{{w.hasNth}}" hint-placeholder-val="{{ false }}"><span style="color: #f2a1ab"> · {{w.nth}}</span></sc-if></span></span></span>
+<span class="clip">{{w.motif}}</span>
+<span>{{w.by}}</span>
+<span style="display: flex; justify-content: flex-end; gap: 6px"><button type="button" onClick="{{w.toggle}}" class="tbtn sm">{{w.chev}}</button><sc-if value="{{canWrite}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{w.edit}}" class="tbtn sm">Modifier</button></sc-if></span>
+</div>
+<sc-if value="{{w.open}}" hint-placeholder-val="{{ false }}"><div class="fade" style="margin: 0 18px 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; background: rgba(0,0,0,.25); border: 1px solid rgba(212,166,72,.2)"><p style="margin: 0">{{w.long}}</p><div style="display: flex; gap: 8px"><button type="button" onClick="{{w.only}}" class="tbtn sm">Voir tous ses avertissements</button><sc-if value="{{canWrite}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{w.del}}" class="tbtn sm">Supprimer</button></sc-if></div></div></sc-if>
+</div></sc-for>
+<sc-if value="{{waEmpty}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 28px; text-align: center; color: #a8987f">Aucun avertissement ne correspond.</p></sc-if>
+</div>
+</div>
+</sc-if>
+
+<!-- ================= RANGS DE FONCTION ================= -->
+<sc-if value="{{isRanks}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; gap: 12px; align-items: center"><p class="note" style="flex: 1; margin: 0">Seul le rang du personnage change : les droits du compte sur le site se règlent dans « Utilisateurs ».</p><button type="button" onClick="{{openRk}}" class="gbtn">+ Attribuer un rang</button></div>
+
+<sc-if value="{{rkGive}}" hint-placeholder-val="{{ false }}">
+<div class="slab still drop" style="padding: 22px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: center"><strong style="font-family: Cinzel, serif; font-size: 20px; font-weight: 600">Attribuer un rang de fonction</strong><button type="button" onClick="{{closeRk}}" class="tbtn" aria-label="Fermer">×</button></div>
+<label class="lab">PERSONNAGE *<input class="stone-in fld" value="Brindille" placeholder="Pseudo ou pseudo Ankama…"></label>
+<div style="display: flex; flex-direction: column; gap: 8px"><span class="lab">RANG *</span>
+<div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px"><sc-for list="{{rkPicks}}" as="r" hint-placeholder-count="5"><button type="button" onClick="{{r.go}}" aria-pressed="{{r.pressed}}" style="display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 6px; background: {{r.bg}}; border: 1px solid {{r.bd}}; color: #f1e6d2; cursor: pointer"><img src="{{r.icon}}" alt="" width="48" height="48">{{r.n}}</button></sc-for></div></div>
+<div style="display: flex; justify-content: flex-end; gap: 10px"><button type="button" onClick="{{closeRk}}" class="tbtn">Annuler</button><button type="button" onClick="{{saveRk}}" class="rbtn">Attribuer</button></div>
+</div>
+</sc-if>
+
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+<sc-for list="{{rkGroups}}" as="g" hint-placeholder-count="5"><section class="slab still" style="padding: 18px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 14px"><img src="{{g.icon}}" alt="" width="58" height="58"><span style="display: flex; flex-direction: column; flex: 1"><strong style="font-family: Cinzel, serif; font-size: 22px; font-weight: 600">{{g.n}}</strong><span style="font-size: 15px; color: #c2b39b">{{g.d}}</span></span><span class="cnt">{{g.count}}</span></div>
+<sc-for list="{{g.who}}" as="w" hint-placeholder-count="2"><div style="display: grid; grid-template-columns: 36px minmax(0, 1fr) auto auto; gap: 10px; align-items: center; padding: 6px 0; border-top: 1px solid rgba(212,166,72,.14)"><img src="{{w.img}}" alt="" width="36" height="36" style="border-radius: 50%"><span style="display: flex; flex-direction: column; line-height: 1.2"><strong style="font-weight: 500">{{w.p}}</strong><span style="font-size: 13px; color: #a8987f">{{w.d}} d'ancienneté</span></span><button type="button" class="tbtn sm">Changer</button><button type="button" onClick="{{w.retire}}" class="tbtn sm">Retirer</button></div></sc-for>
+</section></sc-for>
+</div>
+</div>
+</sc-if>
+
+<!-- ================= UTILISATEURS ================= -->
+<sc-if value="{{isUsers}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center"><input class="stone-in fld" value="{{usQ}}" onInput="{{onUsQ}}" placeholder="Compte ou personnage…" aria-label="Rechercher un compte" style="flex: 1; min-width: 260px"><span style="font-size: 15px; color: #a8987f">{{usCount}}</span></div>
+<div role="group" aria-label="Filtrer par rôle" style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{usFilters}}" as="f" hint-placeholder-count="5"><button type="button" onClick="{{f.go}}" aria-pressed="{{f.pressed}}" class="chip" style="background: {{f.bg}}; cursor: pointer">{{f.n}} <span style="color: #a8987f">{{f.c}}</span></button></sc-for></div>
+<div class="slab still" style="padding: 6px 0">
+<div class="thead" style="grid-template-columns: 200px 250px minmax(0, 1fr) 270px"><span>Compte</span><span>Rôle sur le site</span><span>Personnage lié</span><span style="text-align: right">Actions</span></div>
+<sc-for list="{{usRows}}" as="u" hint-placeholder-count="8"><div class="trow" style="grid-template-columns: 200px 250px minmax(0, 1fr) 270px">
+<strong style="font-weight: 500">{{u.u}}</strong>
+<span style="display: flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: {{u.rc}}"></span><select class="stone-in fld sm" value="{{u.roleV}}" onChange="{{u.onRole}}" aria-label="Rôle de {{u.u}}"><sc-for list="{{u.roleOpts}}" as="o" hint-placeholder-count="4"><option value="{{o.v}}">{{o.n}}</option></sc-for></select></span>
+<span style="display: flex; align-items: center; gap: 8px"><sc-if value="{{u.hasCh}}" hint-placeholder-val="{{ true }}"><img src="{{u.img}}" alt="" width="30" height="30" style="border-radius: 50%"></sc-if><button type="button" class="tbtn sm" style="color: {{u.chC}}">{{u.ch}} ▾</button></span>
+<span style="display: flex; justify-content: flex-end; gap: 6px"><button type="button" onClick="{{u.kick}}" class="tbtn sm">Déconnecter</button><button type="button" onClick="{{u.del}}" class="tbtn sm">Supprimer</button></span>
+</div></sc-for>
+<sc-if value="{{usEmpty}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 28px; text-align: center; color: #a8987f">Aucun compte ne correspond.</p></sc-if>
+</div>
+<p class="note">Utilisateur : voit le site. Enrôleur : inscrit et gère les membres. Main du roi · Conseiller : en plus, voit les avertissements. Meneur : tout, dont les rangs de fonction et les comptes.</p>
+</div>
+</sc-if>
+</section>
+</main>
+
+<!-- ================= CONFIRMATIONS ================= -->
+<sc-if value="{{blDelOpen}}" hint-placeholder-val="{{ false }}"><div class="fade" style="position: absolute; inset: 0; z-index: 40; background: rgba(8,4,5,.7)"></div><div role="dialog" aria-modal="true" aria-label="Retirer de la liste noire" class="slab still drop" style="position: absolute; z-index: 41; top: 380px; left: 50%; width: 480px; margin-left: -240px; padding: 24px; display: flex; flex-direction: column; gap: 14px; background-color: #1c1012"><strong style="font-family: Cinzel, serif; font-size: 22px; font-weight: 600">Retirer {{blDelName}} de la liste noire ?</strong><p style="margin: 0; color: #d9cbb2">Ses personnages associés seront retirés aussi. Il pourra de nouveau être inscrit au registre.</p><div style="display: flex; justify-content: flex-end; gap: 10px"><button type="button" onClick="{{blDelCancel}}" class="tbtn">Annuler</button><button type="button" onClick="{{blDelOk}}" class="rbtn">Retirer</button></div></div></sc-if>
+<sc-if value="{{rkRetireOpen}}" hint-placeholder-val="{{ false }}"><div class="fade" style="position: absolute; inset: 0; z-index: 40; background: rgba(8,4,5,.7)"></div><div role="dialog" aria-modal="true" aria-label="Retirer le rang de fonction" class="slab still drop" style="position: absolute; z-index: 41; top: 380px; left: 50%; width: 520px; margin-left: -260px; padding: 24px; display: flex; flex-direction: column; gap: 14px; background-color: #1c1012"><strong style="font-family: Cinzel, serif; font-size: 22px; font-weight: 600">Retirer le rang {{rkRetireR}} ?</strong><p style="margin: 0; color: #d9cbb2">{{rkRetireP}} n'aura plus le rang {{rkRetireR}}. Choisis son nouveau rang :</p><select class="stone-in fld"><option>Vétéran (son ancienneté)</option><option>Gardien</option><option>Seigneur</option></select><div style="display: flex; justify-content: flex-end; gap: 10px"><button type="button" onClick="{{rkRetireCancel}}" class="tbtn">Annuler</button><button type="button" onClick="{{rkRetireOk}}" class="rbtn">Retirer le rang</button></div></div></sc-if>
+<sc-if value="{{usDelOpen}}" hint-placeholder-val="{{ false }}"><div class="fade" style="position: absolute; inset: 0; z-index: 40; background: rgba(8,4,5,.7)"></div><div role="dialog" aria-modal="true" aria-label="Supprimer le compte" class="slab still drop" style="position: absolute; z-index: 41; top: 380px; left: 50%; width: 480px; margin-left: -240px; padding: 24px; display: flex; flex-direction: column; gap: 14px; background-color: #1c1012"><strong style="font-family: Cinzel, serif; font-size: 22px; font-weight: 600">Supprimer le compte {{usDelName}} ?</strong><p style="margin: 0; color: #d9cbb2">Le compte ne pourra plus se connecter. Son personnage reste dans le registre.</p><div style="display: flex; justify-content: flex-end; gap: 10px"><button type="button" onClick="{{usDelCancel}}" class="tbtn">Annuler</button><button type="button" onClick="{{usDelOk}}" class="rbtn">Supprimer</button></div></div></sc-if>
+
+<div role="status" aria-live="polite" style="position: absolute; z-index: 60; top: 110px; right: 60px; width: 400px; pointer-events: none">
+<sc-if value="{{toastOn}}" hint-placeholder-val="{{ false }}"><div class="toast" style="padding: 12px 16px; background: #1c1012; border: 1px solid #d4a648; box-shadow: 0 16px 30px rgba(0,0,0,.6); color: #f1e6d2">{{toastTxt}}</div></sc-if>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1900}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { role: 'owner', tool: 'ghost', toast: '', blQ: '', blOpen: 2, blForm: false, blDel: -1, ghTab: 'month', ghThread: 1, ghMine: { 1: 'Absent des sorties depuis un mois, plus vu sur Discord.' }, arStep: 1, arDrop: {}, waQ: '', waMember: '', waOpen: 0, waForm: false, waAuthor: '', rkGive: false, rkPick: 'Enrôleur', rkRetire: null, usQ: '', usRole: '', usDel: -1 };
+    this.blacklist = [
+      { id: 1, pseudo: 'Sombrecroc', ank: 'sombrecroc#4471', why: 'Vol dans le coffre de guilde (3 objets revendus en HDV).', assoc: [{ p: 'Croc-Mule', a: 'sombrecroc#4471' }] },
+      { id: 2, pseudo: 'Kraknar', ank: 'kraknar#1313', why: 'Insultes répétées sur le Discord après deux avertissements, quitte et revient sous d\'autres pseudos.', assoc: [{ p: 'Kraknar-Bis', a: 'kraknar#1313' }, { p: 'Nark-Ouille', a: 'kraknar#1313' }, { p: 'Krak-Eni', a: 'krakeni#0042' }] },
+      { id: 3, pseudo: 'Vilefange', ank: 'vilefange#9008', why: 'Arnaque à un membre lors d\'un échange de ressources.', assoc: [] },
+      { id: 4, pseudo: 'Ruffian', ank: 'ruffian#6666', why: 'Démarchage pour une autre guilde sur le canal recrutement.', assoc: [{ p: 'Ruff-Panda', a: 'ruffian#6666' }] },
+      { id: 5, pseudo: 'Pestilence', ank: 'pest#3021', why: 'Propos haineux en sortie de guilde.', assoc: [] },
+      { id: 6, pseudo: 'Mordicus', ank: 'mordicus#7710', why: 'Multi-comptes utilisés pour voter aux sondages de guilde.', assoc: [{ p: 'Mordi-Sram', a: 'mordicus#7710' }] },
+    ];
+    this.nominees = [
+      { id: 1, p: 'Brumefer', c: 'sram', r: 2, d: '4 mois', rec: 'Kaelith', m: 1, votes: 4, voters: ['Siisko', 'Oxalis', 'Vorgan', 'Ysolde'], flags: 2, thread: [{ who: 'Siisko', what: 'Absent des sorties depuis un mois, plus vu sur Discord.', kind: 'vote', when: 'il y a 6 j' }, { who: 'Oxalis', what: 'Pareil, connecté deux fois ce mois-ci, ne répond pas aux messages privés.', kind: 'vote', when: 'il y a 4 j' }, { who: 'Kaelith', what: 'Je l\'ai vu en donjon avec sa team hier soir.', kind: 'seen', when: 'hier' }] },
+      { id: 2, p: 'Lysandre', c: 'eniripsa', r: 4, d: '1 an et 2 mois', rec: 'Mirelune', m: 0, votes: 2, voters: ['Vorgan', 'Aldémire'], flags: 0, thread: [] },
+      { id: 3, p: 'Tortillon', c: 'enutrof', r: 1, d: '2 mois', rec: 'Tisonne', m: 2, votes: 1, voters: ['Ysolde'], flags: 1, thread: [] },
+      { id: 4, p: 'Grisemine', c: 'xelor', r: 3, d: '7 mois', rec: 'Corbalt', m: 0, votes: 1, voters: ['Oxalis'], flags: 0, thread: [] },
+    ];
+    this.registry = [
+      { p: 'Brumefer', c: 'sram', month: 4, ever: 9, st: 'À exclure' }, { p: 'Gravelune', c: 'cra', month: 0, ever: 6, st: 'Déjà parti' }, { p: 'Lysandre', c: 'eniripsa', month: 2, ever: 2, st: 'À surveiller' },
+      { p: 'Tortillon', c: 'enutrof', month: 1, ever: 3, st: 'À surveiller' }, { p: 'Grisemine', c: 'xelor', month: 1, ever: 1, st: '' }, { p: 'Opaline', c: 'feca', month: 0, ever: 4, st: 'Déjà parti' },
+    ];
+    this.rounds = [{ m: 'Novembre 2026', who: ['Brumefer', 'Gravelune'] }, { m: 'Octobre 2026', who: ['Opaline'] }, { m: 'Septembre 2026', who: [] }];
+    this.archive = {
+      go: [{ p: 'Gravelune', c: 'cra', r: 3, mules: 2 }, { p: 'Opaline', c: 'feca', r: 2, mules: 0 }, { p: 'Pic-Vert', c: 'sadida', r: 1, mules: 1 }, { p: 'Mandragon', c: 'osamodas', r: 5, mules: 3 }, { p: 'Tisserin', c: 'steamer', r: 0, mules: 0 }, { p: 'Carambole', c: 'ecaflip', r: 2, mules: 1 }, { p: 'Pivoine', c: 'eliotrope', r: 4, mules: 2 }],
+      done: ['Worldeater', 'Red-Huissier'], lost: ['Xx-Bouftou-xX', 'Ombrelune'],
+    };
+    this.warnings = [
+      { id: 1, date: '2 déc. 2026', p: 'Kraknar', c: 'iop', r: 1, motif: 'Propos déplacés sur le Discord', long: 'Propos déplacés sur le Discord envers un nouveau membre, dans le salon #général. Message supprimé, rappel du règlement fait en privé.', by: 'Siisko', n: 2 },
+      { id: 2, date: '28 nov. 2026', p: 'Brumefer', c: 'sram', r: 2, motif: 'Absence prolongée sans prévenir', long: 'Absent trois semaines sans prévenir alors qu\'il était inscrit à deux sorties.', by: 'Oxalis', n: 1 },
+      { id: 3, date: '21 nov. 2026', p: 'Fenouille', c: 'pandawa', r: 3, motif: 'Non-respect des règles du coffre', long: 'A retiré des ressources réservées à l\'atelier sans demander.', by: 'Vorgan', n: 1 },
+      { id: 4, date: '14 nov. 2026', p: 'Kraknar', c: 'iop', r: 1, motif: 'Pas présent à une sortie inscrite', long: 'Inscrit au Comte Harebourg, absent sans prévenir : l\'équipe a dû annuler.', by: 'Aldémire', n: 1 },
+      { id: 5, date: '3 nov. 2026', p: 'Pivoine', c: 'eliotrope', r: 4, motif: 'Propos déplacés sur le Discord', long: 'Moqueries répétées sur la classe d\'un autre membre.', by: 'Siisko', n: 1 },
+      { id: 6, date: '19 oct. 2026', p: 'Tortillon', c: 'enutrof', r: 1, motif: 'Non-respect des règles du coffre', long: 'Kamas du coffre utilisés pour un achat personnel, remboursés depuis.', by: 'Ysolde', n: 1 },
+    ];
+    this.fRanks = [
+      { n: 'Vieux roi', d: 'Fondateur, garant de l\'histoire de la guilde.', who: [{ p: 'Vorgan', c: 'pandawa', d: '3 ans' }] },
+      { n: 'Main du roi', d: 'Dirige la guilde au quotidien.', who: [{ p: 'Siisko', c: 'pandawa', d: '2 ans et 4 mois' }] },
+      { n: 'Conseiller', d: 'Siège à la table ronde, porte les décisions.', who: [{ p: 'Oxalis', c: 'eniripsa', d: '2 ans' }, { p: 'Aldémire', c: 'feca', d: '1 an et 9 mois' }, { p: 'Ysolde', c: 'osamodas', d: '1 an et 6 mois' }] },
+      { n: 'Enrôleur', d: 'Recrute et inscrit les nouveaux membres.', who: [{ p: 'Kaelith', c: 'sadida', d: '1 an et 3 mois' }, { p: 'Mirelune', c: 'huppermage', d: '11 mois' }, { p: 'Tisonne', c: 'ouginak', d: '9 mois' }, { p: 'Corbalt', c: 'forgelance', d: '6 mois' }] },
+      { n: 'Troubadour', d: 'Anime la guilde : sorties, concours, annonces.', who: [{ p: 'Pépin-Doré', c: 'ecaflip', d: '1 an' }] },
+    ];
+    this.users = [
+      { id: 1, u: 'siisko', role: 3, ch: 'Siisko', c: 'pandawa' }, { id: 2, u: 'vorgan_', role: 3, ch: 'Vorgan', c: 'pandawa' }, { id: 3, u: 'oxalis', role: 2, ch: 'Oxalis', c: 'eniripsa' },
+      { id: 4, u: 'aldemire', role: 2, ch: 'Aldémire', c: 'feca' }, { id: 5, u: 'ysolde.o', role: 2, ch: 'Ysolde', c: 'osamodas' }, { id: 6, u: 'kaelith', role: 1, ch: 'Kaelith', c: 'sadida' },
+      { id: 7, u: 'mirelune', role: 1, ch: 'Mirelune', c: 'huppermage' }, { id: 8, u: 'tisonne', role: 1, ch: 'Tisonne', c: 'ouginak' }, { id: 9, u: 'corbalt', role: 1, ch: 'Corbalt', c: 'forgelance' },
+      { id: 10, u: 'brindille', role: 0, ch: 'Brindille', c: 'sadida' }, { id: 11, u: 'fenouille', role: 0, ch: 'Fenouille', c: 'pandawa' }, { id: 12, u: 'grisemine', role: 0, ch: '', c: '' },
+      { id: 13, u: 'lysandre', role: 0, ch: 'Lysandre', c: 'eniripsa' }, { id: 14, u: 'pivoine42', role: 0, ch: '', c: '' },
+    ];
+  }
+  componentWillUnmount() { clearTimeout(this.tt); }
+  toast(t) { clearTimeout(this.tt); this.setState({ toast: t }); this.tt = setTimeout(() => this.setState({ toast: '' }), 2600); }
+  renderVals() {
+    const s = this.state, set = (o) => this.setState(o);
+    const IMG = {cra:'/_blob/a2ae2dd7305440e61ce7e9eb85cf5656',ecaflip:'/_blob/8493b253a15e4c24ded3ec0fd1f95af9',eliotrope:'/_blob/b57e8770c1eb9a9b4ac0e36f11118acc',eniripsa:'/_blob/c483a3b8aaf65b3c29fc61ec7bf73d25',enutrof:'/_blob/79e8f2b9308c619bdc472df300afaf4d',feca:'/_blob/0fd56854b0e2e86769493bb6eaf6b114',forgelance:'/_blob/5ba498eb623c0e424dcb25782a8247fd',huppermage:'/_blob/0c4710c51e99f30dff3781c86131e924',iop:'/_blob/1009a56737d43c98a32d3bf016cfbde3',osamodas:'/_blob/53cbed00af8664cfe5214fdadce86439',ouginak:'/_blob/5ae35b7524f00ca5d720a810fbd9d152',pandawa:'/_blob/9f68ab56eccc07aadd00cc797d598a5b',roublard:'/_blob/e1407d3b7c45f981721738a365c849c6',sacrieur:'/_blob/a435bf2b6c7a484d49991635fc6180bb',sadida:'/_blob/caa40ae6ec2d9cc931c756a57b9f2866',sram:'/_blob/539de1c9db9982c9e09e0bf7e2fb224d',steamer:'/_blob/d694a8a8376d484c26ab58cd00ba0639',xelor:'/_blob/1d5813a73557e5a597d9eb17f673d723',zobal:'/_blob/0f7b1b3b9353b553b8a14ecc652e2a03'};
+    const RI = ['/_blob/bba64d47c807f3819489860a8838641c','/_blob/568742b821a6dea5260a5b2096f0be78','/_blob/4a9f043845adcdae2a78bfdfebb72c4e','/_blob/9c03de95defe0f5e1d756ab128412a81','/_blob/927a11a4d05e5b78615bcf8a97640f21','/_blob/21c8ce9d4640aeaba89fff6b4c1647e4','/_blob/8ba5e6f4de1518550934c8af043a7dfc','/_blob/00397093c5fef363f5c8e60f9b3f03a3'];
+    const FI = { 'Enrôleur': '/_blob/1a773aa39a2db443ebb4d639e640f88c', 'Troubadour': '/_blob/2289b99304f0187adc72ddf99467d807', 'Conseiller': '/_blob/4145952ff39acb1aeccec9b2ae869117', 'Main du roi': '/_blob/37620996754d90744e2bfcd59cbbc872', 'Vieux roi': '/_blob/fe64b07c06a159d47493c6ecf929c6ef' };
+    const RN = ['Néophyte', 'Explorateur', 'Sentinelle', 'Gardien', 'Vétéran', 'Seigneur', 'Héro', 'Légende'];
+    const role = s.role, lv = { admin: 1, super: 2, owner: 3 }[role];
+    const lc = (x) => (x || '').toLowerCase();
+
+    // ——— les outils, filtrés par rôle ———
+    const T = [
+      { k: 'blacklist', n: 'Liste noire', h: 'Pseudos et comptes refusés', c: this.blacklist.length + '', min: 1, ic: 'M12 3 L20 6 V12 C20 17 16.5 20 12 21.5 C7.5 20 4 17 4 12 V6 Z M8.5 8.5 L15.5 15.5 M15.5 8.5 L8.5 15.5' },
+      { k: 'ghost', n: 'Membres fantômes', h: 'Manche de décembre', c: '4', min: 1, ic: 'M6 20 V10 A6 6 0 0 1 18 10 V20 L16 18.5 L14 20 L12 18.5 L10 20 L8 18.5 Z M9.5 10.5 H10.5 M13.5 10.5 H14.5' },
+      { k: 'archive', n: 'Archivage depuis le log', h: 'Archiver les départs du jeu', c: '', min: 1, ic: 'M5 4 H15 L19 8 V20 H5 Z M15 4 V8 H19 M8.5 13 L12 16.5 L15.5 13 M12 9 V16' },
+      { k: 'warnings', n: 'Avertissements', h: 'Tous les avertissements', c: this.warnings.length + '', min: 2, ic: 'M12 3.5 L21 19.5 H3 Z M12 9.5 V14 M12 16.8 V17' },
+      { k: 'ranks', n: 'Rangs de fonction', h: 'Table ronde, enrôleurs, troubadours', c: '10', min: 3, ic: 'M4 8 L8 12 L12 5 L16 12 L20 8 L18.5 17 H5.5 Z M5.5 20 H18.5' },
+      { k: 'users', n: 'Utilisateurs', h: 'Comptes, rôles et personnages liés', c: this.users.length + '', min: 3, ic: 'M12 11.5 A3.8 3.8 0 1 0 12 3.9 A3.8 3.8 0 1 0 12 11.5 Z M4.5 20.5 C5.5 15.8 8.3 14 12 14 C15.7 14 18.5 15.8 19.5 20.5' },
+    ];
+    const vis = T.filter((t) => t.min <= lv);
+    const tool = vis.some((t) => t.k === s.tool) ? s.tool : vis[0].k;
+    const cur = T.find((t) => t.k === tool);
+    const rail = vis.map((t) => ({ n: t.n, h: t.h, c: t.c, hasC: !!t.c, ic: t.ic, cur: t.k === tool ? 'page' : 'false', bg: t.k === tool ? 'linear-gradient(90deg,rgba(212,166,72,.22),rgba(212,166,72,.04))' : 'transparent', bd: t.k === tool ? '#d4a648' : 'transparent', col: t.k === tool ? '#f6dc97' : '#e9dcc4', go: () => set({ tool: t.k }) }));
+    const roles = [['admin', 'Enrôleur'], ['super', 'Main du roi · Conseiller'], ['owner', 'Meneur']];
+    const roleBtns = roles.map((r) => ({ n: r[1], pressed: role === r[0] ? 'true' : 'false', bg: role === r[0] ? '#d4a648' : 'transparent', c: role === r[0] ? '#1a0e0a' : '#f1e6d2', go: () => set({ role: r[0], blForm: false, waForm: false, rkGive: false, rkRetire: null }) }));
+    const intro = {
+      blacklist: 'Les personnes refusées dans la guilde, avec leurs autres personnages connus. Le registre bloque leur inscription.',
+      ghost: 'Repérer ensemble les membres présents dans la guilde mais absents de sa vie. Chaque mois, une manche : les leads signalent, en disant pourquoi.',
+      archive: 'Colle le message de départ de guilde du jeu : le registre retrouve les personnages et les archive avec leurs mules.',
+      warnings: 'L\'historique des avertissements donnés aux membres d\'Erebor.',
+      ranks: 'Les rangs qui ne dépendent pas de l\'ancienneté : direction, recrutement, animation.',
+      users: 'Les comptes du site, leur rôle (ce qu\'ils peuvent faire ici) et le personnage auquel ils sont liés.',
+    }[tool];
+
+    // ——— liste noire ———
+    const blq = lc(s.blQ);
+    const blRows = this.blacklist.filter((b) => !blq || lc(b.pseudo).includes(blq) || lc(b.ank).includes(blq) || b.assoc.some((a) => lc(a.p).includes(blq))).map((b) => ({
+      pseudo: b.pseudo, ank: b.ank, why: b.why, nAssoc: b.assoc.length ? b.assoc.length + ' associé' + (b.assoc.length > 1 ? 's' : '') : 'Aucun', open: s.blOpen === b.id, closed: s.blOpen !== b.id, chev: s.blOpen === b.id ? 'Réduire' : 'Détails',
+      toggle: () => set({ blOpen: s.blOpen === b.id ? -1 : b.id }), del: () => set({ blDel: b.id }), edit: () => set({ blForm: true }),
+      assoc: b.assoc.map((a) => ({ p: a.p, a: a.a })), noAssoc: b.assoc.length === 0,
+    }));
+    const blDelItem = this.blacklist.find((b) => b.id === s.blDel);
+
+    // ——— fantômes ———
+    const seuil = 4;
+    const nominees = this.nominees.map((n) => ({
+      p: n.p, img: IMG[n.c], ri: RI[n.r], rank: RN[n.r], d: n.d, rec: n.rec, mules: n.m ? n.m + ' mule' + (n.m > 1 ? 's' : '') : 'sans mule',
+      votes: n.votes + ' / ' + seuil, pct: Math.min(100, n.votes / seuil * 100) + '%', barC: n.votes >= seuil ? '#c2384a' : '#d4a648',
+      retained: n.votes >= seuil, exclude: n.flags >= 2, voters: n.voters.join(', '),
+      mine: !!s.ghMine[n.id], notMine: !s.ghMine[n.id], mineTxt: s.ghMine[n.id] || '',
+      vote: () => { const m = Object.assign({}, s.ghMine); m[n.id] = 'Plus vu en jeu ni sur Discord depuis plusieurs semaines.'; set({ ghMine: m }); this.toast('Signalement enregistré pour ' + n.p + '.'); },
+      unvote: () => { const m = Object.assign({}, s.ghMine); delete m[n.id]; set({ ghMine: m }); this.toast('Signalement retiré.'); },
+      nThread: n.thread.length, threadOpen: s.ghThread === n.id, threadBtn: s.ghThread === n.id ? 'Masquer la discussion' : 'Discussion (' + n.thread.length + ')',
+      toggleThread: () => set({ ghThread: s.ghThread === n.id ? -1 : n.id }),
+      thread: n.thread.map((t) => ({ who: t.who, what: t.what, when: t.when, seen: t.kind === 'seen', vote: t.kind !== 'seen', tag: t.kind === 'seen' ? 'L\'a vu actif' : 'Signalement' })),
+      archive: () => this.toast(n.p + ' a été archivé avec ses mules.'),
+    }));
+    const regRows = this.registry.filter((r) => s.ghTab === 'ever' || r.month > 0).map((r) => ({ p: r.p, img: IMG[r.c], n: s.ghTab === 'ever' ? r.ever : r.month, st: r.st, hasSt: !!r.st, stBg: r.st === 'À exclure' ? 'rgba(194,56,74,.25)' : (r.st === 'Déjà parti' ? 'rgba(168,152,127,.2)' : 'rgba(212,166,72,.2)'), stC: r.st === 'À exclure' ? '#f2a1ab' : (r.st === 'Déjà parti' ? '#c2b39b' : '#f6dc97'), canArch: r.st !== 'Déjà parti', arch: () => this.toast(r.p + ' a été archivé.') }));
+    const ghTabs = [['month', 'Ce mois-ci'], ['ever', 'Depuis toujours']].map((t) => ({ n: t[1], pressed: s.ghTab === t[0] ? 'true' : 'false', bg: s.ghTab === t[0] ? 'rgba(212,166,72,.25)' : 'transparent', go: () => set({ ghTab: t[0] }) }));
+    const rounds = this.rounds.map((r) => ({ m: r.m, who: r.who.length ? r.who.join(', ') : 'Personne n\'a été retenu ce mois-là.', none: !r.who.length }));
+
+    // ——— archivage ———
+    const A = this.archive;
+    const arGo = A.go.filter((x) => !s.arDrop[x.p]).map((x) => ({ p: x.p, img: IMG[x.c], ri: RI[x.r], rank: RN[x.r], mules: x.mules ? 'et ' + x.mules + ' mule' + (x.mules > 1 ? 's' : '') : 'sans mule', drop: () => { const d = Object.assign({}, s.arDrop); d[x.p] = 1; set({ arDrop: d }); } }));
+    const nMules = A.go.filter((x) => !s.arDrop[x.p]).reduce((a, x) => a + x.mules, 0);
+    const steps = ['Coller le log', 'Vérifier', 'Terminé'].map((t, i) => ({ t, n: i + 1, cur: s.arStep === i ? 'step' : 'false', bg: s.arStep === i ? '#8e1b2a' : 'transparent', c: s.arStep === i ? '#fbefd6' : (i < s.arStep ? '#f6dc97' : '#a8987f'), mark: i < s.arStep ? '✓' : '', go: () => set({ arStep: i }) }));
+
+    // ——— avertissements ———
+    const canWrite = role === 'owner';
+    const waq = lc(s.waQ);
+    const waList = this.warnings.filter((w) => (!s.waMember || w.p === s.waMember) && (!s.waAuthor || w.by === s.waAuthor) && (!waq || lc(w.p).includes(waq) || lc(w.motif).includes(waq) || lc(w.long).includes(waq)));
+    const counts = {}; this.warnings.forEach((w) => { counts[w.p] = (counts[w.p] || 0) + 1; });
+    const waRows = waList.map((w) => ({ date: w.date, p: w.p, img: IMG[w.c], ri: RI[w.r], rank: RN[w.r], motif: w.motif, long: w.long, by: w.by, nth: counts[w.p] > 1 ? counts[w.p] + ' au total' : '', hasNth: counts[w.p] > 1, open: s.waOpen === w.id, chev: s.waOpen === w.id ? 'Réduire' : 'Détails', toggle: () => set({ waOpen: s.waOpen === w.id ? -1 : w.id }), only: () => set({ waMember: w.p, waOpen: -1 }), del: () => this.toast('Avertissement supprimé.'), edit: () => set({ waForm: true }) }));
+    const authors = ['Siisko', 'Vorgan', 'Oxalis', 'Aldémire', 'Ysolde'];
+
+    // ——— rangs de fonction ———
+    const rkGroups = this.fRanks.map((g) => ({ n: g.n, d: g.d, icon: FI[g.n], count: g.who.length + ' ' + (g.who.length > 1 ? 'membres' : 'membre'), who: g.who.map((w) => ({ p: w.p, img: IMG[w.c], d: w.d, retire: () => set({ rkRetire: { p: w.p, r: g.n } }) })) }));
+    const rkPicks = this.fRanks.map((g) => ({ n: g.n, icon: FI[g.n], pressed: s.rkPick === g.n ? 'true' : 'false', bd: s.rkPick === g.n ? '#d4a648' : 'rgba(212,166,72,.3)', bg: s.rkPick === g.n ? 'rgba(212,166,72,.16)' : 'transparent', go: () => set({ rkPick: g.n }) }));
+    const RR = s.rkRetire || { p: '', r: '' };
+
+    // ——— utilisateurs ———
+    const RL = ['Utilisateur', 'Enrôleur', 'Main du roi · Conseiller', 'Meneur'], RC = ['#7aa0c8', '#7ab87a', '#b08ad0', '#e8b04a'];
+    const usq = lc(s.usQ);
+    const usList = this.users.filter((u) => (s.usRole === '' || u.role === +s.usRole) && (!usq || lc(u.u).includes(usq) || lc(u.ch).includes(usq)));
+    const usRows = usList.map((u) => ({ u: u.u, role: RL[u.role], rc: RC[u.role], ch: u.ch || 'Aucun personnage lié', hasCh: !!u.ch, noCh: !u.ch, img: u.c ? IMG[u.c] : '', chC: u.ch ? '#f1e6d2' : '#f2a1ab', roleV: u.role + '', roleOpts: RL.map((r, i) => ({ v: i + '', n: r })), onRole: (e) => this.toast('Rôle de ' + u.u + ' : ' + RL[+e.target.value] + '.'), kick: () => this.toast('Session de ' + u.u + ' fermée : il devra se reconnecter.'), del: () => set({ usDel: u.id }) }));
+    const usFilters = [['', 'Tous', this.users.length]].concat(RL.map((r, i) => [i + '', r, this.users.filter((u) => u.role === i).length])).map((f) => ({ n: f[1], c: f[2], pressed: s.usRole === f[0] ? 'true' : 'false', bg: s.usRole === f[0] ? 'rgba(212,166,72,.25)' : 'transparent', go: () => set({ usRole: f[0] }) }));
+    const usDelItem = this.users.find((u) => u.id === s.usDel);
+
+    return {
+      roleBtns, rail, toolName: cur.n, intro,
+      isBlacklist: tool === 'blacklist', isGhost: tool === 'ghost', isArchive: tool === 'archive', isWarnings: tool === 'warnings', isRanks: tool === 'ranks', isUsers: tool === 'users',
+      back: () => this.toast('Retour au registre.'),
+      toastOn: !!s.toast, toastTxt: s.toast,
+      // liste noire
+      blQ: s.blQ, onBlQ: (e) => set({ blQ: e.target.value }), blRows, blCount: blRows.length + ' sur ' + this.blacklist.length, blEmpty: blRows.length === 0,
+      blForm: s.blForm, openBl: () => set({ blForm: true }), closeBl: () => set({ blForm: false }), saveBl: () => { set({ blForm: false }); this.toast('Inscrit sur la liste noire.'); },
+      blDelOpen: !!blDelItem, blDelName: blDelItem ? blDelItem.pseudo : '', blDelCancel: () => set({ blDel: -1 }), blDelOk: () => { set({ blDel: -1 }); this.toast('Retiré de la liste noire.'); },
+      // fantômes
+      isOwner: role === 'owner', notOwner: role !== 'owner', nominees, regRows, ghTabs, rounds, seuilTxt: 'la moitié des leads, soit ' + seuil + ' signalements sur 8',
+      closeRound: () => this.toast('Manche de décembre clôturée : 1 membre retenu comme inactif.'),
+      // archivage
+      steps, ar0: s.arStep === 0, ar1: s.arStep === 1, ar2: s.arStep === 2, analyze: () => set({ arStep: 1 }), arGo, arDone: A.done.map((p) => ({ p })), arLost: A.lost.map((p) => ({ p })), nGo: arGo.length, arSum: arGo.length + ' personnage' + (arGo.length > 1 ? 's' : '') + ' seront archivés, avec leurs ' + nMules + ' mules.', arArchive: () => set({ arStep: 2, arDrop: {} }), arRestart: () => set({ arStep: 0 }), arCopy: () => this.toast('2 pseudos introuvables copiés.'), arCancel: () => set({ arStep: 0 }),
+      // avertissements
+      canWrite, readOnly: !canWrite, waQ: s.waQ, onWaQ: (e) => set({ waQ: e.target.value }), waRows, waEmpty: waRows.length === 0, waAuthor: s.waAuthor, onWaAuthor: (e) => set({ waAuthor: e.target.value }), authors: authors.map((a) => ({ a })),
+      waMember: !!s.waMember, waAll: !s.waMember, waMemberName: s.waMember, waClear: () => set({ waMember: '' }), waTitle: s.waMember ? 'Les avertissements de ' + s.waMember : 'Tous les avertissements',
+      waStats: s.waMember ? waRows.length + ' avertissements' : this.warnings.length + ' avertissements · ' + Object.keys(counts).length + ' membres concernés · 2 ce mois-ci',
+      waForm: s.waForm, openWa: () => set({ waForm: true }), closeWa: () => set({ waForm: false }), saveWa: () => { set({ waForm: false }); this.toast('Avertissement enregistré.'); },
+      // rangs
+      rkGroups, rkPicks, rkGive: s.rkGive, openRk: () => set({ rkGive: true }), closeRk: () => set({ rkGive: false }), saveRk: () => { set({ rkGive: false }); this.toast('Rang ' + s.rkPick + ' attribué à Brindille.'); },
+      rkRetireOpen: !!s.rkRetire, rkRetireP: RR.p, rkRetireR: RR.r, rkRetireCancel: () => set({ rkRetire: null }), rkRetireOk: () => { set({ rkRetire: null }); this.toast(RR.p + ' n\'a plus le rang ' + RR.r + '.'); },
+      // utilisateurs
+      usQ: s.usQ, onUsQ: (e) => set({ usQ: e.target.value }), usRows, usFilters, usCount: usRows.length + ' compte' + (usRows.length > 1 ? 's' : ''), usEmpty: usRows.length === 0,
+      usDelOpen: !!usDelItem, usDelName: usDelItem ? usDelItem.u : '', usDelCancel: () => set({ usDel: -1 }), usDelOk: () => { set({ usDel: -1 }); this.toast('Compte supprimé.'); },
+    };
+  }
+}
+</script>
+</body>
+</html>
