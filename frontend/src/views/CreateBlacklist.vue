@@ -3,6 +3,7 @@
     tool="blacklist"
     title="Liste noire"
     intro="Les personnes refusées dans la guilde, avec leurs autres personnages connus. Le registre bloque leur inscription."
+    :counts="loading ? {} : { blacklist: entries.length }"
   >
     <div class="bl">
       <div class="tool-bar">

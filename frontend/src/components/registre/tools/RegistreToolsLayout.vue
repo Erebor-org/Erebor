@@ -9,7 +9,7 @@
           <span class="tl-sr">Outil</span>
           <select class="er-stone-in tl-pick-select" :value="current?.to" @change="go($event.target.value)">
             <option v-for="t in tools" :key="t.key" :value="t.to">
-              {{ t.label }}{{ counts[t.key] != null ? ` (${counts[t.key]})` : '' }}
+              {{ t.label }}{{ allCounts[t.key] != null ? ` (${allCounts[t.key]})` : '' }}
             </option>
           </select>
         </label>
@@ -31,7 +31,7 @@
               <strong>{{ t.label }}</strong>
               <span>{{ t.hint }}</span>
             </span>
-            <span v-if="counts[t.key] != null" class="tl-count">{{ counts[t.key] }}</span>
+            <span v-if="allCounts[t.key] != null" class="tl-count">{{ allCounts[t.key] }}</span>
           </RouterLink>
         </FramePanel>
         <p class="tl-rail-note">Chaque outil n'apparaît qu'aux rôles qui ont le droit de s'en servir. Le serveur vérifie toujours.</p>
@@ -55,17 +55,19 @@
 </template>
 
 <script setup>
-import { computed } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/authStore';
 import { toolsFor } from '@/utils/registreTools';
+import { fetchToolCounts } from '@/services/registreApi';
 import FramePanel from '@/components/royaume/FramePanel.vue';
 import RegistreToasts from '@/components/registre/RegistreToasts.vue';
 import './tools.css';
 
 // Gabarit des outils du registre (spec 05 § 1) : colonne filtrée par rôle, retour au registre,
 // en-tête de l'outil (kicker, titre gravé, phrase). Style outil : dense, sans 3D ni animation.
-// Les compteurs viennent de l'endpoint de synthèse (étape 3) : un outil sans compteur n'en montre pas.
+// Les compteurs viennent de GET /registre/outils/resume (filtré par rôle côté serveur) ; une page
+// peut passer `counts` pour garder le sien à jour après une action. Sans compteur, rien ne s'affiche.
 const props = defineProps({
   tool: { type: String, required: true },
   title: { type: String, required: true },
@@ -79,6 +81,17 @@ const router = useRouter();
 const tools = computed(() => toolsFor(auth.user?.roles || []));
 const current = computed(() => tools.value.find((t) => t.key === props.tool));
 const titleId = `tl-title-${props.tool}`;
+
+const fetched = ref({});
+const allCounts = computed(() => ({ ...fetched.value, ...props.counts }));
+onMounted(async () => {
+  if (!tools.value.length) return;
+  try {
+    fetched.value = await fetchToolCounts();
+  } catch {
+    fetched.value = {}; // compteurs facultatifs : l'outil reste utilisable
+  }
+});
 
 function go(to) {
   if (to && to !== current.value?.to) router.push(to);

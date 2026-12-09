@@ -1,6 +1,7 @@
 <template>
   <RegistreToolsLayout
     tool="warnings"
+    :counts="loading ? {} : { warnings: warnings.length }"
     :title="member ? `Les avertissements de ${member.pseudo}` : 'Avertissements'"
     :intro="member ? '' : 'Les avertissements donnés aux membres, du plus récent au plus ancien.'"
   >

@@ -1,6 +1,7 @@
 <template>
   <RegistreToolsLayout
     tool="users"
+    :counts="loading ? {} : { users: users.length }"
     title="Utilisateurs"
     intro="Les comptes du site : leur rôle, qui fixe ce qu'ils peuvent faire, et le personnage qui les représente."
   >

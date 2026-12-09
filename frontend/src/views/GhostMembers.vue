@@ -3,6 +3,7 @@
     tool="ghosts"
     title="Membres fantômes"
     badge="Bêta"
+    :counts="round ? { ghosts: nominees.length } : {}"
     intro="Repérer ensemble les membres présents dans la guilde mais absents de sa vie."
   >
     <div class="gh">

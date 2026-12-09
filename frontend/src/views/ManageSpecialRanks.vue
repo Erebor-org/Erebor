@@ -1,6 +1,7 @@
 <template>
   <RegistreToolsLayout
     tool="ranks"
+    :counts="isLoading ? {} : { ranks: members.length }"
     title="Rangs de fonction"
     intro="Les rangs donnés par la guilde plutôt que par l'ancienneté : table ronde, enrôleurs, troubadours."
   >

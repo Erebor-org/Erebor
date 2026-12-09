@@ -101,6 +101,7 @@ class MemberAccessTest extends DatabaseTestCase
         yield 'totaux fantômes' => ['GET', '/ghost/totals'];
         yield 'registre fantômes' => ['GET', '/ghost/registry'];
         yield 'manches clôturées' => ['GET', '/ghost/rounds'];
+        yield 'compteurs des outils du registre' => ['GET', '/registre/outils/resume'];
 
         // Recrutement, archivage depuis le log
         yield 'tableau de bord recrutement' => ['GET', '/recruitment/dashboard'];
