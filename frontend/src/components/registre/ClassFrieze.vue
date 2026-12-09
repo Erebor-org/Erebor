@@ -25,7 +25,7 @@ import { CLASS_KEYS, classIcon, classLabel } from '@/utils/classes';
 
 // Frise des classes : un portrait rond par classe avec son effectif (membres actifs),
 // triés par effectif. Un clic filtre la classe ; les autres portraits s'estompent.
-// Une classe présente en base mais sans visuel (Bellaphone) apparaît avec le portrait grisé.
+// Bellaphone a un portrait provisoire en contour grisé ; une classe inconnue, le portrait générique.
 const props = defineProps({
   members: { type: Array, required: true },
   active: { type: String, default: '' },

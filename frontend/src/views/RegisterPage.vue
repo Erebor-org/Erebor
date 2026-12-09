@@ -4,6 +4,7 @@ import { ref, computed, onMounted } from 'vue';
 import erebor_logo from '@/assets/logo/logo-erebor-192.png';
 import { useRouter } from 'vue-router';
 import axios from '@/config/axios';
+import { classIcon } from '@/utils/classes';
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -23,37 +24,12 @@ const characters = ref([]);
 const showCharacterList = ref(false);
 const characterSearchQuery = ref('');
 
-// Import class icons
-const images = import.meta.glob('@/assets/icon_classe/*.avif', { eager: true });
-const classes = {
-  sram: images['/src/assets/icon_classe/sram.avif'].default,
-  forgelance: images['/src/assets/icon_classe/forgelance.avif'].default,
-  cra: images['/src/assets/icon_classe/cra.avif'].default,
-  ecaflip: images['/src/assets/icon_classe/ecaflip.avif'].default,
-  eniripsa: images['/src/assets/icon_classe/eniripsa.avif'].default,
-  enutrof: images['/src/assets/icon_classe/enutrof.avif'].default,
-  feca: images['/src/assets/icon_classe/feca.avif'].default,
-  eliotrope: images['/src/assets/icon_classe/eliotrope.avif'].default,
-  iop: images['/src/assets/icon_classe/iop.avif'].default,
-  osamodas: images['/src/assets/icon_classe/osamodas.avif'].default,
-  pandawa: images['/src/assets/icon_classe/pandawa.avif'].default,
-  roublard: images['/src/assets/icon_classe/roublard.avif'].default,
-  sacrieur: images['/src/assets/icon_classe/sacrieur.avif'].default,
-  sadida: images['/src/assets/icon_classe/sadida.avif'].default,
-  steamer: images['/src/assets/icon_classe/steamer.avif'].default,
-  xelor: images['/src/assets/icon_classe/xelor.avif'].default,
-  zobal: images['/src/assets/icon_classe/zobal.avif'].default,
-  huppermage: images['/src/assets/icon_classe/huppermage.avif'].default,
-  ouginak: images['/src/assets/icon_classe/ouginak.avif'].default,
-};
 
 const selectedCharacter = computed(() => {
   return characters.value.find(c => c.id === form.value.characterId);
 });
 
-const getClassIcon = (className) => {
-  return classes[className] || classes.cra;
-};
+const getClassIcon = (className) => classIcon(className);
 
 const filteredCharacters = computed(() => {
   if (!characterSearchQuery.value) {

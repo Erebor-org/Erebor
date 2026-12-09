@@ -13,29 +13,7 @@
   import logo138 from '@/assets/logo/logo-erebor-138.png';
   const logoSrcset = `${logo46} 1x, ${logo92} 2x, ${logo138} 3x`;
 
-  // Import class icons
-  const images = import.meta.glob('@/assets/icon_classe/*.avif', { eager: true });
-  const classes = {
-    sram: images['/src/assets/icon_classe/sram.avif'].default,
-    forgelance: images['/src/assets/icon_classe/forgelance.avif'].default,
-    cra: images['/src/assets/icon_classe/cra.avif'].default,
-    ecaflip: images['/src/assets/icon_classe/ecaflip.avif'].default,
-    eniripsa: images['/src/assets/icon_classe/eniripsa.avif'].default,
-    enutrof: images['/src/assets/icon_classe/enutrof.avif'].default,
-    feca: images['/src/assets/icon_classe/feca.avif'].default,
-    eliotrope: images['/src/assets/icon_classe/eliotrope.avif'].default,
-    iop: images['/src/assets/icon_classe/iop.avif'].default,
-    osamodas: images['/src/assets/icon_classe/osamodas.avif'].default,
-    pandawa: images['/src/assets/icon_classe/pandawa.avif'].default,
-    roublard: images['/src/assets/icon_classe/roublard.avif'].default,
-    sacrieur: images['/src/assets/icon_classe/sacrieur.avif'].default,
-    sadida: images['/src/assets/icon_classe/sadida.avif'].default,
-    steamer: images['/src/assets/icon_classe/steamer.avif'].default,
-    xelor: images['/src/assets/icon_classe/xelor.avif'].default,
-    zobal: images['/src/assets/icon_classe/zobal.avif'].default,
-    huppermage: images['/src/assets/icon_classe/huppermage.avif'].default,
-    ouginak: images['/src/assets/icon_classe/ouginak.avif'].default,
-  };
+  import { getClassIcon } from '@/config/classIcons';
 
   const authStore = useAuthStore();
   const themeStore = useThemeStore();
@@ -129,7 +107,7 @@
 
   const characterIcon = computed(() => {
     if (user.value?.character?.class) {
-      return classes[user.value.character.class] || profile_icon;
+      return getClassIcon(user.value.character.class);
     }
     return profile_icon;
   });

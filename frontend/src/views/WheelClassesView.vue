@@ -109,6 +109,7 @@ const classList = [
   { key: 'eliotrope', label: 'Eliotrope', icon: classIcons.eliotrope },
   { key: 'forgelance', label: 'Forgelance', icon: classIcons.forgelance },
   { key: 'zobal', label: 'Zobal', icon: classIcons.zobal },
+  { key: 'bellaphone', label: 'Bellaphone', icon: classIcons.bellaphone },
 ];
 
 const selectedClasses = ref<string[]>(classList.map(c => c.key));

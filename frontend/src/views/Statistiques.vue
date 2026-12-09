@@ -341,6 +341,7 @@ export default {
         zobal: '#6b7280',
         huppermage: '#4338ca',
         ouginak: '#b45309',
+        bellaphone: '#a16207',
       },
     };
   },

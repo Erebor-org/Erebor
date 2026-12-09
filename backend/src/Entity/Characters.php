@@ -18,6 +18,7 @@ class Characters
     public const CLASSES = [
         'iop', 'cra', 'eniripsa', 'sram', 'xelor', 'ecaflip', 'enutrof', 'sadida', 'osamodas', 'feca',
         'sacrieur', 'pandawa', 'roublard', 'zobal', 'steamer', 'eliotrope', 'huppermage', 'ouginak', 'forgelance',
+        'bellaphone',
     ];
 
     #[ORM\Id]
