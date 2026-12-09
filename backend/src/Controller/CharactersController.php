@@ -10,6 +10,9 @@ use App\Repository\CharactersRepository;
 use App\Repository\RanksRepository; // Ensure this is correctly imported
 use App\Repository\MuleRepository; // Added for switchWithMule
 use App\Service\NotificationService;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use App\Notification\DisplayNames;
+use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -433,7 +436,9 @@ class CharactersController extends AbstractController
         Request $request,
         CharactersRepository $repository,
         EntityManagerInterface $em,
-        int $id
+        DisplayNames $names,
+        int $id,
+        #[CurrentUser] ?User $user = null
     ): JsonResponse {
         // Fetch the character by ID
         $character = $repository->find($id);
@@ -447,6 +452,11 @@ class CharactersController extends AbstractController
             return $this->json(['error' => 'The "isArchived" field is required and must be a boolean.'], 400);
         }
     
+        // Mules encore actives, archivées avec lui (pour le message Discord).
+        $mulesNow = $data['isArchived']
+            ? count(array_filter($character->getMules()->toArray(), fn (Mule $m) => !$m->isArchived()))
+            : 0;
+
         // Update the isArchived field
         $character->setIsArchived($data['isArchived']);
         
@@ -456,7 +466,14 @@ class CharactersController extends AbstractController
         }
         
         $em->flush();
-        $this->notificationService->notify('archivage_added', $character);
+        // Seulement un archivage : le message « a été archivé » partait aussi sur isArchived=false.
+        if ($data['isArchived']) {
+            $this->notificationService->notify('archivage_added', [
+                'character' => $character,
+                'mules' => $mulesNow,
+                'by' => $user ? $names->of($user) : null,
+            ]);
+        }
     
         return $this->json([
             'message' => 'Character archive status updated successfully.',

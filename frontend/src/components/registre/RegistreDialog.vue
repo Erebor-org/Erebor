@@ -4,7 +4,7 @@
       <section
         ref="box"
         class="rd"
-        :class="{ 'rd--wide': wide }"
+        :class="{ 'rd--wide': wide, 'rd--pierre': variant === 'pierre' }"
         role="dialog"
         aria-modal="true"
         :aria-labelledby="labelledby"
@@ -29,6 +29,8 @@ const props = defineProps({
   labelledby: { type: String, required: true },
   wide: { type: Boolean, default: false },
   closeLabel: { type: String, default: 'Fermer' },
+  // 'parchemin' (registre) ou 'pierre' (outils du registre, spec 05).
+  variant: { type: String, default: 'parchemin', validator: (v) => ['parchemin', 'pierre'].includes(v) },
 });
 const emit = defineEmits(['close']);
 
@@ -110,6 +112,19 @@ function onKeydown(e) {
   cursor: pointer;
 }
 .rd-close:focus-visible { outline: 2px solid var(--er-ink-red); outline-offset: 2px; }
+/* Dalle de pierre : les confirmations des outils du registre. Hors Royaume, panneau uni. */
+.rd--pierre {
+  color: var(--er-text);
+  background: linear-gradient(160deg, var(--er-panel-2), var(--er-panel));
+  border: 1px solid var(--er-line);
+}
+[data-theme='royaume'] .rd--pierre {
+  background: var(--er-slab-tint), url('@/assets/textures/pierre.webp') 0 0 / 380px;
+  border-color: var(--er-slab-line);
+  box-shadow: var(--er-slab-shadow), 0 24px 60px rgba(8, 4, 5, .6);
+}
+.rd--pierre .rd-close { border-color: var(--er-line); color: var(--er-gold-light); }
+.rd--pierre .rd-close:focus-visible { outline-color: var(--ring); }
 @keyframes rd-in { from { opacity: 0; transform: translateY(10px); } }
 @media (prefers-reduced-motion: reduce) { .rd { animation: none; } }
 @media (max-width: 760px) { .rd { padding: 28px 16px 20px; } }

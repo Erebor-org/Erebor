@@ -107,6 +107,10 @@ security:
     # do NOT get it (also enforced by #[IsGranted] on Gw2Controller)
     - { path: ^/gw2, roles: ROLE_DAMS }
 
+    # Compteurs de la colonne des outils du registre : enrôleurs et plus (détail filtré par rôle
+    # dans RegistreToolsController)
+    - { path: ^/registre/outils, roles: ROLE_ADMIN }
+
     # ROLE_OWNERS has unlimited access to all routes via role hierarchy
     # They inherit ROLE_SUPER_ADMIN, ROLE_ADMIN, and ROLE_USER permissions
 

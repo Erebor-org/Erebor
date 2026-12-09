@@ -25,22 +25,14 @@
 <script setup>
 import { computed, ref } from 'vue';
 import { useAuthStore } from '@/stores/authStore';
+import { toolsFor } from '@/utils/registreTools';
 
-// Menu « Outils du registre » (spec 04 § 2) : les pages de gestion existantes, filtrées par
-// rôle (le routeur et le serveur gardent leurs propres contrôles). Le journal de guilde n'a
-// pas encore de page : son entrée reste masquée jusqu'au lot 2.7. Sans aucun outil permis (simple
-// membre), le menu n'apparaît pas.
+// Menu « Outils du registre » (spec 04 § 2, spec 05) : les pages de gestion, filtrées par rôle
+// (le routeur et le serveur gardent leurs propres contrôles). La liste est partagée avec la
+// colonne des pages outils (`utils/registreTools.js`). Sans aucun outil permis (simple membre),
+// le menu n'apparaît pas.
 const auth = useAuthStore();
-const roles = computed(() => auth.user?.roles || []);
-const has = (...list) => list.some((r) => roles.value.includes(r));
-
-const tools = computed(() => [
-  { to: '/blacklist', label: 'Liste noire', hint: 'Pseudos et comptes refusés', show: has('ROLE_ADMIN', 'ROLE_SUPER_ADMIN', 'ROLE_OWNERS', 'ROLE_DAMS') },
-  { to: '/fantomes', label: 'Membres fantômes', hint: 'Manche du mois et signalements', show: has('ROLE_ADMIN', 'ROLE_SUPER_ADMIN', 'ROLE_OWNERS', 'ROLE_DAMS') },
-  { to: '/archivage-log', label: 'Archivage depuis le log', hint: 'Archiver les départs du jeu', show: has('ROLE_ADMIN', 'ROLE_SUPER_ADMIN', 'ROLE_OWNERS', 'ROLE_DAMS') },
-  { to: '/warnings-management', label: 'Avertissements', hint: 'Tous les avertissements', show: has('ROLE_SUPER_ADMIN', 'ROLE_OWNERS', 'ROLE_DAMS') },
-  { to: '/rangs-fonction', label: 'Rangs de fonction', hint: 'Table ronde, enrôleurs, troubadours', show: has('ROLE_OWNERS', 'ROLE_DAMS') },
-].filter((t) => t.show));
+const tools = computed(() => toolsFor(auth.user?.roles || []));
 
 const open = ref(false);
 const root = ref(null);

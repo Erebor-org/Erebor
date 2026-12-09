@@ -1,98 +1,65 @@
 <template>
-  <div class="glass-card rounded-2xl p-4 flex items-center justify-between gap-4">
-    <div class="flex items-center gap-3 min-w-0">
-      <span
-        v-if="item.class"
-        class="portrait-ring w-12 h-12 shrink-0"
-        :class="{ grayscale: item.status === 'already_archived' }"
-      >
-        <img :src="getClassIcon(item.class)" :alt="`Classe ${item.class}`" />
-      </span>
-      <span
-        v-else
-        class="w-12 h-12 shrink-0 rounded-full flex items-center justify-center bg-theme-bg-muted text-theme-text-muted border border-theme-border"
-      >
-        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
-      </span>
-
-      <div class="min-w-0">
-        <p class="font-serif font-bold text-theme-text truncate">{{ item.pseudo }}</p>
-        <p class="text-xs text-theme-text-muted capitalize truncate">
-          <span v-if="item.class">{{ item.class }}</span>
-          <span v-else>Aucune correspondance en base</span>
-          <span v-if="item.type === 'mule' && item.mainCharacterPseudo"> · mule de {{ item.mainCharacterPseudo }}</span>
-        </p>
-      </div>
-    </div>
-
-    <div class="flex flex-col items-end gap-1.5 shrink-0">
-      <span v-if="item.type !== 'not_found'" class="meta-chip" :class="typeBadgeClass">{{ typeLabel }}</span>
-      <span class="meta-chip" :class="statusBadgeClass">{{ statusLabel }}</span>
-    </div>
-
+  <div class="al-card" :class="[`al-card--${item.status}`, { 'al-card--nested': nested }]">
+    <MemberCell
+      :pseudo="item.pseudo || item.logPseudo"
+      :cls="item.status === 'not_found' ? '' : item.class"
+      :rank="item.type === 'character' ? rank : null"
+      :muted="item.status === 'already_archived'"
+    >
+      <span v-if="item.status === 'not_found'">Aucune correspondance dans le registre</span>
+      <template v-else-if="item.type === 'mule'">
+        <span class="tool-tag tool-tag--neutral">Mule</span>
+        <span v-if="item.mainCharacterPseudo && !nested">de {{ item.mainCharacterPseudo }}</span>
+      </template>
+      <span v-else-if="mules">· {{ mules }} mule{{ mules > 1 ? 's' : '' }}</span>
+    </MemberCell>
+    <span v-if="statusLabel" class="tool-tag" :class="statusClass">{{ statusLabel }}</span>
     <button
       v-if="removable"
       type="button"
+      class="tool-chip-x al-x"
+      :aria-label="`Retirer ${item.pseudo} de l'archivage`"
       @click="$emit('remove', item)"
-      title="Retirer de l'archivage"
-      class="shrink-0 w-8 h-8 flex items-center justify-center rounded-lg text-theme-text-muted hover:text-theme-error hover:bg-theme-error/10 transition-colors duration-200"
-    >
-      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-      </svg>
-    </button>
+    >×</button>
   </div>
 </template>
 
-<script>
-import { getClassIcon } from '@/config/classIcons';
+<script setup>
+import { computed } from 'vue';
+import MemberCell from '@/components/registre/tools/MemberCell.vue';
 
-const TYPE_LABELS = { character: 'Personnage', mule: 'Mule' };
-const TYPE_BADGE_CLASSES = { mule: '!border-theme-accent/40 !text-theme-accent !bg-theme-accent/10' };
-const STATUS_LABELS = {
-  to_archive: 'À archiver',
-  archived: 'Archivé',
-  already_archived: 'Déjà archivé',
-  not_found: 'Introuvable',
-};
-const STATUS_BADGE_CLASSES = {
-  to_archive: '!border-theme-success/40 !text-theme-success !bg-theme-success/10',
-  archived: '!border-theme-success/40 !text-theme-success !bg-theme-success/10',
-  already_archived: '!border-theme-border !text-theme-text-muted !bg-theme-bg-muted',
-  not_found: '!border-theme-error/40 !text-theme-error !bg-theme-error/10',
-};
+// Une ligne de l'archivage depuis le log : un personnage ou une mule, avec son statut.
+// `nested` : mule rangée sous son personnage (on ne répète pas « de X »).
+const props = defineProps({
+  item: { type: Object, required: true },
+  rank: { type: Object, default: null },
+  mules: { type: Number, default: 0 },
+  removable: { type: Boolean, default: false },
+  nested: { type: Boolean, default: false },
+  showStatus: { type: Boolean, default: false },
+});
+defineEmits(['remove']);
 
-export default {
-  name: 'ArchiveLogMemberCard',
-  props: {
-    item: {
-      type: Object,
-      required: true,
-    },
-    removable: {
-      type: Boolean,
-      default: false,
-    },
-  },
-  emits: ['remove'],
-  computed: {
-    typeLabel() {
-      return TYPE_LABELS[this.item.type] || '—';
-    },
-    typeBadgeClass() {
-      return TYPE_BADGE_CLASSES[this.item.type] || '';
-    },
-    statusLabel() {
-      return STATUS_LABELS[this.item.status] || this.item.status;
-    },
-    statusBadgeClass() {
-      return STATUS_BADGE_CLASSES[this.item.status] || '';
-    },
-  },
-  methods: {
-    getClassIcon,
-  },
-};
+const LABELS = { to_archive: 'À archiver', archived: 'Archivé', already_archived: 'Déjà archivé', not_found: 'Introuvable' };
+const statusLabel = computed(() => (props.showStatus ? LABELS[props.item.status] : ''));
+const statusClass = computed(() => ({
+  'tool-tag--gold': ['to_archive', 'archived'].includes(props.item.status),
+  'tool-tag--neutral': props.item.status === 'already_archived',
+  'tool-tag--red': props.item.status === 'not_found',
+}));
 </script>
+
+<style scoped>
+.al-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--er-line-soft);
+  background: rgba(0, 0, 0, .22);
+}
+.al-card > :first-child { flex: 1; min-width: 0; }
+.al-card--nested { margin-left: 28px; border-left: 2px solid var(--er-line); }
+.al-x { margin-right: 0; width: 36px; height: 36px; font-size: 22px; }
+</style>

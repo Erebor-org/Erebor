@@ -14,15 +14,31 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use App\Service\NotificationService;
+use App\Entity\User;
+use App\Notification\DisplayNames;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
 
 class BlacklistController extends AbstractController
 {
 
     private NotificationService $notificationService;
 
-    public function __construct(NotificationService $notificationService)
+    /** Nom affiché par compte, pour ne pas relire le même personnage à chaque entrée. @var array<int, string> */
+    private array $names = [];
+
+    public function __construct(NotificationService $notificationService, private readonly DisplayNames $displayNames)
     {
         $this->notificationService = $notificationService;
+    }
+
+    /** Pseudo du personnage lié au compte qui a inscrit l'entrée, à défaut son nom de compte. */
+    private function authorName(?User $user): ?string
+    {
+        if (!$user) {
+            return null;
+        }
+
+        return $this->names[$user->getId()] ??= $this->displayNames->of($user);
     }
 
     private function formatBlacklist(Blacklist $blacklist): array
@@ -32,6 +48,8 @@ class BlacklistController extends AbstractController
             'pseudo' => $blacklist->getPseudo(),
             'ankamaPseudo' => $blacklist->getAnkamaPseudo(),
             'reason' => $blacklist->getReason(),
+            'createdBy' => $this->authorName($blacklist->getCreatedBy()),
+            'createdAt' => $blacklist->getCreatedAt()?->format(\DateTimeInterface::ATOM),
             'associatedCharacters' => array_map(
                 fn (BlacklistCharacter $c) => [
                     'id' => $c->getId(),
@@ -52,7 +70,7 @@ class BlacklistController extends AbstractController
     }
 
     #[Route('/blacklist', name: 'blacklist_create', methods: ['POST'])]
-    public function create(Request $request, EntityManagerInterface $entityManager): JsonResponse
+    public function create(Request $request, EntityManagerInterface $entityManager, #[CurrentUser] ?User $user): JsonResponse
     {
         $data = json_decode($request->getContent(), true);
         if (!is_array($data)) {
@@ -71,6 +89,8 @@ class BlacklistController extends AbstractController
         $blacklist->setPseudo($pseudo);
         $blacklist->setAnkamaPseudo($ankamaPseudo);
         $blacklist->setReason($reason);
+        $blacklist->setCreatedBy($user);
+        $blacklist->setCreatedAt(new \DateTimeImmutable());
 
         $associatedList = is_array($data['associatedCharacters'] ?? null) ? $data['associatedCharacters'] : [];
         foreach ($associatedList as $associated) {
@@ -86,7 +106,10 @@ class BlacklistController extends AbstractController
 
         $entityManager->persist($blacklist);
         $entityManager->flush();
-        $this->notificationService->notify('blacklist_added', $blacklist);
+        $this->notificationService->notify('blacklist_added', [
+            'blacklist' => $blacklist,
+            'by' => $this->authorName($user),
+        ]);
 
         return $this->json($this->formatBlacklist($blacklist), Response::HTTP_CREATED);
     }

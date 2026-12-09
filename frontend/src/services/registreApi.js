@@ -78,6 +78,13 @@ export function apiError(error, fallback = 'L’action a échoué.') {
   const body = error?.response?.data;
   if (typeof body?.error === 'string') return body.error;
   if (Array.isArray(body?.errors) && body.errors.length) return body.errors.join(' ');
+  if (typeof body?.message === 'string') return body.message;
   if (error?.response?.status === 403) return 'Ton rôle ne permet pas cette action.';
   return fallback;
+}
+
+// Compteurs de la colonne des outils (GET /registre/outils/resume) : seules les clés des outils
+// que le rôle peut ouvrir sont présentes.
+export function fetchToolCounts() {
+  return axios.get(`${API_URL}/registre/outils/resume`).then((res) => res.data);
 }

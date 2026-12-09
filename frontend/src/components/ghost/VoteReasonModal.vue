@@ -1,44 +1,42 @@
 <template>
-  <!-- Téléporté dans <body> : un parent en verre dépoli (backdrop-filter) casserait le position: fixed. -->
-  <Teleport to="body">
-    <div v-if="show" class="vr-backdrop" @click.self="$emit('cancel')">
-      <form class="vr-modal" role="dialog" aria-modal="true" :aria-labelledby="titleId" @submit.prevent="submit">
-        <h2 :id="titleId" class="vr-title">{{ editing ? 'Modifier mon signalement' : `Signaler ${pseudo} comme inactif` }}</h2>
-        <p class="vr-help">
-          Dites aux autres leads ce que vous avez constaté. Ils pourront vous répondre ou indiquer
-          l'avoir vu actif.
-        </p>
-        <label :for="fieldId" class="vr-label">Pourquoi ?</label>
-        <textarea
-          :id="fieldId"
-          ref="field"
-          v-model="reason"
-          class="vr-field"
-          rows="4"
-          :maxlength="maxLength"
-          placeholder="Ex. : absent des sorties de guilde depuis 3 semaines, ne répond plus sur Discord…"
-        ></textarea>
-        <div class="vr-meta">
-          <span :class="{ 'vr-meta-warn': tooShort }">
-            {{ tooShort ? `Encore ${minLength - trimmed.length} caractère(s) minimum` : 'Merci, c\'est suffisant' }}
-          </span>
-          <span>{{ reason.length }} / {{ maxLength }}</span>
-        </div>
-        <p v-if="error" class="vr-error" role="alert">{{ error }}</p>
-        <div class="vr-actions">
-          <button type="button" class="vr-btn" @click="$emit('cancel')">Annuler</button>
-          <button type="submit" class="vr-btn vr-btn--primary" :disabled="tooShort || busy">
-            {{ busy ? 'Envoi…' : editing ? 'Enregistrer' : 'Signaler' }}
-          </button>
-        </div>
-      </form>
-    </div>
-  </Teleport>
+  <RegistreDialog :open="show" :labelledby="titleId" variant="pierre" @close="cancel">
+    <form class="vr" @submit.prevent="submit">
+      <h2 :id="titleId" class="vr-title">{{ editing ? 'Modifier mon signalement' : `Signaler ${pseudo} comme inactif` }}</h2>
+      <p class="vr-help">
+        Dis aux autres leads ce que tu as constaté. Ils pourront te répondre ou indiquer l'avoir vu actif.
+      </p>
+      <label :for="fieldId" class="tool-field">Pourquoi ?</label>
+      <textarea
+        :id="fieldId"
+        v-model="reason"
+        class="er-stone-in tool-input"
+        rows="4"
+        :maxlength="maxLength"
+        placeholder="Ex. : absent des sorties de guilde depuis 3 semaines, ne répond plus sur Discord…"
+      />
+      <div class="vr-meta">
+        <span :class="{ 'vr-warn': tooShort }">
+          {{ tooShort ? `Encore ${minLength - trimmed.length} caractère(s) minimum` : 'Merci, c’est suffisant' }}
+        </span>
+        <span>{{ reason.length }} / {{ maxLength }}</span>
+      </div>
+      <p v-if="error" class="tool-error" role="alert">{{ error }}</p>
+      <div class="vr-actions">
+        <button type="button" class="tool-btn" @click="cancel">Annuler</button>
+        <ButtonRoyal type="submit" size="sm" :disabled="tooShort || busy">
+          {{ busy ? 'Envoi…' : editing ? 'Enregistrer' : 'Signaler' }}
+        </ButtonRoyal>
+      </div>
+    </form>
+  </RegistreDialog>
 </template>
 
 <script setup>
-import { computed, nextTick, ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
+import RegistreDialog from '@/components/registre/RegistreDialog.vue';
+import ButtonRoyal from '@/components/royaume/ButtonRoyal.vue';
 
+// Motif d'un signalement fantôme (10 à 1000 caractères). Dalle de pierre : focus piégé, Échap.
 const props = defineProps({
   show: { type: Boolean, default: false },
   pseudo: { type: String, default: '' },
@@ -53,133 +51,28 @@ const maxLength = 1000;
 const uid = Math.random().toString(36).slice(2, 8);
 const titleId = `vr-title-${uid}`;
 const fieldId = `vr-field-${uid}`;
-const field = ref(null);
 const reason = ref('');
 
 const trimmed = computed(() => reason.value.trim());
 const tooShort = computed(() => trimmed.value.length < minLength);
 const editing = computed(() => props.initialReason !== '');
 
-watch(() => props.show, async (open) => {
-  if (!open) return;
-  reason.value = props.initialReason;
-  await nextTick();
-  field.value?.focus();
-});
+watch(() => props.show, (open) => { if (open) reason.value = props.initialReason; }, { immediate: true });
 
+function cancel() {
+  if (!props.busy) emit('cancel');
+}
 function submit() {
   if (!tooShort.value) emit('submit', trimmed.value);
 }
 </script>
 
 <style scoped>
-.vr-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 2000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1rem;
-  background-color: rgba(0, 0, 0, 0.55);
-}
-
-.vr-modal {
-  width: 100%;
-  max-width: 32rem;
-  padding: 1.5rem;
-  border-radius: 1rem;
-  background-color: var(--card);
-  border: 1px solid rgba(var(--accent-rgb), 0.35);
-  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.6);
-}
-
-.vr-title {
-  margin: 0 0 0.4rem;
-  font-family: ui-serif, Georgia, serif;
-  font-weight: 700;
-  font-size: 1.2rem;
-  color: var(--text);
-}
-
-.vr-help {
-  margin: 0 0 1rem;
-  font-size: 0.85rem;
-  color: var(--text-muted);
-}
-
-.vr-label {
-  display: block;
-  margin-bottom: 0.35rem;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--text);
-}
-
-.vr-field {
-  width: 100%;
-  padding: 0.6rem 0.75rem;
-  border-radius: 0.6rem;
-  font-size: 0.9rem;
-  color: var(--text);
-  background-color: var(--bg-muted);
-  border: 1px solid var(--border);
-  resize: vertical;
-}
-
-.vr-field:focus {
-  outline: none;
-  border-color: var(--primary);
-  box-shadow: 0 0 0 2px rgba(var(--primary-rgb), 0.2);
-}
-
-.vr-meta {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 0.3rem;
-  font-size: 0.72rem;
-  color: var(--text-muted);
-}
-
-.vr-meta-warn {
-  color: var(--warning);
-}
-
-.vr-error {
-  margin: 0.75rem 0 0;
-  padding: 0.5rem 0.75rem;
-  border-radius: 0.5rem;
-  font-size: 0.82rem;
-  color: var(--error);
-  background-color: rgba(var(--primary-rgb), 0.08);
-}
-
-.vr-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.5rem;
-  margin-top: 1.25rem;
-}
-
-.vr-btn {
-  padding: 0.5rem 1rem;
-  border-radius: 0.6rem;
-  font-size: 0.88rem;
-  font-weight: 600;
-  color: var(--text);
-  background-color: var(--bg-muted);
-  border: 1px solid var(--border);
-  cursor: pointer;
-}
-
-.vr-btn--primary {
-  color: #fff;
-  background-color: var(--primary);
-  border-color: var(--primary);
-}
-
-.vr-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
+.vr { display: flex; flex-direction: column; gap: 10px; }
+.vr-title { margin: 0 40px 0 0; font-family: var(--er-font-display); font-size: 22px; font-weight: 600; color: var(--er-gold-pale); }
+.vr-help { margin: 0; color: var(--er-text-soft); }
+.vr-meta { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--er-faint); }
+.vr-warn { color: var(--er-gold-light); }
+.vr-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
+@media (max-width: 600px) { .vr-actions > * { flex: 1; } }
 </style>

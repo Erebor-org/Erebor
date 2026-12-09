@@ -2,7 +2,7 @@
   <component
     :is="as"
     class="frame-panel"
-    :class="[`frame-panel--${variant}`, { 'frame-panel--lift': lift, 'frame-panel--flush': flush }]"
+    :class="[`frame-panel--${variant}`, { 'frame-panel--lift': lift, 'frame-panel--flush': flush, 'frame-panel--still': still }]"
   >
     <slot />
   </component>
@@ -13,12 +13,14 @@
 // variant : 'gradient' (cartes vitrines), 'plain' (fond uni), 'tool' (pages outils, sans relief),
 //   'pierre' (dalle de pierre : texture, biseau, coins dorés aux 4 angles ; en thème Royaume
 //   seulement, les autres thèmes l'affichent comme 'gradient').
+// still : dalle sans lueur au survol (pages outils, spec 05).
 // lift : bascule légère au survol, réservée aux pages vitrines.
 defineProps({
   as: { type: String, default: 'div' },
   variant: { type: String, default: 'gradient', validator: v => ['gradient', 'plain', 'tool', 'pierre'].includes(v) },
   lift: { type: Boolean, default: false },
   flush: { type: Boolean, default: false },
+  still: { type: Boolean, default: false },
 });
 </script>
 
@@ -57,6 +59,11 @@ defineProps({
 [data-theme='royaume'] .frame-panel--pierre:focus-within {
   border-color: var(--er-slab-line-hover);
   box-shadow: var(--er-slab-shadow-hover);
+}
+[data-theme='royaume'] .frame-panel--pierre.frame-panel--still:hover,
+[data-theme='royaume'] .frame-panel--pierre.frame-panel--still:focus-within {
+  border-color: var(--er-slab-line);
+  box-shadow: var(--er-slab-shadow);
 }
 [data-theme='royaume'] .frame-panel--pierre::after {
   display: none;

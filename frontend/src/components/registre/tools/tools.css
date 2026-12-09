@@ -1,0 +1,101 @@
+/* Briques communes des outils du registre (spec 05) : champs, libellés, notes, petits boutons,
+   puces. Chargé par RegistreToolsLayout ; préfixe `tool-` pour ne rien heurter ailleurs. */
+
+.tool-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  font-family: var(--er-font-display);
+  font-size: 12px;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--er-gold-light);
+}
+.tool-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  font-family: var(--er-font-body);
+  font-size: 16px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--er-text);
+}
+textarea.tool-input { padding: 10px 12px; resize: vertical; line-height: 1.45; }
+.tool-input::placeholder { color: var(--er-faint); }
+.tool-input:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+.tool-input--mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; }
+
+.tool-note { margin: 0; font-size: 14px; color: var(--er-faint); }
+.tool-error { margin: 0; padding: 8px 12px; border-left: 3px solid var(--er-red-bright); background: color-mix(in srgb, var(--er-red) 22%, transparent); color: var(--er-text); font-size: 15px; }
+
+/* Petit bouton au contour or (actions secondaires, lignes de tableau). 40 px : cible tactile. */
+.tool-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid color-mix(in srgb, var(--er-gold) 45%, transparent);
+  background: color-mix(in srgb, var(--er-bg) 55%, transparent);
+  color: var(--er-text);
+  font: inherit;
+  font-size: 15px;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+}
+.tool-btn:hover { border-color: var(--er-gold); background: color-mix(in srgb, var(--er-gold) 12%, transparent); }
+.tool-btn:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.tool-btn:disabled { opacity: .45; cursor: not-allowed; }
+.tool-btn--sm { min-height: 36px; padding: 0 10px; font-size: 14px; }
+.tool-btn--danger { border-color: color-mix(in srgb, var(--er-red-bright) 70%, transparent); color: var(--er-text); }
+.tool-btn--danger:hover { background: color-mix(in srgb, var(--er-red) 40%, transparent); border-color: var(--er-red-bright); }
+
+/* Puce (personnage associé, filtre, synthèse) et compteur. */
+.tool-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--er-line);
+  background: color-mix(in srgb, var(--er-bg) 60%, transparent);
+  color: var(--er-text);
+  font-size: 14px;
+}
+.tool-chip-x {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-right: -6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--er-gold-light);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+.tool-chip-x:hover { color: var(--er-gold-pale); }
+.tool-chip-x:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+.tool-muted { color: var(--er-faint); }
+.tool-soft { color: var(--er-muted); }
+
+/* Étiquettes de statut. */
+.tool-tag { display: inline-block; padding: 1px 8px; font-size: 13px; white-space: nowrap; border: 1px solid; }
+.tool-tag--red { background: color-mix(in srgb, var(--er-red-bright) 25%, transparent); border-color: color-mix(in srgb, var(--er-red-bright) 70%, transparent); color: var(--er-text); }
+.tool-tag--gold { background: color-mix(in srgb, var(--er-gold) 20%, transparent); border-color: color-mix(in srgb, var(--er-gold) 60%, transparent); color: var(--er-gold-pale); }
+.tool-tag--neutral { background: color-mix(in srgb, var(--er-bg) 50%, transparent); border-color: var(--er-line); color: var(--er-muted); }
+
+/* Barre d'outils au-dessus d'une liste : recherche, compteur, action principale. */
+.tool-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.tool-bar .tool-input { flex: 1; min-width: 260px; width: auto; }
+.tool-bar-count { font-size: 15px; color: var(--er-faint); white-space: nowrap; }
+@media (max-width: 600px) {
+  .tool-bar .tool-input { min-width: 0; flex-basis: 100%; }
+  .tool-bar > .btn-royal { flex: 1; }
+}

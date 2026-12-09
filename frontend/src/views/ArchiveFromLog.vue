@@ -1,399 +1,419 @@
 <template>
-  <div class="min-h-screen">
-    <Notification ref="notificationRef" />
+  <RegistreToolsLayout
+    tool="archive"
+    title="Archivage depuis le log"
+    intro="Colle le message de départ du jeu : le registre retrouve les personnages et leurs mules, tu vérifies, puis tu archives."
+  >
+    <ol class="ar-steps" aria-label="Étapes">
+      <li v-for="(s, i) in STEPS" :key="s.key" :class="{ 'is-current': step === s.key, 'is-done': i < stepIndex }" :aria-current="step === s.key ? 'step' : undefined">
+        <button
+          v-if="s.key === 'import' && step === 'preview'"
+          type="button"
+          class="ar-step-btn"
+          @click="backToImport"
+        >{{ i + 1 }}. {{ s.label }}</button>
+        <span v-else>{{ i + 1 }}. {{ s.label }}<span v-if="i < stepIndex" aria-hidden="true"> ✓</span></span>
+      </li>
+    </ol>
 
-    <div class="container mx-auto px-4 py-8 max-w-4xl">
-      <!-- Header -->
-      <div class="text-center mb-10">
-        <h1 class="text-4xl md:text-5xl font-serif font-bold brand-gradient-text mb-4">Tri des inactifs</h1>
-        <div class="w-24 h-1 rounded-full mx-auto" style="background-image: linear-gradient(90deg, var(--primary), var(--accent));"></div>
-        <p class="text-theme-text-muted mt-4">
-          Collez le message de départ de guilde Dofus pour archiver automatiquement les personnages concernés
+    <!-- 1. Coller le log -->
+    <FramePanel v-if="step === 'import'" variant="pierre" still class="ar-panel">
+      <label class="tool-field" for="guild-log">Le message du jeu</label>
+      <textarea
+        id="guild-log"
+        v-model="logText"
+        rows="12"
+        class="er-stone-in tool-input tool-input--mono"
+        placeholder="[20:39] Red-Huissier ne fait plus partie de la guilde.&#10;[20:39] Worldeater ne fait plus partie de la guilde."
+      />
+      <p class="tool-note">
+        Dans le jeu, ouvre l'onglet Guilde › Historique, sélectionne les lignes de départ, copie-les et colle-les ici.
+        Les doublons sont ignorés.
+      </p>
+      <p v-if="errorMessage" class="tool-error" role="alert">{{ errorMessage }}</p>
+      <div class="ar-actions">
+        <ButtonRoyal size="sm" :disabled="!logText.trim() || isAnalyzing" @click="analyze">
+          {{ isAnalyzing ? 'Analyse…' : 'Analyser les départs' }}
+        </ButtonRoyal>
+      </div>
+    </FramePanel>
+
+    <!-- 2. Vérifier -->
+    <template v-else-if="step === 'preview' && analysis">
+      <div class="ar-chips" aria-live="polite">
+        <span class="tool-chip">{{ s.detectedCount }} pseudo{{ plural(s.detectedCount) }} détecté{{ plural(s.detectedCount) }}</span>
+        <span class="tool-chip">{{ s.uniqueCount }} unique{{ plural(s.uniqueCount) }}<template v-if="s.duplicateCount"> ({{ s.duplicateCount }} doublon{{ plural(s.duplicateCount) }})</template></span>
+        <span class="tool-chip ar-chip-go">{{ s.toArchiveCount }} à archiver</span>
+        <span class="tool-chip">{{ s.alreadyArchivedCount }} déjà archivé{{ plural(s.alreadyArchivedCount) }}</span>
+        <span class="tool-chip" :class="{ 'ar-chip-bad': s.notFoundCount }">{{ s.notFoundCount }} introuvable{{ plural(s.notFoundCount) }}</span>
+      </div>
+
+      <div class="ar-cols" :class="{ 'is-busy': isReanalyzing }" :aria-busy="isReanalyzing">
+        <FramePanel variant="pierre" still class="ar-panel">
+          <h2 class="ar-h2">À archiver · {{ toArchive.length }}</h2>
+          <p class="tool-note">Les mules d'un personnage archivé sont archivées avec lui. Chaque ligne peut être retirée.</p>
+          <p v-if="!toArchive.length" class="tool-muted">Personne à archiver.</p>
+          <ul class="ar-list">
+            <li v-for="g in groups" :key="g.item.key" class="ar-group">
+              <ArchiveLogMemberCard :item="g.item" :rank="rankOf(g.item)" :mules="g.mules.length" removable @remove="removeItem" />
+              <ArchiveLogMemberCard v-for="m in g.mules" :key="m.key" :item="m" nested removable @remove="removeItem" />
+            </li>
+          </ul>
+
+          <div class="ar-add">
+            <label class="tool-field" for="ar-add">Ajouter un personnage manuellement</label>
+            <input
+              id="ar-add"
+              v-model="addQuery"
+              type="search"
+              class="er-stone-in tool-input"
+              placeholder="Pseudo d'un personnage ou d'une mule (2 lettres au moins)"
+              autocomplete="off"
+            />
+            <ul v-if="addQuery.trim().length >= 2" class="ar-suggest" aria-label="Suggestions">
+              <li v-for="c in suggestions" :key="c.key">
+                <button type="button" class="ar-suggest-btn" @click="addManual(c)">
+                  <MemberCell :pseudo="c.pseudo" :cls="c.class" :rank="c.type === 'character' ? c.rank : null">
+                    <span class="tool-tag tool-tag--neutral">{{ c.type === 'mule' ? 'Mule' : 'Personnage' }}</span>
+                    <span v-if="c.type === 'mule'">de {{ c.mainCharacterPseudo }}</span>
+                  </MemberCell>
+                  <span class="ar-suggest-add" aria-hidden="true">+ Ajouter</span>
+                </button>
+              </li>
+              <li v-if="!suggestions.length" class="tool-muted ar-suggest-empty">
+                {{ rosterLoaded ? 'Aucun résultat.' : 'Chargement du registre…' }}
+              </li>
+            </ul>
+          </div>
+        </FramePanel>
+
+        <div class="ar-side">
+          <FramePanel variant="pierre" still class="ar-panel">
+            <h2 class="ar-h2">Déjà archivés · {{ alreadyArchived.length }}</h2>
+            <p v-if="!alreadyArchived.length" class="tool-muted">Aucun.</p>
+            <ul class="ar-list">
+              <li v-for="i in alreadyArchived" :key="i.key"><ArchiveLogMemberCard :item="i" :rank="rankOf(i)" /></li>
+            </ul>
+          </FramePanel>
+          <FramePanel variant="pierre" still class="ar-panel">
+            <h2 class="ar-h2">Introuvables · {{ notFound.length }}</h2>
+            <p class="tool-note">Aucune correspondance dans le registre : faute de frappe, ou personnage jamais inscrit.</p>
+            <ul class="ar-list">
+              <li v-for="i in notFound" :key="i.key"><ArchiveLogMemberCard :item="i" /></li>
+            </ul>
+            <button v-if="notFound.length" type="button" class="tool-btn ar-self-start" @click="copyNotFound">Copier les pseudos introuvables</button>
+          </FramePanel>
+        </div>
+      </div>
+
+      <FramePanel variant="pierre" still class="ar-bar">
+        <p class="ar-bar-text">
+          <strong>{{ summaryLine }}</strong>
+          <span v-if="toArchive.length"> Ils restent consultables dans les archivés et peuvent être réintégrés à tout moment.</span>
         </p>
+        <div class="ar-actions">
+          <button type="button" class="tool-btn" @click="backToImport">Annuler</button>
+          <ButtonRoyal variant="danger" size="sm" :disabled="!toArchive.length || isReanalyzing || isArchiving" @click="confirmOpen = true">
+            Archiver les personnages
+          </ButtonRoyal>
+        </div>
+      </FramePanel>
+    </template>
+
+    <!-- 3. Terminé -->
+    <template v-else-if="step === 'done' && result">
+      <FramePanel variant="pierre" still class="ar-panel ar-done">
+        <span class="ar-seal" aria-hidden="true">✓</span>
+        <h2 class="ar-h2">Archivage terminé</h2>
+        <div class="ar-chips ar-chips--center">
+          <span class="tool-chip">{{ result.summary.detectedCount }} pseudo{{ plural(result.summary.detectedCount) }} détecté{{ plural(result.summary.detectedCount) }}</span>
+          <span class="tool-chip">{{ result.summary.uniqueCount }} unique{{ plural(result.summary.uniqueCount) }}</span>
+          <span class="tool-chip ar-chip-go">{{ doneLine }}</span>
+          <span class="tool-chip" :class="{ 'ar-chip-bad': result.summary.notFoundCount }">{{ result.summary.notFoundCount }} introuvable{{ plural(result.summary.notFoundCount) }}</span>
+        </div>
+        <ButtonRoyal size="sm" @click="reset">Nouvel archivage</ButtonRoyal>
+      </FramePanel>
+      <div class="ar-done-lists">
+        <FramePanel v-for="l in doneLists" :key="l.key" variant="pierre" still class="ar-panel">
+          <h2 class="ar-h2">{{ l.title }} · {{ l.items.length }}</h2>
+          <p v-if="!l.items.length" class="tool-muted">Aucun.</p>
+          <ul class="ar-list">
+            <li v-for="i in l.items" :key="i.key"><ArchiveLogMemberCard :item="i" :rank="rankOf(i)" show-status /></li>
+          </ul>
+        </FramePanel>
       </div>
+    </template>
 
-      <!-- STEP 1: import -->
-      <div v-if="step === 'import'" class="glass-card rounded-2xl p-6">
-        <label for="guild-log" class="block text-sm font-medium text-theme-text mb-2">Collez ici le message Dofus</label>
-        <textarea
-          id="guild-log"
-          v-model="logText"
-          rows="12"
-          placeholder="[20:39] Red-Huissier ne fait plus partie de la guilde.&#10;[20:39] Worldeater ne fait plus partie de la guilde."
-          class="w-full font-mono text-sm bg-theme-bg-muted border border-theme-border rounded-lg px-3 py-2.5 text-theme-text focus:outline-none focus:ring-2 focus:ring-theme-primary focus:border-theme-primary transition-all duration-200 resize-y"
-        ></textarea>
-        <p v-if="errorMessage" class="mt-3 text-sm text-theme-error">{{ errorMessage }}</p>
-        <div class="flex justify-end mt-5">
-          <button
-            @click="handleAnalyze"
-            :disabled="!logText.trim() || isAnalyzing"
-            class="inline-flex items-center px-6 py-2.5 bg-theme-primary hover:bg-theme-primary-hover text-white font-semibold text-sm rounded-xl shadow-lg shadow-theme-primary/30 transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none"
-          >
-            <span v-if="isAnalyzing" class="animate-spin mr-2">
-              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24">
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-              </svg>
-            </span>
-            Analyser les départs
-          </button>
-        </div>
-      </div>
-
-      <!-- STEP 2: preview -->
-      <div v-else-if="step === 'preview'" class="space-y-6">
-        <div class="glass-card rounded-2xl p-6">
-          <p class="text-lg font-serif font-bold text-theme-text mb-4">
-            {{ analysis.summary.detectedCount }} départ{{ analysis.summary.detectedCount > 1 ? 's' : '' }} détecté{{ analysis.summary.detectedCount > 1 ? 's' : '' }}
-            <span v-if="analysis.summary.duplicateCount > 0" class="text-sm font-normal text-theme-text-muted">
-              ({{ analysis.summary.duplicateCount }} doublon{{ analysis.summary.duplicateCount > 1 ? 's' : '' }})
-            </span>
-          </p>
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-center">
-            <div class="rounded-xl bg-theme-bg-muted border border-theme-border p-3">
-              <p class="text-2xl font-bold text-theme-success">{{ analysis.summary.toArchiveCount }}</p>
-              <p class="text-xs text-theme-text-muted mt-1">à archiver</p>
-            </div>
-            <div class="rounded-xl bg-theme-bg-muted border border-theme-border p-3">
-              <p class="text-2xl font-bold text-theme-text-muted">{{ analysis.summary.alreadyArchivedCount }}</p>
-              <p class="text-xs text-theme-text-muted mt-1">déjà archivés</p>
-            </div>
-            <div class="rounded-xl bg-theme-bg-muted border border-theme-border p-3">
-              <p class="text-2xl font-bold text-theme-error">{{ analysis.summary.notFoundCount }}</p>
-              <p class="text-xs text-theme-text-muted mt-1">introuvables</p>
-            </div>
-          </div>
-          <p class="text-xs text-theme-text-muted mt-4">
-            Les mules d'un personnage archivé sont automatiquement archivées avec lui.
-          </p>
-        </div>
-
-        <div class="glass-card rounded-2xl p-5 relative">
-          <label class="block text-sm font-medium text-theme-text mb-2">Ajouter un personnage manuellement</label>
-          <input
-            type="text"
-            v-model="addSearchQuery"
-            placeholder="Rechercher un pseudo..."
-            class="w-full bg-theme-bg-muted border border-theme-border text-theme-text rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-theme-primary focus:border-theme-primary transition-all duration-200"
-          />
-          <div v-if="addSearchQuery.trim().length >= 2" class="mt-2 max-h-56 overflow-y-auto border border-theme-border rounded-xl p-1.5 space-y-0.5">
-            <button
-              v-for="candidate in addSearchSuggestions"
-              :key="candidate.key"
-              type="button"
-              @click="addManualItem(candidate)"
-              class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm text-theme-text hover:bg-theme-primary/10 transition-colors duration-200"
-            >
-              <span class="portrait-ring w-7 h-7 shrink-0">
-                <img :src="getClassIcon(candidate.class)" :alt="`Classe ${candidate.class}`" />
-              </span>
-              <span class="flex-1 text-left truncate">{{ candidate.pseudo }}</span>
-              <span
-                class="meta-chip text-[0.65rem]"
-                :class="candidate.type === 'mule' ? '!border-theme-accent/40 !text-theme-accent !bg-theme-accent/10' : ''"
-              >
-                {{ candidate.type === 'mule' ? 'Mule' : 'Personnage' }}
-              </span>
-            </button>
-            <p v-if="addSearchSuggestions.length === 0" class="text-sm text-theme-text-muted px-2 py-3">
-              Aucun résultat
-            </p>
-          </div>
-        </div>
-
-        <div class="space-y-3 relative" :class="{ 'opacity-50 pointer-events-none': isReanalyzing }">
-          <ArchiveLogMemberCard
-            v-for="item in analysis.items"
-            :key="item.key"
-            :item="item"
-            :removable="item.status === 'to_archive'"
-            @remove="removeItem"
-          />
-        </div>
-
-        <div
-          v-if="notFoundPseudos.length"
-          class="glass-card rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
-        >
-          <p class="text-sm text-theme-text-muted">
-            {{ notFoundPseudos.length }} pseudo(s) introuvable(s) — vérifiez l'orthographe ou l'existence en base.
-          </p>
-          <button
-            @click="copyNotFoundPseudos"
-            class="px-4 py-2 text-sm font-medium text-theme-primary bg-theme-primary/10 border border-theme-primary/40 rounded-xl hover:bg-theme-primary hover:text-white transition-all duration-300 whitespace-nowrap"
-          >
-            Copier les pseudos introuvables
-          </button>
-        </div>
-
-        <div class="glass-card rounded-2xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p class="text-theme-text text-center sm:text-left">
-            <span class="font-semibold text-theme-primary">{{ analysis.summary.toArchiveCount }}</span>
-            personnage(s) seront archivés.
-          </p>
-          <div class="flex items-center gap-3">
-            <button
-              @click="resetToImport"
-              class="px-5 py-2.5 text-sm font-medium text-theme-text bg-theme-bg-muted border border-theme-border rounded-xl hover:bg-theme-border transition-all duration-300"
-            >
-              Annuler
-            </button>
-            <button
-              @click="showConfirmModal = true"
-              :disabled="analysis.summary.toArchiveCount === 0"
-              class="px-5 py-2.5 text-sm font-semibold text-white bg-theme-primary rounded-xl hover:bg-theme-primary-hover shadow-lg shadow-theme-primary/30 transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none"
-            >
-              Archiver les personnages
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- STEP 3: done -->
-      <div v-else-if="step === 'done'" class="space-y-6">
-        <div class="glass-card rounded-2xl p-6 text-center">
-          <div class="w-14 h-14 mx-auto mb-4 rounded-full bg-theme-success/15 border border-theme-success/40 flex items-center justify-center">
-            <svg class="w-7 h-7 text-theme-success" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-          </div>
-          <p class="text-xl font-serif font-bold text-theme-text mb-4">Archivage terminé</p>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-            <div class="rounded-xl bg-theme-bg-muted border border-theme-border p-3">
-              <p class="text-2xl font-bold text-theme-text">{{ result.summary.detectedCount }}</p>
-              <p class="text-xs text-theme-text-muted mt-1">pseudos détectés</p>
-            </div>
-            <div class="rounded-xl bg-theme-bg-muted border border-theme-border p-3">
-              <p class="text-2xl font-bold text-theme-text">{{ result.summary.uniqueCount }}</p>
-              <p class="text-xs text-theme-text-muted mt-1">uniques</p>
-            </div>
-            <div class="rounded-xl bg-theme-bg-muted border border-theme-border p-3">
-              <p class="text-2xl font-bold text-theme-success">{{ result.summary.toArchiveCount }}</p>
-              <p class="text-xs text-theme-text-muted mt-1">archivés</p>
-            </div>
-            <div class="rounded-xl bg-theme-bg-muted border border-theme-border p-3">
-              <p class="text-2xl font-bold text-theme-error">{{ result.summary.notFoundCount }}</p>
-              <p class="text-xs text-theme-text-muted mt-1">introuvables</p>
-            </div>
-          </div>
-        </div>
-
-        <div v-if="archivedItems.length">
-          <p class="font-semibold text-theme-text mb-3">{{ archivedItems.length }} personnage(s) archivé(s)</p>
-          <div class="space-y-3">
-            <ArchiveLogMemberCard v-for="item in archivedItems" :key="item.key" :item="item" />
-          </div>
-        </div>
-
-        <div v-if="alreadyArchivedItems.length">
-          <p class="font-semibold text-theme-text mb-3 mt-6">{{ alreadyArchivedItems.length }} déjà archivé(s)</p>
-          <div class="space-y-3">
-            <ArchiveLogMemberCard v-for="item in alreadyArchivedItems" :key="item.key" :item="item" />
-          </div>
-        </div>
-
-        <div v-if="notFoundItems.length">
-          <p class="font-semibold text-theme-text mb-3 mt-6">{{ notFoundItems.length }} pseudo(s) introuvable(s)</p>
-          <div class="space-y-3">
-            <ArchiveLogMemberCard v-for="item in notFoundItems" :key="item.key" :item="item" />
-          </div>
-        </div>
-
-        <div class="flex justify-center pt-2">
-          <button
-            @click="resetToImport"
-            class="px-6 py-2.5 bg-theme-primary hover:bg-theme-primary-hover text-white font-semibold text-sm rounded-xl shadow-lg shadow-theme-primary/30 transition-all duration-300"
-          >
-            Nouvel archivage
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <ArchiveLogConfirmModal
-      :show="showConfirmModal"
-      :items="itemsToArchive"
-      @close="showConfirmModal = false"
-      @confirm="handleConfirmArchive"
-    />
-  </div>
+    <ToolConfirm
+      :open="confirmOpen"
+      title="Confirmer l'archivage"
+      confirm-label="Archiver les personnages"
+      :busy="isArchiving"
+      wide
+      @cancel="confirmOpen = false"
+      @confirm="execute"
+    >
+      <p>{{ confirmCount }}</p>
+      <ul class="ar-confirm-list">
+        <li v-for="i in toArchive" :key="i.key">
+          <MemberCell :pseudo="i.pseudo" :cls="i.class" :rank="i.type === 'character' ? rankOf(i) : null">
+            <span class="tool-tag tool-tag--neutral">{{ i.type === 'mule' ? 'Mule' : 'Personnage' }}</span>
+            <span v-if="i.type === 'mule' && i.mainCharacterPseudo">de {{ i.mainCharacterPseudo }}</span>
+          </MemberCell>
+        </li>
+      </ul>
+      <p class="tool-note">Ils restent consultables dans les membres archivés et pourront être réintégrés.</p>
+    </ToolConfirm>
+  </RegistreToolsLayout>
 </template>
 
-<script>
-import Notification from '@/components/NotificationCenter.vue';
-import ArchiveLogConfirmModal from '@/components/ArchiveLogConfirmModal.vue';
+<script setup>
+import { computed, ref } from 'vue';
+import RegistreToolsLayout from '@/components/registre/tools/RegistreToolsLayout.vue';
+import ToolConfirm from '@/components/registre/tools/ToolConfirm.vue';
+import MemberCell from '@/components/registre/tools/MemberCell.vue';
+import FramePanel from '@/components/royaume/FramePanel.vue';
+import ButtonRoyal from '@/components/royaume/ButtonRoyal.vue';
 import ArchiveLogMemberCard from '@/components/ArchiveLogMemberCard.vue';
-import { getClassIcon } from '@/config/classIcons';
+import { useToasts } from '@/composables/useToasts';
+import { apiError } from '@/services/registreApi';
 import { analyzeGuildLog, executeGuildLogArchive, fetchRosterForManualAdd } from '@/services/archiveLogService';
 
-export default {
-  name: 'ArchiveFromLog',
-  components: {
-    Notification,
-    ArchiveLogConfirmModal,
-    ArchiveLogMemberCard,
-  },
-  data() {
-    return {
-      step: 'import', // 'import' | 'preview' | 'done'
-      logText: '',
-      analysis: null,
-      result: null,
-      isAnalyzing: false,
-      isReanalyzing: false,
-      isArchiving: false,
-      showConfirmModal: false,
-      errorMessage: '',
-      excludedKeys: [],
-      additionalKeys: [],
-      roster: [],
-      rosterLoaded: false,
-      addSearchQuery: '',
-    };
-  },
-  computed: {
-    notFoundPseudos() {
-      return (this.analysis?.items || []).filter((item) => item.status === 'not_found').map((item) => item.pseudo);
-    },
-    itemsToArchive() {
-      return (this.analysis?.items || []).filter((item) => item.status === 'to_archive');
-    },
-    archivedItems() {
-      return (this.result?.items || []).filter((item) => item.status === 'archived');
-    },
-    alreadyArchivedItems() {
-      return (this.result?.items || []).filter((item) => item.status === 'already_archived');
-    },
-    notFoundItems() {
-      return (this.result?.items || []).filter((item) => item.status === 'not_found');
-    },
-    addSearchSuggestions() {
-      const query = this.addSearchQuery.trim().toLowerCase();
-      if (query.length < 2) return [];
+// Outil « Archivage depuis le log » (spec 05 § 4 et § 10), en 3 étapes. Logique et endpoints
+// inchangés : /archive-log/analyze (lecture seule) puis /archive-log/execute (ROLE_ADMIN).
+const STEPS = [
+  { key: 'import', label: 'Coller le log' },
+  { key: 'preview', label: 'Vérifier' },
+  { key: 'done', label: 'Terminé' },
+];
+const { toast, toastError } = useToasts();
 
-      const presentKeys = new Set((this.analysis?.items || []).map((item) => item.key));
+const step = ref('import');
+const stepIndex = computed(() => STEPS.findIndex((x) => x.key === step.value));
+const logText = ref('');
+const analysis = ref(null);
+const result = ref(null);
+const errorMessage = ref('');
+const isAnalyzing = ref(false);
+const isReanalyzing = ref(false);
+const isArchiving = ref(false);
+const confirmOpen = ref(false);
+const excludedKeys = ref([]);
+const additionalKeys = ref([]);
+const plural = (n) => (n > 1 ? 's' : '');
 
-      return this.roster
-        .filter(
-          (candidate) =>
-            !candidate.isArchived && !presentKeys.has(candidate.key) && candidate.pseudo.toLowerCase().includes(query)
-        )
-        .slice(0, 8);
-    },
-  },
-  methods: {
-    getClassIcon,
-    async handleAnalyze() {
-      this.errorMessage = '';
-      this.isAnalyzing = true;
-      try {
-        this.analysis = await analyzeGuildLog(this.logText, this.excludedKeys, this.additionalKeys);
-        this.step = 'preview';
-        this.loadRosterIfNeeded();
-      } catch (error) {
-        this.errorMessage = error.response?.data?.error || "Impossible d'analyser ce log. Vérifiez le format et réessayez.";
-      } finally {
-        this.isAnalyzing = false;
-      }
-    },
-    async reanalyze() {
-      this.isReanalyzing = true;
-      try {
-        this.analysis = await analyzeGuildLog(this.logText, this.excludedKeys, this.additionalKeys);
-      } catch (error) {
-        this.$refs.notificationRef.showNotification(
-          error.response?.data?.error || 'Impossible de mettre à jour la prévisualisation.',
-          'error'
-        );
-      } finally {
-        this.isReanalyzing = false;
-      }
-    },
-    async loadRosterIfNeeded() {
-      if (this.rosterLoaded) return;
-      try {
-        const characters = await fetchRosterForManualAdd();
-        const flattened = [];
-        characters.forEach((character) => {
-          flattened.push({
-            key: `character:${character.id}`,
-            pseudo: character.pseudo,
-            class: character.class,
-            type: 'character',
-            isArchived: character.isArchived,
-          });
-          (character.mules || []).forEach((mule) => {
-            flattened.push({
-              key: `mule:${mule.id}`,
-              pseudo: mule.pseudo,
-              class: mule.class,
-              type: 'mule',
-              isArchived: mule.isArchived,
-              mainCharacterPseudo: character.pseudo,
-            });
-          });
-        });
-        this.roster = flattened;
-        this.rosterLoaded = true;
-      } catch (error) {
-        // Non-blocking: the manual "add" search just won't offer suggestions.
-      }
-    },
-    addManualItem(candidate) {
-      if (!this.additionalKeys.includes(candidate.key)) {
-        this.additionalKeys.push(candidate.key);
-      }
-      this.addSearchQuery = '';
-      this.reanalyze();
-    },
-    removeItem(item) {
-      const additionalIndex = this.additionalKeys.indexOf(item.key);
-      if (additionalIndex !== -1) {
-        // Manually added and then removed in the same session — just undo the addition.
-        this.additionalKeys.splice(additionalIndex, 1);
-      } else if (!this.excludedKeys.includes(item.key)) {
-        this.excludedKeys.push(item.key);
-      }
-      this.reanalyze();
-    },
-    async handleConfirmArchive() {
-      this.showConfirmModal = false;
-      this.isArchiving = true;
-      try {
-        this.result = await executeGuildLogArchive(this.logText, this.excludedKeys, this.additionalKeys);
-        this.step = 'done';
-        this.$refs.notificationRef.showNotification(
-          `${this.result.summary.toArchiveCount} personnage(s) archivé(s) avec succès.`
-        );
-      } catch (error) {
-        this.$refs.notificationRef.showNotification(
-          error.response?.data?.error || "Erreur lors de l'archivage.",
-          'error'
-        );
-      } finally {
-        this.isArchiving = false;
-      }
-    },
-    resetToImport() {
-      this.step = 'import';
-      this.logText = '';
-      this.analysis = null;
-      this.result = null;
-      this.errorMessage = '';
-      this.excludedKeys = [];
-      this.additionalKeys = [];
-      this.roster = [];
-      this.rosterLoaded = false;
-      this.addSearchQuery = '';
-    },
-    async copyNotFoundPseudos() {
-      try {
-        await navigator.clipboard.writeText(this.notFoundPseudos.join('\n'));
-        this.$refs.notificationRef.showNotification('Pseudos introuvables copiés dans le presse-papiers.');
-      } catch (error) {
-        this.$refs.notificationRef.showNotification('Impossible de copier les pseudos.', 'error');
-      }
-    },
-  },
-};
+// ── Registre (ajout manuel, rangs, nombre de mules) ────────────────────────
+const roster = ref([]);
+const rosterLoaded = ref(false);
+const rosterByKey = computed(() => new Map(roster.value.map((r) => [r.key, r])));
+async function loadRoster() {
+  if (rosterLoaded.value) return;
+  try {
+    const characters = await fetchRosterForManualAdd();
+    const flat = [];
+    characters.forEach((c) => {
+      flat.push({ key: `character:${c.id}`, pseudo: c.pseudo, class: c.class, type: 'character', isArchived: c.isArchived, rank: c.rank || null });
+      (c.mules || []).forEach((m) => flat.push({
+        key: `mule:${m.id}`, pseudo: m.pseudo, class: m.class, type: 'mule', isArchived: m.isArchived, mainCharacterPseudo: c.pseudo,
+      }));
+    });
+    roster.value = flat;
+    rosterLoaded.value = true;
+  } catch {
+    // Sans le registre, l'ajout manuel ne propose rien et les rangs ne s'affichent pas.
+  }
+}
+const rankOf = (item) => rosterByKey.value.get(item.key)?.rank || null;
+
+// ── Étape 2 ────────────────────────────────────────────────────────────────
+const s = computed(() => analysis.value?.summary || {});
+const items = computed(() => analysis.value?.items || []);
+const toArchive = computed(() => items.value.filter((i) => i.status === 'to_archive'));
+const alreadyArchived = computed(() => items.value.filter((i) => i.status === 'already_archived'));
+const notFound = computed(() => items.value.filter((i) => i.status === 'not_found'));
+const characterCount = computed(() => toArchive.value.filter((i) => i.type === 'character').length);
+const muleCount = computed(() => toArchive.value.filter((i) => i.type === 'mule').length);
+
+// Les mules à archiver sont rangées sous leur personnage quand il part aussi.
+const groups = computed(() => {
+  const chars = toArchive.value.filter((i) => i.type === 'character');
+  const byMain = new Map(chars.map((c) => [c.pseudo, { item: c, mules: [] }]));
+  const alone = [];
+  toArchive.value.filter((i) => i.type === 'mule').forEach((m) => {
+    const g = byMain.get(m.mainCharacterPseudo);
+    if (g) g.mules.push(m); else alone.push({ item: m, mules: [] });
+  });
+  return [...byMain.values(), ...alone];
+});
+
+const summaryLine = computed(() => {
+  const c = characterCount.value;
+  const m = muleCount.value;
+  if (!c && !m) return 'Rien à archiver.';
+  if (!c) return `${m} mule${plural(m)} ser${m > 1 ? 'ont' : 'a'} archivée${plural(m)}.`;
+  const who = `${c} personnage${plural(c)} ser${c > 1 ? 'ont' : 'a'} archivé${plural(c)}`;
+  return m ? `${who}, avec ${m} mule${plural(m)}.` : `${who}.`;
+});
+const confirmCount = computed(() => {
+  const c = characterCount.value;
+  const m = muleCount.value;
+  return `À archiver : ${[c && `${c} personnage${plural(c)}`, m && `${m} mule${plural(m)}`].filter(Boolean).join(' et ')}.`;
+});
+
+const addQuery = ref('');
+const suggestions = computed(() => {
+  const q = addQuery.value.trim().toLowerCase();
+  if (q.length < 2) return [];
+  const present = new Set(items.value.map((i) => i.key));
+  return roster.value.filter((c) => !c.isArchived && !present.has(c.key) && c.pseudo.toLowerCase().includes(q)).slice(0, 8);
+});
+
+async function analyze() {
+  errorMessage.value = '';
+  isAnalyzing.value = true;
+  loadRoster();
+  try {
+    analysis.value = await analyzeGuildLog(logText.value, excludedKeys.value, additionalKeys.value);
+    step.value = 'preview';
+  } catch (e) {
+    errorMessage.value = apiError(e, 'Impossible d’analyser ce log. Vérifie le format et réessaie.');
+  } finally {
+    isAnalyzing.value = false;
+  }
+}
+async function reanalyze() {
+  isReanalyzing.value = true;
+  try {
+    analysis.value = await analyzeGuildLog(logText.value, excludedKeys.value, additionalKeys.value);
+  } catch (e) {
+    toastError(apiError(e, 'Impossible de mettre à jour la vérification.'));
+  } finally {
+    isReanalyzing.value = false;
+  }
+}
+function addManual(c) {
+  if (!additionalKeys.value.includes(c.key)) additionalKeys.value.push(c.key);
+  addQuery.value = '';
+  reanalyze();
+}
+function removeItem(item) {
+  const i = additionalKeys.value.indexOf(item.key);
+  // Ajouté à la main puis retiré : on annule l'ajout. Sinon on l'exclut (ses mules suivent).
+  if (i !== -1) additionalKeys.value.splice(i, 1);
+  else if (!excludedKeys.value.includes(item.key)) excludedKeys.value.push(item.key);
+  reanalyze();
+}
+async function copyNotFound() {
+  try {
+    await navigator.clipboard.writeText(notFound.value.map((i) => i.pseudo || i.logPseudo).join('\n'));
+    toast('Pseudos introuvables copiés dans le presse-papiers.');
+  } catch {
+    toastError('Impossible de copier les pseudos.');
+  }
+}
+
+// Retour à l'étape 1 sans rien archiver : le texte collé est gardé (décision du 9 décembre 2026).
+function backToImport() {
+  step.value = 'import';
+  analysis.value = null;
+  excludedKeys.value = [];
+  additionalKeys.value = [];
+  addQuery.value = '';
+  errorMessage.value = '';
+}
+
+// ── Étape 3 ────────────────────────────────────────────────────────────────
+async function execute() {
+  isArchiving.value = true;
+  try {
+    result.value = await executeGuildLogArchive(logText.value, excludedKeys.value, additionalKeys.value);
+    confirmOpen.value = false;
+    step.value = 'done';
+    toast(`${result.value.summary.toArchiveCount} élément${plural(result.value.summary.toArchiveCount)} archivé${plural(result.value.summary.toArchiveCount)}.`);
+  } catch (e) {
+    toastError(apiError(e, 'L’archivage a échoué.'));
+  } finally {
+    isArchiving.value = false;
+  }
+}
+const resultItems = computed(() => result.value?.items || []);
+const doneLists = computed(() => [
+  { key: 'archived', title: 'Archivés', items: resultItems.value.filter((i) => i.status === 'archived') },
+  { key: 'already', title: 'Déjà archivés', items: resultItems.value.filter((i) => i.status === 'already_archived') },
+  { key: 'notfound', title: 'Introuvables', items: resultItems.value.filter((i) => i.status === 'not_found') },
+]);
+const doneLine = computed(() => {
+  const archived = doneLists.value[0].items;
+  const c = archived.filter((i) => i.type === 'character').length;
+  const m = archived.filter((i) => i.type === 'mule').length;
+  return `${c} archivé${plural(c)}${m ? `, et ${m} mule${plural(m)}` : ''}`;
+});
+function reset() {
+  backToImport();
+  logText.value = '';
+  result.value = null;
+}
 </script>
+
+<style scoped>
+.ar-steps { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 0; padding: 0; list-style: none; font-family: var(--er-font-display); font-size: 14px; letter-spacing: .06em; color: var(--er-faint); }
+.ar-steps li.is-current { color: var(--er-gold-pale); border-bottom: 2px solid var(--er-gold); padding-bottom: 2px; }
+.ar-steps li.is-done { color: var(--er-gold-light); }
+.ar-step-btn { padding: 0; border: 0; background: none; color: var(--er-gold-light); font: inherit; text-decoration: underline; cursor: pointer; }
+.ar-step-btn:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+.ar-panel { display: flex; flex-direction: column; gap: 12px; padding: 20px; }
+.ar-h2 { margin: 0; font-family: var(--er-font-display); font-size: 18px; font-weight: 600; color: var(--er-text); }
+.ar-actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+.ar-self-start { align-self: flex-start; }
+
+.ar-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.ar-chips--center { justify-content: center; }
+.ar-chip-go { border-color: var(--er-gold); color: var(--er-gold-pale); }
+.ar-chip-bad { border-color: var(--er-red-bright); }
+
+.ar-cols { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 18px; align-items: start; transition: opacity .15s; }
+.ar-cols.is-busy { opacity: .5; pointer-events: none; }
+.ar-side { display: flex; flex-direction: column; gap: 18px; }
+.ar-list { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.ar-group { display: flex; flex-direction: column; gap: 4px; }
+
+.ar-add { display: flex; flex-direction: column; gap: 8px; padding-top: 6px; border-top: 1px solid var(--er-line-soft); }
+.ar-suggest { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.ar-suggest-btn { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 10px; border: 1px solid var(--er-line-soft); background: rgba(0, 0, 0, .2); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.ar-suggest-btn > :first-child { flex: 1; min-width: 0; }
+.ar-suggest-btn:hover { border-color: var(--er-gold); }
+.ar-suggest-btn:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+.ar-suggest-add { color: var(--er-gold-light); font-size: 14px; white-space: nowrap; }
+.ar-suggest-empty { padding: 6px 2px; }
+
+.ar-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 16px 20px; }
+.ar-bar-text { margin: 0; flex: 1; min-width: 260px; }
+
+.ar-done { align-items: center; text-align: center; padding: 28px 20px; }
+.ar-seal {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--er-wax);
+  color: var(--er-wax-text);
+  font-family: var(--er-font-display);
+  font-size: 30px;
+  font-weight: 700;
+  box-shadow: 0 4px 10px rgba(40, 10, 10, .45), inset 0 0 0 5px rgba(0, 0, 0, .12);
+}
+.ar-done-lists { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; align-items: start; }
+
+.ar-confirm-list { display: flex; flex-direction: column; gap: 6px; max-height: 50vh; overflow-y: auto; margin: 0; padding: 0; list-style: none; }
+
+@media (prefers-reduced-motion: reduce) { .ar-cols { transition: none; } }
+@media (max-width: 1100px) {
+  .ar-cols, .ar-done-lists { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .ar-panel { padding: 16px 14px; }
+  .ar-actions > * { flex: 1; }
+}
+</style>
