@@ -32,6 +32,15 @@ class Blacklist
     #[ORM\OneToMany(mappedBy: 'blacklist', targetEntity: BlacklistCharacter::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
     private Collection $associatedCharacters;
 
+    /** Compte qui a inscrit l'entrée (lot 2.5). Vide pour les entrées antérieures, ou si le compte est supprimé. */
+    #[ORM\ManyToOne(targetEntity: User::class)]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    private ?User $createdBy = null;
+
+    /** Date d'inscription (lot 2.5). Vide pour les entrées antérieures. */
+    #[ORM\Column(type: 'datetime_immutable', nullable: true)]
+    private ?\DateTimeImmutable $createdAt = null;
+
     public function __construct()
     {
         $this->associatedCharacters = new ArrayCollection();
@@ -99,6 +108,28 @@ class Blacklist
                 $character->setBlacklist(null);
             }
         }
+        return $this;
+    }
+
+    public function getCreatedBy(): ?User
+    {
+        return $this->createdBy;
+    }
+
+    public function setCreatedBy(?User $createdBy): self
+    {
+        $this->createdBy = $createdBy;
+        return $this;
+    }
+
+    public function getCreatedAt(): ?\DateTimeImmutable
+    {
+        return $this->createdAt;
+    }
+
+    public function setCreatedAt(?\DateTimeImmutable $createdAt): self
+    {
+        $this->createdAt = $createdAt;
         return $this;
     }
 }

@@ -66,10 +66,10 @@ class NotificationService
                 'embeds' => [$this->buildCharacterImportEmbed($data)],
             ],
             'archivage_added' => [
-                'embeds' => [$this->buildCharacterArchivedEmbed($data)],
+                'embeds' => [$this->buildArchivedEmbed($data)],
             ],
             'blacklist_added' => [
-                'embeds' => [$this->buildBlacklistAddedEmbed($data)],
+                'embeds' => [$this->buildBlacklistAddedEmbed($data['blacklist'], $data['by'] ?? null)],
             ],
             'warning_added' => [
                 'embeds' => [$this->buildWarningAddedEmbed($data['warning'], $data['count'])],
@@ -149,7 +149,7 @@ class NotificationService
         ];
     }
 
-    private function buildBlacklistAddedEmbed(Blacklist $blacklist): array
+    private function buildBlacklistAddedEmbed(Blacklist $blacklist, ?string $by): array
     {
         $associatedCount = count($blacklist->getAssociatedCharacters());
         $associatedLine = $associatedCount > 0
@@ -159,9 +159,10 @@ class NotificationService
         return [
             'title' => 'Ajout à la blacklist 🚫',
             'description' => sprintf(
-                "Le joueur **%s** (%s) a été ajouté à la blacklist.\n\n**Raison** : \"%s\"%s",
+                "Le joueur **%s** (%s) a été ajouté à la blacklist par **%s**.\n\n**Raison** : \"%s\"%s",
                 $blacklist->getPseudo(),
                 $blacklist->getAnkamaPseudo(),
+                $by ?? 'un compte inconnu',
                 $blacklist->getReason(),
                 $associatedLine
             ),
@@ -202,20 +203,46 @@ class NotificationService
             ],
         ];
     }
-    private function buildCharacterArchivedEmbed(Characters $character): array
+    /**
+     * Archivage unitaire, depuis la fiche du registre ou l'outil des fantômes.
+     *
+     * @param array{character?: Characters, mules?: int, mule?: Mule, by?: ?string} $data
+     */
+    private function buildArchivedEmbed(array $data): array
     {
-        return [
-            'title' => 'Archivage de joueur 📦',
-            'description' => sprintf(
-                "Le joueur **%s** (%s) a été archivé.\n",
+        $by = $data['by'] ?? null;
+        $byLine = sprintf("\n**Archivé par** : %s", $by ?? 'un compte inconnu');
+
+        if (isset($data['mule'])) {
+            $mule = $data['mule'];
+            $title = 'Archivage d\'une mule 🐴';
+            $description = sprintf(
+                "La mule **%s** (%s) de **%s** a été archivée.\n%s",
+                $mule->getPseudo(),
+                $mule->getAnkamaPseudo(),
+                $mule->getMainCharacter()?->getPseudo() ?? '?',
+                $byLine
+            );
+        } else {
+            $character = $data['character'];
+            $mules = (int) ($data['mules'] ?? 0);
+            $title = 'Archivage de joueur 📦';
+            $description = sprintf(
+                "Le joueur **%s** (%s) a été archivé%s.\n%s",
                 $character->getPseudo(),
                 $character->getAnkamaPseudo(),
-                $character->getClass()
-            ),
+                $mules > 0 ? sprintf(', avec %s mule%s', $mules, $mules > 1 ? 's' : '') : '',
+                $byLine
+            );
+        }
+
+        return [
+            'title' => $title,
+            'description' => $description,
             'color' => 9807270, // Bleu-gris
             'timestamp' => (new \DateTime())->format(\DateTime::ATOM),
             'footer' => [
-                'text' => 'Système Erebor',
+                'text' => $by ? sprintf('Archivé par %s · Système Erebor', $by) : 'Système Erebor',
             ],
         ];
     }

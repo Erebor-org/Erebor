@@ -114,6 +114,22 @@ Les toasts passent par `useToasts` et `RegistreToasts`. Les appels passent par d
 - **Badge Bêta** : présent en deux endroits (page et navigation), à garder en phase.
 - **Copies iCloud** (« fichier 2.vue ») : vérifier `git status` avant chaque commit.
 
-## 7. Questions à Damien
+## 7. Réponses de Damien (9 décembre 2026)
 
-Voir le message de l'étape 0 ; les réponses seront consignées ici.
+« OK pour tout » sur les 11 propositions :
+1. Compteurs : endpoint `GET /registre/outils/resume`, testé par rôle.
+2. `ViewWarnings.vue` fusionnée dans la vue des avertissements, URL gardée.
+3. URL actuelles gardées, pas de `/membres/outils/…`.
+4. Motifs fréquents : la liste `SUGGESTED`, en constante partagée.
+5. Badge Bêta gardé (page et navigation).
+6. La table ronde peut **ajouter** un avertissement depuis l'outil ; modifier et supprimer restent aux Meneurs.
+7. Fantômes : « Archiver » seulement quand le membre est **à exclure** (règle actuelle).
+8. Registre des signalés : onglets « Ce mois-ci », « 3 derniers mois », « Depuis toujours ».
+9. Archivage : « Annuler » revient à l'étape 1 en gardant le texte.
+10. `/membres?fiche={id}` ouvre la fiche.
+11. Captures : Damien se connecte dans le panneau du navigateur ; aucune écriture sur la base partagée.
+
+Trois ajouts demandés :
+- **Supprimer le signalement d'un autre lead** (fantômes) : **Meneurs seulement** (`ROLE_OWNERS`), avec confirmation, refus serveur testé. Étape 2.
+- **Pseudo de qui archive** un membre ou une mule dans la notification Discord (archivage unitaire d'un personnage, d'une mule ; l'archivage depuis le log le donnait déjà). Étape 1.
+- **Pseudo de qui inscrit sur la liste noire**, dans l'interface et dans Discord. **Migration validée** : colonnes nullables `blacklist.created_by_id` (vers `user`, mise à NULL si le compte est supprimé) et `blacklist.created_at`. Les anciennes entrées affichent « — ». Étape 1.

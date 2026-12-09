@@ -17,6 +17,8 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use App\Service\NotificationService;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use App\Notification\DisplayNames;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 class MuleController extends AbstractController
@@ -214,7 +216,7 @@ class MuleController extends AbstractController
     }
 
     #[Route('/mule/archive/{id}', name: 'mule_archive', methods: ['PUT'])]
-    public function archive(MuleRepository $repository, EntityManagerInterface $em, int $id): JsonResponse
+    public function archive(MuleRepository $repository, EntityManagerInterface $em, DisplayNames $names, int $id, #[CurrentUser] ?User $user = null): JsonResponse
     {
         $mule = $repository->find($id);
 
@@ -222,8 +224,15 @@ class MuleController extends AbstractController
             return $this->json(['error' => 'Mule not found'], 404);
         }
 
+        $wasArchived = $mule->isArchived();
         $mule->setIsArchived(true);
         $em->flush();
+        if (!$wasArchived) {
+            $this->notificationService->notify('archivage_added', [
+                'mule' => $mule,
+                'by' => $user ? $names->of($user) : null,
+            ]);
+        }
 
         return $this->json(['message' => 'Mule archived successfully']);
     }
