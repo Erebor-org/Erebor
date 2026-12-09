@@ -27,10 +27,10 @@ const ADMIN_ROLES = ['ROLE_ADMIN', 'ROLE_SUPER_ADMIN', 'ROLE_OWNERS'];
 const routes = [
   { path: '/', redirect: () => {
       const authStore = useAuthStore();
-      return authStore.token ? '/home' : '/inscription'; // ✅ Redirect based on login state
+      return authStore.token ? '/accueil' : '/inscription'; // ✅ Redirect based on login state
     } 
   },
-  { path: '/home', name: 'Home', component: HomeView, meta: { requiresAuth: true } },
+  { path: '/accueil', name: 'Home', component: HomeView, meta: { requiresAuth: true } },
   { path: '/inscription', name: 'Register', component: Register },
   { path: '/membres', name: 'Registre', component: RegistreView, meta: { requiresAuth: true } },
   // ancienne page de gestion des membres, remplacée par le registre (étape 3) : les liens restent valides
@@ -39,15 +39,15 @@ const routes = [
   // ancienne adresse de la Veille (« Membres fantômes ») : les liens et favoris restent valables
   { path: '/fantomes', redirect: '/veille' },
   { path: '/blacklist', name: 'Blacklist', component: Blacklist, meta: { requiresAuth: true, requiresRoles: ADMIN_ROLES } },
-  { path: '/archivage-log', name: 'ArchiveFromLog', component: ArchiveFromLog, meta: { requiresAuth: true, requiresRoles: ADMIN_ROLES } },
-  { path: '/warnings/:id/:pseudo', name: 'ViewWarnings', component: ManageWarnings, meta: { requiresAuth: true, requiresRoles: ['ROLE_SUPER_ADMIN', 'ROLE_OWNERS'] } },
-  { path: '/warnings-management', name: 'ManageWarnings', component: ManageWarnings, meta: { requiresAuth: true, requiresRoles: ['ROLE_SUPER_ADMIN', 'ROLE_OWNERS'] } },
+  { path: '/archivage', name: 'ArchiveFromLog', component: ArchiveFromLog, meta: { requiresAuth: true, requiresRoles: ADMIN_ROLES } },
+  { path: '/avertissements/:id/:pseudo', name: 'ViewWarnings', component: ManageWarnings, meta: { requiresAuth: true, requiresRoles: ['ROLE_SUPER_ADMIN', 'ROLE_OWNERS'] } },
+  { path: '/avertissements', name: 'ManageWarnings', component: ManageWarnings, meta: { requiresAuth: true, requiresRoles: ['ROLE_SUPER_ADMIN', 'ROLE_OWNERS'] } },
   { path: '/statistiques', name: 'Statistiques', component: Statistiques, meta: { requiresAuth: true } },
   // Accès réel décidé par le serveur (périmètre selon le rôle et le réglage) ; ici on filtre l'affichage.
   { path: '/recrutement', name: 'RecruitmentDashboard', component: RecruitmentDashboard, meta: { requiresAuth: true, requiresRoles: ADMIN_ROLES } },
   { path: '/theme-demo', name: 'ThemeDemo', component: ThemeDemo },
   // Personnalisation des couleurs retirée (refonte Royaume) : les anciens liens retombent sur l'accueil.
-  { path: '/theme-customizer', redirect: '/home' },
+  { path: '/theme-customizer', redirect: '/accueil' },
   // Guide de style du thème Royaume : Meneurs seulement. En développement (npm run dev),
   // ouvert sans compte pour pouvoir le relire sans base de données.
   {
@@ -56,10 +56,11 @@ const routes = [
     component: () => import('../views/StyleguideView.vue'),
     meta: import.meta.env.DEV ? {} : { requiresAuth: true, requiresRoles: ['ROLE_OWNERS'] },
   },
-  { path: '/wheel', name: 'Wheel', component: WheelView, meta: { requiresAuth: true } },
-  { path: '/wheel-classes', name: 'WheelClasses', component: WheelClassesView, meta: { requiresAuth: true } },
-  { path: '/wheel-numbers', name: 'NumberWheel', component: NumberWheelView, meta: { requiresAuth: true } },
-  { path: '/admin/users', name: 'ManageUsers', component: ManageUsers, meta: { requiresAuth: true, requiresRoles: ['ROLE_OWNERS'] } },
+  { path: '/roue', redirect: '/roue/membres' },
+  { path: '/roue/membres', name: 'Wheel', component: WheelView, meta: { requiresAuth: true } },
+  { path: '/roue/classes', name: 'WheelClasses', component: WheelClassesView, meta: { requiresAuth: true } },
+  { path: '/roue/nombres', name: 'NumberWheel', component: NumberWheelView, meta: { requiresAuth: true } },
+  { path: '/utilisateurs', name: 'ManageUsers', component: ManageUsers, meta: { requiresAuth: true, requiresRoles: ['ROLE_OWNERS'] } },
   { path: '/rangs-fonction', name: 'ManageSpecialRanks', component: ManageSpecialRanks, meta: { requiresAuth: true, requiresRoles: ['ROLE_OWNERS'] } },
   { path: '/profil', name: 'Profile', component: ProfileView, meta: { requiresAuth: true } },
   // Private Guild Wars 2 section: ROLE_DAMS only (no other role inherits it, not even OWNERS)
@@ -68,6 +69,18 @@ const routes = [
   { path: '/gw2/inventaire', name: 'Gw2Inventory', component: Gw2Inventory, meta: { requiresAuth: true, requiresRoles: ['ROLE_DAMS'] } },
   { path: '/gw2/legendaires', name: 'Gw2Legendaries', component: Gw2Legendaries, meta: { requiresAuth: true, requiresRoles: ['ROLE_DAMS'] } },
   { path: '/gw2/legendaires/:id(\\d+)', name: 'Gw2LegendaryDetail', component: Gw2LegendaryDetail, meta: { requiresAuth: true, requiresRoles: ['ROLE_DAMS'] } },
+
+  // Anciennes adresses (avant le lot 06, adresses en français) : les liens, favoris et messages
+  // Discord déjà postés restent valables. Ce sont des adresses de pages : celles de l'API
+  // (/admin/users, /warnings/…) ne passent pas par ce routeur.
+  { path: '/home', redirect: '/accueil' },
+  { path: '/wheel', redirect: '/roue/membres' },
+  { path: '/wheel-classes', redirect: '/roue/classes' },
+  { path: '/wheel-numbers', redirect: '/roue/nombres' },
+  { path: '/warnings-management', redirect: '/avertissements' },
+  { path: '/warnings/:id/:pseudo', redirect: (to) => ({ name: 'ViewWarnings', params: to.params }) },
+  { path: '/admin/users', redirect: '/utilisateurs' },
+  { path: '/archivage-log', redirect: '/archivage' },
 ];
 
 const router = createRouter({
@@ -88,11 +101,11 @@ router.beforeEach(async (to, from, next) => {
   else if (to.meta.requiresRoles) {
     const synced = await authStore.syncRoles();
     const allowed = synced && to.meta.requiresRoles.some(role => authStore.roles.includes(role));
-    allowed ? next() : next('/home');
+    allowed ? next() : next('/accueil');
   }
   // If user is trying to access register page and is already logged in, redirect to home
   else if (to.path === '/inscription' && authStore.token) {
-    next('/home');
+    next('/accueil');
   }
   // Otherwise, allow navigation
   else {

@@ -8,7 +8,7 @@
     <div class="sr">
       <p class="sr-note" role="note">
         Seul le rang du personnage change : les droits du compte sur le site se règlent dans
-        <router-link to="/admin/users">Utilisateurs</router-link>.
+        <router-link to="/utilisateurs">Utilisateurs</router-link>.
       </p>
 
       <div class="tool-bar">

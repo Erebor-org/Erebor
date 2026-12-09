@@ -7,7 +7,7 @@
   >
     <template v-if="member" #head>
       <div class="wn-member-nav">
-        <router-link to="/warnings-management" class="tool-btn tool-btn--sm">← Tous les avertissements</router-link>
+        <router-link to="/avertissements" class="tool-btn tool-btn--sm">← Tous les avertissements</router-link>
         <router-link :to="{ path: '/membres', query: { fiche: member.id } }" class="tool-btn tool-btn--sm">Ouvrir sa fiche</router-link>
       </div>
     </template>
@@ -36,7 +36,7 @@
       <div class="wn-summary" aria-live="polite">
         <span v-if="member" class="tool-chip">
           Membre : {{ member.pseudo }}
-          <router-link to="/warnings-management" class="tool-chip-x" :aria-label="`Retirer le filtre sur ${member.pseudo}`">×</router-link>
+          <router-link to="/avertissements" class="tool-chip-x" :aria-label="`Retirer le filtre sur ${member.pseudo}`">×</router-link>
         </span>
         <span><strong>{{ filtered.length }}</strong> avertissement{{ filtered.length > 1 ? 's' : '' }}<template v-if="filtered.length !== scoped.length"> sur {{ scoped.length }}</template></span>
         <span v-if="!member" class="tool-soft">· {{ memberCount }} membre{{ memberCount > 1 ? 's' : '' }} concerné{{ memberCount > 1 ? 's' : '' }}</span>
@@ -264,7 +264,7 @@ function formatDate(value) {
   const d = parseDate(value);
   return d ? new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(d) : '—';
 }
-const memberLink = (c) => `/warnings/${c.id}/${encodeURIComponent(c.pseudo)}`;
+const memberLink = (c) => `/avertissements/${c.id}/${encodeURIComponent(c.pseudo)}`;
 
 async function load() {
   loading.value = true;

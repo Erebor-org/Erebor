@@ -9,7 +9,7 @@ use App\Entity\User;
 final class AccountNotifier
 {
     public const CHANNEL = 'site_web';
-    private const PAGE = '/admin/users';
+    private const PAGE = '/utilisateurs';
     private const FOOTER = 'Comptes du site · Système Erebor';
 
     public function __construct(private readonly DiscordPublisher $discord)

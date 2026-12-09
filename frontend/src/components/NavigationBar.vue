@@ -184,7 +184,7 @@
         <!-- Left Section - Logo & Brand -->
         <RouterLink
           v-if="isLoggedIn"
-          to="/home"
+          to="/accueil"
           class="brand"
           aria-label="Erebor, accueil"
         >
@@ -204,7 +204,7 @@
         <div class="hidden lg:flex items-center" :class="isDams ? 'gap-3 xl:gap-6' : 'gap-4 xl:gap-7'">
 
           <RouterLink
-            to="/home"
+            to="/accueil"
             v-if="isLoggedIn"
             class="nav-link"
             active-class="nav-link-active"
@@ -290,25 +290,25 @@
               class="dropdown-glass absolute left-0 mt-3 w-56 z-50"
             >
               <RouterLink
-                to="/wheel"
+                to="/roue/membres"
                 class="dropdown-link"
-                :class="{ 'dropdown-link-active': route.path === '/wheel' }"
+                :class="{ 'dropdown-link-active': route.path === '/roue/membres' }"
                 @click="closeWheelDropdown"
               >
                 Roue des Membres
               </RouterLink>
               <RouterLink
-                to="/wheel-classes"
+                to="/roue/classes"
                 class="dropdown-link"
-                :class="{ 'dropdown-link-active': route.path === '/wheel-classes' }"
+                :class="{ 'dropdown-link-active': route.path === '/roue/classes' }"
                 @click="closeWheelDropdown"
               >
                 Roue des Classes
               </RouterLink>
               <RouterLink
-                to="/wheel-numbers"
+                to="/roue/nombres"
                 class="dropdown-link"
-                :class="{ 'dropdown-link-active': route.path === '/wheel-numbers' }"
+                :class="{ 'dropdown-link-active': route.path === '/roue/nombres' }"
                 @click="closeWheelDropdown"
               >
                 Roue des Nombres
@@ -351,18 +351,18 @@
                 Blacklist
               </RouterLink>
               <RouterLink
-                to="/archivage-log"
+                to="/archivage"
                 class="dropdown-link"
-                :class="{ 'dropdown-link-active': route.path === '/archivage-log' }"
+                :class="{ 'dropdown-link-active': route.path === '/archivage' }"
                 @click="closeManageDropdown"
               >
                 Tri des inactifs
               </RouterLink>
               <RouterLink
                 v-if="canViewWarnings"
-                to="/warnings-management"
+                to="/avertissements"
                 class="dropdown-link"
-                :class="{ 'dropdown-link-active': route.path === '/warnings-management' }"
+                :class="{ 'dropdown-link-active': route.path === '/avertissements' }"
                 @click="closeManageDropdown"
               >
                 Avertissements
@@ -378,9 +378,9 @@
               </RouterLink>
               <RouterLink
                 v-if="isOwner"
-                to="/admin/users"
+                to="/utilisateurs"
                 class="dropdown-link"
-                :class="{ 'dropdown-link-active': route.path === '/admin/users' }"
+                :class="{ 'dropdown-link-active': route.path === '/utilisateurs' }"
                 @click="closeManageDropdown"
               >
                 Utilisateurs
@@ -473,7 +473,7 @@
     >
       <div class="px-4 py-6 space-y-4">
         <RouterLink
-          to="/home"
+          to="/accueil"
           v-if="isLoggedIn"
           class="mobile-nav-link"
           active-class="mobile-nav-link-active"
@@ -532,7 +532,7 @@
             Blacklist
           </RouterLink>
           <RouterLink
-            to="/archivage-log"
+            to="/archivage"
             class="mobile-nav-link"
             active-class="mobile-nav-link-active"
             @click="isMobileMenuOpen = false"
@@ -540,7 +540,7 @@
             Archivage depuis logs
           </RouterLink>
           <RouterLink
-            to="/warnings-management"
+            to="/avertissements"
             v-if="canViewWarnings"
             class="mobile-nav-link"
             active-class="mobile-nav-link-active"
@@ -558,7 +558,7 @@
             Rangs de fonction
           </RouterLink>
           <RouterLink
-            to="/admin/users"
+            to="/utilisateurs"
             v-if="isOwner"
             class="mobile-nav-link"
             active-class="mobile-nav-link-active"
@@ -571,25 +571,25 @@
         <div v-if="isLoggedIn" class="">
           <div class="mobile-group-title">Roue</div>
           <RouterLink
-            to="/wheel"
+            to="/roue/membres"
             class="mobile-nav-link"
-            :class="{ 'mobile-nav-link-active': route.path === '/wheel' }"
+            :class="{ 'mobile-nav-link-active': route.path === '/roue/membres' }"
             @click="isMobileMenuOpen = false"
           >
             Roue Dofus (Membres)
           </RouterLink>
           <RouterLink
-            to="/wheel-classes"
+            to="/roue/classes"
             class="mobile-nav-link"
-            :class="{ 'mobile-nav-link-active': route.path === '/wheel-classes' }"
+            :class="{ 'mobile-nav-link-active': route.path === '/roue/classes' }"
             @click="isMobileMenuOpen = false"
           >
             Roue des Classes
           </RouterLink>
           <RouterLink
-            to="/wheel-numbers"
+            to="/roue/nombres"
             class="mobile-nav-link"
-            :class="{ 'mobile-nav-link-active': route.path === '/wheel-numbers' }"
+            :class="{ 'mobile-nav-link-active': route.path === '/roue/nombres' }"
             @click="isMobileMenuOpen = false"
           >
             Roue des Nombres

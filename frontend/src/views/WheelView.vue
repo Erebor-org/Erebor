@@ -10,9 +10,9 @@
 
       <div class="flex justify-center mb-8">
         <div class="inline-flex rounded-xl bg-theme-bg-muted p-1 border border-theme-border">
-          <RouterLink to="/wheel" class="wheel-tab wheel-tab--active">Membres</RouterLink>
-          <RouterLink to="/wheel-classes" class="wheel-tab">Classes</RouterLink>
-          <RouterLink to="/wheel-numbers" class="wheel-tab">Nombres</RouterLink>
+          <RouterLink to="/roue/membres" class="wheel-tab wheel-tab--active">Membres</RouterLink>
+          <RouterLink to="/roue/classes" class="wheel-tab">Classes</RouterLink>
+          <RouterLink to="/roue/nombres" class="wheel-tab">Nombres</RouterLink>
         </div>
       </div>
 

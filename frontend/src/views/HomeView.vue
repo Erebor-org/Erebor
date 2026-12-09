@@ -402,17 +402,17 @@ const ICONS = {
 const tools = computed(() => {
   if (isAdmin.value) {
     return [
-      { to: '/wheel', name: 'Roue des Membres', desc: 'Sélection aléatoire parmi les membres de la guilde. Tirage au sort équitable', icon: ICONS.wheel, tone: 'gold' },
-      { to: '/wheel-classes', name: 'Roue des Classes', desc: "Choisissez votre prochaine classe pour un nouveau personnage ou un reroll si vous êtes un goat", icon: ICONS.classes, tone: 'gold' },
+      { to: '/roue/membres', name: 'Roue des Membres', desc: 'Sélection aléatoire parmi les membres de la guilde. Tirage au sort équitable', icon: ICONS.wheel, tone: 'gold' },
+      { to: '/roue/classes', name: 'Roue des Classes', desc: "Choisissez votre prochaine classe pour un nouveau personnage ou un reroll si vous êtes un goat", icon: ICONS.classes, tone: 'gold' },
       { to: '/membres', name: 'Membres', desc: 'Le registre de la guilde', icon: ICONS.members, tone: 'gold' },
       { to: '/blacklist', name: 'Blacklist', desc: 'Joueurs refusés', icon: ICONS.blacklist, tone: 'error' },
-      ...(canSeeWarnings.value ? [{ to: '/warnings-management', name: 'Avertissements', desc: 'Suivi des avertissements', icon: ICONS.warnings, tone: 'warning' }] : []),
+      ...(canSeeWarnings.value ? [{ to: '/avertissements', name: 'Avertissements', desc: 'Suivi des avertissements', icon: ICONS.warnings, tone: 'warning' }] : []),
       { to: '/statistiques', name: 'Statistiques', desc: "Vue d'ensemble de la guilde", icon: ICONS.stats, tone: 'success' },
     ];
   }
   return [
-    { to: '/wheel', name: 'Roue Dofus', desc: 'Sélection aléatoire parmi les membres de la guilde. Tirage au sort équitable avec élimination progressive', icon: ICONS.wheel, tone: 'gold' },
-    { to: '/wheel-classes', name: 'Roue des Classes', desc: 'Choisissez votre prochaine classe pour un nouveau personnage', icon: ICONS.classes, tone: 'gold' },
+    { to: '/roue/membres', name: 'Roue Dofus', desc: 'Sélection aléatoire parmi les membres de la guilde. Tirage au sort équitable avec élimination progressive', icon: ICONS.wheel, tone: 'gold' },
+    { to: '/roue/classes', name: 'Roue des Classes', desc: 'Choisissez votre prochaine classe pour un nouveau personnage', icon: ICONS.classes, tone: 'gold' },
     { to: '/statistiques', name: 'Statistiques', desc: "Vue d'ensemble de la guilde", icon: ICONS.stats, tone: 'success' },
   ];
 });

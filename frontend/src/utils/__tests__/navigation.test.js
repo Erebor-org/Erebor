@@ -74,6 +74,9 @@ describe('rubrique active', () => {
     const nav = navFor(MENEUR);
     const active = (path) => nav.filter((s) => isSectionActive(s, path)).map((s) => s.key);
     expect(active('/veille')).toEqual(['registre']);
+    expect(active('/avertissements/12/Bob')).toEqual(['registre']);
+    expect(active('/utilisateurs')).toEqual(['registre']);
+    expect(active('/archivage')).toEqual(['registre']);
     expect(active('/membres')).toEqual(['registre']);
     expect(active('/recrutement')).toEqual(['stats']);
     expect(active('/roue/classes')).toEqual(['wheels']);

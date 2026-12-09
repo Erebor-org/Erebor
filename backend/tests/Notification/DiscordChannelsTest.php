@@ -75,7 +75,7 @@ class DiscordChannelsTest extends DatabaseTestCase
         $this->assertSame('Nouvelle (Iop)', $created['embeds'][0]['fields'][0]['value']);
         $this->assertSame('Utilisateur', $created['embeds'][0]['fields'][1]['value']);
         $this->assertCount(2, $created['embeds'][0]['fields']);
-        $this->assertSame('https://erebor-dofus.fr/admin/users', $created['embeds'][0]['url']);
+        $this->assertSame('https://erebor-dofus.fr/utilisateurs', $created['embeds'][0]['url']);
 
         // Un rôle envoyé par le navigateur est ignoré : le compte reste « Utilisateur », rien à signaler.
         HttpRecorder::reset();
