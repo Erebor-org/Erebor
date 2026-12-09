@@ -54,7 +54,7 @@
           <button type="button" class="mg-link" :aria-expanded="warnOpen ? 'true' : 'false'" @click="toggleWarnings">
             {{ warnOpen ? 'Masquer' : 'Voir le détail' }}
           </button>
-          <RouterLink :to="`/warnings/${member.id}/${encodeURIComponent(member.pseudo)}`" class="mg-link">Tout voir</RouterLink>
+          <RouterLink :to="`/avertissements/${member.id}/${encodeURIComponent(member.pseudo)}`" class="mg-link">Tout voir</RouterLink>
           <button v-if="!member.isArchived && !warnAdd" type="button" class="mg-link" @click="startWarning">+ Avertir</button>
         </div>
         <template v-if="warnOpen">

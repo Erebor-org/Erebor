@@ -28,7 +28,7 @@
               <span>Pseudo en jeu</span>
               <input ref="firstInput" v-model="pseudo" class="eb-input" maxlength="255" autocomplete="off" :aria-invalid="pseudoBlocked ? 'true' : 'false'" />
             </label>
-            <p v-if="blacklistedPseudo" class="eb-alert" role="alert">« {{ pseudo.trim() }} » est sur la liste noire d’Erebor : l’inscription est bloquée.</p>
+            <p v-if="blacklistedPseudo" class="eb-alert" role="alert">« {{ pseudo.trim() }} » est sur la blacklist d’Erebor : l’inscription est bloquée.</p>
             <p v-else-if="known?.status === 'active'" class="eb-alert" role="alert">
               {{ knownText }}
               <button v-if="known.kind === 'character'" type="button" class="eb-link" @click="$emit('open', known.id)">Ouvrir sa fiche</button>
@@ -43,7 +43,7 @@
               <span>Pseudo Ankama</span>
               <input v-model="ankama" class="eb-input" maxlength="255" autocomplete="off" />
             </label>
-            <p v-if="blacklistedAnkama" class="eb-alert" role="alert">Ce compte Ankama est sur la liste noire d’Erebor.</p>
+            <p v-if="blacklistedAnkama" class="eb-alert" role="alert">Ce compte Ankama est sur la blacklist d’Erebor.</p>
 
             <p class="eb-label">Classe <span class="eb-muted">{{ cls ? `: ${classLabel(cls)}` : '' }}</span></p>
             <ClassPicker v-model="cls" label="Classe du personnage" />
@@ -282,12 +282,12 @@ function addMule() {
 const muleErrors = computed(() => mules.map((m, i) => {
   const p = m.pseudo.trim();
   if (!p) return '';
-  if (blacklist.isPseudoBlacklisted(p)) return `« ${p} » est sur la liste noire d’Erebor.`;
+  if (blacklist.isPseudoBlacklisted(p)) return `« ${p} » est sur la blacklist d’Erebor.`;
   const lc = p.toLowerCase();
   if (lc === pseudo.value.trim().toLowerCase() || mules.some((o, j) => j < i && o.pseudo.trim().toLowerCase() === lc)) return 'Ce pseudo est saisi deux fois.';
   const owner = pseudoOwner(p, registre.members.value);
   if (owner) return pseudoTakenText(owner);
-  if (!m.same && m.ankama.trim() && blacklist.isAnkamaBlacklisted(m.ankama)) return 'Ce compte Ankama est sur la liste noire d’Erebor.';
+  if (!m.same && m.ankama.trim() && blacklist.isAnkamaBlacklisted(m.ankama)) return 'Ce compte Ankama est sur la blacklist d’Erebor.';
   return '';
 }));
 const muleAnkama = (m) => (m.same ? ankama.value : m.ankama).trim();

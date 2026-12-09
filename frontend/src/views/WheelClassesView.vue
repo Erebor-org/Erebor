@@ -10,9 +10,9 @@
 
       <div class="flex justify-center mb-8">
         <div class="inline-flex rounded-xl bg-theme-bg-muted p-1 border border-theme-border">
-          <RouterLink to="/wheel" class="wheel-tab">Membres</RouterLink>
-          <RouterLink to="/wheel-classes" class="wheel-tab wheel-tab--active">Classes</RouterLink>
-          <RouterLink to="/wheel-numbers" class="wheel-tab">Nombres</RouterLink>
+          <RouterLink to="/roue/membres" class="wheel-tab">Membres</RouterLink>
+          <RouterLink to="/roue/classes" class="wheel-tab wheel-tab--active">Classes</RouterLink>
+          <RouterLink to="/roue/nombres" class="wheel-tab">Nombres</RouterLink>
         </div>
       </div>
 
@@ -109,6 +109,7 @@ const classList = [
   { key: 'eliotrope', label: 'Eliotrope', icon: classIcons.eliotrope },
   { key: 'forgelance', label: 'Forgelance', icon: classIcons.forgelance },
   { key: 'zobal', label: 'Zobal', icon: classIcons.zobal },
+  { key: 'bellaphone', label: 'Bellaphone', icon: classIcons.bellaphone },
 ];
 
 const selectedClasses = ref<string[]>(classList.map(c => c.key));

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 345 385" width="345" height="385">
+  <!-- Bellaphone : figure provisoire en contour grisé, deux poses côte à côte comme les perso-*.webp
+       (345 × 385, une pose par moitié). Pour la remplacer : déposer perso-bellaphone.webp dans ce
+       dossier, puis supprimer ce fichier. -->
+  <defs>
+    <g id="corps">
+      <path d="M-40 114 Q-62 210 -54 306 L54 306 Q62 210 40 114" stroke-dasharray="6 7" opacity=".6"/>
+      <path d="M-26 108 L26 108 Q40 170 44 236 L-44 236 Q-40 170 -26 108 Z"/>
+      <path d="M-41 198 L41 198"/>
+      <path d="M-30 236 L-30 338 L-8 338 L-6 250 L6 250 L8 338 L30 338 L30 236"/>
+      <path d="M-30 338 Q-36 358 -14 358 L-6 358 L-8 338 M30 338 Q36 358 14 358 L6 358 L8 338"/>
+      <path d="M-28 116 Q-52 160 -47 212"/>
+      <circle cx="-47" cy="220" r="8"/>
+      <ellipse cx="0" cy="368" rx="54" ry="8" stroke-dasharray="4 6" opacity=".5"/>
+    </g>
+    <g id="tete">
+      <path d="M-37 62 Q-32 20 0 18 Q32 20 37 62 Q18 46 0 50 Q-18 46 -37 62 Z"/>
+      <ellipse cx="0" cy="70" rx="34" ry="32"/>
+      <path d="M-12 70 v6 M12 70 v6 M-6 88 Q0 92 6 88"/>
+    </g>
+  </defs>
+  <g fill="none" stroke="#8a8178" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(86 0)">
+      <use href="#corps"/>
+      <use href="#tete"/>
+      <path d="M28 116 Q52 160 47 212"/>
+      <circle cx="47" cy="220" r="8"/>
+    </g>
+    <g transform="translate(259 0)">
+      <use href="#corps"/>
+      <use href="#tete" transform="rotate(-5 0 100)"/>
+      <path d="M28 116 Q58 100 64 60"/>
+      <circle cx="66" cy="52" r="8"/>
+    </g>
+  </g>
+</svg>

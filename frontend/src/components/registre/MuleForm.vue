@@ -110,14 +110,14 @@ const ankamaValue = computed(() => (sameAccount.value ? main.value?.ankamaPseudo
 
 const pseudoError = computed(() => {
   if (!pseudo.value.trim()) return '';
-  if (blacklist.isPseudoBlacklisted(pseudo.value)) return `« ${pseudo.value.trim()} » est sur la liste noire d’Erebor.`;
+  if (blacklist.isPseudoBlacklisted(pseudo.value)) return `« ${pseudo.value.trim()} » est sur la blacklist d’Erebor.`;
   const owner = pseudoOwner(pseudo.value, registre.members.value);
   return owner ? `« ${pseudo.value.trim()} » existe déjà dans le registre. ${pseudoTakenText(owner)}` : '';
 });
 const ankamaError = computed(() => {
   if (!main.value) return '';
   if (!ankamaValue.value) return sameAccount.value ? `Le compte Ankama de ${main.value.pseudo} n’est pas renseigné : décoche la case.` : '';
-  return blacklist.isAnkamaBlacklisted(ankamaValue.value) ? 'Ce compte Ankama est sur la liste noire d’Erebor.' : '';
+  return blacklist.isAnkamaBlacklisted(ankamaValue.value) ? 'Ce compte Ankama est sur la blacklist d’Erebor.' : '';
 });
 const missing = computed(() => {
   if (!main.value) return 'le personnage principal';

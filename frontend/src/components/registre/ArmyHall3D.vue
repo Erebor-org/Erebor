@@ -68,7 +68,7 @@
 <script setup>
 import { computed, ref, shallowRef, watch } from 'vue';
 import { useHall } from '@/composables/useHall';
-import { CLASS_KEYS } from '@/utils/classes';
+import { ATLAS_CLASS_KEYS } from '@/utils/classes';
 import { rankLogo } from '@/utils/rankTiers';
 import { formatDuration } from '@/utils/seniority';
 import { TIER_COUNT, toHallMembers } from '@/three/hallData';
@@ -101,7 +101,7 @@ const paused = ref(false);
 // La scène n'est recréée que si les personnages changent (pas pour un compteur d'avertissements).
 const hallKey = computed(() => props.members.map((m) => `${m.id}:${m.classKey}:${m.tierIndex}:${m.rank?.name || ''}`).join('|'));
 const hallMembers = shallowRef([]);
-watch(hallKey, () => { hallMembers.value = toHallMembers(props.members, CLASS_KEYS); }, { immediate: true });
+watch(hallKey, () => { hallMembers.value = toHallMembers(props.members, ATLAS_CLASS_KEYS); }, { immediate: true });
 
 const { status, reducedMotion, api } = useHall(canvas, { members: hallMembers, observeRef: frame, onFrame: place });
 

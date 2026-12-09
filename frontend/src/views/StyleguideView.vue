@@ -51,7 +51,7 @@
 
       <!-- Boutons et cadres -->
       <section class="sg-section" aria-labelledby="sg-buttons">
-        <SectionTitle id="sg-buttons" link-to="/home" link-label="Lien de section">Boutons et cadres</SectionTitle>
+        <SectionTitle id="sg-buttons" link-to="/accueil" link-label="Lien de section">Boutons et cadres</SectionTitle>
         <div class="sg-row">
           <ButtonRoyal size="lg">Voir mon ascension</ButtonRoyal>
           <ButtonRoyal variant="secondary" size="lg">Ouvrir le registre</ButtonRoyal>
@@ -155,7 +155,7 @@
             <ul class="sg-feed">
               <li v-for="m in movements" :key="m.t"><RankDiamond :state="m.s" :size="8" /><span>{{ m.t }}</span><span class="sg-small">{{ m.d }}</span></li>
             </ul>
-            <template #footer><RouterLink to="/home">Tout voir</RouterLink></template>
+            <template #footer><RouterLink to="/accueil">Tout voir</RouterLink></template>
           </WeekCard>
           <WeekCard icon="stairs" kicker="Ancienneté" title="Montées de rang">
             <div class="sg-inline">
@@ -168,7 +168,7 @@
             <ul class="sg-feed">
               <li v-for="m in council" :key="m.n"><strong>{{ m.n }}</strong><RankBadge :rank="{ name: m.r }" size="sm" /></li>
             </ul>
-            <template #footer><RouterLink to="/home">À qui s'adresser ?</RouterLink></template>
+            <template #footer><RouterLink to="/accueil">À qui s'adresser ?</RouterLink></template>
           </WeekCard>
         </div>
         <div class="sg-grid-2">

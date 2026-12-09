@@ -10,7 +10,7 @@ const OWNERS = ['ROLE_OWNERS'];
 // Icônes au trait (viewBox 24), dessinées pour la maquette des outils.
 export const REGISTRE_TOOLS = [
   {
-    key: 'blacklist', to: '/blacklist', label: 'Liste noire', hint: 'Pseudos et comptes refusés', roles: ADMIN,
+    key: 'blacklist', to: '/blacklist', label: 'Blacklist', hint: 'Pseudos et comptes refusés', roles: ADMIN,
     icon: 'M12 3 L20 6 V12 C20 17 16.5 20 12 21.5 C7.5 20 4 17 4 12 V6 Z M8.5 8.5 L15.5 15.5 M15.5 8.5 L8.5 15.5',
   },
   {
@@ -18,11 +18,11 @@ export const REGISTRE_TOOLS = [
     icon: 'M6 20 V10 A6 6 0 0 1 18 10 V20 L16 18.5 L14 20 L12 18.5 L10 20 L8 18.5 Z M9.5 10.5 H10.5 M13.5 10.5 H14.5',
   },
   {
-    key: 'archive', to: '/archivage-log', label: 'Archivage depuis le log', hint: 'Archiver les départs du jeu', roles: ADMIN,
+    key: 'archive', to: '/archivage', label: 'Archivage depuis le log', hint: 'Archiver les départs du jeu', roles: ADMIN,
     icon: 'M5 4 H15 L19 8 V20 H5 Z M15 4 V8 H19 M8.5 13 L12 16.5 L15.5 13 M12 9 V16',
   },
   {
-    key: 'warnings', to: '/warnings-management', label: 'Avertissements', hint: 'Tous les avertissements', roles: TABLE_RONDE,
+    key: 'warnings', to: '/avertissements', label: 'Avertissements', hint: 'Tous les avertissements', roles: TABLE_RONDE,
     icon: 'M12 3.5 L21 19.5 H3 Z M12 9.5 V14 M12 16.8 V17',
   },
   {
@@ -30,7 +30,7 @@ export const REGISTRE_TOOLS = [
     icon: 'M4 8 L8 12 L12 5 L16 12 L20 8 L18.5 17 H5.5 Z M5.5 20 H18.5',
   },
   {
-    key: 'users', to: '/admin/users', label: 'Utilisateurs', hint: 'Comptes, rôles et personnages liés', roles: OWNERS,
+    key: 'users', to: '/utilisateurs', label: 'Utilisateurs', hint: 'Comptes, rôles et personnages liés', roles: OWNERS,
     icon: 'M12 11.5 A3.8 3.8 0 1 0 12 3.9 A3.8 3.8 0 1 0 12 11.5 Z M4.5 20.5 C5.5 15.8 8.3 14 12 14 C15.7 14 18.5 15.8 19.5 20.5',
   },
 ];

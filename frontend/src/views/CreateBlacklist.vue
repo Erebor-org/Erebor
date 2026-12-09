@@ -1,7 +1,7 @@
 <template>
   <RegistreToolsLayout
     tool="blacklist"
-    title="Liste noire"
+    title="Blacklist"
     intro="Les personnes refusées dans la guilde, avec leurs autres personnages connus. Le registre bloque leur inscription."
     :counts="loading ? {} : { blacklist: entries.length }"
   >
@@ -12,15 +12,15 @@
           type="search"
           class="er-stone-in tool-input"
           placeholder="Pseudo, mule ou compte Ankama…"
-          aria-label="Rechercher dans la liste noire"
+          aria-label="Rechercher dans la blacklist"
         />
         <span class="tool-bar-count" aria-live="polite">{{ countLabel }}</span>
-        <ButtonRoyal size="sm" @click="openCreate">+ Inscrire sur la liste noire</ButtonRoyal>
+        <ButtonRoyal size="sm" @click="openCreate">+ Inscrire sur la blacklist</ButtonRoyal>
       </div>
 
       <ToolPanel
         :open="form.open"
-        :title="form.editing ? `Modifier ${form.editing.pseudo}` : 'Inscrire sur la liste noire'"
+        :title="form.editing ? `Modifier ${form.editing.pseudo}` : 'Inscrire sur la blacklist'"
         :submit-label="form.editing ? 'Enregistrer' : 'Inscrire'"
         :submit-variant="form.editing ? 'primary' : 'danger'"
         :busy="form.busy"
@@ -66,13 +66,13 @@
 
       <ToolTable
         v-model:expanded="expanded"
-        label="Liste noire"
+        label="Blacklist"
         :columns="columns"
         :rows="filtered"
         :loading="loading"
         :error="loadError"
-        loading-text="Ouverture de la liste noire…"
-        :empty-text="entries.length ? 'Personne ne correspond à cette recherche.' : 'Personne n’est inscrit sur la liste noire.'"
+        loading-text="Ouverture de la blacklist…"
+        :empty-text="entries.length ? 'Personne ne correspond à cette recherche.' : 'Personne n’est inscrit sur la blacklist.'"
         @retry="load"
       >
         <template #cell-who="{ row, toggle }">
@@ -101,7 +101,7 @@
           <span class="bl-actions">
             <button type="button" class="tool-btn tool-btn--sm" :aria-expanded="open" @click="toggle">{{ open ? 'Réduire' : 'Détails' }}</button>
             <button type="button" class="tool-btn tool-btn--sm" :aria-label="`Modifier ${row.pseudo}`" @click="openEdit(row)">Modifier</button>
-            <button type="button" class="tool-btn tool-btn--sm tool-btn--danger" :aria-label="`Retirer ${row.pseudo} de la liste noire`" @click="askDelete(row)">Retirer</button>
+            <button type="button" class="tool-btn tool-btn--sm tool-btn--danger" :aria-label="`Retirer ${row.pseudo} de la blacklist`" @click="askDelete(row)">Retirer</button>
           </span>
         </template>
 
@@ -138,7 +138,7 @@
 
     <ToolConfirm
       :open="!!toDelete"
-      :title="toDelete ? `Retirer ${toDelete.pseudo} de la liste noire ?` : ''"
+      :title="toDelete ? `Retirer ${toDelete.pseudo} de la blacklist ?` : ''"
       confirm-label="Retirer"
       :busy="deleting"
       @cancel="toDelete = null"
@@ -204,7 +204,7 @@ async function load() {
   try {
     entries.value = await fetchBlacklist();
   } catch (e) {
-    loadError.value = apiError(e, 'Impossible d’ouvrir la liste noire.');
+    loadError.value = apiError(e, 'Impossible d’ouvrir la blacklist.');
   } finally {
     loading.value = false;
   }
@@ -247,7 +247,7 @@ async function submitForm() {
         .filter((a) => a.pseudo.trim())
         .map((a) => ({ pseudo: a.pseudo.trim(), ankamaPseudo: a.ankamaPseudo.trim() || null }));
       entries.value.push(await createBlacklistEntry({ pseudo, ankamaPseudo, reason, associatedCharacters }));
-      toast(`${pseudo} est inscrit sur la liste noire.`);
+      toast(`${pseudo} est inscrit sur la blacklist.`);
     }
     form.busy = false;
     form.open = false;
@@ -299,7 +299,7 @@ async function confirmDelete() {
     await deleteBlacklistEntry(entry.id);
     entries.value = entries.value.filter((e) => e.id !== entry.id);
     expanded.value = expanded.value.filter((k) => k !== entry.id);
-    toast(`${entry.pseudo} est retiré de la liste noire.`);
+    toast(`${entry.pseudo} est retiré de la blacklist.`);
     toDelete.value = null;
   } catch (e) {
     toastError(apiError(e, `Le retrait de ${entry.pseudo} a échoué.`));

@@ -267,7 +267,7 @@
       <section class="home-section" aria-labelledby="tools-title">
         <SectionTitle id="tools-title">Outils</SectionTitle>
         <ul class="tools-grid">
-          <li v-for="tool in tools" :key="tool.to">
+          <li v-for="tool in tools" :key="tool.key">
             <RouterLink :to="tool.to" class="tool-link">
               <FramePanel variant="tool" class="tool-tile">
                 <span class="tool-icon" :class="`tool-icon--${tool.tone}`" aria-hidden="true">
@@ -313,6 +313,7 @@ import RankList from '@/components/royaume/RankList.vue';
 import RankStaircase from '@/components/royaume/RankStaircase.vue';
 import SectionTitle from '@/components/royaume/SectionTitle.vue';
 import WeekCard from '@/components/royaume/WeekCard.vue';
+import { homeTilesFor } from '@/utils/navigation';
 
 // La montagne (Three.js) n'est chargée qu'à l'affichage de la page.
 const Mountain3D = defineAsyncComponent(() => import('@/components/royaume/Mountain3D.vue'));
@@ -343,10 +344,6 @@ const isAdmin = computed(() => {
   if (loadError.value) return false;
   const roles = user.value?.roles || [];
   return roles.includes('ROLE_ADMIN') || roles.includes('ROLE_SUPER_ADMIN') || roles.includes('ROLE_OWNERS');
-});
-const canSeeWarnings = computed(() => {
-  const roles = user.value?.roles || [];
-  return roles.includes('ROLE_SUPER_ADMIN') || roles.includes('ROLE_OWNERS');
 });
 
 const progress = computed(() => dashboard.value?.myProgress || null);
@@ -399,23 +396,10 @@ const ICONS = {
   warnings: 'M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z',
   stats: 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z',
 };
-const tools = computed(() => {
-  if (isAdmin.value) {
-    return [
-      { to: '/wheel', name: 'Roue des Membres', desc: 'Sélection aléatoire parmi les membres de la guilde. Tirage au sort équitable', icon: ICONS.wheel, tone: 'gold' },
-      { to: '/wheel-classes', name: 'Roue des Classes', desc: "Choisissez votre prochaine classe pour un nouveau personnage ou un reroll si vous êtes un goat", icon: ICONS.classes, tone: 'gold' },
-      { to: '/membres', name: 'Membres', desc: 'Le registre de la guilde', icon: ICONS.members, tone: 'gold' },
-      { to: '/blacklist', name: 'Blacklist', desc: 'Joueurs refusés', icon: ICONS.blacklist, tone: 'error' },
-      ...(canSeeWarnings.value ? [{ to: '/warnings-management', name: 'Avertissements', desc: 'Suivi des avertissements', icon: ICONS.warnings, tone: 'warning' }] : []),
-      { to: '/statistiques', name: 'Statistiques', desc: "Vue d'ensemble de la guilde", icon: ICONS.stats, tone: 'success' },
-    ];
-  }
-  return [
-    { to: '/wheel', name: 'Roue Dofus', desc: 'Sélection aléatoire parmi les membres de la guilde. Tirage au sort équitable avec élimination progressive', icon: ICONS.wheel, tone: 'gold' },
-    { to: '/wheel-classes', name: 'Roue des Classes', desc: 'Choisissez votre prochaine classe pour un nouveau personnage', icon: ICONS.classes, tone: 'gold' },
-    { to: '/statistiques', name: 'Statistiques', desc: "Vue d'ensemble de la guilde", icon: ICONS.stats, tone: 'success' },
-  ];
-});
+// Tuiles « Outils » : utils/navigation.js (spec 06), comme la barre. Le serveur tranche le statut
+// d'enrôleur (isAdmin ci-dessus) ; sans lui, les tuiles d'un simple membre.
+const tools = computed(() => homeTilesFor(isAdmin.value ? (user.value?.roles || []) : [])
+  .map((t) => ({ ...t, name: t.label, icon: ICONS[t.icon] })));
 
 function toggleFeed(kind) {
   openFeed.value = openFeed.value === kind ? null : kind;

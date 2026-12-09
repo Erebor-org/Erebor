@@ -1,8 +1,11 @@
 <script setup>
   import { useAuthStore } from '@/stores/authStore';
-  import { computed, ref, onMounted, onBeforeUnmount } from 'vue';
+  import { computed, ref, watch, onMounted, onBeforeUnmount } from 'vue';
   import { useRouter, useRoute } from 'vue-router';
   import ThemeToggle from './ThemeToggle.vue';
+  import { useThemeStore } from '@/stores/themeStore';
+  import { navFor, isSectionActive, isStaff, matchesPath } from '@/utils/navigation';
+  import { fetchToolCounts } from '@/services/registreApi';
   import profile_icon from '@/assets/profile_icon.png';
   // Logo d'Erebor affiché en 46 px, net sur écran haute densité (1x, 2x, 3x)
   import logo46 from '@/assets/logo/logo-erebor-46.png';
@@ -10,111 +13,82 @@
   import logo138 from '@/assets/logo/logo-erebor-138.png';
   const logoSrcset = `${logo46} 1x, ${logo92} 2x, ${logo138} 3x`;
 
-  // Import class icons
-  const images = import.meta.glob('@/assets/icon_classe/*.avif', { eager: true });
-  const classes = {
-    sram: images['/src/assets/icon_classe/sram.avif'].default,
-    forgelance: images['/src/assets/icon_classe/forgelance.avif'].default,
-    cra: images['/src/assets/icon_classe/cra.avif'].default,
-    ecaflip: images['/src/assets/icon_classe/ecaflip.avif'].default,
-    eniripsa: images['/src/assets/icon_classe/eniripsa.avif'].default,
-    enutrof: images['/src/assets/icon_classe/enutrof.avif'].default,
-    feca: images['/src/assets/icon_classe/feca.avif'].default,
-    eliotrope: images['/src/assets/icon_classe/eliotrope.avif'].default,
-    iop: images['/src/assets/icon_classe/iop.avif'].default,
-    osamodas: images['/src/assets/icon_classe/osamodas.avif'].default,
-    pandawa: images['/src/assets/icon_classe/pandawa.avif'].default,
-    roublard: images['/src/assets/icon_classe/roublard.avif'].default,
-    sacrieur: images['/src/assets/icon_classe/sacrieur.avif'].default,
-    sadida: images['/src/assets/icon_classe/sadida.avif'].default,
-    steamer: images['/src/assets/icon_classe/steamer.avif'].default,
-    xelor: images['/src/assets/icon_classe/xelor.avif'].default,
-    zobal: images['/src/assets/icon_classe/zobal.avif'].default,
-    huppermage: images['/src/assets/icon_classe/huppermage.avif'].default,
-    ouginak: images['/src/assets/icon_classe/ouginak.avif'].default,
-  };
+  import { getClassIcon } from '@/config/classIcons';
 
   const authStore = useAuthStore();
+  const themeStore = useThemeStore();
   const router = useRouter();
   const route = useRoute();
   const isMobileMenuOpen = ref(false);
   const showScrollToTop = ref(false);
-  const showWheelDropdown = ref(false);
-  const showProfileDropdown = ref(false);
-  const showManageDropdown = ref(false);
-  const showGw2Dropdown = ref(false);
-  let wheelDropdownTimeout = null;
 
-  function toggleWheelDropdown() {
-    showWheelDropdown.value = !showWheelDropdown.value;
+  const user = computed(() => authStore.user);
+  const isLoggedIn = computed(() => authStore.token !== null);
+  const roles = computed(() => user.value?.roles || []);
+
+  // Private Guild Wars 2 section, not part of the role hierarchy
+  const isDams = computed(() => roles.value.includes('ROLE_DAMS'));
+
+  // Rubriques de la barre (spec 06) : une seule source, utils/navigation.js, pour le bureau et le
+  // mobile. Le serveur reste seul juge des droits : on ne fait que masquer.
+  const sections = computed(() => (isLoggedIn.value ? navFor(roles.value) : []));
+  const isActive = (section) => isSectionActive(section, route.path);
+  const isItemActive = (item) => matchesPath(item.to, route.path);
+  const sectionTitle = (section) => (section.key === 'gw2' ? 'Guild Wars 2' : section.label);
+
+  // Un seul menu ouvert à la fois : la clé de la rubrique, ou 'profile'.
+  const openMenu = ref(null);
+
+  function toggleMenu(key) {
+    openMenu.value = openMenu.value === key ? null : key;
+    if (openMenu.value === 'tools') loadCounts();
   }
 
-  function closeWheelDropdown() {
-    showWheelDropdown.value = false;
+  function closeMenus() {
+    openMenu.value = null;
   }
 
-  function toggleProfileDropdown() {
-    showProfileDropdown.value = !showProfileDropdown.value;
+  // Compteurs des outils du registre (GET /registre/outils/resume, filtré par rôle côté serveur),
+  // relus à chaque ouverture du menu. Facultatifs : sans eux, le menu reste utilisable.
+  const counts = ref({});
+  async function loadCounts() {
+    if (!isStaff(roles.value)) return;
+    try {
+      counts.value = (await fetchToolCounts()) || {};
+    } catch {
+      counts.value = {};
+    }
   }
+  const countOf = (item) => (item.countKey && Number.isFinite(counts.value[item.countKey]) ? counts.value[item.countKey] : null);
 
-  function closeProfileDropdown() {
-    showProfileDropdown.value = false;
-  }
-
-  function toggleManageDropdown() {
-    showManageDropdown.value = !showManageDropdown.value;
-  }
-
-  function closeManageDropdown() {
-    showManageDropdown.value = false;
-  }
-
-  function toggleGw2Dropdown() {
-    showGw2Dropdown.value = !showGw2Dropdown.value;
-  }
-
-  function closeGw2Dropdown() {
-    showGw2Dropdown.value = false;
-  }
-
-  // Pages of the private Guild Wars 2 section (ROLE_DAMS), shown in the "GW2" menu
-  const gw2Pages = [
-    { to: '/gw2/personnages', label: 'Personnages' },
-    { to: '/gw2/inventaire', label: 'Inventaire & banque' },
-    { to: '/gw2/legendaires', label: 'Légendaires' },
-  ];
-
-  // Fermer le menu si on clique ailleurs
+  // Fermer au clic à côté, et avec Échap (le focus revient au bouton du menu).
   function handleClickOutside(event) {
-    const wheelDropdown = document.getElementById('wheel-dropdown-menu');
-    const wheelButton = document.getElementById('wheel-dropdown-btn');
-    if (wheelDropdown && !wheelDropdown.contains(event.target) && wheelButton && !wheelButton.contains(event.target)) {
-      closeWheelDropdown();
-    }
-
-    const profileDropdown = document.getElementById('profile-dropdown-menu');
-    const profileButton = document.getElementById('profile-dropdown-btn');
-    if (profileDropdown && !profileDropdown.contains(event.target) && profileButton && !profileButton.contains(event.target)) {
-      closeProfileDropdown();
-    }
-
-    const manageDropdown = document.getElementById('manage-dropdown-menu');
-    const manageButton = document.getElementById('manage-dropdown-btn');
-    if (manageDropdown && !manageDropdown.contains(event.target) && manageButton && !manageButton.contains(event.target)) {
-      closeManageDropdown();
-    }
-
-    const gw2Dropdown = document.getElementById('gw2-dropdown-menu');
-    const gw2Button = document.getElementById('gw2-dropdown-btn');
-    if (gw2Dropdown && !gw2Dropdown.contains(event.target) && gw2Button && !gw2Button.contains(event.target)) {
-      closeGw2Dropdown();
+    if (openMenu.value && !event.target.closest(`[data-nav-menu="${openMenu.value}"]`)) closeMenus();
+  }
+  function handleKeydown(event) {
+    if (event.key !== 'Escape') return;
+    if (openMenu.value) {
+      const button = document.getElementById(`nav-btn-${openMenu.value}`);
+      closeMenus();
+      button?.focus();
+    } else if (isMobileMenuOpen.value) {
+      isMobileMenuOpen.value = false;
+      document.getElementById('nav-mobile-toggle')?.focus();
     }
   }
   onMounted(() => {
     document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeydown);
   });
   onBeforeUnmount(() => {
     document.removeEventListener('mousedown', handleClickOutside);
+    document.removeEventListener('keydown', handleKeydown);
+  });
+
+  // Changer de page referme les menus.
+  watch(() => route.fullPath, () => {
+    closeMenus();
+    isMobileMenuOpen.value = false;
   });
 
   const logout = () => {
@@ -122,30 +96,10 @@
     router.push('/');
   };
 
-  const user = computed(() => authStore.user);
-  const isLoggedIn = computed(() => authStore.token !== null);
-
-  const isAdmin = computed(() => {
-    const roles = user.value?.roles || [];
-    return roles.includes('ROLE_ADMIN') ||
-           roles.includes('ROLE_SUPER_ADMIN') ||
-           roles.includes('ROLE_OWNERS');
-  });
-
-  const isOwner = computed(() => authStore.isOwner);
-
-  // Private Guild Wars 2 section, not part of the role hierarchy
-  const isDams = computed(() => (user.value?.roles || []).includes('ROLE_DAMS'));
-
-  const canManageWarnings = computed(() => {
-    const roles = user.value?.roles || [];
-    return roles.includes('ROLE_OWNERS');
-  });
-
-  const canViewWarnings = computed(() => {
-    const roles = user.value?.roles || [];
-    return roles.includes('ROLE_SUPER_ADMIN') || roles.includes('ROLE_OWNERS');
-  });
+  // Thème, dans le menu du profil pour un compte connecté (dans la barre pour un visiteur)
+  const themeIndex = computed(() => Math.max(0, themeStore.themes.findIndex((t) => t.id === themeStore.currentTheme)));
+  const currentTheme = computed(() => themeStore.themes[themeIndex.value]);
+  const nextTheme = computed(() => themeStore.themes[(themeIndex.value + 1) % themeStore.themes.length]);
 
   // Get character icon if user has a character
   // Rang affiché sous le pseudo (rang enregistré : rang de fonction ou d'ancienneté)
@@ -153,13 +107,14 @@
 
   const characterIcon = computed(() => {
     if (user.value?.character?.class) {
-      return classes[user.value.character.class] || profile_icon;
+      return getClassIcon(user.value.character.class);
     }
     return profile_icon;
   });
 
   const toggleMobileMenu = () => {
     isMobileMenuOpen.value = !isMobileMenuOpen.value;
+    if (isMobileMenuOpen.value) loadCounts();
   };
 
   const handleScroll = () => {
@@ -177,14 +132,14 @@
 </script>
 
 <template>
-  <nav class="nav-glass">
+  <nav class="nav-glass" aria-label="Navigation principale">
     <!-- Main Navigation Container -->
     <div class="nav-inner">
       <div class="flex items-center justify-between h-16">
         <!-- Left Section - Logo & Brand -->
         <RouterLink
           v-if="isLoggedIn"
-          to="/home"
+          to="/accueil"
           class="brand"
           aria-label="Erebor, accueil"
         >
@@ -199,204 +154,69 @@
           <span class="brand-name">Erebor</span>
         </div>
 
-        <!-- Center Section - Navigation Links (Desktop) -->
+        <!-- Center Section - Navigation Links (Desktop), depuis utils/navigation.js -->
         <!-- The GW2 menu (ROLE_DAMS only) adds an entry: tighter spacing so the bar still fits at 1024px -->
         <div class="hidden lg:flex items-center" :class="isDams ? 'gap-3 xl:gap-6' : 'gap-4 xl:gap-7'">
-
-          <RouterLink
-            to="/home"
-            v-if="isLoggedIn"
-            class="nav-link"
-            active-class="nav-link-active"
-          >
-            Accueil
-          </RouterLink>
-
-          <RouterLink
-            to="/membres"
-            v-if="isLoggedIn && isAdmin"
-            class="nav-link"
-            active-class="nav-link-active"
-          >
-            Membres
-          </RouterLink>
-
-          <RouterLink
-            to="/veille"
-            v-if="isLoggedIn && isAdmin"
-            class="nav-link inline-flex items-center gap-1.5"
-            active-class="nav-link-active"
-          >
-            Veille
-            <span class="beta-tag">Bêta</span>
-          </RouterLink>
-
-          <RouterLink
-            to="/statistiques"
-            v-if="isLoggedIn"
-            class="nav-link"
-            active-class="nav-link-active"
-          >
-            Statistiques
-          </RouterLink>
-
-          <div v-if="isLoggedIn && isDams" class="relative">
-            <button
-              id="gw2-dropdown-btn"
-              class="nav-link flex items-center gap-1 whitespace-nowrap"
-              :class="{ 'nav-link-active': route.path.startsWith('/gw2') }"
-              @click="toggleGw2Dropdown"
-              :aria-expanded="showGw2Dropdown"
-              aria-haspopup="true"
-              title="Guild Wars 2"
-              type="button"
+          <template v-for="section in sections" :key="section.key">
+            <RouterLink
+              v-if="!section.groups"
+              :to="section.to"
+              class="nav-link"
+              :class="{ 'nav-link-active': isActive(section) }"
+              :aria-current="isActive(section) ? 'page' : undefined"
             >
-              GW2
-              <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-            </button>
-            <div
-              v-if="showGw2Dropdown"
-              id="gw2-dropdown-menu"
-              class="dropdown-glass absolute left-0 mt-3 w-56 z-50"
-            >
-              <RouterLink
-                v-for="page in gw2Pages"
-                :key="page.to"
-                :to="page.to"
-                class="dropdown-link"
-                :class="{ 'dropdown-link-active': route.path === page.to }"
-                @click="closeGw2Dropdown"
+              {{ section.label }}
+            </RouterLink>
+
+            <div v-else class="relative" :data-nav-menu="section.key">
+              <button
+                :id="`nav-btn-${section.key}`"
+                class="nav-link flex items-center gap-1 whitespace-nowrap"
+                :class="{ 'nav-link-active': isActive(section) }"
+                :title="section.key === 'gw2' ? 'Guild Wars 2' : undefined"
+                :aria-expanded="openMenu === section.key"
+                :aria-controls="`nav-menu-${section.key}`"
+                aria-haspopup="true"
+                type="button"
+                @click="toggleMenu(section.key)"
               >
-                {{ page.label }}
-              </RouterLink>
+                {{ section.label }}
+                <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+              </button>
+              <div
+                v-if="openMenu === section.key"
+                :id="`nav-menu-${section.key}`"
+                class="dropdown-glass absolute left-0 mt-3 z-50"
+                :class="section.key === 'tools' ? 'w-72' : 'w-56'"
+              >
+                <template v-for="(group, gi) in section.groups" :key="gi">
+                  <div v-if="gi > 0" class="dropdown-divider"></div>
+                  <p v-if="group.title" class="dropdown-title">{{ group.title }}</p>
+                  <RouterLink
+                    v-for="item in group.items"
+                    :key="item.key"
+                    :to="item.to"
+                    class="dropdown-link dropdown-item"
+                    :class="{ 'dropdown-link-active': isItemActive(item) }"
+                    :aria-current="isItemActive(item) ? 'page' : undefined"
+                    @click="closeMenus"
+                  >
+                    <span class="dropdown-item-label">{{ item.label }}</span>
+                    <span v-if="item.beta" class="beta-tag">Bêta</span>
+                    <span v-if="countOf(item) !== null" class="dropdown-count">{{ countOf(item) }}</span>
+                  </RouterLink>
+                </template>
+              </div>
             </div>
-          </div>
-
-          <div v-if="isLoggedIn" class="relative">
-            <button
-              id="wheel-dropdown-btn"
-              class="nav-link flex items-center gap-1"
-              @click="toggleWheelDropdown"
-              :aria-expanded="showWheelDropdown"
-              aria-haspopup="true"
-              type="button"
-            >
-              Roue
-              <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-            </button>
-            <div
-              v-if="showWheelDropdown"
-              id="wheel-dropdown-menu"
-              class="dropdown-glass absolute left-0 mt-3 w-56 z-50"
-            >
-              <RouterLink
-                to="/wheel"
-                class="dropdown-link"
-                :class="{ 'dropdown-link-active': route.path === '/wheel' }"
-                @click="closeWheelDropdown"
-              >
-                Roue des Membres
-              </RouterLink>
-              <RouterLink
-                to="/wheel-classes"
-                class="dropdown-link"
-                :class="{ 'dropdown-link-active': route.path === '/wheel-classes' }"
-                @click="closeWheelDropdown"
-              >
-                Roue des Classes
-              </RouterLink>
-              <RouterLink
-                to="/wheel-numbers"
-                class="dropdown-link"
-                :class="{ 'dropdown-link-active': route.path === '/wheel-numbers' }"
-                @click="closeWheelDropdown"
-              >
-                Roue des Nombres
-              </RouterLink>
-            </div>
-          </div>
-
-          <!-- Gestion (regroupe les outils réservés aux rôles admin/modération) -->
-          <div v-if="isLoggedIn && isAdmin" class="relative">
-            <button
-              id="manage-dropdown-btn"
-              class="nav-link flex items-center gap-1"
-              @click="toggleManageDropdown"
-              :aria-expanded="showManageDropdown"
-              aria-haspopup="true"
-              type="button"
-            >
-              Gestion
-              <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-            </button>
-            <div
-              v-if="showManageDropdown"
-              id="manage-dropdown-menu"
-              class="dropdown-glass absolute left-0 mt-3 w-56 z-50"
-            >
-              <RouterLink
-                to="/recrutement"
-                class="dropdown-link"
-                :class="{ 'dropdown-link-active': route.path === '/recrutement' }"
-                @click="closeManageDropdown"
-              >
-                Dashboard recrutement
-              </RouterLink>
-              <RouterLink
-                to="/blacklist"
-                class="dropdown-link"
-                :class="{ 'dropdown-link-active': route.path === '/blacklist' }"
-                @click="closeManageDropdown"
-              >
-                Blacklist
-              </RouterLink>
-              <RouterLink
-                to="/archivage-log"
-                class="dropdown-link"
-                :class="{ 'dropdown-link-active': route.path === '/archivage-log' }"
-                @click="closeManageDropdown"
-              >
-                Tri des inactifs
-              </RouterLink>
-              <RouterLink
-                v-if="canViewWarnings"
-                to="/warnings-management"
-                class="dropdown-link"
-                :class="{ 'dropdown-link-active': route.path === '/warnings-management' }"
-                @click="closeManageDropdown"
-              >
-                Avertissements
-              </RouterLink>
-              <RouterLink
-                v-if="isOwner"
-                to="/rangs-fonction"
-                class="dropdown-link"
-                :class="{ 'dropdown-link-active': route.path === '/rangs-fonction' }"
-                @click="closeManageDropdown"
-              >
-                Rangs de fonction
-              </RouterLink>
-              <RouterLink
-                v-if="isOwner"
-                to="/admin/users"
-                class="dropdown-link"
-                :class="{ 'dropdown-link-active': route.path === '/admin/users' }"
-                @click="closeManageDropdown"
-              >
-                Utilisateurs
-              </RouterLink>
-            </div>
-          </div>
+          </template>
         </div>
 
         <!-- Right Section - User Menu & Auth -->
         <div class="flex items-center gap-3">
 
-          <!-- Theme Toggle -->
-          <ThemeToggle />
-
-          <!-- Not Logged In -->
-          <div v-if="!isLoggedIn" class="flex items-center space-x-3">
+          <!-- Not Logged In : le thème reste dans la barre -->
+          <div v-if="!isLoggedIn" class="flex items-center gap-3">
+            <ThemeToggle />
             <RouterLink
               to="/inscription"
               class="nav-cta"
@@ -406,15 +226,16 @@
           </div>
 
           <!-- Logged In User -->
-          <div v-else class="relative">
+          <div v-else class="relative" data-nav-menu="profile">
             <button
-              id="profile-dropdown-btn"
+              id="nav-btn-profile"
               class="profile-pill"
               aria-label="Menu du profil"
-              @click="toggleProfileDropdown"
-              :aria-expanded="showProfileDropdown"
+              aria-controls="nav-menu-profile"
+              :aria-expanded="openMenu === 'profile'"
               aria-haspopup="true"
               type="button"
+              @click="toggleMenu('profile')"
             >
               <span class="profile-avatar">
                 <img :src="characterIcon" alt="" />
@@ -426,21 +247,32 @@
               <svg class="hidden md:block w-4 h-4 profile-caret" :class="{ 'lg:hidden xl:block': isDams }" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
             </button>
             <div
-              v-if="showProfileDropdown"
-              id="profile-dropdown-menu"
-              class="dropdown-glass absolute right-0 mt-3 w-52 z-50"
+              v-if="openMenu === 'profile'"
+              id="nav-menu-profile"
+              class="dropdown-glass absolute right-0 mt-3 w-60 z-50"
             >
               <RouterLink
                 to="/profil"
                 class="dropdown-link"
                 :class="{ 'dropdown-link-active': route.path === '/profil' }"
-                @click="closeProfileDropdown"
+                :aria-current="route.path === '/profil' ? 'page' : undefined"
+                @click="closeMenus"
               >
-                Profil
+                Mon profil
               </RouterLink>
+              <!-- Le menu reste ouvert : on voit le thème changer -->
+              <button
+                type="button"
+                class="dropdown-link dropdown-item w-full text-left"
+                :aria-label="`Thème : ${currentTheme.label}. Passer au thème ${nextTheme.label}`"
+                @click="themeStore.toggleTheme"
+              >
+                <span class="dropdown-item-label">Thème</span>
+                <span class="dropdown-meta">{{ currentTheme.label }}</span>
+              </button>
               <div class="dropdown-divider"></div>
               <button
-                @click="closeProfileDropdown(); logout();"
+                @click="closeMenus(); logout();"
                 class="dropdown-link dropdown-link-danger w-full text-left"
                 type="button"
               >
@@ -451,13 +283,16 @@
 
           <!-- Mobile Menu Button -->
           <button
+            v-if="isLoggedIn"
+            id="nav-mobile-toggle"
             @click="toggleMobileMenu"
             class="mobile-toggle lg:hidden"
             type="button"
+            aria-controls="nav-mobile-menu"
             :aria-expanded="isMobileMenuOpen"
             :aria-label="isMobileMenuOpen ? 'Fermer le menu' : 'Ouvrir le menu'"
           >
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path v-if="!isMobileMenuOpen" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
               <path v-else stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
             </svg>
@@ -466,160 +301,61 @@
       </div>
     </div>
 
-    <!-- Mobile Menu -->
+    <!-- Mobile Menu : les mêmes rubriques, une section par menu -->
     <div
-      v-if="isMobileMenuOpen"
+      v-if="isMobileMenuOpen && isLoggedIn"
+      id="nav-mobile-menu"
       class="mobile-menu lg:hidden"
     >
-      <div class="px-4 py-6 space-y-4">
-        <RouterLink
-          to="/home"
-          v-if="isLoggedIn"
-          class="mobile-nav-link"
-          active-class="mobile-nav-link-active"
-          @click="isMobileMenuOpen = false"
-        >
-          Accueil
-        </RouterLink>
+      <div class="px-4 py-5">
+        <template v-for="section in sections" :key="section.key">
+          <RouterLink
+            v-if="!section.groups"
+            :to="section.to"
+            class="mobile-nav-link"
+            :class="{ 'mobile-nav-link-active': isActive(section) }"
+            :aria-current="isActive(section) ? 'page' : undefined"
+          >
+            {{ section.label }}
+          </RouterLink>
+          <div v-else class="mobile-group">
+            <div class="mobile-group-title">{{ sectionTitle(section) }}</div>
+            <template v-for="(group, gi) in section.groups" :key="gi">
+              <div v-if="group.title" class="mobile-subgroup-title">{{ group.title }}</div>
+              <RouterLink
+                v-for="item in group.items"
+                :key="item.key"
+                :to="item.to"
+                class="mobile-nav-link dropdown-item"
+                :class="{ 'mobile-nav-link-active': isItemActive(item) }"
+                :aria-current="isItemActive(item) ? 'page' : undefined"
+              >
+                <span class="dropdown-item-label">{{ item.label }}</span>
+                <span v-if="item.beta" class="beta-tag">Bêta</span>
+                <span v-if="countOf(item) !== null" class="dropdown-count">{{ countOf(item) }}</span>
+              </RouterLink>
+            </template>
+          </div>
+        </template>
 
-        <RouterLink
-          to="/membres"
-          v-if="isLoggedIn && isAdmin"
-          class="mobile-nav-link"
-          active-class="mobile-nav-link-active"
-          @click="isMobileMenuOpen = false"
-        >
-          Membres
-        </RouterLink>
-
-        <RouterLink
-          to="/veille"
-          v-if="isLoggedIn && isAdmin"
-          class="mobile-nav-link inline-flex items-center gap-1.5"
-          active-class="mobile-nav-link-active"
-          @click="isMobileMenuOpen = false"
-        >
-          Veille
-          <span class="beta-tag">Bêta</span>
-        </RouterLink>
-
-        <RouterLink
-          to="/statistiques"
-          v-if="isLoggedIn"
-          class="mobile-nav-link"
-          active-class="mobile-nav-link-active"
-          @click="isMobileMenuOpen = false"
-        >
-          Statistiques
-        </RouterLink>
-
-        <div v-if="isLoggedIn && isAdmin" class="">
-          <div class="mobile-group-title">Gestion</div>
-          <RouterLink
-            to="/recrutement"
-            class="mobile-nav-link"
-            active-class="mobile-nav-link-active"
-            @click="isMobileMenuOpen = false"
-          >
-            Dashboard recrutement
-          </RouterLink>
-          <RouterLink
-            to="/blacklist"
-            class="mobile-nav-link"
-            active-class="mobile-nav-link-active"
-            @click="isMobileMenuOpen = false"
-          >
-            Blacklist
-          </RouterLink>
-          <RouterLink
-            to="/archivage-log"
-            class="mobile-nav-link"
-            active-class="mobile-nav-link-active"
-            @click="isMobileMenuOpen = false"
-          >
-            Archivage depuis logs
-          </RouterLink>
-          <RouterLink
-            to="/warnings-management"
-            v-if="canViewWarnings"
-            class="mobile-nav-link"
-            active-class="mobile-nav-link-active"
-            @click="isMobileMenuOpen = false"
-          >
-            Avertissements
-          </RouterLink>
-          <RouterLink
-            to="/rangs-fonction"
-            v-if="isOwner"
-            class="mobile-nav-link"
-            active-class="mobile-nav-link-active"
-            @click="isMobileMenuOpen = false"
-          >
-            Rangs de fonction
-          </RouterLink>
-          <RouterLink
-            to="/admin/users"
-            v-if="isOwner"
-            class="mobile-nav-link"
-            active-class="mobile-nav-link-active"
-            @click="isMobileMenuOpen = false"
-          >
-            Utilisateurs
-          </RouterLink>
-        </div>
-
-        <div v-if="isLoggedIn" class="">
-          <div class="mobile-group-title">Roue</div>
-          <RouterLink
-            to="/wheel"
-            class="mobile-nav-link"
-            :class="{ 'mobile-nav-link-active': route.path === '/wheel' }"
-            @click="isMobileMenuOpen = false"
-          >
-            Roue Dofus (Membres)
-          </RouterLink>
-          <RouterLink
-            to="/wheel-classes"
-            class="mobile-nav-link"
-            :class="{ 'mobile-nav-link-active': route.path === '/wheel-classes' }"
-            @click="isMobileMenuOpen = false"
-          >
-            Roue des Classes
-          </RouterLink>
-          <RouterLink
-            to="/wheel-numbers"
-            class="mobile-nav-link"
-            :class="{ 'mobile-nav-link-active': route.path === '/wheel-numbers' }"
-            @click="isMobileMenuOpen = false"
-          >
-            Roue des Nombres
-          </RouterLink>
-        </div>
-
-        <div v-if="isLoggedIn && isDams" class="">
-          <div class="mobile-group-title">Guild Wars 2</div>
-          <RouterLink
-            v-for="page in gw2Pages"
-            :key="page.to"
-            :to="page.to"
-            class="mobile-nav-link"
-            active-class="mobile-nav-link-active"
-            @click="isMobileMenuOpen = false"
-          >
-            {{ page.label }}
-          </RouterLink>
-        </div>
-
-        <div v-if="isLoggedIn" class="">
-          <div class="mobile-group-title">Mon Compte</div>
+        <div class="mobile-group">
+          <div class="mobile-group-title">Mon compte</div>
           <RouterLink
             to="/profil"
             class="mobile-nav-link"
             :class="{ 'mobile-nav-link-active': route.path === '/profil' }"
-            @click="isMobileMenuOpen = false"
           >
-            Profil
+            Mon profil
           </RouterLink>
+          <button
+            type="button"
+            class="mobile-nav-link dropdown-item w-full text-left"
+            :aria-label="`Thème : ${currentTheme.label}. Passer au thème ${nextTheme.label}`"
+            @click="themeStore.toggleTheme"
+          >
+            <span class="dropdown-item-label">Thème</span>
+            <span class="dropdown-meta">{{ currentTheme.label }}</span>
+          </button>
           <button
             @click="isMobileMenuOpen = false; logout();"
             class="mobile-nav-link nav-link-danger w-full text-left"
@@ -971,6 +707,55 @@ a.brand:focus-visible { outline: 2px solid var(--ring); outline-offset: 4px; }
 }
 ::-webkit-scrollbar-thumb:hover {
   background-color: var(--text-muted);
+}
+
+/* Entrée de menu avec badge ou compteur (spec 06) : libellé à gauche, compteur à droite */
+.dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.dropdown-item-label {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.dropdown-count {
+  min-width: 1.6rem;
+  padding: 0.05rem 0.4rem;
+  font-family: var(--er-font-body);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--er-gold-light);
+  border: 1px solid var(--er-line);
+  background-color: var(--er-panel-2);
+  font-variant-numeric: tabular-nums;
+}
+.dropdown-meta {
+  font-size: 13px;
+  color: var(--er-gold-light);
+}
+.dropdown-title {
+  margin: 0.4rem 0.9rem 0.15rem;
+  font-family: var(--er-font-display);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--er-muted);
+}
+/* Une section du menu mobile se détache des liens qui la précèdent */
+.mobile-group {
+  margin-top: 1rem;
+}
+.mobile-subgroup-title {
+  margin: 0.4rem 0 0.15rem;
+  padding: 0 1rem;
+  font-family: var(--er-font-display);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--er-muted);
 }
 
 @media (prefers-reduced-motion: reduce) {

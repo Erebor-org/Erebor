@@ -86,8 +86,8 @@ export const useAuthStore = defineStore('auth', {
             localStorage.setItem('user', JSON.stringify(this.user));
           }
 
-          // ✅ Redirect to /home using the global router
-          router.push('/home');
+          // ✅ Redirect to /accueil using the global router
+          router.push('/accueil');
         } else {
           throw new Error('Invalid response from server');
         }
@@ -113,9 +113,9 @@ export const useAuthStore = defineStore('auth', {
             localStorage.setItem("user", JSON.stringify(this.user));
           }
 
-          // ✅ Redirect only if not already on /home
-          if (router.currentRoute.value.path !== "/home") {
-            router.push("/home");
+          // ✅ Redirect only if not already on /accueil
+          if (router.currentRoute.value.path !== "/accueil") {
+            router.push("/accueil");
           }
         }
       } catch (error) {

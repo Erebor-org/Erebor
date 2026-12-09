@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Bellaphone : portrait provisoire en contour grisé, en attendant le visuel officiel.
+       Pour le remplacer : déposer bellaphone.avif (64 × 64, fond transparent comme les autres) dans ce dossier, puis supprimer ce fichier. -->
+  <g fill="none" stroke="#8a8178" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M19 24 Q21 10 32 10 Q43 10 45 24 Q39 19 32 20 Q25 19 19 24 Z"/>
+    <ellipse cx="32" cy="27" rx="13" ry="12"/>
+    <path d="M27 27 v2 M37 27 v2"/>
+    <path d="M11 62 Q13 44 25 41 L32 46 L39 41 Q51 44 53 62"/>
+  </g>
+</svg>

@@ -36,6 +36,7 @@ class DemoMovementsCommand extends Command
     private const CLASSES = [
         'iop', 'cra', 'eniripsa', 'sram', 'xelor', 'ecaflip', 'enutrof', 'sadida', 'osamodas', 'feca',
         'sacrieur', 'pandawa', 'roublard', 'zobal', 'steamer', 'eliotrope', 'huppermage', 'ouginak', 'forgelance',
+        'bellaphone',
     ];
 
     private const SYLLABLES = ['ka', 'ro', 'mi', 'tal', 'dor', 'en', 'lya', 'vo', 'ran', 'is', 'thu', 'gar', 'el', 'zan', 'qui', 'mor', 'sa', 'bri', 'ul', 'fen'];

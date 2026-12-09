@@ -134,7 +134,7 @@ const API_URL = import.meta.env.VITE_API_URL;
 
 const roleOptions = [
   { value: 'ROLE_USER', label: 'Utilisateur', color: 'var(--er-muted)', help: 'Voit le registre, son personnage et ses mules.' },
-  { value: 'ROLE_ADMIN', label: 'Enrôleur', color: 'var(--er-ember)', help: 'Inscrit et archive les membres ; liste noire, la Veille, archivage depuis le log.' },
+  { value: 'ROLE_ADMIN', label: 'Enrôleur', color: 'var(--er-ember)', help: 'Inscrit et archive les membres ; blacklist, la Veille, archivage depuis le log.' },
   { value: 'ROLE_SUPER_ADMIN', label: 'Main du roi · Conseiller', color: 'var(--er-red-bright)', help: 'La table ronde : tout ce que fait l’enrôleur, plus les avertissements (lecture et ajout).' },
   { value: 'ROLE_OWNERS', label: 'Meneur', color: 'var(--er-gold)', help: 'Tout : rangs de fonction, utilisateurs, seuil de la Veille, modifier ou supprimer un avertissement.' },
 ];
