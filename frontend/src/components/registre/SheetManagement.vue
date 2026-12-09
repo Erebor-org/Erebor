@@ -128,6 +128,7 @@
 </template>
 
 <script setup>
+import { WARNING_REASONS } from '@/utils/registreTools';
 import { computed, inject, nextTick, reactive, ref, watch } from 'vue';
 import { useAuthStore } from '@/stores/authStore';
 import { REGISTRE_KEY } from '@/composables/useRegistreActions';
@@ -141,7 +142,7 @@ const props = defineProps({
 });
 const emit = defineEmits(['confirm', 'changed']);
 
-const SUGGESTED = ['Absence prolongée sans prévenir', 'Propos déplacés sur le Discord', 'Non-respect des règles du coffre', 'Pas présent à une sortie inscrite'];
+const SUGGESTED = WARNING_REASONS;
 const GHOST_MIN = 10;
 const WATCH_DAYS = 30; // RecruitmentQueries::WATCH_DAYS : une recrue du dernier mois ne se signale pas
 

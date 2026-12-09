@@ -4,7 +4,6 @@ import HomeView from '../views/HomeView.vue';
 import RegistreView from '../views/RegistreView.vue';
 import Blacklist from '../views/CreateBlacklist.vue';
 import Register from '../views/RegisterPage.vue';
-import ViewWarnings from '../views/ViewWarnings.vue';
 import ManageWarnings from '../views/ManageWarnings.vue';
 import Statistiques from '../views/Statistiques.vue';
 import ThemeDemo from '../views/ThemeDemo.vue';
@@ -39,7 +38,7 @@ const routes = [
   { path: '/fantomes', name: 'GhostMembers', component: GhostMembers, meta: { requiresAuth: true, requiresRoles: ADMIN_ROLES } },
   { path: '/blacklist', name: 'Blacklist', component: Blacklist, meta: { requiresAuth: true, requiresRoles: ADMIN_ROLES } },
   { path: '/archivage-log', name: 'ArchiveFromLog', component: ArchiveFromLog, meta: { requiresAuth: true, requiresRoles: ADMIN_ROLES } },
-  { path: '/warnings/:id/:pseudo', name: 'ViewWarnings', component: ViewWarnings, meta: { requiresAuth: true, requiresRoles: ['ROLE_SUPER_ADMIN', 'ROLE_OWNERS'] } },
+  { path: '/warnings/:id/:pseudo', name: 'ViewWarnings', component: ManageWarnings, meta: { requiresAuth: true, requiresRoles: ['ROLE_SUPER_ADMIN', 'ROLE_OWNERS'] } },
   { path: '/warnings-management', name: 'ManageWarnings', component: ManageWarnings, meta: { requiresAuth: true, requiresRoles: ['ROLE_SUPER_ADMIN', 'ROLE_OWNERS'] } },
   { path: '/statistiques', name: 'Statistiques', component: Statistiques, meta: { requiresAuth: true } },
   // Accès réel décidé par le serveur (périmètre selon le rôle et le réglage) ; ici on filtre l'affichage.

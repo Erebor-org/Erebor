@@ -39,3 +39,7 @@ export const REGISTRE_TOOLS = [
 export function toolsFor(roles = []) {
   return REGISTRE_TOOLS.filter((t) => t.roles.some((r) => roles.includes(r)));
 }
+
+// Motifs fréquents d'un avertissement : un clic remplit la description (fiche du registre
+// et outil Avertissements).
+export const WARNING_REASONS = ['Absence prolongée sans prévenir', 'Propos déplacés sur le Discord', 'Non-respect des règles du coffre', 'Pas présent à une sortie inscrite'];

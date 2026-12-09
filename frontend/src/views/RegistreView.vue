@@ -126,6 +126,7 @@
 
 <script setup>
 import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue';
+import { useRoute } from 'vue-router';
 import ButtonRoyal from '@/components/royaume/ButtonRoyal.vue';
 import RegistreHeader from '@/components/registre/RegistreHeader.vue';
 import ClassFrieze from '@/components/registre/ClassFrieze.vue';
@@ -202,6 +203,12 @@ const sheetList = computed(() => {
 const sheetIndex = computed(() => sheetList.value.findIndex((m) => m.id === sheetId.value));
 const sheetMember = computed(() => (sheetIndex.value >= 0 ? sheetList.value[sheetIndex.value] : null));
 const openSheet = (m) => { sheetId.value = m.id; };
+// Lien direct vers une fiche (depuis les avertissements) : /membres?fiche={id}.
+const route = useRoute();
+watch(() => route.query.fiche, (v) => {
+  const id = Number(v);
+  if (Number.isInteger(id) && id > 0) sheetId.value = id;
+}, { immediate: true });
 function openFromHall(m) {
   tab.value = 'active';
   sheetId.value = m.id;
