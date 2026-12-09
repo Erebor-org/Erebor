@@ -101,7 +101,7 @@ export function homeTilesFor(roles = []) {
   const staff = isStaff(roles);
   const tiles = [
     { key: 'wheel-members', to: '/roue/membres', label: 'Roue des membres', desc: 'Sélection aléatoire parmi les membres de la guilde. Tirage au sort équitable', icon: 'wheel', tone: 'gold' },
-    { key: 'wheel-classes', to: '/roue/classes', label: 'Roue des classes', desc: 'Choisissez votre prochaine classe pour un nouveau personnage ou un reroll', icon: 'classes', tone: 'gold' },
+    { key: 'wheel-classes', to: '/roue/classes', label: 'Roue des classes', desc: 'Choisissez votre prochaine classe pour un nouveau personnage ou un reroll si vous êtes un goat', icon: 'classes', tone: 'gold' },
     { key: 'members', to: '/membres', label: 'Membres', desc: 'Le registre de la guilde', icon: 'members', tone: 'gold' },
   ];
   if (staff) {
