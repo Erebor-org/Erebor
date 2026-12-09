@@ -59,7 +59,7 @@ fields.push({
     ? lines(r.watchlist.map((w) => {
         const facts = [
           w.warnings > 0 ? `${w.warnings} avertissement${w.warnings > 1 ? 's' : ''}` : null,
-          w.ghostVotes > 0 ? `${w.ghostVotes} signalement${w.ghostVotes > 1 ? 's' : ''} fantôme` : null,
+          w.ghostVotes > 0 ? `${w.ghostVotes} signalement${w.ghostVotes > 1 ? 's' : ''} (veille)` : null,
         ].filter(Boolean).join(', ');
         return `• **${w.pseudo}** · arrivé il y a ${duration(w.days)} · ${facts}${w.recruiter ? ` · recruté par ${w.recruiter}` : ''}`;
       }), 10)

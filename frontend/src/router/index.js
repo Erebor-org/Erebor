@@ -35,7 +35,9 @@ const routes = [
   { path: '/membres', name: 'Registre', component: RegistreView, meta: { requiresAuth: true } },
   // ancienne page de gestion des membres, remplacée par le registre (étape 3) : les liens restent valides
   { path: '/membres/gestion', redirect: '/membres' },
-  { path: '/fantomes', name: 'GhostMembers', component: GhostMembers, meta: { requiresAuth: true, requiresRoles: ADMIN_ROLES } },
+  { path: '/veille', name: 'GhostMembers', component: GhostMembers, meta: { requiresAuth: true, requiresRoles: ADMIN_ROLES } },
+  // ancienne adresse de la Veille (« Membres fantômes ») : les liens et favoris restent valables
+  { path: '/fantomes', redirect: '/veille' },
   { path: '/blacklist', name: 'Blacklist', component: Blacklist, meta: { requiresAuth: true, requiresRoles: ADMIN_ROLES } },
   { path: '/archivage-log', name: 'ArchiveFromLog', component: ArchiveFromLog, meta: { requiresAuth: true, requiresRoles: ADMIN_ROLES } },
   { path: '/warnings/:id/:pseudo', name: 'ViewWarnings', component: ManageWarnings, meta: { requiresAuth: true, requiresRoles: ['ROLE_SUPER_ADMIN', 'ROLE_OWNERS'] } },

@@ -14,7 +14,7 @@ export const REGISTRE_TOOLS = [
     icon: 'M12 3 L20 6 V12 C20 17 16.5 20 12 21.5 C7.5 20 4 17 4 12 V6 Z M8.5 8.5 L15.5 15.5 M15.5 8.5 L8.5 15.5',
   },
   {
-    key: 'ghosts', to: '/fantomes', label: 'Membres fantômes', hint: 'Manche du mois et signalements', roles: ADMIN,
+    key: 'ghosts', to: '/veille', label: 'La Veille', hint: 'Manche du mois et signalements', roles: ADMIN,
     icon: 'M6 20 V10 A6 6 0 0 1 18 10 V20 L16 18.5 L14 20 L12 18.5 L10 20 L8 18.5 Z M9.5 10.5 H10.5 M13.5 10.5 H14.5',
   },
   {

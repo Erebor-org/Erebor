@@ -97,7 +97,7 @@ export const SORTS = [
   { value: 'rank', label: 'Rang' },
   { value: 'recruiter', label: 'Recruteur' },
   { value: 'warn', label: 'Avertissements', needs: 'warnings' },
-  { value: 'ghost', label: 'Signalements fantôme', needs: 'ghosts' },
+  { value: 'ghost', label: 'Signalements (veille)', needs: 'ghosts' },
 ];
 
 const byPseudo = (a, b) => a.pseudo.localeCompare(b.pseudo, 'fr', { sensitivity: 'base' });
@@ -142,8 +142,8 @@ export function filterChips(f, { classLabelOf = classLabel } = {}) {
   range(f.mulesMin, f.mulesMax, 'Mules', ['mulesMin', 'mulesMax']);
   if (f.warned) chips.push({ keys: ['warned'], label: 'Avertis' });
   range(f.warnMin, f.warnMax, 'Avertissements', ['warnMin', 'warnMax']);
-  if (f.ghosted) chips.push({ keys: ['ghosted'], label: 'Signalés fantômes' });
-  range(f.ghostMin, f.ghostMax, 'Signalements fantôme', ['ghostMin', 'ghostMax']);
+  if (f.ghosted) chips.push({ keys: ['ghosted'], label: 'Sous veille' });
+  range(f.ghostMin, f.ghostMax, 'Signalements (veille)', ['ghostMin', 'ghostMax']);
   if (f.reverse) chips.push({ keys: ['reverse'], label: 'Ordre inversé' });
   return chips;
 }

@@ -19,7 +19,7 @@ use App\Notification\FrenchDates;
 class GhostNotifier
 {
     public const CHANNEL = 'ghost';
-    private const PAGE = '/fantomes';
+    private const PAGE = '/veille';
     private const RED = DiscordPublisher::RED;
     private const DARK_RED = DiscordPublisher::DARK_RED;
     private const GOLD = DiscordPublisher::GOLD;
@@ -41,7 +41,7 @@ class GhostNotifier
 
         if ($newlyReached) {
             $this->send('ghost_retained', [
-                'title' => sprintf('🚨 %s est retenu comme inactif', $nominee['pseudo']),
+                'title' => sprintf('🚨 %s est retenu par les leads', $nominee['pseudo']),
                 'description' => sprintf(
                     "**%d leads** l'ont signalé ce mois-ci (il en fallait %d).\n\nDernier signalement, par **%s** :\n> %s",
                     $nominee['retained'],
@@ -57,7 +57,7 @@ class GhostNotifier
         }
 
         $this->send('ghost_vote', [
-            'title' => sprintf('👻 %s signalé comme inactif', $nominee['pseudo']),
+            'title' => sprintf('👁️ %s mis sous veille', $nominee['pseudo']),
             'description' => sprintf("Signalé par **%s** :\n> %s", $author, $this->quote($reason)),
             'color' => self::RED,
             'fields' => $this->nomineeFields($nominee, $round, $reached),
@@ -70,12 +70,12 @@ class GhostNotifier
         if ($kind === 'seen_active') {
             $droppedBelow = $nominee['retained'] === $round['threshold'] - 1;
             $this->send('ghost_seen_active', [
-                'title' => sprintf('👋 %s a été vu actif', $nominee['pseudo']),
+                'title' => sprintf('👋 %s a été vu jouer', $nominee['pseudo']),
                 'description' => sprintf(
-                    "**%s** l'a vu actif :\n> %s\n\nUn signalement est annulé%s.",
+                    "**%s** l'a vu jouer :\n> %s\n\nUn signalement est annulé%s.",
                     $author,
                     $this->quote($body),
-                    $droppedBelow ? ' : il n\'est plus retenu comme inactif' : ''
+                    $droppedBelow ? ' : il n\'est plus retenu' : ''
                 ),
                 'color' => self::GREEN,
                 'fields' => $this->nomineeFields($nominee, $round, $nominee['retained'] >= $round['threshold']),
@@ -105,11 +105,11 @@ class GhostNotifier
 
         $lines = [];
         $lines[] = $retained === []
-            ? "Personne n'a été retenu comme inactif."
-            : sprintf("**Retenu%s comme inactif%s** : %s", count($retained) > 1 ? 's' : '', count($retained) > 1 ? 's' : '', implode(', ', $retained));
+            ? "Personne n'a été retenu par les leads."
+            : sprintf("**Retenu%s par les leads** : %s", count($retained) > 1 ? 's' : '', implode(', ', $retained));
         if ($toExclude !== []) {
             $lines[] = sprintf(
-                "\n⚠️ **À exclure** (retenus au moins %d fois sur les %d derniers mois) : %s",
+                "\n⚠️ **Exclusion à discuter** (retenus au moins %d fois sur les %d derniers mois) : %s",
                 GhostRules::EXCLUSION_FLAGS,
                 GhostRules::RECENT_ROUNDS,
                 implode(', ', array_column($toExclude, 'pseudo'))
@@ -149,7 +149,7 @@ class GhostNotifier
 
     private function post(string $event, array $embed, array $data): void
     {
-        $this->discord->publish(self::CHANNEL, $event, $embed, $data, self::PAGE, 'Membres fantômes · Système Erebor');
+        $this->discord->publish(self::CHANNEL, $event, $embed, $data, self::PAGE, 'La Veille · Système Erebor');
     }
 
     private function nomineeFields(array $nominee, array $round, bool $reached): array
@@ -158,7 +158,7 @@ class GhostNotifier
             ? sprintf('✅ Retenu (%d sur %d)', $nominee['retained'], $round['threshold'])
             : sprintf('%d signalement%s sur %d nécessaires', $nominee['retained'], $nominee['retained'] > 1 ? 's' : '', $round['threshold']);
         if ($nominee['seenActiveCount'] > 0) {
-            $progress .= sprintf(' · %d « vu actif »', $nominee['seenActiveCount']);
+            $progress .= sprintf(' · %d « vu jouer »', $nominee['seenActiveCount']);
         }
 
         $fields = [
@@ -166,10 +166,10 @@ class GhostNotifier
             ['name' => 'Fin de la manche', 'value' => FrenchDates::day($round['closesOn']), 'inline' => true],
         ];
         if (!empty($nominee['eligibleExclusion'])) {
-            $fields[] = ['name' => '⚠️ À exclure ?', 'value' => sprintf('Déjà retenu %d fois sur les %d derniers mois.', $nominee['flagsRecent'], GhostRules::RECENT_ROUNDS), 'inline' => false];
+            $fields[] = ['name' => '⚠️ Exclusion à discuter', 'value' => sprintf('Déjà retenu %d fois sur les %d derniers mois.', $nominee['flagsRecent'], GhostRules::RECENT_ROUNDS), 'inline' => false];
         }
         if ($link = $this->discord->link(self::PAGE)) {
-            $fields[] = ['name' => 'Donner son avis', 'value' => sprintf('[Ouvrir la page Fantômes](%s)', $link), 'inline' => false];
+            $fields[] = ['name' => 'Donner son avis', 'value' => sprintf('[Ouvrir la Veille](%s)', $link), 'inline' => false];
         }
 
         return $fields;

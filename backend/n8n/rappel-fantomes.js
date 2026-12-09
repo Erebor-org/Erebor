@@ -33,22 +33,22 @@ const fields = [{
   inline: false,
 }, {
   name: 'Donner son avis',
-  value: `[Ouvrir la page Fantômes](${SITE}/fantomes)`,
+  value: `[Ouvrir la Veille](${SITE}/veille)`,
   inline: false,
 }];
 
 return [{
   json: {
     embeds: [{
-      title: r.days_left <= 1 ? '⏳ Dernier jour pour les membres fantômes' : `⏳ Plus que ${r.days_left} jours pour les membres fantômes`,
-      url: `${SITE}/fantomes`,
+      title: r.days_left <= 1 ? '⏳ Dernier jour pour la Veille' : `⏳ Plus que ${r.days_left} jours pour la Veille`,
+      url: `${SITE}/veille`,
       description:
         `La manche de ${MONTHS[parse(r.opened_on).m - 1]} se termine le **${day(r.closes_on)}**. ` +
-        `Il faut **${t} signalement${t > 1 ? 's' : ''}** pour être retenu comme inactif.\n` +
-        "Signalez, répondez dans la discussion ou indiquez l'avoir vu actif.",
+        `Il faut **${t} signalement${t > 1 ? 's' : ''}** pour être retenu par les leads.\n` +
+        "Signalez, répondez dans la discussion ou indiquez l'avoir vu jouer.",
       color: 13421619,
       fields,
-      footer: { text: 'Membres fantômes · Système Erebor' },
+      footer: { text: 'La Veille · Système Erebor' },
       timestamp: new Date().toISOString(),
     }],
   },
