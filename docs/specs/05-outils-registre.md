@@ -177,3 +177,96 @@ Endpoints inchangés : `GET`, `PUT` et `DELETE /admin/users`, et `POST /admin/us
 - **Accessibilité** : clavier, focus visible et contrastes AA. Les boîtes de dialogue piègent le focus et se ferment avec Échap.
 - **Captures Playwright** de chaque outil à 1440 et 375 px, comparées aux captures `outils-*.jpg`.
 - **Roadmap** : cocher 2.5 dans `docs/roadmap.md`, avec la date.
+
+## 10. Compléments de l'audit (étape 0, 9 décembre 2026)
+
+> Fonctions existantes que les tableaux ci-dessus ne citaient pas. **Elles restent toutes.** Détail et numéros de ligne : `docs/audits/outils-registre-etape0.md`.
+
+### Corrections
+
+- **Liste noire** : la recherche porte **déjà** sur les personnages associés (pseudo et pseudo Ankama). Ce n'est pas une nouveauté.
+- **Avertissements** : on ne peut **pas** changer le personnage ni l'auteur d'un avertissement aujourd'hui (`PUT /warnings/{id}` ne prend que la description). La modification reste « description seule », sauf demande contraire.
+- **Avertissements** : le serveur ouvre l'**ajout** à `ROLE_SUPER_ADMIN` (décision du 8 décembre, utilisée par la fiche du registre). Modifier et supprimer restent aux Meneurs. Le bandeau « Lecture seule » est à ajuster selon la réponse de Damien.
+- Les classes du thème sont `.er-carved` et `.er-stone-in`.
+- **Utilisateurs** n'était pas dans le menu « Outils du registre » : il y entre (OWNERS).
+
+### Liste noire
+
+| Aujourd'hui | Dans la refonte |
+|---|---|
+| Associé = pseudo **et pseudo Ankama** (création et ajout en ligne), affiché « (pseudo Ankama) » | Deux champs, et la puce « Pseudo · compte » |
+| Modifier et Supprimer directement sur la ligne | Gardés sur la ligne (« Modifier » aussi dans le détail) |
+| Plusieurs lignes dépliées en même temps ; la raison et la puce des associés déplient | Gardé |
+| Entrée valide l'ajout d'un associé ; associés vides ignorés | Gardé |
+| Erreur serveur affichée dans le formulaire | Gardé, dans le panneau |
+| Confirmation qui donne le nombre d'associés retirés | Gardé dans le texte de la confirmation |
+| Retrait d'un associé sans confirmation | Gardé (action réversible) |
+| États « liste vide » et « aucun résultat » | Gardés ; plus un état de chargement et d'erreur |
+| En modification, associés non modifiables dans la fenêtre | Affichés en lecture dans le panneau, modifiables dans la ligne dépliée |
+
+### Membres fantômes
+
+| Aujourd'hui | Dans la refonte |
+|---|---|
+| « Voir les mois précédents » par membre : chaque manche, retenu ou non, x sur seuil, motif de chaque lead | Gardé dans la carte |
+| Registre : 3 colonnes « 3 derniers mois », « Depuis toujours », « Ce mois-ci », et la phrase « À exclure : retenus au moins 2 fois sur 3 mois » | Gardé (onglets ou colonnes, à valider) |
+| Ligne archivée grisée et « Déjà parti » | Gardé |
+| « {n} signalements, {n} leads l'ont vu actif » sous la barre | Gardé |
+| « Chaque vu actif annule un signalement. La manche se termine d'elle-même le … » | Gardé dans la dalle « Manche en cours » |
+| Confirmation de clôture qui liste les membres retenus ; 409 si la manche a changé | Gardé |
+| Pagination à 24 cartes | Gardée |
+| Recherche « Signaler » : 20 résultats, sans soi-même, archivés, déjà signalés ni recrues de moins de 30 jours ; rang affiché | Gardé |
+| « Signaler » désactivé après « vu actif », avec explication | Gardé |
+| Motif de 10 à 1000 caractères, compteur, erreur serveur dans la fenêtre | Gardé |
+| « Je l'ai vu actif » avec un texte par défaut si le champ est vide | Gardé |
+| Le Meneur peut supprimer le message d'un autre (modération) | Gardé |
+| Anciens votes sans motif : « Signalement enregistré avant l'ajout des motifs » | Gardé |
+| « Archiver ce personnage » seulement si **à exclure** (`eligibleExclusion`) | Gardé tel quel, sauf décision contraire (la maquette le montre dès qu'il est retenu) |
+| Manches précédentes : signalés, retenus, date de fin, « automatiquement » | Gardé |
+
+### Archivage depuis le log
+
+| Aujourd'hui | Dans la refonte |
+|---|---|
+| Une carte par personnage **et par mule**, chacune retirable (×) | Gardé : les mules sont rangées sous leur personnage, chacune avec son × |
+| Retirer un élément ajouté à la main annule l'ajout | Gardé |
+| Nombre de doublons à côté des détectés | Gardé dans les puces |
+| Note « les mules suivent leur personnage » | Gardée |
+| Ajout manuel : 2 caractères, 8 suggestions, sans archivés ni déjà présents, puce Mule / Personnage | Gardé |
+| Liste grisée pendant la nouvelle analyse ; toast si elle échoue | Gardé |
+| Confirmation : liste nominative avec le type, « X personnages et Y mules » | Gardé |
+| Écran final : compteur **introuvables** et 3 listes (archivés, déjà archivés, introuvables) | Gardé à l'étape 3 |
+| « Annuler » revient au début en **vidant** le log | Revient à l'étape 1 en gardant le texte (léger changement, à valider) |
+
+### Avertissements
+
+| Aujourd'hui | Dans la refonte |
+|---|---|
+| Recherche sur le pseudo, la **classe**, la description et l'**auteur** | Gardé |
+| Tri par date décroissante | Gardé |
+| « Inconnu » si l'auteur a été supprimé | Gardé |
+| Compteur n / 1000 caractères | Gardé |
+| Pseudo cité dans la confirmation de suppression | Gardé |
+| États « aucun avertissement » et « aucun résultat » | Gardés ; plus chargement et erreur |
+| `ViewWarnings` : « Retour aux membres » | Devient « Ouvrir sa fiche » et « ← Tous les avertissements » ; le registre reste à un clic par « ← Le registre » |
+
+### Rangs de fonction
+
+| Aujourd'hui | Dans la refonte |
+|---|---|
+| Recherche globale (pseudo, pseudo Ankama) qui filtre chaque rang | Gardée |
+| Pseudo Ankama et jours d'ancienneté sur chaque ligne | Gardé |
+| « Aucun personnage à ce rang » / « Aucun résultat » par rang | Gardé |
+| Rang actuel du candidat dans « Attribuer » | Gardé |
+| « n jours dans la guilde : le rang d'ancienneté est X » dans « Retirer » | Gardé |
+| Toasts nominatifs | Gardés |
+
+### Utilisateurs
+
+| Aujourd'hui | Dans la refonte |
+|---|---|
+| « Réinitialiser les filtres » quand rien ne correspond | Gardé |
+| Déconnexion forcée automatique après un changement de rôle ou de personnage, avec le toast « sera déconnecté à la prochaine requête » | Gardé |
+| Retour au personnage précédent si le serveur refuse (409, 400) | Gardé, et étendu au rôle |
+| Personnages proposés : actifs seulement | Gardé ; le personnage lié est lu dans `user.character` (un personnage archivé s'affiche) |
+| Suppression de son propre compte refusée par le serveur | Gardé (message affiché) |
