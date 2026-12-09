@@ -8,12 +8,17 @@ parameters:
   env(GW2_API_KEY): ""
   # Adresse publique du site, pour les liens des notifications Discord (surchargeable par SITE_URL).
   env(SITE_URL): "https://erebor-dofus.fr"
+  # Début du suivi des départs (MEP des dashboards) : seules les recrues arrivées depuis comptent
+  # dans les stats de rétention. Également en dur dans n8n/recap-recrutement.sql.
+  app.retention_since: !php/const App\Dashboard\RecruitmentQueries::RETENTION_SINCE
 
 services:
   # default configuration for services in *this* file
   _defaults:
     autowire: true # Automatically injects dependencies in your services.
     autoconfigure: true # Automatically registers your services as commands, event subscribers, etc.
+    bind:
+      string $retentionSince: "%app.retention_since%"
 
   # makes classes in src/ available to be used as services
   # this creates a service per class whose id is the fully-qualified class name
@@ -47,6 +52,9 @@ services:
   # please note that last definitions always *replace* previous ones
 
 when@test:
+  parameters:
+    # Les tests datent leurs recrues librement : le début du suivi est testé à part.
+    app.retention_since: "2000-01-01"
   services:
     # NotificationService poste sur les webhooks n8n de prod (URLs en dur) : jamais en test.
     App\Tests\Support\HttpRecorder: ~

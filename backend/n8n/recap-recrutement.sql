@@ -5,8 +5,11 @@
 -- Heure de Paris : le site enregistre ses dates à l'heure de Paris, la base tourne en UTC.
 -- Réglage « Masquer les recruteurs partis » du dashboard : s'il est coché, ils sortent des
 -- classements (par recruteur, meilleurs recruteurs). Le nom du recruteur reste sur chaque recrue.
+-- Début du suivi des départs (MEP des dashboards, 26/11/2026) : seules les recrues arrivées depuis
+-- comptent dans le classement des meilleurs recruteurs (RecruitmentQueries::RETENTION_SINCE).
 WITH p AS (
   SELECT date_trunc('week', l.now) - INTERVAL '7 days' AS ws, l.now, l.now::date AS today,
+         DATE '2026-11-26' AS tracked_since,
          COALESCE((SELECT value = 'true'::jsonb FROM app_setting WHERE key = 'recruitment.hide_departed_recruiters'), false) AS hide_departed
   FROM (SELECT (now() AT TIME ZONE 'Europe/Paris')::timestamp AS now) l
 ),
@@ -31,6 +34,7 @@ top AS (
   SELECT rec.pseudo,
          COUNT(*)::int AS volume,
          COUNT(*) FILTER (WHERE (NOT c.is_archived OR c.archived_at IS NOT NULL)
+                            AND c.recruited_at >= p.tracked_since
                             AND c.recruited_at + INTERVAL '61 days' <= p.now
                             AND (NOT c.is_archived OR c.archived_at >= c.recruited_at + INTERVAL '61 days'))::int AS stayed
   FROM characters c

@@ -222,6 +222,56 @@ class RecruitmentQueriesTest extends DatabaseTestCase
         $this->assertSame(['Averti'], array_column($this->queries->watchlist($this->now, $this->alice->getId()), 'pseudo'));
     }
 
+    public function testRecruitsFromBeforeTheTrackingStartAreLeftOutOfRetention(): void
+    {
+        // Suivi des départs depuis le 01/08/2026 : avant, les recrues parties n'ont pas de date.
+        $queries = new RecruitmentQueries($this->em->getConnection(), '2026-08-01');
+        $this->recruit('AvantRestee', '2026-05-10', $this->alice);                       // survivante d'avant : écartée
+        $this->recruit('AvantPartie', '2026-06-01', $this->alice, null, true);           // partie sans date : écartée
+        $this->recruit('ApresPartieJ20', '2026-08-18', $this->alice, '2026-09-07');
+        $this->recruit('ApresRestee', '2026-09-01', $this->alice);                       // 86 j
+        $this->recruit('AvantBob', '2026-07-31', $this->bob);                            // la veille : écartée
+        $this->em->flush();
+
+        $rows = $queries->recruiters($this->now, 12, null);
+        $alice = $this->row($rows, 'Alice');
+        $bob = $this->row($rows, 'Bob');
+
+        $this->assertSame(4, $alice['volume'], 'le volume compte toutes les recrues de la période');
+        $this->assertSame(2, $alice['stillHere']);
+        $this->assertSame(2, $alice['excluded']);
+        $this->assertSame(['rate' => 100, 'retained' => 2, 'n' => 2], $alice['retention']['d14'], 'ApresPartieJ20 encore là à J+14');
+        $this->assertSame(['rate' => 50, 'retained' => 1, 'n' => 2], $alice['retention']['d61']);
+        $this->assertSame(['rate' => null, 'retained' => 0, 'n' => 0], $alice['retention']['d122'], 'aucune recrue suivie n\'a 4 mois');
+        $this->assertSame(['rate' => null, 'retained' => 0, 'n' => 0], $bob['retention']['d61']);
+        $this->assertSame([1, 2], [$alice['position'], $bob['position']], 'classement sur les seules recrues suivies');
+        $this->assertSame('2026-08-01', $queries->retentionSince());
+    }
+
+    public function testCohortsStartAtTheTrackingMonth(): void
+    {
+        $queries = new RecruitmentQueries($this->em->getConnection(), '2026-08-10');
+        $this->recruit('Juin', '2026-06-05', $this->alice);
+        $this->recruit('DebutAout', '2026-08-03', $this->alice);                         // avant le suivi
+        $this->recruit('MiAout', '2026-08-20', $this->alice, '2026-08-25');              // J+5
+        $this->em->flush();
+
+        $cohorts = $queries->cohorts($this->now, 12, null);
+
+        $this->assertSame(['2026-11', '2026-10', '2026-09', '2026-08'], array_column($cohorts, 'month'), 'rien avant août');
+        $august = $cohorts[3];
+        $this->assertSame(2, $august['recruits']);
+        $this->assertSame(1, $august['excluded']);
+        $this->assertSame(['rate' => 0, 'retained' => 0, 'n' => 1], $august['retention']['d14']);
+    }
+
+    public function testProductionTrackingStartIsTheDashboardsRelease(): void
+    {
+        $this->assertSame('2026-11-26', RecruitmentQueries::RETENTION_SINCE);
+        $this->assertSame('2026-11-26', (new RecruitmentQueries($this->em->getConnection()))->retentionSince());
+        $this->assertSame('2000-01-01', $this->queries->retentionSince(), 'en test, le suivi couvre toutes les dates');
+    }
+
     // ---------------------------------------------------------------- cohortes & départs
 
     public function testMonthlyCohorts(): void

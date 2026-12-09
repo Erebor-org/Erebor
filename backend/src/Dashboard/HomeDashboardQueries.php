@@ -58,8 +58,14 @@ class HomeDashboardQueries
         WHERE occurred_at <= CAST(:now AS timestamp)
     SQL;
 
-    public function __construct(private readonly Connection $connection)
-    {
+    /**
+     * @param string $retentionSince date (Y-m-d) à partir de laquelle une recrue compte dans la
+     *                               fidélité (voir RecruitmentQueries::RETENTION_SINCE)
+     */
+    public function __construct(
+        private readonly Connection $connection,
+        private readonly string $retentionSince = RecruitmentQueries::RETENTION_SINCE,
+    ) {
     }
 
     /**
@@ -105,8 +111,9 @@ class HomeDashboardQueries
      * Fidélité à J+61 : part des recrues encore présentes 61 jours après leur arrivée.
      *
      * Seules les cohortes matures comptent (recrues arrivées il y a au moins 61 jours), sur
-     * les $cohortMonths mois de recrutement précédents. Les départs non datés sont exclus du
-     * calcul (on ne sait pas s'ils sont partis avant ou après J+61) et comptés à part.
+     * les $cohortMonths mois de recrutement précédents, et seulement depuis le début du suivi
+     * des départs (avant, les recrues déjà parties n'ont pas de date de départ : il ne resterait
+     * que celles qui sont restées). Les départs non datés sont exclus et comptés à part.
      * L'évolution compare au même indicateur calculé il y a 30 jours, en points.
      */
     public function retention61(\DateTimeImmutable $now, int $cohortMonths = 6): array
@@ -134,7 +141,7 @@ class HomeDashboardQueries
     private function retentionAt(array $dates, int $days, int $cohortMonths): array
     {
         $values = [];
-        $params = ['days' => $days, 'months' => $cohortMonths];
+        $params = ['days' => $days, 'months' => $cohortMonths, 'tracked_since' => $this->retentionSince];
         foreach (array_values($dates) as $i => $at) {
             $values[] = sprintf('(%1$d, CAST(:at%1$d AS timestamp))', $i);
             $params["at$i"] = $this->ts($at);
@@ -151,6 +158,7 @@ class HomeDashboardQueries
               ON c.recruited_at <= w.at - make_interval(days => CAST(:days AS int))
              AND c.recruited_at >  w.at - make_interval(days => CAST(:days AS int))
                                         - make_interval(months => CAST(:months AS int))
+             AND c.recruited_at >= CAST(:tracked_since AS timestamp)
             GROUP BY w.k
         SQL, implode(', ', $values)), $params);
 

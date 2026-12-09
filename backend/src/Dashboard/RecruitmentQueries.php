@@ -13,13 +13,19 @@ use Doctrine\DBAL\Connection;
  *
  * Règle de rétention (cohorte mature) : une recrue n'entre dans le calcul d'un palier J+k
  * que si elle a atteint cet âge (recruited_at + k jours <= maintenant). Elle est « retenue »
- * si elle est toujours là, ou partie à J+k ou après. Les départs non datés (archivés avant
- * la mise en place du suivi) sont exclus, car on ne sait pas de quel côté du palier ils
- * tombent ; leur nombre est renvoyé à part. L'effectif pris en compte (n) est toujours renvoyé.
+ * si elle est toujours là, ou partie à J+k ou après. L'effectif pris en compte (n) est
+ * toujours renvoyé.
+ *
+ * Début du suivi : les dates de départ ne sont enregistrées que depuis la MEP des dashboards
+ * (RETENTION_SINCE). Les recrues arrivées avant n'entrent dans aucun calcul de rétention : celles
+ * qui étaient déjà parties n'ont pas de date de départ, il ne resterait que celles qui sont restées,
+ * ce qui gonflerait les taux. Leur nombre est renvoyé à part (excluded).
  */
 class RecruitmentQueries
 {
     public const MILESTONES = [14, 61, 122];
+    /** Début du suivi des départs (MEP des dashboards, 26/11/2026) : voir le paramètre app.retention_since. */
+    public const RETENTION_SINCE = '2026-11-26';
     /** Recruteur fictif qui ne correspond à personne (Enroleur sans personnage lié). */
     public const NOBODY = -1;
     /** Âge maximal (en jours, exclu) d'une recrue « à surveiller ». */
@@ -35,8 +41,20 @@ class RecruitmentQueries
         ["Plus d'1 an", 365, null],
     ];
 
-    public function __construct(private readonly Connection $connection)
+    /**
+     * @param string $retentionSince date (Y-m-d) à partir de laquelle une recrue compte dans la
+     *                               rétention ; RETENTION_SINCE en prod, plus ancienne en test
+     */
+    public function __construct(
+        private readonly Connection $connection,
+        private readonly string $retentionSince = self::RETENTION_SINCE,
+    ) {
+    }
+
+    /** Date (Y-m-d) à partir de laquelle les recrues comptent dans la rétention. */
+    public function retentionSince(): string
     {
+        return $this->retentionSince;
     }
 
     /**
@@ -103,6 +121,8 @@ class RecruitmentQueries
      * Par recruteur : volume, rétention aux paliers et position au classement (nombre de
      * recrues encore présentes à J+61). Le classement est toujours calculé sur tous les
      * recruteurs ; en périmètre restreint seule la ligne du recruteur est renvoyée.
+     * Le volume compte toutes les recrues de la fenêtre ; la rétention et le classement, les
+     * seules recrues arrivées depuis le début du suivi.
      *
      * @param int  $months       fenêtre de recrutement prise en compte (0 = depuis toujours)
      * @param bool $hideDeparted retire les recruteurs partis (personnage archivé), y compris du
@@ -119,8 +139,10 @@ class RecruitmentQueries
             ),
             recruits AS (
               SELECT c.*,
-                     (c.is_archived AND c.archived_at IS NULL) AS undated,
-                     (NOT c.is_archived OR c.archived_at IS NOT NULL) AS dated
+                     (c.recruited_at < CAST(:tracked_since AS timestamp)
+                      OR (c.is_archived AND c.archived_at IS NULL)) AS untracked,
+                     (c.recruited_at >= CAST(:tracked_since AS timestamp)
+                      AND (NOT c.is_archived OR c.archived_at IS NOT NULL)) AS dated
               FROM characters c
               CROSS JOIN p
               JOIN characters rec ON rec.id = c.recruiter_id
@@ -132,7 +154,7 @@ class RecruitmentQueries
               SELECT r.recruiter_id,
                      COUNT(*)                                       AS volume,
                      COUNT(*) FILTER (WHERE NOT r.is_archived)      AS still_here,
-                     COUNT(*) FILTER (WHERE r.undated)              AS excluded,
+                     COUNT(*) FILTER (WHERE r.untracked)            AS excluded,
                      COUNT(*) FILTER (WHERE r.dated AND r.recruited_at + INTERVAL '14 days' <= p.now)  AS n14,
                      COUNT(*) FILTER (WHERE r.dated AND r.recruited_at + INTERVAL '14 days' <= p.now
                                         AND (NOT r.is_archived OR r.archived_at >= r.recruited_at + INTERVAL '14 days'))  AS kept14,
@@ -161,6 +183,7 @@ class RecruitmentQueries
             'months' => $months,
             'rid' => $recruiterId,
             'hide' => $hideDeparted ? 'true' : 'false',
+            'tracked_since' => $this->retentionSince,
         ]);
 
         return array_map(function (array $r) {
@@ -231,35 +254,41 @@ class RecruitmentQueries
     /**
      * Cohortes mensuelles (mois d'arrivée) des $months derniers mois, mois courant inclus,
      * avec la rétention à chaque palier ; un palier sans recrue mature vaut null.
+     * Les mois antérieurs au début du suivi ne sont pas renvoyés ; dans le mois où il commence,
+     * seules les recrues arrivées depuis comptent dans la rétention.
      */
     public function cohorts(\DateTimeImmutable $now, int $months, ?int $recruiterId): array
     {
         $rows = $this->connection->fetchAllAssociative(<<<'SQL'
-            WITH p AS (SELECT CAST(:now AS timestamp) AS now),
+            WITH p AS (SELECT CAST(:now AS timestamp) AS now, CAST(:tracked_since AS timestamp) AS tracked_since),
             months AS (
               SELECT generate_series(
-                date_trunc('month', CAST(:now AS timestamp)) - make_interval(months => CAST(:months AS int) - 1),
+                GREATEST(
+                  date_trunc('month', CAST(:now AS timestamp)) - make_interval(months => CAST(:months AS int) - 1),
+                  date_trunc('month', CAST(:tracked_since AS timestamp))
+                ),
                 date_trunc('month', CAST(:now AS timestamp)),
                 INTERVAL '1 month'
               ) AS m
             )
             SELECT to_char(months.m, 'YYYY-MM') AS month,
                    COUNT(c.id) AS recruits,
-                   COUNT(c.id) FILTER (WHERE c.is_archived AND c.archived_at IS NULL) AS excluded,
+                   COUNT(c.id) FILTER (WHERE c.recruited_at < p.tracked_since
+                                         OR (c.is_archived AND c.archived_at IS NULL)) AS excluded,
                    COUNT(c.id) FILTER (WHERE NOT c.is_archived) AS still_here,
-                   COUNT(c.id) FILTER (WHERE (NOT c.is_archived OR c.archived_at IS NOT NULL)
+                   COUNT(c.id) FILTER (WHERE c.recruited_at >= p.tracked_since AND (NOT c.is_archived OR c.archived_at IS NOT NULL)
                                          AND c.recruited_at + INTERVAL '14 days' <= p.now) AS n14,
-                   COUNT(c.id) FILTER (WHERE (NOT c.is_archived OR c.archived_at IS NOT NULL)
+                   COUNT(c.id) FILTER (WHERE c.recruited_at >= p.tracked_since AND (NOT c.is_archived OR c.archived_at IS NOT NULL)
                                          AND c.recruited_at + INTERVAL '14 days' <= p.now
                                          AND (NOT c.is_archived OR c.archived_at >= c.recruited_at + INTERVAL '14 days')) AS kept14,
-                   COUNT(c.id) FILTER (WHERE (NOT c.is_archived OR c.archived_at IS NOT NULL)
+                   COUNT(c.id) FILTER (WHERE c.recruited_at >= p.tracked_since AND (NOT c.is_archived OR c.archived_at IS NOT NULL)
                                          AND c.recruited_at + INTERVAL '61 days' <= p.now) AS n61,
-                   COUNT(c.id) FILTER (WHERE (NOT c.is_archived OR c.archived_at IS NOT NULL)
+                   COUNT(c.id) FILTER (WHERE c.recruited_at >= p.tracked_since AND (NOT c.is_archived OR c.archived_at IS NOT NULL)
                                          AND c.recruited_at + INTERVAL '61 days' <= p.now
                                          AND (NOT c.is_archived OR c.archived_at >= c.recruited_at + INTERVAL '61 days')) AS kept61,
-                   COUNT(c.id) FILTER (WHERE (NOT c.is_archived OR c.archived_at IS NOT NULL)
+                   COUNT(c.id) FILTER (WHERE c.recruited_at >= p.tracked_since AND (NOT c.is_archived OR c.archived_at IS NOT NULL)
                                          AND c.recruited_at + INTERVAL '122 days' <= p.now) AS n122,
-                   COUNT(c.id) FILTER (WHERE (NOT c.is_archived OR c.archived_at IS NOT NULL)
+                   COUNT(c.id) FILTER (WHERE c.recruited_at >= p.tracked_since AND (NOT c.is_archived OR c.archived_at IS NOT NULL)
                                          AND c.recruited_at + INTERVAL '122 days' <= p.now
                                          AND (NOT c.is_archived OR c.archived_at >= c.recruited_at + INTERVAL '122 days')) AS kept122
             FROM months
@@ -271,7 +300,7 @@ class RecruitmentQueries
                   AND (CAST(:rid AS int) IS NULL OR c.recruiter_id = CAST(:rid AS int))
             GROUP BY months.m
             ORDER BY months.m DESC
-        SQL, ['now' => $this->ts($now), 'months' => $months, 'rid' => $recruiterId]);
+        SQL, ['now' => $this->ts($now), 'months' => $months, 'rid' => $recruiterId, 'tracked_since' => $this->retentionSince]);
 
         return array_map(function (array $r) {
             $milestones = [];
