@@ -35,7 +35,7 @@
 - [x] 2.2 **Le registre (Membres)** : salle de l'armée en 3D, cartes, fiches parchemin (spec `docs/specs/03-registre.md`), et toute la gestion (spec `docs/specs/04-registre-gestion.md`) (8 décembre 2026). L'ancienne page `/membres/gestion` est supprimée avec ses composants : l'adresse redirige vers `/membres`.
 - [ ] 2.3 Fiche publique du membre et Chemin des rangs
 - [ ] 2.4 La table ronde
-- [ ] 2.5 Pages admin au style outil
+- [x] 2.5 **Les outils du registre** : les 7 pages d'administration au style outil, gabarit commun avec compteurs, avertissements en une vue (spec `docs/specs/05-outils-registre.md`, PR `docs/audits/outils-registre-pr.md`) (9 décembre 2026)
 - [ ] 2.6 Tableau de bord de la direction et dashboard recruteur
 - [ ] 2.7 Gazette et chronologie d'un membre (le journal `GuildEvent` et le fil d'activité existent déjà : il reste les pages)
 - [ ] 2.8 Statistiques et Roues
