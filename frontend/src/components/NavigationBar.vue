@@ -307,7 +307,7 @@
       id="nav-mobile-menu"
       class="mobile-menu lg:hidden"
     >
-      <div class="px-4 py-6 space-y-4">
+      <div class="px-4 py-5">
         <template v-for="section in sections" :key="section.key">
           <RouterLink
             v-if="!section.groups"
@@ -318,7 +318,7 @@
           >
             {{ section.label }}
           </RouterLink>
-          <div v-else>
+          <div v-else class="mobile-group">
             <div class="mobile-group-title">{{ sectionTitle(section) }}</div>
             <template v-for="(group, gi) in section.groups" :key="gi">
               <div v-if="group.title" class="mobile-subgroup-title">{{ group.title }}</div>
@@ -338,7 +338,7 @@
           </div>
         </template>
 
-        <div>
+        <div class="mobile-group">
           <div class="mobile-group-title">Mon compte</div>
           <RouterLink
             to="/profil"
@@ -743,6 +743,10 @@ a.brand:focus-visible { outline: 2px solid var(--ring); outline-offset: 4px; }
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--er-muted);
+}
+/* Une section du menu mobile se détache des liens qui la précèdent */
+.mobile-group {
+  margin-top: 1rem;
 }
 .mobile-subgroup-title {
   margin: 0.4rem 0 0.15rem;
