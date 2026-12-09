@@ -10,7 +10,7 @@ const OWNERS = ['ROLE_OWNERS'];
 // Icônes au trait (viewBox 24), dessinées pour la maquette des outils.
 export const REGISTRE_TOOLS = [
   {
-    key: 'blacklist', to: '/blacklist', label: 'Liste noire', hint: 'Pseudos et comptes refusés', roles: ADMIN,
+    key: 'blacklist', to: '/blacklist', label: 'Blacklist', hint: 'Pseudos et comptes refusés', roles: ADMIN,
     icon: 'M12 3 L20 6 V12 C20 17 16.5 20 12 21.5 C7.5 20 4 17 4 12 V6 Z M8.5 8.5 L15.5 15.5 M15.5 8.5 L8.5 15.5',
   },
   {
