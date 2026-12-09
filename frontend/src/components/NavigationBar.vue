@@ -41,7 +41,7 @@
 
   function toggleMenu(key) {
     openMenu.value = openMenu.value === key ? null : key;
-    if (openMenu.value === 'registre') loadCounts();
+    if (openMenu.value === 'tools') loadCounts();
   }
 
   function closeMenus() {
@@ -187,7 +187,7 @@
                 v-if="openMenu === section.key"
                 :id="`nav-menu-${section.key}`"
                 class="dropdown-glass absolute left-0 mt-3 z-50"
-                :class="section.key === 'registre' ? 'w-72' : 'w-56'"
+                :class="section.key === 'tools' ? 'w-72' : 'w-56'"
               >
                 <template v-for="(group, gi) in section.groups" :key="gi">
                   <div v-if="gi > 0" class="dropdown-divider"></div>

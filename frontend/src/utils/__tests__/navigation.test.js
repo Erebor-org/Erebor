@@ -12,33 +12,32 @@ const section = (roles, key) => navFor(roles).find((s) => s.key === key);
 const itemKeys = (s) => sectionItems(s).map((i) => i.key);
 
 describe('navFor', () => {
-  it('donne à un simple membre le lien Membres, sans menu Registre', () => {
+  it('donne à un simple membre le lien Membres, sans onglet Outils', () => {
     expect(keys(MEMBER)).toEqual(['home', 'members', 'stats', 'wheels']);
     expect(section(MEMBER, 'members')).toEqual({ key: 'members', label: 'Membres', to: '/membres' });
     expect(section(MEMBER, 'stats').to).toBe('/statistiques');
     expect(section(MEMBER, 'stats').groups).toBeUndefined();
   });
 
-  it('donne aux enrôleurs le menu Registre : les membres, puis leurs outils', () => {
-    expect(keys(ENROLEUR)).toEqual(['home', 'registre', 'stats', 'wheels']);
-    const registre = section(ENROLEUR, 'registre');
-    expect(registre.groups.map((g) => g.title)).toEqual(['', 'Outils']);
-    expect(itemKeys(registre)).toEqual(['members', 'blacklist', 'ghosts', 'archive']);
+  it('donne aux enrôleurs le lien Membres seul, puis l’onglet Outils', () => {
+    expect(keys(ENROLEUR)).toEqual(['home', 'members', 'tools', 'stats', 'wheels']);
+    expect(section(ENROLEUR, 'members')).toEqual({ key: 'members', label: 'Membres', to: '/membres' });
+    expect(itemKeys(section(ENROLEUR, 'tools'))).toEqual(['blacklist', 'ghosts', 'archive']);
   });
 
   it('ajoute les avertissements pour la table ronde, rangs et utilisateurs pour les Meneurs', () => {
-    expect(itemKeys(section(TABLE_RONDE, 'registre'))).toEqual(['members', 'blacklist', 'ghosts', 'archive', 'warnings']);
-    expect(itemKeys(section(MENEUR, 'registre'))).toEqual(['members', 'blacklist', 'ghosts', 'archive', 'warnings', 'ranks', 'users']);
+    expect(itemKeys(section(TABLE_RONDE, 'tools'))).toEqual(['blacklist', 'ghosts', 'archive', 'warnings']);
+    expect(itemKeys(section(MENEUR, 'tools'))).toEqual(['blacklist', 'ghosts', 'archive', 'warnings', 'ranks', 'users']);
   });
 
   it('garde « Blacklist », marque la Veille en bêta et relie chaque outil à son compteur', () => {
-    const items = sectionItems(section(MENEUR, 'registre'));
+    const items = sectionItems(section(MENEUR, 'tools'));
     const byKey = Object.fromEntries(items.map((i) => [i.key, i]));
     expect(byKey.blacklist.label).toBe('Blacklist');
     expect(items.some((i) => /liste noire/i.test(i.label))).toBe(false);
     expect(byKey.ghosts).toMatchObject({ label: 'La Veille', to: '/veille', beta: true, countKey: 'ghosts' });
     expect(byKey.users.countKey).toBe('users');
-    expect(byKey.members.countKey).toBeUndefined();
+    expect(byKey.archive.beta).toBe(false);
   });
 
   it('ouvre Statistiques en menu (vue d’ensemble, recrutement) pour les enrôleurs', () => {
@@ -54,7 +53,7 @@ describe('navFor', () => {
 
   it('réserve GW2 à Dams', () => {
     expect(keys(MENEUR)).not.toContain('gw2');
-    expect(keys(DAMS)).toEqual(['home', 'registre', 'stats', 'wheels', 'gw2']);
+    expect(keys(DAMS)).toEqual(['home', 'members', 'tools', 'stats', 'wheels', 'gw2']);
     expect(sectionItems(section(DAMS, 'gw2')).map((i) => i.to)).toEqual(['/gw2/personnages', '/gw2/inventaire', '/gw2/legendaires']);
   });
 
@@ -73,11 +72,11 @@ describe('rubrique active', () => {
   it('surligne la rubrique qui contient la page en cours', () => {
     const nav = navFor(MENEUR);
     const active = (path) => nav.filter((s) => isSectionActive(s, path)).map((s) => s.key);
-    expect(active('/veille')).toEqual(['registre']);
-    expect(active('/avertissements/12/Bob')).toEqual(['registre']);
-    expect(active('/utilisateurs')).toEqual(['registre']);
-    expect(active('/archivage')).toEqual(['registre']);
-    expect(active('/membres')).toEqual(['registre']);
+    expect(active('/veille')).toEqual(['tools']);
+    expect(active('/avertissements/12/Bob')).toEqual(['tools']);
+    expect(active('/utilisateurs')).toEqual(['tools']);
+    expect(active('/archivage')).toEqual(['tools']);
+    expect(active('/membres')).toEqual(['members']);
     expect(active('/recrutement')).toEqual(['stats']);
     expect(active('/roue/classes')).toEqual(['wheels']);
     expect(active('/accueil')).toEqual(['home']);

@@ -37,23 +37,20 @@ export function navFor(roles = []) {
   const staff = isStaff(roles);
   const sections = [{ key: 'home', label: 'Accueil', to: '/accueil' }];
 
-  // Un simple membre voit « Membres » ; les enrôleurs et plus, le menu Registre (décision du 9 déc. 2026).
+  // « Membres » (le registre) est un lien seul pour tout le monde. Les enrôleurs et plus ont en
+  // plus l'onglet « Outils » : les outils du registre que leur rôle permet (décisions du 9 déc. 2026).
+  sections.push({ key: 'members', label: 'Membres', to: '/membres' });
   if (staff) {
     sections.push({
-      key: 'registre',
-      label: 'Registre',
-      groups: [
-        { title: '', items: [{ key: 'members', label: 'Les membres', to: '/membres' }] },
-        {
-          title: 'Outils',
-          items: toolsFor(roles).map((t) => ({
-            key: t.key, label: t.label, to: t.to, countKey: t.key, beta: t.key === 'ghosts',
-          })),
-        },
-      ],
+      key: 'tools',
+      label: 'Outils',
+      groups: [{
+        title: '',
+        items: toolsFor(roles).map((t) => ({
+          key: t.key, label: t.label, to: t.to, countKey: t.key, beta: t.key === 'ghosts',
+        })),
+      }],
     });
-  } else {
-    sections.push({ key: 'members', label: 'Membres', to: '/membres' });
   }
 
   sections.push(staff

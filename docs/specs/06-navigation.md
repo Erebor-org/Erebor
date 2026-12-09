@@ -1,6 +1,6 @@
 # Lot 06 : menu et navigation
 
-Branche `feature/navigation`. Statut : **spec à valider par Damien** (9 décembre 2026).
+Branche `feature/navigation`. Statut : **validée par Damien** (9 décembre 2026), étapes 1 à 5 faites.
 
 ## 1. Pourquoi
 
@@ -20,7 +20,8 @@ Branche `feature/navigation`. Statut : **spec à valider par Damien** (9 décemb
 
 ## 2. Décisions de Damien (9 décembre 2026)
 
-1. Un simple membre voit « **Membres** » dans la barre, mais **pas** le menu Registre et ses outils.
+1. Un simple membre voit « **Membres** » dans la barre, mais **pas** les outils du registre.
+4. (complément du même jour, après l'étape 5) « **Membres** » reste un lien seul pour tout le monde, et les outils ont leur propre onglet « **Outils ▾** » au lieu d'un menu Registre.
 2. Les adresses passent **en français**. Les anciennes redirigent : aucun lien ni favori ne casse.
 3. On garde « **Blacklist** », jamais « Liste noire », dans toute l'interface.
 
@@ -32,23 +33,22 @@ Les rôles sont ceux du routeur. Le **serveur reste seul juge** (`access_control
 |---|---|
 | Visiteur | Thème · S'inscrire (sans changement) |
 | Membre (`ROLE_USER`) | Accueil · **Membres** · Statistiques · Roues ▾ · Profil ▾ |
-| Enrôleur, table ronde, Meneur | Accueil · **Registre ▾** · Statistiques ▾ · Roues ▾ · Profil ▾ |
+| Enrôleur, table ronde, Meneur | Accueil · **Membres** · **Outils ▾** · Statistiques ▾ · Roues ▾ · Profil ▾ |
 | Dams | même barre que pour un Meneur, plus GW2 ▾ |
 
-**Registre ▾** (enrôleurs et au-dessus) remplace « Gestion » :
+**Outils ▾** (enrôleurs et au-dessus) remplace « Gestion » ; « Membres » reste un lien seul :
 
 | Entrée | Adresse | Qui | Compteur |
 |---|---|---|---|
-| Les membres | `/membres` | enrôleurs et + | — |
-| *Outils* : La Veille (Bêta) | `/veille` | enrôleurs et + | membres sous veille |
 | Blacklist | `/blacklist` | enrôleurs et + | entrées |
+| La Veille (Bêta) | `/veille` | enrôleurs et + | membres sous veille |
 | Archivage depuis le log | `/archivage` | enrôleurs et + | — |
 | Avertissements | `/avertissements` | table ronde, Meneurs | avertissements |
 | Rangs de fonction | `/rangs-fonction` | Meneurs | porteurs |
 | Utilisateurs | `/utilisateurs` | Meneurs | comptes |
 
 - Les compteurs sont ceux de `GET /registre/outils/resume`, déjà servis à la colonne des outils. Un seul appel, à l'ouverture du menu.
-- **La Veille quitte la barre** et passe dans Registre ▾, avec son badge Bêta et son compteur.
+- **La Veille quitte la barre** et passe dans Outils ▾, avec son badge Bêta et son compteur.
 
 **Statistiques ▾** (enrôleurs et au-dessus) :
 - Vue d'ensemble (`/statistiques`) ;
@@ -65,9 +65,9 @@ Pour un membre, « Statistiques » reste un simple lien.
 
 **GW2 ▾** (Dams) : sans changement.
 
-**La rubrique en cours** reste surlignée : le parent (Registre, Statistiques, Roues) est marqué actif quand on est sur l'une de ses pages.
+**La rubrique en cours** reste surlignée : le parent (Outils, Statistiques, Roues) est marqué actif quand on est sur l'une de ses pages.
 
-**Mobile** : les mêmes rubriques, avec un titre par section (Registre, Statistiques, Roues, GW2, Compte), dans le même ordre que sur bureau.
+**Mobile** : les mêmes rubriques, avec un titre par section (Outils, Statistiques, Roues, GW2, Compte), dans le même ordre que sur bureau.
 
 ## 4. Les adresses
 
@@ -116,7 +116,7 @@ Ces adresses ne changent pas : `/membres`, `/veille`, `/blacklist`, `/rangs-fonc
 
 ## 8. Plan (un commit par sous-étape)
 
-1. **`navigation.js`** et ses tests vitest : le filtrage par rôle (un membre voit Membres mais pas Registre ▾), les libellés et l'ordre.
+1. **`navigation.js`** et ses tests vitest : le filtrage par rôle (un membre voit Membres mais pas Outils ▾), les libellés et l'ordre.
 2. **Adresses en français** : routes, redirections, liens internes, `AccountNotifier` et son test PHPUnit.
 3. **La barre**, bureau et mobile, branchée sur `navigation.js` : rubrique active, compteurs, thème dans Profil ▾.
 4. **Accueil et libellés** : tuiles générées depuis `navigation.js`, « Blacklist » partout.
