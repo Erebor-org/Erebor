@@ -66,6 +66,45 @@ class GhostWorkflowTest extends DatabaseTestCase
         $this->assertResponseStatusCodeSame(400);
     }
 
+    /** Décision du 9 décembre 2026 : seul le Meneur supprime le signalement d'un autre lead. */
+    public function testOnlyTheOwnerDeletesAnotherLeadsVoteAndOnlyInTheCurrentRound(): void
+    {
+        $this->vote($this->leads[0], $this->ghost);
+        $nominee = $this->vote($this->leads[1], $this->ghost);
+        $voteId = array_values(array_filter($nominee['thread'], fn ($e) => $e['kind'] === 'vote' && $e['author']['id'] === $this->leads[0]->getId()))[0]['id'];
+
+        // Un lead, même table ronde, ne peut pas supprimer le vote d'un autre.
+        $this->requestAs($this->leads[1], 'DELETE', "/ghost/votes/$voteId");
+        $this->assertResponseStatusCodeSame(403);
+        $tableRonde = $this->makeUser('conseiller', ['ROLE_SUPER_ADMIN']);
+        $this->em->flush();
+        $this->requestAs($tableRonde, 'DELETE', "/ghost/votes/$voteId");
+        $this->assertResponseStatusCodeSame(403);
+
+        $after = $this->requestAs($this->owner, 'DELETE', "/ghost/votes/$voteId");
+        $this->assertResponseIsSuccessful();
+        $this->assertSame(1, $after['voteCount']);
+        $this->assertSame([$this->leads[1]->getId()], array_column($after['voters'], 'id'));
+
+        $this->requestAs($this->owner, 'DELETE', "/ghost/votes/$voteId");
+        $this->assertResponseStatusCodeSame(404);
+
+        // Une manche close garde ses votes.
+        $current = $this->requestAs($this->owner, 'GET', '/ghost/current');
+        $remaining = array_values(array_filter($current['nominees'][0]['thread'], fn ($e) => $e['kind'] === 'vote'))[0]['id'];
+        $this->requestAs($this->owner, 'POST', '/ghost/close', ['roundId' => $current['round']['id']]);
+        $this->assertResponseIsSuccessful();
+        $this->requestAs($this->owner, 'DELETE', "/ghost/votes/$remaining");
+        $this->assertResponseStatusCodeSame(409);
+    }
+
+    /** Un lead qui n'est pas Meneur ne peut pas clôturer la manche. */
+    public function testALeadCannotCloseTheRound(): void
+    {
+        $this->requestAs($this->leads[0], 'POST', '/ghost/close');
+        $this->assertResponseStatusCodeSame(403);
+    }
+
     public function testVotingRequiresAReasonAndRespectsNominationRules(): void
     {
         $this->vote($this->leads[0], $this->ghost, 'bof');

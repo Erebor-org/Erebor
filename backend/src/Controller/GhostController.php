@@ -129,6 +129,37 @@ class GhostController extends AbstractController
     }
 
     /**
+     * Supprimer le signalement d'un autre lead (Meneur seulement, décision du 9 décembre 2026).
+     * Seulement dans la manche en cours : une manche close garde ses votes (historique, exclusion).
+     */
+    #[Route('/ghost/votes/{id<\d+>}', name: 'ghost_vote_delete', methods: ['DELETE'])]
+    public function deleteVote(
+        int $id,
+        GhostVoteRepository $voteRepository,
+        #[CurrentUser] ?User $user
+    ): JsonResponse {
+        if ($err = $this->requireOwner($user)) {
+            return $err;
+        }
+        $vote = $voteRepository->find($id);
+        if (!$vote) {
+            return $this->json(['error' => 'Signalement introuvable.'], 404);
+        }
+        $round = $this->rules->currentRound(new \DateTimeImmutable());
+        if ($vote->getRound()->getId() !== $round->getId()) {
+            return $this->json(['error' => 'Ce signalement appartient à une manche terminée.'], 409);
+        }
+
+        $characterId = $vote->getCharacter()->getId();
+        $voteRepository->remove($vote, true);
+
+        return $this->json(
+            $this->board->nominee($round->getId(), $characterId, $user->getId())
+            ?? ['id' => $characterId, 'voteCount' => 0, 'retained' => 0, 'voters' => [], 'hasVoted' => false, 'thread' => []]
+        );
+    }
+
+    /**
      * Répondre dans le fil d'un membre signalé, ou indiquer l'avoir vu actif.
      * Corps : {"body": "...", "kind": "comment" | "seen_active"}.
      */

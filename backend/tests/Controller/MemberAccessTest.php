@@ -94,6 +94,7 @@ class MemberAccessTest extends DatabaseTestCase
         yield 'retirer un vote fantôme' => ['DELETE', '/ghost/characters/{other}/vote'];
         yield 'commenter un fantôme' => ['POST', '/ghost/characters/{other}/comments', ['content' => 'x']];
         yield 'supprimer un commentaire fantôme' => ['DELETE', '/ghost/comments/999999'];
+        yield 'supprimer le signalement d\'un autre' => ['DELETE', '/ghost/votes/999999'];
         yield 'changer le seuil fantôme' => ['PUT', '/ghost/threshold', ['threshold' => 1]];
         yield 'clôturer la manche' => ['POST', '/ghost/close'];
         yield 'historique fantôme' => ['GET', '/ghost/characters/{other}/history'];

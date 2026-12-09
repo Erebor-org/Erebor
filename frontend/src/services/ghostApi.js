@@ -60,3 +60,8 @@ export function fetchGhostRounds() {
 export function ghostErrorMessage(error, fallback) {
   return error?.response?.data?.error || fallback;
 }
+
+// Supprimer le signalement d'un autre lead (Meneur seulement, manche en cours) : renvoie la carte à jour.
+export function deleteGhostVote(voteId) {
+  return axios.delete(`${API_URL}/ghost/votes/${voteId}`).then((res) => res.data);
+}
