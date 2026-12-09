@@ -2,6 +2,7 @@
 
 namespace App\Tests\N8n;
 
+use App\Dashboard\RecruitmentQueries;
 use App\Tests\DatabaseTestCase;
 
 /**
@@ -10,6 +11,9 @@ use App\Tests\DatabaseTestCase;
  */
 class ScheduledQueriesTest extends DatabaseTestCase
 {
+    /** Le début du suivi en dur dans le récap, ramené loin en arrière pour dater les recrues librement. */
+    private const TRACK_ALL = ["DATE '" . RecruitmentQueries::RETENTION_SINCE . "'" => "DATE '2000-01-01'"];
+
     private function query(string $file, array $replace = []): ?array
     {
         $sql = strtr(file_get_contents(dirname(__DIR__, 2) . '/n8n/' . $file), $replace);
@@ -49,7 +53,7 @@ class ScheduledQueriesTest extends DatabaseTestCase
             [$suivie->getId()]
         );
 
-        $r = $this->query('recap-recrutement.sql');
+        $r = $this->query('recap-recrutement.sql', self::TRACK_ALL);
 
         $this->assertSame($weekStart->format('Y-m-d'), $r['week_start']);
         $this->assertSame($weekStart->modify('+6 days')->format('Y-m-d'), $r['week_end']);
@@ -76,17 +80,32 @@ class ScheduledQueriesTest extends DatabaseTestCase
         $bob->setIsArchived(true);
         $this->em->flush();
 
-        $r = $this->query('recap-recrutement.sql');
+        $r = $this->query('recap-recrutement.sql', self::TRACK_ALL);
         $this->assertSame(['Bob', 'Alice'], array_column($r['top'], 'pseudo'), 'réglage absent : décoché');
         $this->assertSame(['Bob'], array_column($r['by_recruiter'], 'name'));
 
         static::getContainer()->get(\App\Service\AppSettings::class)->set(\App\Service\AppSettings::RECRUITMENT_HIDE_DEPARTED, true);
 
-        $r = $this->query('recap-recrutement.sql');
+        $r = $this->query('recap-recrutement.sql', self::TRACK_ALL);
         $this->assertSame(['Alice'], array_column($r['top'], 'pseudo'));
         $this->assertSame([], $r['by_recruiter']);
         $this->assertSame(1, $r['recruits'], 'la recrue de Bob compte toujours');
         $this->assertSame('Bob', $r['recruits_list'][0]['recruiter']);
+    }
+
+    public function testRecruitmentRecapRankingOnlyCountsRecruitsSinceTheTrackingStart(): void
+    {
+        $sql = file_get_contents(dirname(__DIR__, 2) . '/n8n/recap-recrutement.sql');
+        $this->assertStringContainsString("DATE '" . RecruitmentQueries::RETENTION_SINCE . "' AS tracked_since", $sql, 'même date que le dashboard');
+
+        $rank = $this->makeRank('Néophyte', 1);
+        $alice = $this->makeCharacter('Alice', $this->makeRank('Enroleur', null, false, true), '-900 days');
+        $before = (new \DateTimeImmutable(RecruitmentQueries::RETENTION_SINCE))->modify('-100 days')->format('Y-m-d');
+        $this->makeCharacter('Ancienne', $rank, $before, $alice);  // restée plus de 2 mois, mais arrivée avant le suivi
+        $this->em->flush();
+
+        $this->assertSame([], $this->query('recap-recrutement.sql')['top'], 'arrivée avant le suivi : pas de classement');
+        $this->assertSame('Alice', $this->query('recap-recrutement.sql', self::TRACK_ALL)['top'][0]['pseudo'] ?? null);
     }
 
     public function testGhostReminderOnlyOnTheRightDayAndNamesWhoIsMissing(): void

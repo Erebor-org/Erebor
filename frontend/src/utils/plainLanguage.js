@@ -80,3 +80,11 @@ export function keptLevel(retained, total) {
 export function ordinalFr(n) {
   return n === 1 ? '1er' : `${n}e`;
 }
+
+// Date du jour en toutes lettres : « 26 novembre 2026 » (entrée au format AAAA-MM-JJ).
+export function longDate(ymd, plusDays = 0) {
+  if (!ymd) return '';
+  const [y, m, d] = ymd.split('-').map(Number);
+  return new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
+    .format(new Date(y, m - 1, d + plusDays));
+}

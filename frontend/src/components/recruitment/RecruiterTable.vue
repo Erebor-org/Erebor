@@ -35,8 +35,8 @@
         </tbody>
       </table>
     </div>
-    <p v-if="excluded > 0" class="rt-note">
-      {{ excluded }} départ{{ excluded > 1 ? 's' : '' }} plus ancien{{ excluded > 1 ? 's' : '' }}, sans date connue, {{ excluded > 1 ? 'ne sont' : "n'est" }} pas compté{{ excluded > 1 ? 's' : '' }}.
+    <p v-if="since" class="rt-note">
+      Seules les recrues arrivées depuis le {{ longDate(since) }}, début du suivi des départs, comptent dans ces délais<template v-if="excluded > 0"> : {{ excluded }} recrue{{ excluded > 1 ? 's' : '' }} plus ancienne{{ excluded > 1 ? 's' : '' }} {{ excluded > 1 ? 'sont écartées' : 'est écartée' }}</template>.
     </p>
   </DashCard>
 </template>
@@ -46,12 +46,13 @@ import { computed } from 'vue';
 import DashCard from '@/components/home/DashCard.vue';
 import RateCell from './RateCell.vue';
 import { getClassIcon } from '@/config/classIcons';
-import { milestoneLabel } from '@/utils/plainLanguage';
+import { longDate, milestoneLabel } from '@/utils/plainLanguage';
 
 const props = defineProps({
   rows: { type: Array, default: () => [] },
   milestones: { type: Array, default: () => [14, 61, 122] },
   restricted: { type: Boolean, default: false },
+  since: { type: String, default: null }, // début du suivi (AAAA-MM-JJ)
 });
 
 const excluded = computed(() => props.rows.reduce((sum, r) => sum + r.excluded, 0));

@@ -60,17 +60,17 @@
       <template v-if="data">
         <section class="rd-grid rd-grid--top">
           <WeekKpis :week="data.week" />
-          <Leaderboard :entries="data.leaderboard.entries || []" :mine="data.leaderboard.mine" :restricted="restricted" />
+          <Leaderboard :entries="data.leaderboard.entries || []" :mine="data.leaderboard.mine" :restricted="restricted" :since="data.retentionSince" />
         </section>
         <section class="rd-grid">
-          <RecruiterTable :rows="data.recruiters" :milestones="data.milestones" :restricted="restricted" />
+          <RecruiterTable :rows="data.recruiters" :milestones="data.milestones" :restricted="restricted" :since="data.retentionSince" />
         </section>
         <section class="rd-grid rd-grid--halves">
           <Watchlist :items="data.watchlist" :days="data.watchDays" />
           <DepartureHistogram :departures="data.departures" :months="data.filters.months" />
         </section>
         <section class="rd-grid">
-          <CohortTable :cohorts="data.cohorts" :milestones="data.milestones" />
+          <CohortTable :cohorts="data.cohorts" :milestones="data.milestones" :since="data.retentionSince" />
         </section>
       </template>
     </div>
@@ -88,17 +88,17 @@
       <div class="rd-tv-stage">
         <div v-if="slides[slide] === 'week'" class="rd-tv-slide rd-tv-slide--two">
           <WeekKpis :week="data.week" />
-          <Leaderboard :entries="data.leaderboard.entries || []" :mine="data.leaderboard.mine" :restricted="restricted" />
+          <Leaderboard :entries="data.leaderboard.entries || []" :mine="data.leaderboard.mine" :restricted="restricted" :since="data.retentionSince" />
         </div>
         <div v-else-if="slides[slide] === 'recruiters'" class="rd-tv-slide">
-          <RecruiterTable :rows="data.recruiters" :milestones="data.milestones" :restricted="restricted" />
+          <RecruiterTable :rows="data.recruiters" :milestones="data.milestones" :restricted="restricted" :since="data.retentionSince" />
         </div>
         <div v-else-if="slides[slide] === 'watch'" class="rd-tv-slide rd-tv-slide--two">
           <Watchlist :items="data.watchlist" :days="data.watchDays" />
           <DepartureHistogram :departures="data.departures" :months="data.filters.months" />
         </div>
         <div v-else class="rd-tv-slide">
-          <CohortTable :cohorts="data.cohorts" :milestones="data.milestones" />
+          <CohortTable :cohorts="data.cohorts" :milestones="data.milestones" :since="data.retentionSince" />
         </div>
       </div>
       <div class="rd-tv-progress"><span :style="{ animationDuration: `${SLIDE_MS}ms` }" :key="slideKey"></span></div>

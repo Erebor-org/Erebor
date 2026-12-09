@@ -77,6 +77,8 @@ class RecruitmentDashboardController extends AbstractController
             'cohorts' => $queries->cohorts($now, self::COHORT_MONTHS, $rid),
             'departures' => $queries->departureTimes($now, $months, $rid),
             'milestones' => RecruitmentQueries::MILESTONES,
+            // Début du suivi : les recrues arrivées avant ne comptent pas dans la rétention.
+            'retentionSince' => $queries->retentionSince(),
             'watchDays' => RecruitmentQueries::WATCH_DAYS,
         ]);
     }

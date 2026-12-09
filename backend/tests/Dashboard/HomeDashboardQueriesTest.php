@@ -142,6 +142,20 @@ class HomeDashboardQueriesTest extends DatabaseTestCase
         $this->assertSame(-50, $r['deltaPoints'], '100 % il y a 30 j → 50 % aujourd\'hui');
     }
 
+    public function testRetention61LeavesOutRecruitsFromBeforeTheTrackingStart(): void
+    {
+        $queries = new HomeDashboardQueries($this->em->getConnection(), '2026-07-01');
+        $this->member('AvantRestee', '2026-06-01');                                 // écartée
+        $this->leave($this->member('AvantPartie', '2026-06-10'), null);             // écartée, même du compte « non daté »
+        $this->member('ApresReste', '2026-07-01');
+        $this->leave($this->member('ApresParti', '2026-07-10'), '2026-07-20');
+        $this->em->flush();
+
+        $r = $queries->retention61($this->now);
+
+        $this->assertSame([2, 1, 50, 0], [$r['n'], $r['retained'], $r['rate'], $r['excluded']]);
+    }
+
     public function testRetention61WithoutMatureRecruits(): void
     {
         $this->member('Recent', '2026-11-01');

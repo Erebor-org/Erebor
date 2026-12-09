@@ -55,6 +55,7 @@ class RecruitmentDashboardControllerTest extends DatabaseTestCase
         $this->assertSame(['Bob', 'Alice'], array_column($body['leaderboard']['entries'], 'pseudo'));
         $this->assertSame(4, array_sum(array_column($body['cohorts'], 'recruits')));
         $this->assertFalse($body['access']['canConfigure']);
+        $this->assertSame('2000-01-01', $body['retentionSince'], 'date de début du suivi (surchargée en test)');
     }
 
     public function testEnroleurWithOwnScopeSeesOnlyOwnRecruitsAndPosition(): void

@@ -3,7 +3,7 @@
     <template #icon>
       <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16" /></svg>
     </template>
-    <p class="ct-rule">Pour les recrues arrivées chaque mois : combien sont restées après 2 semaines, 2 mois et 4 mois. « trop tôt » : le délai n'est pas encore écoulé.</p>
+    <p class="ct-rule">Pour les recrues arrivées chaque mois : combien sont restées après 2 semaines, 2 mois et 4 mois. « trop tôt » : le délai n'est pas encore écoulé.<template v-if="since"> Le suivi des départs a commencé le {{ longDate(since) }} : les recrues arrivées avant ne comptent pas.</template></p>
 
     <div class="ct-scroll">
       <table class="ct-table">
@@ -33,11 +33,12 @@
 <script setup>
 import DashCard from '@/components/home/DashCard.vue';
 import RateCell from './RateCell.vue';
-import { milestoneLabel } from '@/utils/plainLanguage';
+import { longDate, milestoneLabel } from '@/utils/plainLanguage';
 
 defineProps({
   cohorts: { type: Array, default: () => [] },
   milestones: { type: Array, default: () => [14, 61, 122] },
+  since: { type: String, default: null }, // début du suivi (AAAA-MM-JJ)
 });
 
 const formatter = new Intl.DateTimeFormat('fr-FR', { month: 'short', year: 'numeric' });

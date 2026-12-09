@@ -5,8 +5,14 @@
     </template>
     <p class="lb-rule">Classés selon le nombre de leurs recrues restées plus de 2 mois.</p>
 
+    <!-- Aucune recrue suivie n'a encore 2 mois : le classement serait une égalité à zéro -->
+    <p v-if="notStarted" class="dash-empty">
+      Le classement démarre le {{ longDate(since, 61) }} : il compte les recrues arrivées depuis le
+      {{ longDate(since) }}, début du suivi des départs, une fois leurs 2 mois écoulés.
+    </p>
+
     <!-- Périmètre restreint : seulement sa propre position, sans les autres noms -->
-    <template v-if="restricted">
+    <template v-else-if="restricted">
       <div v-if="mine" class="lb-mine">
         <span class="lb-mine-pos">{{ ordinal(mine.position) }}</span>
         <span class="lb-mine-total">sur {{ mine.totalRecruiters }} recruteurs</span>
@@ -38,11 +44,20 @@
 import { computed } from 'vue';
 import DashCard from '@/components/home/DashCard.vue';
 import { getClassIcon } from '@/config/classIcons';
+import { longDate } from '@/utils/plainLanguage';
 
 const props = defineProps({
   entries: { type: Array, default: () => [] },
   mine: { type: Object, default: null },
   restricted: { type: Boolean, default: false },
+  since: { type: String, default: null }, // début du suivi (AAAA-MM-JJ)
+});
+
+// Personne n'a encore de recrue suivie arrivée depuis plus de 2 mois.
+const notStarted = computed(() => {
+  if (!props.since) return false;
+  const rows = props.restricted ? (props.mine ? [props.mine] : []) : props.entries;
+  return rows.length > 0 && rows.every((e) => !e.retention.d61.n);
 });
 
 const max = computed(() => Math.max(1, ...props.entries.map((e) => e.retention.d61.retained)));
