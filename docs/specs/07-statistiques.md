@@ -124,3 +124,24 @@ L'**espace recruteur** (onglets « Mes recrues », « Toutes les recrues », « 
   - captures Playwright à 1440 et 375 px, comparées aux captures de maquette ;
   - lot 2.8 et partie recruteur du 2.6 cochés dans `docs/roadmap.md` ;
   - aucune migration ; jamais `doctrine:schema:update --force`.
+
+## 4. Fonctions actuelles absentes des tableaux (ajout de l'étape 0, 10 décembre 2026)
+
+Elles sont gardées. Le détail se trouve dans `docs/audits/statistiques-etape0.md`.
+
+- **Statistiques** :
+  - la période libre a une puce « Dates » avec un × ;
+  - le pourcentage de chaque recruteur passe dans la bulle et la vue tableau ;
+  - les 20 classes sont toutes affichées, ce qui remplace « Voir toutes les classes » ;
+  - le bouton « Retour en haut » reste ;
+  - l'état vide et la notification d'erreur restent.
+- **Recrutement** :
+  - « Le classement démarre le … » reste ;
+  - en périmètre restreint, la phrase « n de vos recrues sont restées plus de 2 mois (sur n) » et le titre « Mes recrues » restent ;
+  - la note des recrues exclues du suivi (`excluded`) reste ;
+  - « partie le … » reste dans la liste de la semaine ;
+  - « La moitié sont partis dans … » et la note des départs sans date (`undatedExcluded`) restent ;
+  - les mois sans recrue restent dans les cohortes ;
+  - le message 403 et « Réessayer » restent ;
+  - en mode TV, l'horloge et le repli quand le plein écran est refusé restent.
+- **Le motif de veille** (« Plus vue en jeu depuis… ») de la maquette n'est pas renvoyé par `GET /recruitment/dashboard`. L'API ne change pas, donc on n'affiche que le dernier avertissement.
