@@ -169,3 +169,12 @@ J'ai ajouté ces fonctions à la spec (section 4). Aucune ne disparaît.
 5. **Le mode TV.** La spec retire l'histogramme « Quand partent-ils ? » de la diapo 3, et réduit la diapo 2 au taux à 2 mois. Faut-il garder l'histogramme dans la diapo 3, à côté des recrues à surveiller, comme aujourd'hui ? Je propose de le garder, pour ne rien perdre.
 6. **Les deux clés en plus** (`activeMembersTotal` et `recruitmentAccess`) : est-ce validé ? Le menu de navigation resterait filtré par rôle, sans changement : un Enrôleur en réglage « rien » voit toujours l'entrée de menu et la page 403. Seuls l'onglet et le bouton de la page suivraient le réglage.
 7. **La roadmap.** Le lot 2.8 s'intitule « Statistiques et Roues ». Les Roues ne font pas partie de ce lot. Je propose de cocher « Statistiques » et de laisser « Roues » ouvert, sur une ligne à part.
+
+## 4. Réponses de Damien (10 décembre 2026)
+
+1. **Arrivées par mois** : les membres archivés comptent. Le filtre de rang ne s'applique pas. Le filtre recruteur s'applique aux arrivées et aux départs (ceux de ses recrues). La période « Arrivés » ne s'applique pas : le graphique montre toujours les 12 derniers mois.
+2. et 5. **Le mode TV est supprimé**, car il n'est pas utile. La question de `prefers-reduced-motion` dans le mode TV, ainsi que l'histogramme dans la diapo 3, n'ont donc plus d'objet.
+3. **Les figures** : le doyen et la plus grande équipe sont visibles par tous, et les figures suivent les filtres.
+4. **Les recruteurs** de la page Statistiques restent visibles par tous, comme aujourd'hui.
+6. **Les deux clés en plus sont validées** : `activeMembersTotal` et `recruitmentAccess`. Le menu du haut reste filtré par rôle.
+7. **La roadmap** : on coche « Statistiques » et on laisse « Roues » ouvert sur sa propre ligne.

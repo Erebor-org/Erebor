@@ -63,7 +63,7 @@ Pied de page : « Chiffres au {date} · membres archivés exclus · un membre = 
   - `records` : `{ elder: {id, pseudo, class, recruitedAt}, newest: {id, pseudo, class, recruitedAt, recruiter}, biggestTeam: {id, pseudo, class, mules} }`. La classe la plus jouée et la plus rare se déduisent côté front de `classCounts` ;
   - `flows` : `{ months: [{ month: 'YYYY-MM', arrivals, departures|null }] (12 derniers mois), departuresTrackedSince: 'YYYY-MM-DD' }`.
 - **D'où viennent les arrivées et les départs** :
-  - les **arrivées** comptent tous les personnages principaux **archivés compris** selon leur mois d'arrivée (`recruitedAt`). Le filtre recruteur s'applique ; le filtre de rang, non (un archivé n'a plus de rang utile) ; c'est **à confirmer à l'étape 0** ;
+  - les **arrivées** comptent tous les personnages principaux **archivés compris** selon leur mois d'arrivée (`recruitedAt`). Le filtre recruteur s'applique ; le filtre de rang, non (un archivé n'a plus de rang utile) ; c'est **confirmé** (10 décembre 2026), et le filtre recruteur s'applique aussi aux départs ;
   - les **départs** viennent du journal `GuildEvent` (type `left`), regroupés par mois. Un mois antérieur au premier événement vaut `null` (« pas encore suivi »).
 - **Performance.** Le contrôleur charge aujourd'hui les entités une à une. Il faut **passer en requêtes agrégées** (SQL ou DQL groupées, comme `HomeDashboardQueries`), sans N+1, avec les mêmes résultats.
 - **Tests PHPUnit** : chaque filtre seul et combiné, la médiane (nombre de membres pair et impair), `flows` avant et après le début du journal, et `records` sur une guilde vide.
@@ -78,7 +78,7 @@ Accès : inchangé (`RecruitmentAccess` : toute la page, ses seules recrues, ou 
 | Titre « Dashboard recrutement » et la note « Vous voyez uniquement vos recrues… » | Kicker « STATISTIQUES · RECRUTEMENT », titre « Le tableau du recrutement ». En périmètre restreint : « Tu vois **tes recrues** (pseudo) et ta place au classement. Les chiffres des autres recruteurs restent privés. » |
 | Navigation par semaine (‹ ›, « Cette semaine ») | La même, dans un bloc « ‹ Semaine 50 · du 7 au 13 déc. › » ; « Cette semaine » n'apparaît que hors de la semaine en cours |
 | Période (3, 6 ou 12 mois, depuis toujours) | Boutons groupés « Période » |
-| Mode TV | Bouton or « ▣ Mode TV ». Voir plus bas |
+| Mode TV | **Supprimé** (décision du 10 décembre 2026) |
 | Réglages des Meneurs (ce que voient les Enrôleurs, masquer les recruteurs partis, « Enregistré ») | Bouton « Réglages ▾ » (Meneurs seulement) qui déplie un panneau avec les deux réglages et « Enregistré automatiquement » |
 | `WeekKpis` | Dalle « **La semaine** » (badge « en cours ») :<br>• 3 chiffres : Recrues (avec l'écart à la semaine d'avant et à la moyenne des 8 dernières), Départs et Bilan ;<br>• la liste des recrues de la semaine : portrait, pseudo, jour, recruteur, badge « toujours là » ou « parti » |
 | `Leaderboard` | Dalle « **Les meilleurs recruteurs** » : la même règle (recrues restées plus de 2 mois), en **podium** pour les 3 premiers (portrait, nom, « n restées / n », marches or, argent et bronze), puis la liste. **En périmètre restreint : seulement « Ta place : 4e sur 7 »**, sans aucun autre nom |
@@ -87,7 +87,10 @@ Accès : inchangé (`RecruitmentAccess` : toute la page, ses seules recrues, ou 
 | `DepartureHistogram` | « **Quand partent-ils ?** » : les 7 tranches en colonnes, **rouge avant 2 mois et or après** (légende avec les deux totaux), effectif au-dessus de chaque colonne, total et **médiane** dans l'en-tête, bulle au survol |
 | `CohortTable` | « **Les recrues, mois par mois** » : une ligne par mois d'arrivée (recrues, toujours là), puis 3 cases 2 semaines, 2 mois, 4 mois en **carte de chaleur** (plus la case est dorée, plus les recrues sont restées), avec « % · n / total ». « trop tôt » reste en case vide. La légende est écrite sous le tableau |
 
-### Mode TV
+### Mode TV (supprimé, décision de Damien du 10 décembre 2026)
+
+> Le mode TV n'est pas utile : il est **supprimé** dans ce lot, avec son bouton, sa rotation et son actualisation. Le texte ci-dessous ne s'applique plus.
+
 - **Plein écran** sur un fond sombre. En haut : logo, « EREBOR · RECRUTEMENT · {diapo} », points de navigation, « actualisé à … » et « Quitter (Échap) ».
 - **4 diapos** qui tournent (rotation et actualisation automatiques, comme aujourd'hui), avec une barre de progression en bas :
   1. **la semaine** : très grand chiffre des recrues, départs et bilan, et le podium ;
@@ -109,12 +112,12 @@ L'**espace recruteur** (onglets « Mes recrues », « Toutes les recrues », « 
   - l'ancien appel `?filter=byRole&roleId=…` répond comme avant.
 - **Recrutement** :
   - mêmes données qu'avant, bloc pour bloc ;
-  - en périmètre restreint, **aucun nom d'un autre recruteur** n'apparaît, ni dans la page ni en mode TV (test ou capture à l'appui) ;
+  - en périmètre restreint, **aucun nom d'un autre recruteur** n'apparaît, dans la page (test ou capture à l’appui ; le mode TV est supprimé) ;
   - les réglages des Meneurs s'enregistrent comme aujourd'hui.
 - **Accessibilité** :
   - chaque graphique a sa vue tableau et sa bulle au clavier ;
   - focus visible, contrastes AA ;
-  - `prefers-reduced-motion` respecté (barres sans animation de croissance, mode TV sans défilement automatique si l'utilisateur le demande ; à décider à l'étape 0).
+  - `prefers-reduced-motion` respecté (barres sans animation de croissance).
 - **Mobile, à 375 px** :
   - les dalles s'empilent ;
   - les classes et les recruteurs passent sur une colonne ;
@@ -143,5 +146,5 @@ Elles sont gardées. Le détail se trouve dans `docs/audits/statistiques-etape0.
   - « La moitié sont partis dans … » et la note des départs sans date (`undatedExcluded`) restent ;
   - les mois sans recrue restent dans les cohortes ;
   - le message 403 et « Réessayer » restent ;
-  - en mode TV, l'horloge et le repli quand le plein écran est refusé restent.
+  - le mode TV est supprimé (décision du 10 décembre 2026).
 - **Le motif de veille** (« Plus vue en jeu depuis… ») de la maquette n'est pas renvoyé par `GET /recruitment/dashboard`. L'API ne change pas, donc on n'affiche que le dernier avertissement.
