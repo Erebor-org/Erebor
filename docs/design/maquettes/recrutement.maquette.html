@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Erebor · Recrutement</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&amp;family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&amp;display=swap">
+<style>
+body{margin:0;background:#0e0809}
+a{color:#e8c46a}a:hover{color:#f6dc97}
+button,input,select{font:inherit}
+input::placeholder{color:#a8987f}
+select option{background:#1c1012;color:#f1e6d2}
+:focus-visible{outline:2px solid #f6dc97;outline-offset:2px}
+.lift{transition:transform .25s,box-shadow .25s,border-color .25s}
+.lift:hover{transform:perspective(900px) rotateX(5deg) translateY(-5px);box-shadow:0 22px 36px rgba(0,0,0,.55),0 0 0 1px #d4a648}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.bob{animation:bob 2.6s ease-in-out infinite}
+@keyframes unroll{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes drop{from{transform:translateY(-40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes unfold{0%{transform:perspective(1400px) rotateX(-75deg) scaleY(.4);opacity:0}60%{opacity:1}100%{transform:none;opacity:1}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.unroll{animation:unroll .7s cubic-bezier(.2,.7,.2,1) both}
+.drop{animation:drop .35s ease-out both}
+.unfold{animation:unfold .6s cubic-bezier(.2,.8,.25,1) both;transform-origin:top center}
+.fade{animation:fade .25s ease-out both}
+.roller{position:relative;height:28px;margin:0 -22px;border-radius:14px;background:linear-gradient(180deg,#3a200e 0%,#8a5626 22%,#e0b070 46%,#b07a3c 62%,#5a3418 86%,#2a1608 100%);box-shadow:0 8px 16px rgba(0,0,0,.55)}
+.roller::before,.roller::after{content:"";position:absolute;top:-5px;width:22px;height:38px;border-radius:8px;background:linear-gradient(180deg,#f6dc97,#b8862f 55%,#6b4614)}
+.roller::before{left:-14px}.roller::after{right:-14px}
+.paper{position:relative;color:#3a2414;background:radial-gradient(ellipse 70% 45% at 28% 18%,rgba(255,250,232,.6),transparent 65%),radial-gradient(ellipse 60% 40% at 82% 88%,rgba(122,74,30,.28),transparent 60%),radial-gradient(circle at 12% 70%,rgba(122,74,30,.14),transparent 30%),linear-gradient(90deg,#c4a271 0%,#e6d1a6 7%,#f0e0bb 50%,#e6d1a6 93%,#c4a271 100%)}
+.letter{position:relative;color:#3a2414;background:linear-gradient(180deg,transparent 0,transparent 33.2%,rgba(90,55,25,.18) 33.3%,rgba(255,250,235,.35) 33.6%,transparent 34%,transparent 66.4%,rgba(90,55,25,.18) 66.5%,rgba(255,250,235,.35) 66.8%,transparent 67.2%),radial-gradient(ellipse 70% 50% at 30% 20%,rgba(255,250,232,.55),transparent 65%),radial-gradient(ellipse 60% 40% at 80% 85%,rgba(122,74,30,.3),transparent 60%),#ead8b0;clip-path:polygon(0 1%,3% 0,9% .6%,16% 0,24% .8%,33% .2%,41% .9%,50% .1%,58% .7%,67% 0,75% .8%,83% .2%,91% .9%,97% 0,100% 1.2%,99.4% 12%,100% 25%,99.3% 40%,100% 55%,99.5% 70%,100% 85%,99.4% 99%,94% 100%,86% 99.3%,77% 100%,68% 99.2%,59% 100%,50% 99.4%,41% 100%,32% 99.2%,23% 100%,14% 99.3%,6% 100%,0 99%,.6% 85%,0 70%,.7% 55%,0 40%,.6% 25%,0 12%)}
+.grain{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;opacity:.35}
+.ink{font-family:Cinzel,Georgia,serif;color:#3a2414}
+.pbtn{height:40px;padding:0 14px;background:transparent;border:1px solid rgba(90,55,25,.55);color:#3a2414;cursor:pointer}
+.pbtn:hover{background:rgba(90,55,25,.1)}
+.seal{display:grid;place-items:center;width:78px;height:78px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#c2384a,#8e1b2a 55%,#5c0f1a);box-shadow:0 4px 10px rgba(40,10,10,.45),inset 0 0 0 5px rgba(0,0,0,.12),inset 0 0 0 9px rgba(255,255,255,.06);font-family:Cinzel,serif;font-weight:700;font-size:28px;color:#f3c7b0}
+.row:hover{background:rgba(212,166,72,.08)}
+.realm{background:url(/_blob/ef6d9f3aa63562741044fd173992444b) center 40px/2400px auto no-repeat,radial-gradient(ellipse 80% 40% at 60% 12%,rgba(90,24,32,.55) 0%,rgba(23,11,13,.2) 50%,transparent 75%),url(/_blob/5e5e97fa3d15020f71aa38030eedbc8f) 0 0/512px repeat,#0e0809}
+.peaks-bottom{position:absolute;left:0;right:0;bottom:0;height:640px;background:url(/_blob/ef6d9f3aa63562741044fd173992444b) center bottom/2000px auto no-repeat;opacity:.55;pointer-events:none}
+.slab{position:relative;background:linear-gradient(165deg,rgba(84,34,38,.62),rgba(18,9,11,.92) 72%),url(/_blob/1a747e071c606fc52b8ae42dcfc2afd9) 0 0/380px;border:1px solid rgba(212,166,72,.3);box-shadow:inset 0 1px 0 rgba(255,214,150,.18),inset 0 -4px 8px rgba(0,0,0,.6),inset 0 0 0 4px rgba(0,0,0,.18),0 14px 24px rgba(0,0,0,.55)}
+.slab::before{content:"";position:absolute;inset:4px;pointer-events:none;opacity:.85;background:linear-gradient(#d4a648,#d4a648) 0 0/16px 2px no-repeat,linear-gradient(#d4a648,#d4a648) 0 0/2px 16px no-repeat,linear-gradient(#d4a648,#d4a648) 100% 0/16px 2px no-repeat,linear-gradient(#d4a648,#d4a648) 100% 0/2px 16px no-repeat,linear-gradient(#d4a648,#d4a648) 0 100%/16px 2px no-repeat,linear-gradient(#d4a648,#d4a648) 0 100%/2px 16px no-repeat,linear-gradient(#d4a648,#d4a648) 100% 100%/16px 2px no-repeat,linear-gradient(#d4a648,#d4a648) 100% 100%/2px 16px no-repeat,linear-gradient(#d4a648,#d4a648) 5px 5px/7px 2px no-repeat,linear-gradient(#d4a648,#d4a648) 5px 5px/2px 7px no-repeat,linear-gradient(#d4a648,#d4a648) calc(100% - 5px) 5px/7px 2px no-repeat,linear-gradient(#d4a648,#d4a648) calc(100% - 5px) 5px/2px 7px no-repeat,linear-gradient(#d4a648,#d4a648) 5px calc(100% - 5px)/7px 2px no-repeat,linear-gradient(#d4a648,#d4a648) 5px calc(100% - 5px)/2px 7px no-repeat,linear-gradient(#d4a648,#d4a648) calc(100% - 5px) calc(100% - 5px)/7px 2px no-repeat,linear-gradient(#d4a648,#d4a648) calc(100% - 5px) calc(100% - 5px)/2px 7px no-repeat}
+.slab:hover{border-color:rgba(212,166,72,.7);box-shadow:inset 0 1px 0 rgba(255,214,150,.25),inset 0 -4px 8px rgba(0,0,0,.6),0 0 0 1px #d4a648,0 0 28px rgba(212,166,72,.22),0 22px 36px rgba(0,0,0,.6)}
+.carved{background:linear-gradient(180deg,#fbe7b0 0%,#e2b65a 45%,#a8772a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 rgba(0,0,0,.85)) drop-shadow(0 0 22px rgba(212,166,72,.2))}
+.stone-in{background:url(/_blob/5e5e97fa3d15020f71aa38030eedbc8f) 0 0/300px,#160b0d;box-shadow:inset 0 2px 7px rgba(0,0,0,.75),0 1px 0 rgba(255,214,150,.08)}
+.socket{display:grid;place-items:center;padding:4px;border-radius:50%;background:url(/_blob/1a747e071c606fc52b8ae42dcfc2afd9) center/140px;box-shadow:inset 0 2px 2px rgba(255,214,150,.22),inset 0 -3px 5px rgba(0,0,0,.75),0 8px 16px rgba(0,0,0,.55)}
+.hall{background:radial-gradient(ellipse 60% 55% at 50% 35%,rgba(160,40,40,.22),transparent 70%),linear-gradient(90deg,rgba(0,0,0,.6),transparent 9%,transparent 91%,rgba(0,0,0,.6)),linear-gradient(180deg,rgba(14,8,9,.2),rgba(14,8,9,.75)),url(/_blob/1a747e071c606fc52b8ae42dcfc2afd9) 0 0/420px}
+.pillar{position:absolute;top:0;bottom:0;width:34px;background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(255,214,150,.1) 30%,rgba(0,0,0,.2) 60%,rgba(0,0,0,.65)),url(/_blob/1a747e071c606fc52b8ae42dcfc2afd9) 0 0/200px;border-left:1px solid rgba(212,166,72,.4);border-right:1px solid rgba(212,166,72,.4)}
+.halo{position:absolute;left:50%;top:44%;width:240px;height:300px;margin:-150px 0 0 -120px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,214,130,.55),rgba(212,166,72,.18) 55%,transparent);animation:halo 4s ease-in-out infinite}
+@keyframes halo{0%,100%{opacity:.75;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}
+.fig{transform-origin:50% 92%;animation:figin .9s .5s both cubic-bezier(.2,.8,.2,1),breathe 3.4s 1.4s ease-in-out infinite}
+@keyframes figin{from{opacity:0;transform:translateY(26px) scale(.92);filter:blur(5px) brightness(1.8)}to{opacity:1;transform:none;filter:none}}
+@keyframes breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.012,1.026) translateY(-2px)}}
+.plinth{position:relative;z-index:0;width:170px;height:34px;margin-top:-34px;border-radius:50%;background:radial-gradient(closest-side,rgba(60,32,14,.45),rgba(60,32,14,.15) 70%,transparent);box-shadow:0 0 0 2px rgba(168,122,44,.55) inset}
+.spark{position:absolute;bottom:60px;width:4px;height:4px;border-radius:50%;background:#e8b04a;box-shadow:0 0 6px #e8b04a;animation:spark 4.2s linear infinite;opacity:0}
+@keyframes spark{0%{transform:translateY(0);opacity:0}20%{opacity:.9}100%{transform:translateY(-300px);opacity:0}}
+.flab{font-family:Cinzel,serif;font-size:12px;letter-spacing:.14em;color:#7a5a34}
+.fin{height:40px;padding:0 10px;background:rgba(255,250,235,.55);border:1px solid rgba(90,55,25,.55);color:#3a2414;font:inherit;font-size:16px}
+.fin:focus{outline:2px solid #7a1422;outline-offset:1px}
+.fwarn{margin:0;padding:8px 12px;font-size:15px;border-left:4px solid}
+.fwarn.red{background:rgba(142,27,42,.1);border-color:#7a1422;color:#5c0f1a}
+.fwarn.gold{background:rgba(212,166,72,.18);border-color:#a87a2c;color:#3a2414}
+@keyframes stamp{0%{transform:scale(2.4) rotate(-14deg);opacity:0}60%{transform:scale(.92) rotate(-8deg);opacity:1}100%{transform:scale(1) rotate(-8deg);opacity:1}}
+.stamp{animation:stamp .55s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes toastIn{from{transform:translateY(-14px);opacity:0}to{transform:none;opacity:1}}
+.toast{animation:toastIn .3s ease-out both}
+.slate{background:linear-gradient(180deg,rgba(26,12,14,.85),rgba(14,8,9,.92)),url(/_blob/5e5e97fa3d15020f71aa38030eedbc8f) 0 0/400px}
+
+.frame::before,.frame::after{content:"";position:absolute;z-index:2;width:26px;height:26px;border:2px solid #d4a648;pointer-events:none}
+.frame::before{left:-7px;top:-7px;border-right:0;border-bottom:0}.frame::after{right:-7px;bottom:-7px;border-left:0;border-top:0}
+@keyframes rise{0%{transform:translateY(0);opacity:0}15%{opacity:.9}100%{transform:translateY(-420px);opacity:0}}
+.ember{animation:rise linear infinite}
+.medal img{transition:transform .25s}.medal:hover img{transform:translateY(-4px) scale(1.06)}
+@keyframes sway{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}
+.sway{transform-origin:50% 0;animation:sway 5.5s ease-in-out infinite}
+.etd{transition:transform .25s,filter .25s;transform-origin:50% 0}.etd:hover{transform:translateY(8px) scale(1.05);filter:brightness(1.15)}
+@media (prefers-reduced-motion:reduce){.unroll,.drop,.unfold,.fade,.bob,.ember,.sway,.fig,.halo,.spark,.stamp,.toast{animation:none!important}.lift:hover{transform:none}}
+.still:hover{border-color:rgba(212,166,72,.3);box-shadow:inset 0 1px 0 rgba(255,214,150,.18),inset 0 -4px 8px rgba(0,0,0,.6),inset 0 0 0 4px rgba(0,0,0,.18),0 14px 24px rgba(0,0,0,.55)}
+.tbtn{height:40px;padding:0 14px;background:rgba(20,10,12,.55);border:1px solid rgba(212,166,72,.45);color:#f1e6d2;cursor:pointer;font-size:15px;white-space:nowrap}
+.tbtn:hover{border-color:#d4a648;background:rgba(212,166,72,.12)}
+.gbtn{height:44px;padding:0 18px;background:linear-gradient(180deg,#f6dc97,#d4a648 55%,#a87a2c);border:1px solid #6b4614;color:#1a0e0a;font-weight:700;cursor:pointer;white-space:nowrap}
+.rbtn{height:44px;padding:0 18px;background:linear-gradient(180deg,#a82a3a,#7a1422);border:1px solid #d4a648;color:#fbefd6;font-weight:500;cursor:pointer;white-space:nowrap}
+.sm{height:34px;padding:0 10px;font-size:14px}
+.fld{height:44px;padding:0 12px;border:1px solid rgba(212,166,72,.4);color:#f1e6d2;font-size:16px}
+.lab{display:flex;flex-direction:column;gap:6px;font-family:Cinzel,serif;font-size:12px;letter-spacing:.16em;color:#e8c46a}
+.lab .fld,.lab select,.lab textarea{font-family:'Alegreya Sans',sans-serif;letter-spacing:0}
+.note{margin:0;font-size:14px;color:#a8987f}
+.chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;background:rgba(20,10,12,.6);border:1px solid rgba(212,166,72,.35);color:#f1e6d2;font-size:14px}
+.x{width:22px;height:22px;padding:0;background:transparent;border:0;color:#e8c46a;font-size:18px;line-height:1;cursor:pointer}
+.x.big{width:32px;height:32px;font-size:22px}
+.cnt{padding:1px 8px;background:rgba(212,166,72,.18);border:1px solid rgba(212,166,72,.4);color:#f6dc97;font-size:13px;white-space:nowrap}
+.badge{padding:1px 8px;font-size:13px}
+.badge.red{background:rgba(194,56,74,.25);border:1px solid rgba(194,56,74,.7);color:#f6c1c8}
+.badge.gold{background:rgba(212,166,72,.2);border:1px solid rgba(212,166,72,.6);color:#f6dc97}
+.thead{display:grid;gap:14px;padding:12px 18px;font-family:Cinzel,serif;font-size:12px;letter-spacing:.16em;color:#e8c46a;border-bottom:1px solid rgba(212,166,72,.3);text-transform:uppercase}
+.trow{display:grid;gap:14px;align-items:center;padding:10px 18px;border-bottom:1px solid rgba(212,166,72,.12)}
+.trow:hover{background:rgba(212,166,72,.06)}
+.clip{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e9dcc4}
+.railbtn{display:flex;align-items:center;gap:12px;width:100%;padding:10px 10px 10px 9px;border-top:0;border-right:0;border-bottom:0;color:#e9dcc4;cursor:pointer}
+.railbtn:hover{background:rgba(212,166,72,.08)}
+.subnav{display:flex;border:1px solid rgba(212,166,72,.45);background:rgba(20,10,12,.5)}
+.subnav a{display:flex;align-items:center;height:42px;padding:0 18px;color:#e9dcc4;text-decoration:none;font-family:Cinzel,serif;font-size:14px;letter-spacing:.06em}
+.subnav a.cur{background:rgba(212,166,72,.25);color:#f6dc97;box-shadow:inset 0 -2px 0 #d4a648}
+.tile{padding:18px 20px;display:flex;flex-direction:column;gap:4px}
+.tk{font-family:Cinzel,serif;font-size:12px;letter-spacing:.2em;color:#e8c46a}
+.big{font-family:Cinzel,Georgia,serif;font-weight:700;font-size:46px;line-height:1.05}
+.panel{padding:20px 22px;display:flex;flex-direction:column;gap:14px}
+.ph{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}
+.ph h2{margin:0;font-family:Cinzel,serif;font-weight:600;font-size:24px}
+.barrow{display:grid;grid-template-columns:34px 150px minmax(0,1fr) 92px;gap:12px;align-items:center;width:100%;padding:5px 8px;border:0;color:#f1e6d2;cursor:pointer}
+.barrow:hover{background:rgba(212,166,72,.08)!important}
+.crow{display:flex;align-items:center;gap:12px;padding:4px 6px}
+.track{flex:1;height:14px;background:rgba(0,0,0,.35);border-radius:0 4px 4px 0;overflow:hidden}
+.fill{display:block;height:100%;background:#b98b2e;border-radius:0 4px 4px 0}
+.val{width:80px;text-align:right;font-variant-numeric:tabular-nums}
+.records{margin:0;display:flex;flex-direction:column;gap:12px}
+.records>div{display:flex;flex-direction:column;gap:4px;padding-bottom:10px;border-bottom:1px solid rgba(212,166,72,.14)}
+.records dt{font-family:Cinzel,serif;font-size:12px;letter-spacing:.18em;color:#e8c46a;text-transform:uppercase}
+.records dd{margin:0;display:flex;align-items:center;gap:12px}
+.records dd img{border-radius:50%}
+.records dd>span:last-child{display:flex;flex-direction:column;line-height:1.25}
+.records dd>span:last-child>span{font-size:14px;color:#c2b39b}
+.noimg{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;border:2px dashed rgba(212,166,72,.5);color:#c2b39b;font-family:Cinzel,serif;flex:none}
+.noimg.sm{width:34px;height:34px}
+.bpill{width:34px;text-align:center;font-family:Cinzel,serif;font-size:13px;color:#f6dc97;border:1px solid rgba(212,166,72,.45);padding:2px 0}
+.ctip{position:absolute;top:0;display:flex;flex-direction:column;gap:2px;min-width:150px;padding:8px 12px;background:#1c1012;border:1px solid #d4a648;box-shadow:0 10px 24px rgba(0,0,0,.55);pointer-events:none;font-size:14px}
+.axl{position:absolute;left:0;width:3.2%;transform:translateY(-50%);text-align:right;font-size:12px;color:#a8987f;pointer-events:none}
+.axm{position:absolute;transform:translateX(-50%);font-size:13px;color:#c2b39b;pointer-events:none;white-space:nowrap}
+.axc{position:absolute;transform:translate(-50%,-100%);font-size:14px;color:#f1e6d2;pointer-events:none}
+.axb{position:absolute;transform:translateX(-50%);width:13%;text-align:center;font-size:12px;line-height:1.2;color:#c2b39b;pointer-events:none}
+.wkbtn{width:42px;height:42px;background:transparent;border:0;color:#f6dc97;font-size:24px;cursor:pointer}
+.wkbtn:hover{background:rgba(212,166,72,.15)}
+.kpi{display:flex;flex-direction:column;gap:2px;padding:12px 14px;background:rgba(0,0,0,.22);border:1px solid rgba(212,166,72,.2)}
+.podium{display:flex;align-items:flex-end;gap:12px;padding:6px 10px 0}
+.step{width:100%;display:grid;place-items:center;background:linear-gradient(180deg,rgba(84,34,38,.75),rgba(18,9,11,.95)),url(/_blob/1a747e071c606fc52b8ae42dcfc2afd9) 0 0/240px;border:1px solid rgba(212,166,72,.3);border-top:3px solid #d4a648;box-shadow:inset 0 1px 0 rgba(255,214,150,.15)}
+.rate{display:grid;grid-template-columns:minmax(40px,1fr) 46px 54px;gap:8px;align-items:center;font-variant-numeric:tabular-nums}
+.rate .track{height:10px}
+.heat{display:flex;align-items:baseline;justify-content:center;gap:8px;padding:7px 8px;border:1px solid rgba(212,166,72,.14);font-size:16px;font-variant-numeric:tabular-nums}
+.heat span{font-size:14px;opacity:.85}
+.tv{position:absolute;z-index:70;left:0;right:0;top:0;height:1000px;display:flex;flex-direction:column;background:radial-gradient(ellipse 70% 50% at 50% 30%,#2a1216,#0e0809 75%)}
+@keyframes tvbar{from{width:0}to{width:100%}}
+.tvbar{height:100%;background:#d4a648;animation:tvbar 15s linear infinite}
+</style>
+</helmet>
+<div class="realm" style="position: relative; min-height: 3000px; color: #f1e6d2; font-family: 'Alegreya Sans', 'Trebuchet MS', sans-serif; font-size: 17px; line-height: 1.5; overflow: hidden">
+<div class="peaks-bottom" aria-hidden="true"></div>
+<header style="position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 24px; padding: 18px 48px; border-bottom: 1px solid rgba(212,166,72,.22)">
+<a href="#" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #f1e6d2">
+<img src="/_blob/ad756951796f14877244b90e50099d59" alt="" width="46" height="46" style="width: 46px; height: 46px; filter: drop-shadow(0 3px 8px rgba(0,0,0,.6))">
+<span style="font-family: Cinzel, Georgia, serif; font-weight: 700; font-size: 22px; letter-spacing: .18em">EREBOR</span>
+</a>
+<nav aria-label="Navigation principale" style="display: flex; flex-wrap: wrap; gap: 26px; flex: 1; justify-content: center; font-family: Cinzel, Georgia, serif; font-size: 14px; letter-spacing: .08em">
+<a href="#" style="color: #e9dcc4; text-decoration: none">Accueil</a>
+<a href="#" style="color: #e9dcc4; text-decoration: none">Membres</a>
+<a href="#" style="color: #e9dcc4; text-decoration: none">Outils ▾</a>
+<a href="#" aria-current="page" style="color: #e8c46a; text-decoration: none; border-bottom: 2px solid #d4a648; padding-bottom: 4px">Statistiques ▾</a>
+<a href="#" style="color: #e9dcc4; text-decoration: none">Roues ▾</a>
+</nav>
+<a href="#" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #f1e6d2">
+<span style="width: 40px; height: 40px; border-radius: 50%; background: #8e1b2a; border: 2px solid #d4a648; display: grid; place-items: center; font-family: Cinzel, serif; font-weight: 700">S</span>
+<span style="display: flex; flex-direction: column; line-height: 1.15"><strong>Siisko</strong><span style="font-size: 13px; color: #e8c46a">Main du roi</span></span>
+</a>
+</header>
+
+<div style="display: flex; justify-content: flex-end; align-items: center; gap: 10px; padding: 10px 48px 0; font-size: 14px; color: #a8987f">
+<span>Maquette · voir la page comme</span>
+<div role="group" aria-label="Voir la page comme" style="display: flex; border: 1px solid rgba(212,166,72,.5)"><sc-for list="{{roleBtns}}" as="r" hint-placeholder-count="3"><button type="button" onClick="{{r.go}}" aria-pressed="{{r.pressed}}" style="height: 32px; padding: 0 12px; background: {{r.bg}}; color: {{r.c}}; border: 0; cursor: pointer; font-size: 14px">{{r.n}}</button></sc-for></div>
+</div>
+
+<main style="position: relative; max-width: 1360px; margin: 0 auto; padding: 18px 40px 72px; display: flex; flex-direction: column; gap: 22px">
+
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-family: Cinzel, serif; font-size: 13px; letter-spacing: .28em; color: #e8c46a">STATISTIQUES · RECRUTEMENT</span>
+<h1 class="carved" style="margin: 0; font-family: Cinzel, Georgia, serif; font-weight: 700; font-size: 52px; line-height: 1.05">Le tableau du recrutement</h1>
+<sc-if value="{{all}}" hint-placeholder-val="{{ true }}"><p style="margin: 0; max-width: 760px; font-size: 19px; color: #d9cbb2">Qui arrive, qui reste, et ce que deviennent nos recrues, recruteur par recruteur.</p></sc-if>
+<sc-if value="{{own}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; max-width: 760px; font-size: 19px; color: #d9cbb2">Tu vois <strong style="color: #f6dc97">tes recrues</strong> ({{meName}}) et ta place au classement. Les chiffres des autres recruteurs restent privés.</p></sc-if>
+</div>
+<nav aria-label="Statistiques" class="subnav"><a href="#">Vue d'ensemble</a><a href="#" aria-current="page" class="cur">Recrutement</a></nav>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+<div role="group" aria-label="Semaine affichée" style="display: flex; align-items: center; border: 1px solid rgba(212,166,72,.45); background: rgba(20,10,12,.5)"><button type="button" onClick="{{prevWeek}}" aria-label="Semaine précédente" class="wkbtn">‹</button><span style="padding: 0 14px; font-family: Cinzel, serif; font-size: 15px; min-width: 250px; text-align: center">{{week.title}}</span><button type="button" onClick="{{nextWeek}}" aria-label="Semaine suivante" class="wkbtn">›</button></div>
+<sc-if value="{{week.notCur}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{thisWeek}}" class="tbtn">Cette semaine</button></sc-if>
+<span style="margin-left: 8px; font-family: Cinzel, serif; font-size: 12px; letter-spacing: .16em; color: #e8c46a">PÉRIODE</span>
+<div role="group" aria-label="Période des statistiques" style="display: flex; border: 1px solid rgba(212,166,72,.45)"><sc-for list="{{monthsBtns}}" as="m" hint-placeholder-count="4"><button type="button" onClick="{{m.go}}" aria-pressed="{{m.pressed}}" style="height: 42px; padding: 0 14px; background: {{m.bg}}; color: {{m.c}}; border: 0; border-right: 1px solid rgba(212,166,72,.25); cursor: pointer">{{m.n}}</button></sc-for></div>
+<span style="flex: 1"></span>
+<sc-if value="{{owner}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{toggleSettings}}" class="tbtn">Réglages ▾</button></sc-if>
+<button type="button" onClick="{{openTv}}" class="gbtn">▣ Mode TV</button>
+</div>
+
+<sc-if value="{{settingsOpen}}" hint-placeholder-val="{{ false }}"><div class="slab still drop" style="padding: 16px 20px; display: flex; flex-wrap: wrap; gap: 18px 28px; align-items: center">
+<span class="tk">RÉGLAGES DES MENEURS</span>
+<label style="display: flex; align-items: center; gap: 10px">Ce que voient les Enrôleurs<select class="stone-in fld" value="{{scopeV}}" onChange="{{onScope}}"><option value="own">leurs recrues et leur place au classement</option><option value="all">toute la page</option><option value="none">rien (pas d'accès)</option></select></label>
+<label style="display: flex; align-items: center; gap: 8px; cursor: pointer"><input type="checkbox" checked="{{hide}}" onChange="{{toggleHide}}" style="width: 18px; height: 18px; accent-color: #d4a648">Masquer les recruteurs partis des statistiques</label>
+<span class="note">Enregistré automatiquement.</span>
+</div></sc-if>
+
+<div style="display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 20px; align-items: stretch">
+<section class="slab still panel" aria-labelledby="h-week">
+<div class="ph"><h2 id="h-week">La semaine</h2><sc-if value="{{week.cur}}" hint-placeholder-val="{{ true }}"><span class="badge gold">en cours</span></sc-if></div>
+<div style="display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 14px">
+<div class="kpi"><span class="tk">RECRUES</span><strong class="big carved">{{week.r}}</strong><span class="note">{{week.dPrev}}</span><span class="note">{{week.dAvg}}</span></div>
+<div class="kpi"><span class="tk">DÉPARTS</span><strong class="big" style="color: #e98a96">{{week.dep}}</strong><span class="note">archivés cette semaine</span></div>
+<div class="kpi"><span class="tk">BILAN</span><strong class="big" style="color: #f6dc97">{{week.net}}</strong><span class="note">recrues moins départs</span></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span class="tk">LES RECRUES DE LA SEMAINE</span>
+<sc-for list="{{week.list}}" as="x" hint-placeholder-count="4"><div style="display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid rgba(212,166,72,.12)"><img src="{{x.img}}" alt="" width="38" height="38" style="border-radius: 50%"><span style="display: flex; flex-direction: column; line-height: 1.2"><strong style="font-weight: 500">{{x.p}}</strong><span style="font-size: 14px; color: #a8987f">{{x.when}} · recruté par {{x.rec}}</span></span><sc-if value="{{x.here}}" hint-placeholder-val="{{ true }}"><span class="badge gold">toujours là</span></sc-if><sc-if value="{{x.gone}}" hint-placeholder-val="{{ false }}"><span class="badge red">parti</span></sc-if></div></sc-for>
+<sc-if value="{{week.empty}}" hint-placeholder-val="{{ false }}"><span class="note">Aucune recrue cette semaine.</span></sc-if>
+</div>
+</section>
+
+<section class="slab still panel" aria-labelledby="h-lb">
+<div class="ph"><h2 id="h-lb">Les meilleurs recruteurs</h2><span class="note">{{periodTxt}}</span></div>
+<p class="note" style="margin-top: -8px">Classés selon le nombre de leurs recrues restées plus de 2 mois.</p>
+<sc-if value="{{all}}" hint-placeholder-val="{{ true }}">
+<div class="podium"><sc-for list="{{podium}}" as="e" hint-placeholder-count="3"><div style="display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 1">
+<span class="socket" style="width: 62px; height: 62px; box-shadow: 0 0 0 2px {{e.medal}}, 0 8px 16px rgba(0,0,0,.5)"><img src="{{e.img}}" alt="" width="54" height="54" style="border-radius: 50%"></span>
+<strong style="font-weight: 500">{{e.p}}</strong><span style="font-size: 13px; color: #c2b39b">{{e.ret}} restées / {{e.of}}</span>
+<div class="step" style="height: {{e.h}}; border-top-color: {{e.medal}}"><span style="font-family: Cinzel, serif; font-size: 34px; font-weight: 700; color: {{e.medal}}">{{e.place}}</span></div>
+</div></sc-for></div>
+<ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column"><sc-for list="{{rest}}" as="e" hint-placeholder-count="4"><li style="display: grid; grid-template-columns: 28px 34px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid rgba(212,166,72,.12)"><span style="font-family: Cinzel, serif; color: #e8c46a">{{e.pos}}</span><img src="{{e.img}}" alt="" width="34" height="34" style="border-radius: 50%"><span>{{e.p}}</span><span style="color: #c2b39b">{{e.ret}} / {{e.of}}</span></li></sc-for></ol>
+</sc-if>
+<sc-if value="{{own}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 22px; text-align: center; background: rgba(0,0,0,.22); border: 1px solid rgba(212,166,72,.25)">
+<span class="tk">TA PLACE</span><strong class="big carved">{{mineTxt}}</strong><span>{{mineRet}}</span><span class="note">{{mineSub}}</span>
+</div>
+</sc-if>
+</section>
+</div>
+
+<section class="slab still panel" aria-labelledby="h-rt">
+<div class="ph"><h2 id="h-rt">Par recruteur : qui reste ?</h2><span class="note">Pour chaque délai, on ne compte que les recrues arrivées depuis assez longtemps. Suivi depuis le 26 novembre 2026.</span></div>
+<div class="thead" style="grid-template-columns: 220px 90px 110px repeat(3, minmax(0, 1fr))"><span>Recruteur</span><span>Recrues</span><span>Toujours là</span><span>Après 2 semaines</span><span>Après 2 mois</span><span>Après 4 mois</span></div>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="7"><div class="trow" style="grid-template-columns: 220px 90px 110px repeat(3, minmax(0, 1fr))">
+<span style="display: flex; align-items: center; gap: 10px"><img src="{{r.img}}" alt="" width="34" height="34" style="border-radius: 50%"><strong style="font-weight: 500">{{r.p}}</strong><sc-if value="{{r.gone}}" hint-placeholder-val="{{ false }}"><span class="badge red" style="font-size: 12px">parti</span></sc-if></span>
+<span style="font-variant-numeric: tabular-nums">{{r.vol}}</span><span style="font-variant-numeric: tabular-nums">{{r.here}}</span>
+<span class="rate"><sc-if value="{{r.c14.ok}}" hint-placeholder-val="{{ true }}"><span class="track"><span class="fill" style="width: {{r.c14.w}}"></span></span><strong>{{r.c14.pct}}</strong><span class="note">{{r.c14.sub}}</span></sc-if><sc-if value="{{r.c14.early}}" hint-placeholder-val="{{ false }}"><span class="note">trop tôt</span></sc-if></span>
+<span class="rate"><sc-if value="{{r.c61.ok}}" hint-placeholder-val="{{ true }}"><span class="track"><span class="fill" style="width: {{r.c61.w}}"></span></span><strong>{{r.c61.pct}}</strong><span class="note">{{r.c61.sub}}</span></sc-if><sc-if value="{{r.c61.early}}" hint-placeholder-val="{{ false }}"><span class="note">trop tôt</span></sc-if></span>
+<span class="rate"><sc-if value="{{r.c122.ok}}" hint-placeholder-val="{{ true }}"><span class="track"><span class="fill" style="width: {{r.c122.w}}"></span></span><strong>{{r.c122.pct}}</strong><span class="note">{{r.c122.sub}}</span></sc-if><sc-if value="{{r.c122.early}}" hint-placeholder-val="{{ false }}"><span class="note">trop tôt</span></sc-if></span>
+</div></sc-for>
+</section>
+
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start">
+<section class="slab still panel" aria-labelledby="h-watch">
+<div class="ph"><h2 id="h-watch">Recrues à surveiller</h2><span class="cnt">{{watch.length}}</span></div>
+<p class="note" style="margin-top: -8px">Recrues du dernier mois qui ont déjà un avertissement ou des signalements à la Veille.</p>
+<sc-for list="{{watch}}" as="x" hint-placeholder-count="3"><div style="display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 12px; padding: 10px 12px; background: rgba(0,0,0,.22); border: 1px solid rgba(212,166,72,.2)">
+<img src="{{x.img}}" alt="" width="44" height="44" style="border-radius: 50%">
+<span style="display: flex; flex-direction: column; gap: 4px; min-width: 0"><span><strong style="font-weight: 500">{{x.p}}</strong> <span style="color: #a8987f; font-size: 14px">· {{x.d}} · recruté par {{x.rec}}</span></span>
+<span style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{x.tags}}" as="t" hint-placeholder-count="2"><span style="padding: 1px 8px; font-size: 13px; background: {{t.bg}}; border: 1px solid {{t.bd}}; color: {{t.c}}">{{t.t}}</span></sc-for></span>
+<span style="font-size: 14px; color: #c2b39b">{{x.last}}</span></span>
+</div></sc-for>
+<sc-if value="{{watchEmpty}}" hint-placeholder-val="{{ false }}"><p class="note">Aucune recrue à surveiller. 👍</p></sc-if>
+</section>
+
+<section class="slab still panel" aria-labelledby="h-dep">
+<div class="ph"><h2 id="h-dep">Quand partent-ils ?</h2><span class="note">{{depTotal}} départs {{periodTxt}} · médiane {{median}}</span></div>
+<div style="display: flex; gap: 16px; font-size: 14px; color: #d9cbb2"><span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 2px; background: #c8404f"></span>Avant 2 mois · {{before}}</span><span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 2px; background: #b98b2e"></span>Après 2 mois · {{after}}</span></div>
+<div style="position: relative">
+<svg viewBox="0 -8 456 222" width="100%" role="img" aria-label="Délai entre l'arrivée et le départ des recrues parties" style="display: block; overflow: visible; margin-bottom: 26px">
+<sc-for list="{{hist}}" as="b" hint-placeholder-count="7"><g onMouseEnter="{{b.enter}}" onMouseLeave="{{b.leave}}" opacity="{{b.op}}"><rect x="{{b.x}}" y="{{b.y}}" width="44" height="{{b.h}}" rx="3" fill="{{b.fill}}"></rect></g></sc-for>
+<line x1="0" x2="456" y1="{{HH}}" y2="{{HH}}" stroke="rgba(212,166,72,.45)"></line>
+</svg>
+<sc-for list="{{hist}}" as="b" hint-placeholder-count="7"><span class="axc" style="left: {{b.px}}; top: {{b.py}}">{{b.c}}</span><span class="axb" style="left: {{b.px}}; top: {{b.ly}}">{{b.l}}</span></sc-for>
+<sc-if value="{{tipB.on}}" hint-placeholder-val="{{ false }}"><div class="ctip" style="left: {{tipB.left}}">{{tipB.t}}</div></sc-if>
+</div>
+</section>
+</div>
+
+<section class="slab still panel" aria-labelledby="h-co">
+<div class="ph"><h2 id="h-co">Les recrues, mois par mois</h2><span class="note">Pour les recrues arrivées chaque mois : combien sont restées après 2 semaines, 2 mois et 4 mois.</span></div>
+<div class="thead" style="grid-template-columns: 150px 90px 110px repeat(3, minmax(0, 1fr))"><span>Arrivées en</span><span>Recrues</span><span>Toujours là</span><span>2 semaines</span><span>2 mois</span><span>4 mois</span></div>
+<sc-for list="{{cohorts}}" as="c" hint-placeholder-count="8"><div class="trow" style="grid-template-columns: 150px 90px 110px repeat(3, minmax(0, 1fr)); padding-top: 4px; padding-bottom: 4px">
+<strong style="font-weight: 500">{{c.m}}</strong><span>{{c.n}}</span><span>{{c.here}}</span>
+<span class="heat" style="background: {{c.a.bg}}; color: {{c.a.c}}"><strong>{{c.a.pct}}</strong><span>{{c.a.sub}}</span></span>
+<span class="heat" style="background: {{c.b.bg}}; color: {{c.b.c}}"><strong>{{c.b.pct}}</strong><span>{{c.b.sub}}</span></span>
+<span class="heat" style="background: {{c.d.bg}}; color: {{c.d.c}}"><strong>{{c.d.pct}}</strong><span>{{c.d.sub}}</span></span>
+</div></sc-for>
+<p class="note">« trop tôt » : le délai n'est pas encore écoulé pour ce mois. Plus la case est dorée, plus les recrues sont restées.</p>
+</section>
+</main>
+
+<sc-if value="{{tv}}" hint-placeholder-val="{{ false }}"><div role="dialog" aria-modal="true" aria-label="Mode TV" class="fade tv">
+<div style="display: flex; align-items: center; gap: 18px; padding: 18px 40px; border-bottom: 1px solid rgba(212,166,72,.3)">
+<img src="/_blob/ad756951796f14877244b90e50099d59" alt="" width="40" height="40"><span style="font-family: Cinzel, serif; letter-spacing: .2em; color: #e8c46a">EREBOR · RECRUTEMENT · {{slideTitle}}</span><span style="flex: 1"></span>
+<span style="display: flex; gap: 8px"><sc-for list="{{dots}}" as="d" hint-placeholder-count="4"><button type="button" onClick="{{d.go}}" aria-label="{{d.t}}" style="width: 12px; height: 12px; border-radius: 50%; border: 0; padding: 0; background: {{d.bg}}; cursor: pointer"></button></sc-for></span>
+<span class="note" style="font-size: 15px">actualisé à 21 h 40</span><button type="button" onClick="{{closeTv}}" class="tbtn">Quitter (Échap)</button>
+</div>
+<div onClick="{{nextSlide}}" style="flex: 1; padding: 40px 60px; cursor: pointer">
+<sc-if value="{{tv0}}" hint-placeholder-val="{{ true }}"><div style="display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; height: 100%">
+<div style="display: flex; flex-direction: column; gap: 10px"><span class="tk" style="font-size: 18px">{{week.title}}</span><strong class="carved" style="font-family: Cinzel, serif; font-size: 180px; line-height: 1">{{week.r}}</strong><span style="font-size: 30px">recrues cette semaine</span><span style="font-size: 22px; color: #c2b39b">{{week.dep}} départ · bilan {{week.net}}</span></div>
+<sc-if value="{{all}}" hint-placeholder-val="{{ true }}"><div class="podium" style="zoom: 1.25"><sc-for list="{{podium}}" as="e" hint-placeholder-count="3"><div style="display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 1"><span class="socket" style="width: 62px; height: 62px; box-shadow: 0 0 0 2px {{e.medal}}"><img src="{{e.img}}" alt="" width="54" height="54" style="border-radius: 50%"></span><strong style="font-weight: 500">{{e.p}}</strong><div class="step" style="height: {{e.h}}; border-top-color: {{e.medal}}"><span style="font-family: Cinzel, serif; font-size: 34px; font-weight: 700; color: {{e.medal}}">{{e.place}}</span></div></div></sc-for></div></sc-if><sc-if value="{{own}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center"><span class="tk" style="font-size: 18px">TA PLACE</span><strong class="carved" style="font-family: Cinzel, serif; font-size: 120px; line-height: 1">{{mineTxt}}</strong><span style="font-size: 24px">{{mineRet}}</span></div></sc-if>
+</div></sc-if>
+<sc-if value="{{tv1}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 6px; font-size: 26px"><sc-for list="{{rows}}" as="r" hint-placeholder-count="7"><div style="display: grid; grid-template-columns: 60px 300px 1fr 200px; gap: 20px; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(212,166,72,.18)"><img src="{{r.img}}" alt="" width="54" height="54" style="border-radius: 50%"><strong style="font-weight: 500">{{r.p}}</strong><span class="track" style="height: 22px"><span class="fill" style="width: {{r.c61.w}}"></span></span><span>{{r.c61.pct}} à 2 mois</span></div></sc-for></div></sc-if>
+<sc-if value="{{tv2}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 16px; font-size: 26px"><sc-for list="{{watch}}" as="x" hint-placeholder-count="3"><div style="display: flex; align-items: center; gap: 20px"><img src="{{x.img}}" alt="" width="64" height="64" style="border-radius: 50%"><span><strong style="font-weight: 500">{{x.p}}</strong> <span style="color: #c2b39b">· {{x.d}} · {{x.rec}}</span></span></div></sc-for></div></sc-if>
+<sc-if value="{{tv3}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 6px; font-size: 24px"><sc-for list="{{cohorts}}" as="c" hint-placeholder-count="8"><div style="display: grid; grid-template-columns: 220px 1fr 1fr 1fr; gap: 12px"><strong style="font-weight: 500">{{c.m}}</strong><span class="heat" style="background: {{c.a.bg}}; color: {{c.a.c}}">{{c.a.pct}}</span><span class="heat" style="background: {{c.b.bg}}; color: {{c.b.c}}">{{c.b.pct}}</span><span class="heat" style="background: {{c.d.bg}}; color: {{c.d.c}}">{{c.d.pct}}</span></div></sc-for></div></sc-if>
+</div>
+<div style="height: 4px; background: rgba(212,166,72,.2)"><div class="tvbar"></div></div>
+</div></sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":3000}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { role: 'owner', months: 12, wk: 0, settings: false, scope: 'own', hide: false, tv: false, slide: 0, hovB: -1 };
+  }
+  renderVals() {
+    const s = this.state, set = (o) => this.setState(o);
+    const IMG = {cra:'/_blob/a2ae2dd7305440e61ce7e9eb85cf5656',ecaflip:'/_blob/8493b253a15e4c24ded3ec0fd1f95af9',eliotrope:'/_blob/b57e8770c1eb9a9b4ac0e36f11118acc',eniripsa:'/_blob/c483a3b8aaf65b3c29fc61ec7bf73d25',enutrof:'/_blob/79e8f2b9308c619bdc472df300afaf4d',feca:'/_blob/0fd56854b0e2e86769493bb6eaf6b114',forgelance:'/_blob/5ba498eb623c0e424dcb25782a8247fd',huppermage:'/_blob/0c4710c51e99f30dff3781c86131e924',iop:'/_blob/1009a56737d43c98a32d3bf016cfbde3',osamodas:'/_blob/53cbed00af8664cfe5214fdadce86439',ouginak:'/_blob/5ae35b7524f00ca5d720a810fbd9d152',pandawa:'/_blob/9f68ab56eccc07aadd00cc797d598a5b',roublard:'/_blob/e1407d3b7c45f981721738a365c849c6',sacrieur:'/_blob/a435bf2b6c7a484d49991635fc6180bb',sadida:'/_blob/caa40ae6ec2d9cc931c756a57b9f2866',sram:'/_blob/539de1c9db9982c9e09e0bf7e2fb224d',steamer:'/_blob/d694a8a8376d484c26ab58cd00ba0639',xelor:'/_blob/1d5813a73557e5a597d9eb17f673d723',zobal:'/_blob/0f7b1b3b9353b553b8a14ecc652e2a03'};
+    const own = s.role === 'admin';
+    const me = 'Tisonne';
+    const W = [
+      { n: 50, d: 'du 7 au 13 déc.', cur: true, r: 4, prev: 2, avg: 2.6, dep: 1, list: [['Brindille', 'sadida', 'Kaelith', 'mar. 8 déc.', true], ['Ronce-Sèche', 'osamodas', 'Mirelune', 'mer. 9 déc.', true], ['Carmin', 'iop', 'Siisko', 'jeu. 10 déc.', true], ['Pistil', 'eniripsa', 'Tisonne', 'lun. 7 déc.', false]] },
+      { n: 49, d: 'du 30 nov. au 6 déc.', cur: false, r: 2, prev: 3, avg: 2.5, dep: 2, list: [['Grillon', 'xelor', 'Tisonne', 'mar. 1er déc.', true], ['Mousseline', 'feca', 'Kaelith', 'ven. 4 déc.', true]] },
+    ];
+    const w = W[Math.min(1, s.wk)];
+    let wl = w.list; if (own) wl = wl.filter((x) => x[2] === me);
+    const wr = own ? wl.length : w.r;
+    const week = {
+      title: 'Semaine ' + w.n + ' · ' + w.d, cur: w.cur, notCur: !w.cur, r: wr, dep: own ? 1 : w.dep, net: (wr - (own ? 1 : w.dep) >= 0 ? '+' : '') + (wr - (own ? 1 : w.dep)),
+      dPrev: (wr - w.prev >= 0 ? '+' : '') + (wr - w.prev) + ' par rapport à la semaine d\'avant', dAvg: own ? 'ta moyenne : 0,8 par semaine' : (w.r >= w.avg ? '+' : '') + Math.round(100 * (w.r - w.avg) / w.avg) + ' % par rapport à la moyenne des 8 dernières semaines',
+      list: wl.map((x) => ({ p: x[0], img: IMG[x[1]], rec: x[2], when: x[3], here: x[4], gone: !x[4] })), empty: wl.length === 0,
+    };
+    const prevWeek = () => set({ wk: Math.min(1, s.wk + 1) }), nextWeek = () => set({ wk: Math.max(0, s.wk - 1) });
+
+    // recruteurs : volume, toujours là, rétention à 2 semaines, 2 mois, 4 mois
+    const R = [
+      ['Kaelith', 'sadida', 31, 26, [29, 31], [18, 21], [14, 17], false],
+      ['Mirelune', 'huppermage', 24, 18, [21, 24], [13, 17], [9, 13], false],
+      ['Siisko', 'pandawa', 13, 12, [13, 13], [9, 10], [7, 8], false],
+      ['Tisonne', 'ouginak', 19, 12, [15, 18], [8, 13], [5, 10], false],
+      ['Corbalt', 'forgelance', 9, 7, [8, 9], [4, 6], [0, 2], false],
+      ['Oxalis', 'eniripsa', 5, 4, [5, 5], [3, 4], [2, 3], false],
+      ['Gravelune', 'cra', 6, 2, [4, 6], [2, 6], [1, 6], true],
+    ].filter((r) => !(s.hide && r[7]));
+    const rate = (x) => x[1] ? Math.round(100 * x[0] / x[1]) : null;
+    const cell = (x, early) => { const r = early ? null : rate(x); return { pct: r === null ? 'trop tôt' : r + ' %', w: r === null ? '0%' : r + '%', sub: r === null ? '' : x[0] + ' / ' + x[1], early: r === null, ok: r !== null }; };
+    const ranked = R.slice().sort((a, b) => b[5][0] - a[5][0]);
+    const rows = (own ? R.filter((r) => r[0] === me) : R).map((r) => ({ p: r[0], img: IMG[r[1]], vol: r[2], here: r[3], gone: r[7], c14: cell(r[4]), c61: cell(r[5]), c122: cell(r[6], r[0] === 'Corbalt') }));
+    const lb = ranked.map((r, i) => ({ pos: i + 1, p: r[0], img: IMG[r[1]], ret: r[5][0], of: r[5][1], txt: r[5][0] + ' recrues restées plus de 2 mois', sub: 'sur ' + r[5][1] + ' arrivées depuis plus de 2 mois' }));
+    const podium = [lb[1], lb[0], lb[2]].map((e, i) => ({ ...e, h: ['110px', '150px', '84px'][i], medal: ['#c9ced6', '#e8c46a', '#c08a55'][i], place: [2, 1, 3][i] }));
+    const rest = lb.slice(3);
+    const mine = lb.find((e) => e.p === me);
+
+    // recrues à surveiller
+    const watch = [
+      { p: 'Carmin', img: IMG.iop, rec: 'Siisko', d: 'arrivé il y a 12 jours', tags: [{ t: '1 avertissement', k: 'warn' }], last: '« Propos déplacés sur le Discord », le 6 déc.' },
+      { p: 'Ronce-Sèche', img: IMG.osamodas, rec: 'Mirelune', d: 'arrivée il y a 24 jours', tags: [{ t: '2 signalements à la Veille', k: 'veille' }], last: 'Plus vue en jeu depuis 10 jours' },
+      { p: 'Grillon', img: IMG.xelor, rec: 'Tisonne', d: 'arrivé il y a 9 jours', tags: [{ t: '1 avertissement', k: 'warn' }, { t: '1 signalement à la Veille', k: 'veille' }], last: '« Pas présent à une sortie inscrite », le 3 déc.' },
+    ].filter((x) => !own || x.rec === me).map((x) => ({ ...x, tags: x.tags.map((t) => ({ t: t.t, bg: t.k === 'warn' ? 'rgba(200,64,79,.22)' : 'rgba(212,166,72,.18)', bd: t.k === 'warn' ? 'rgba(200,64,79,.7)' : 'rgba(212,166,72,.55)', c: t.k === 'warn' ? '#f6c1c8' : '#f6dc97' })) }));
+
+    // quand partent-ils ?
+    const B = [["Moins d'1 sem.", 3], ['1 à 2 sem.', 4], ['2 sem. à 1 mois', 5], ['1 à 2 mois', 6], ['2 à 4 mois', 4], ['4 mois à 1 an', 3], ["Plus d'1 an", 1]];
+    const bmax = Math.max(...B.map((b) => b[1])), HH = 160;
+    const hist = B.map((b, i) => ({ l: b[0], c: b[1], x: (i * 64 + 8).toFixed(0), px: ((i * 64 + 30) / 456 * 100).toFixed(2) + '%', py: ((HH - HH * b[1] / bmax + 8 - 12) / 222 * 100).toFixed(2) + '%', ly: ((HH + 8 + 6) / 222 * 100).toFixed(2) + '%', xl: (i * 64 + 30).toFixed(0), y: (HH - HH * b[1] / bmax).toFixed(1), h: (HH * b[1] / bmax).toFixed(1), fill: i < 4 ? '#c8404f' : '#b98b2e', hov: s.hovB === i, op: s.hovB === -1 || s.hovB === i ? 1 : 0.55, enter: () => set({ hovB: i }), leave: () => set({ hovB: -1 }), tip: b[1] + ' départs · ' + b[0] }));
+    const tipB = s.hovB >= 0 ? { on: true, t: hist[s.hovB].tip, left: (s.hovB * 64 * 0.95).toFixed(0) + 'px' } : { on: false, t: '', left: '0px' };
+
+    // cohortes
+    const C = [['Nov. 2026', 9, 8, [8, 9], null, null], ['Oct. 2026', 8, 6, [7, 8], [6, 8], null], ['Sept. 2026', 9, 6, [8, 9], [6, 9], null], ['Août 2026', 12, 7, [10, 12], [8, 12], [7, 12]], ['Juil. 2026', 10, 6, [9, 10], [7, 10], [6, 10]], ['Juin 2026', 4, 3, [4, 4], [3, 4], [3, 4]], ['Mai 2026', 7, 4, [6, 7], [4, 7], [4, 7]], ['Avr. 2026', 9, 5, [8, 9], [6, 9], [5, 9]]];
+    const shade = (r) => r === null ? 'transparent' : (r < 50 ? 'rgba(185,139,46,.14)' : r < 65 ? 'rgba(185,139,46,.32)' : r < 80 ? 'rgba(185,139,46,.55)' : 'rgba(214,170,80,.92)');
+    const hc = (x) => { const r = x ? rate(x) : null; return { pct: r === null ? 'trop tôt' : r + ' %', sub: x ? x[0] + ' / ' + x[1] : '', bg: shade(r), c: r === null ? '#8a7a64' : (r >= 80 ? '#1a0e0a' : '#f1e6d2'), early: r === null }; };
+    const cohorts = C.map((c) => ({ m: c[0], n: c[1], here: c[2], a: hc(c[3]), b: hc(c[4]), d: hc(c[5]) }));
+
+    const roles = [['admin', 'Enrôleur (Tisonne)'], ['super', 'Main du roi · Conseiller'], ['owner', 'Meneur']];
+    const roleBtns = roles.map((r) => ({ n: r[1], pressed: s.role === r[0] ? 'true' : 'false', bg: s.role === r[0] ? '#d4a648' : 'transparent', c: s.role === r[0] ? '#1a0e0a' : '#f1e6d2', go: () => set({ role: r[0], settings: false, tv: false }) }));
+    const monthsBtns = [[3, '3 mois'], [6, '6 mois'], [12, '12 mois'], [0, 'Depuis toujours']].map((m) => ({ n: m[1], pressed: s.months === m[0] ? 'true' : 'false', bg: s.months === m[0] ? 'rgba(212,166,72,.28)' : 'transparent', c: s.months === m[0] ? '#f6dc97' : '#e9dcc4', go: () => set({ months: m[0] }) }));
+    const slides = ['La semaine', 'Les recruteurs', 'À surveiller', 'Mois par mois'];
+    const dots = slides.map((t, i) => ({ t, bg: i === s.slide ? '#d4a648' : 'rgba(212,166,72,.3)', go: () => set({ slide: i }) }));
+
+    return {
+      roleBtns, monthsBtns, week, prevWeek, nextWeek, thisWeek: () => set({ wk: 0 }),
+      own, all: !own, owner: s.role === 'owner', meName: me,
+      settingsOpen: s.settings, toggleSettings: () => set({ settings: !s.settings }), scopeV: s.scope, onScope: (e) => set({ scope: e.target.value }), hide: s.hide, toggleHide: () => set({ hide: !s.hide }),
+      rows, podium, rest, mineTxt: mine ? mine.pos + 'e sur ' + lb.length : '', mineRet: mine ? mine.txt : '', mineSub: mine ? mine.sub : '',
+      watch, watchEmpty: watch.length === 0, hist, HH, tipB, median: own ? '41 jours' : '38 jours', depTotal: B.reduce((a, b) => a + b[1], 0), before: B.slice(0, 4).reduce((a, b) => a + b[1], 0), after: B.slice(4).reduce((a, b) => a + b[1], 0),
+      cohorts, periodTxt: s.months ? 'sur ' + s.months + ' mois' : 'depuis toujours',
+      tv: s.tv, openTv: () => set({ tv: true, slide: 0 }), closeTv: () => set({ tv: false }), nextSlide: () => set({ slide: (s.slide + 1) % 4 }), dots, slideTitle: slides[s.slide],
+      tv0: s.slide === 0, tv1: s.slide === 1, tv2: s.slide === 2, tv3: s.slide === 3,
+    };
+  }
+}
+</script>
+</body>
+</html>

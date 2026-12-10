@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Erebor · Statistiques</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&amp;family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&amp;display=swap">
+<style>
+body{margin:0;background:#0e0809}
+a{color:#e8c46a}a:hover{color:#f6dc97}
+button,input,select{font:inherit}
+input::placeholder{color:#a8987f}
+select option{background:#1c1012;color:#f1e6d2}
+:focus-visible{outline:2px solid #f6dc97;outline-offset:2px}
+.lift{transition:transform .25s,box-shadow .25s,border-color .25s}
+.lift:hover{transform:perspective(900px) rotateX(5deg) translateY(-5px);box-shadow:0 22px 36px rgba(0,0,0,.55),0 0 0 1px #d4a648}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.bob{animation:bob 2.6s ease-in-out infinite}
+@keyframes unroll{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes drop{from{transform:translateY(-40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes unfold{0%{transform:perspective(1400px) rotateX(-75deg) scaleY(.4);opacity:0}60%{opacity:1}100%{transform:none;opacity:1}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.unroll{animation:unroll .7s cubic-bezier(.2,.7,.2,1) both}
+.drop{animation:drop .35s ease-out both}
+.unfold{animation:unfold .6s cubic-bezier(.2,.8,.25,1) both;transform-origin:top center}
+.fade{animation:fade .25s ease-out both}
+.roller{position:relative;height:28px;margin:0 -22px;border-radius:14px;background:linear-gradient(180deg,#3a200e 0%,#8a5626 22%,#e0b070 46%,#b07a3c 62%,#5a3418 86%,#2a1608 100%);box-shadow:0 8px 16px rgba(0,0,0,.55)}
+.roller::before,.roller::after{content:"";position:absolute;top:-5px;width:22px;height:38px;border-radius:8px;background:linear-gradient(180deg,#f6dc97,#b8862f 55%,#6b4614)}
+.roller::before{left:-14px}.roller::after{right:-14px}
+.paper{position:relative;color:#3a2414;background:radial-gradient(ellipse 70% 45% at 28% 18%,rgba(255,250,232,.6),transparent 65%),radial-gradient(ellipse 60% 40% at 82% 88%,rgba(122,74,30,.28),transparent 60%),radial-gradient(circle at 12% 70%,rgba(122,74,30,.14),transparent 30%),linear-gradient(90deg,#c4a271 0%,#e6d1a6 7%,#f0e0bb 50%,#e6d1a6 93%,#c4a271 100%)}
+.letter{position:relative;color:#3a2414;background:linear-gradient(180deg,transparent 0,transparent 33.2%,rgba(90,55,25,.18) 33.3%,rgba(255,250,235,.35) 33.6%,transparent 34%,transparent 66.4%,rgba(90,55,25,.18) 66.5%,rgba(255,250,235,.35) 66.8%,transparent 67.2%),radial-gradient(ellipse 70% 50% at 30% 20%,rgba(255,250,232,.55),transparent 65%),radial-gradient(ellipse 60% 40% at 80% 85%,rgba(122,74,30,.3),transparent 60%),#ead8b0;clip-path:polygon(0 1%,3% 0,9% .6%,16% 0,24% .8%,33% .2%,41% .9%,50% .1%,58% .7%,67% 0,75% .8%,83% .2%,91% .9%,97% 0,100% 1.2%,99.4% 12%,100% 25%,99.3% 40%,100% 55%,99.5% 70%,100% 85%,99.4% 99%,94% 100%,86% 99.3%,77% 100%,68% 99.2%,59% 100%,50% 99.4%,41% 100%,32% 99.2%,23% 100%,14% 99.3%,6% 100%,0 99%,.6% 85%,0 70%,.7% 55%,0 40%,.6% 25%,0 12%)}
+.grain{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;opacity:.35}
+.ink{font-family:Cinzel,Georgia,serif;color:#3a2414}
+.pbtn{height:40px;padding:0 14px;background:transparent;border:1px solid rgba(90,55,25,.55);color:#3a2414;cursor:pointer}
+.pbtn:hover{background:rgba(90,55,25,.1)}
+.seal{display:grid;place-items:center;width:78px;height:78px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#c2384a,#8e1b2a 55%,#5c0f1a);box-shadow:0 4px 10px rgba(40,10,10,.45),inset 0 0 0 5px rgba(0,0,0,.12),inset 0 0 0 9px rgba(255,255,255,.06);font-family:Cinzel,serif;font-weight:700;font-size:28px;color:#f3c7b0}
+.row:hover{background:rgba(212,166,72,.08)}
+.realm{background:url(/_blob/ef6d9f3aa63562741044fd173992444b) center 40px/2400px auto no-repeat,radial-gradient(ellipse 80% 40% at 60% 12%,rgba(90,24,32,.55) 0%,rgba(23,11,13,.2) 50%,transparent 75%),url(/_blob/5e5e97fa3d15020f71aa38030eedbc8f) 0 0/512px repeat,#0e0809}
+.peaks-bottom{position:absolute;left:0;right:0;bottom:0;height:640px;background:url(/_blob/ef6d9f3aa63562741044fd173992444b) center bottom/2000px auto no-repeat;opacity:.55;pointer-events:none}
+.slab{position:relative;background:linear-gradient(165deg,rgba(84,34,38,.62),rgba(18,9,11,.92) 72%),url(/_blob/1a747e071c606fc52b8ae42dcfc2afd9) 0 0/380px;border:1px solid rgba(212,166,72,.3);box-shadow:inset 0 1px 0 rgba(255,214,150,.18),inset 0 -4px 8px rgba(0,0,0,.6),inset 0 0 0 4px rgba(0,0,0,.18),0 14px 24px rgba(0,0,0,.55)}
+.slab::before{content:"";position:absolute;inset:4px;pointer-events:none;opacity:.85;background:linear-gradient(#d4a648,#d4a648) 0 0/16px 2px no-repeat,linear-gradient(#d4a648,#d4a648) 0 0/2px 16px no-repeat,linear-gradient(#d4a648,#d4a648) 100% 0/16px 2px no-repeat,linear-gradient(#d4a648,#d4a648) 100% 0/2px 16px no-repeat,linear-gradient(#d4a648,#d4a648) 0 100%/16px 2px no-repeat,linear-gradient(#d4a648,#d4a648) 0 100%/2px 16px no-repeat,linear-gradient(#d4a648,#d4a648) 100% 100%/16px 2px no-repeat,linear-gradient(#d4a648,#d4a648) 100% 100%/2px 16px no-repeat,linear-gradient(#d4a648,#d4a648) 5px 5px/7px 2px no-repeat,linear-gradient(#d4a648,#d4a648) 5px 5px/2px 7px no-repeat,linear-gradient(#d4a648,#d4a648) calc(100% - 5px) 5px/7px 2px no-repeat,linear-gradient(#d4a648,#d4a648) calc(100% - 5px) 5px/2px 7px no-repeat,linear-gradient(#d4a648,#d4a648) 5px calc(100% - 5px)/7px 2px no-repeat,linear-gradient(#d4a648,#d4a648) 5px calc(100% - 5px)/2px 7px no-repeat,linear-gradient(#d4a648,#d4a648) calc(100% - 5px) calc(100% - 5px)/7px 2px no-repeat,linear-gradient(#d4a648,#d4a648) calc(100% - 5px) calc(100% - 5px)/2px 7px no-repeat}
+.slab:hover{border-color:rgba(212,166,72,.7);box-shadow:inset 0 1px 0 rgba(255,214,150,.25),inset 0 -4px 8px rgba(0,0,0,.6),0 0 0 1px #d4a648,0 0 28px rgba(212,166,72,.22),0 22px 36px rgba(0,0,0,.6)}
+.carved{background:linear-gradient(180deg,#fbe7b0 0%,#e2b65a 45%,#a8772a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 rgba(0,0,0,.85)) drop-shadow(0 0 22px rgba(212,166,72,.2))}
+.stone-in{background:url(/_blob/5e5e97fa3d15020f71aa38030eedbc8f) 0 0/300px,#160b0d;box-shadow:inset 0 2px 7px rgba(0,0,0,.75),0 1px 0 rgba(255,214,150,.08)}
+.socket{display:grid;place-items:center;padding:4px;border-radius:50%;background:url(/_blob/1a747e071c606fc52b8ae42dcfc2afd9) center/140px;box-shadow:inset 0 2px 2px rgba(255,214,150,.22),inset 0 -3px 5px rgba(0,0,0,.75),0 8px 16px rgba(0,0,0,.55)}
+.hall{background:radial-gradient(ellipse 60% 55% at 50% 35%,rgba(160,40,40,.22),transparent 70%),linear-gradient(90deg,rgba(0,0,0,.6),transparent 9%,transparent 91%,rgba(0,0,0,.6)),linear-gradient(180deg,rgba(14,8,9,.2),rgba(14,8,9,.75)),url(/_blob/1a747e071c606fc52b8ae42dcfc2afd9) 0 0/420px}
+.pillar{position:absolute;top:0;bottom:0;width:34px;background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(255,214,150,.1) 30%,rgba(0,0,0,.2) 60%,rgba(0,0,0,.65)),url(/_blob/1a747e071c606fc52b8ae42dcfc2afd9) 0 0/200px;border-left:1px solid rgba(212,166,72,.4);border-right:1px solid rgba(212,166,72,.4)}
+.halo{position:absolute;left:50%;top:44%;width:240px;height:300px;margin:-150px 0 0 -120px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,214,130,.55),rgba(212,166,72,.18) 55%,transparent);animation:halo 4s ease-in-out infinite}
+@keyframes halo{0%,100%{opacity:.75;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}
+.fig{transform-origin:50% 92%;animation:figin .9s .5s both cubic-bezier(.2,.8,.2,1),breathe 3.4s 1.4s ease-in-out infinite}
+@keyframes figin{from{opacity:0;transform:translateY(26px) scale(.92);filter:blur(5px) brightness(1.8)}to{opacity:1;transform:none;filter:none}}
+@keyframes breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.012,1.026) translateY(-2px)}}
+.plinth{position:relative;z-index:0;width:170px;height:34px;margin-top:-34px;border-radius:50%;background:radial-gradient(closest-side,rgba(60,32,14,.45),rgba(60,32,14,.15) 70%,transparent);box-shadow:0 0 0 2px rgba(168,122,44,.55) inset}
+.spark{position:absolute;bottom:60px;width:4px;height:4px;border-radius:50%;background:#e8b04a;box-shadow:0 0 6px #e8b04a;animation:spark 4.2s linear infinite;opacity:0}
+@keyframes spark{0%{transform:translateY(0);opacity:0}20%{opacity:.9}100%{transform:translateY(-300px);opacity:0}}
+.flab{font-family:Cinzel,serif;font-size:12px;letter-spacing:.14em;color:#7a5a34}
+.fin{height:40px;padding:0 10px;background:rgba(255,250,235,.55);border:1px solid rgba(90,55,25,.55);color:#3a2414;font:inherit;font-size:16px}
+.fin:focus{outline:2px solid #7a1422;outline-offset:1px}
+.fwarn{margin:0;padding:8px 12px;font-size:15px;border-left:4px solid}
+.fwarn.red{background:rgba(142,27,42,.1);border-color:#7a1422;color:#5c0f1a}
+.fwarn.gold{background:rgba(212,166,72,.18);border-color:#a87a2c;color:#3a2414}
+@keyframes stamp{0%{transform:scale(2.4) rotate(-14deg);opacity:0}60%{transform:scale(.92) rotate(-8deg);opacity:1}100%{transform:scale(1) rotate(-8deg);opacity:1}}
+.stamp{animation:stamp .55s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes toastIn{from{transform:translateY(-14px);opacity:0}to{transform:none;opacity:1}}
+.toast{animation:toastIn .3s ease-out both}
+.slate{background:linear-gradient(180deg,rgba(26,12,14,.85),rgba(14,8,9,.92)),url(/_blob/5e5e97fa3d15020f71aa38030eedbc8f) 0 0/400px}
+
+.frame::before,.frame::after{content:"";position:absolute;z-index:2;width:26px;height:26px;border:2px solid #d4a648;pointer-events:none}
+.frame::before{left:-7px;top:-7px;border-right:0;border-bottom:0}.frame::after{right:-7px;bottom:-7px;border-left:0;border-top:0}
+@keyframes rise{0%{transform:translateY(0);opacity:0}15%{opacity:.9}100%{transform:translateY(-420px);opacity:0}}
+.ember{animation:rise linear infinite}
+.medal img{transition:transform .25s}.medal:hover img{transform:translateY(-4px) scale(1.06)}
+@keyframes sway{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}
+.sway{transform-origin:50% 0;animation:sway 5.5s ease-in-out infinite}
+.etd{transition:transform .25s,filter .25s;transform-origin:50% 0}.etd:hover{transform:translateY(8px) scale(1.05);filter:brightness(1.15)}
+@media (prefers-reduced-motion:reduce){.unroll,.drop,.unfold,.fade,.bob,.ember,.sway,.fig,.halo,.spark,.stamp,.toast{animation:none!important}.lift:hover{transform:none}}
+.still:hover{border-color:rgba(212,166,72,.3);box-shadow:inset 0 1px 0 rgba(255,214,150,.18),inset 0 -4px 8px rgba(0,0,0,.6),inset 0 0 0 4px rgba(0,0,0,.18),0 14px 24px rgba(0,0,0,.55)}
+.tbtn{height:40px;padding:0 14px;background:rgba(20,10,12,.55);border:1px solid rgba(212,166,72,.45);color:#f1e6d2;cursor:pointer;font-size:15px;white-space:nowrap}
+.tbtn:hover{border-color:#d4a648;background:rgba(212,166,72,.12)}
+.gbtn{height:44px;padding:0 18px;background:linear-gradient(180deg,#f6dc97,#d4a648 55%,#a87a2c);border:1px solid #6b4614;color:#1a0e0a;font-weight:700;cursor:pointer;white-space:nowrap}
+.rbtn{height:44px;padding:0 18px;background:linear-gradient(180deg,#a82a3a,#7a1422);border:1px solid #d4a648;color:#fbefd6;font-weight:500;cursor:pointer;white-space:nowrap}
+.sm{height:34px;padding:0 10px;font-size:14px}
+.fld{height:44px;padding:0 12px;border:1px solid rgba(212,166,72,.4);color:#f1e6d2;font-size:16px}
+.lab{display:flex;flex-direction:column;gap:6px;font-family:Cinzel,serif;font-size:12px;letter-spacing:.16em;color:#e8c46a}
+.lab .fld,.lab select,.lab textarea{font-family:'Alegreya Sans',sans-serif;letter-spacing:0}
+.note{margin:0;font-size:14px;color:#a8987f}
+.chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;background:rgba(20,10,12,.6);border:1px solid rgba(212,166,72,.35);color:#f1e6d2;font-size:14px}
+.x{width:22px;height:22px;padding:0;background:transparent;border:0;color:#e8c46a;font-size:18px;line-height:1;cursor:pointer}
+.x.big{width:32px;height:32px;font-size:22px}
+.cnt{padding:1px 8px;background:rgba(212,166,72,.18);border:1px solid rgba(212,166,72,.4);color:#f6dc97;font-size:13px;white-space:nowrap}
+.badge{padding:1px 8px;font-size:13px}
+.badge.red{background:rgba(194,56,74,.25);border:1px solid rgba(194,56,74,.7);color:#f6c1c8}
+.badge.gold{background:rgba(212,166,72,.2);border:1px solid rgba(212,166,72,.6);color:#f6dc97}
+.thead{display:grid;gap:14px;padding:12px 18px;font-family:Cinzel,serif;font-size:12px;letter-spacing:.16em;color:#e8c46a;border-bottom:1px solid rgba(212,166,72,.3);text-transform:uppercase}
+.trow{display:grid;gap:14px;align-items:center;padding:10px 18px;border-bottom:1px solid rgba(212,166,72,.12)}
+.trow:hover{background:rgba(212,166,72,.06)}
+.clip{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e9dcc4}
+.railbtn{display:flex;align-items:center;gap:12px;width:100%;padding:10px 10px 10px 9px;border-top:0;border-right:0;border-bottom:0;color:#e9dcc4;cursor:pointer}
+.railbtn:hover{background:rgba(212,166,72,.08)}
+.subnav{display:flex;border:1px solid rgba(212,166,72,.45);background:rgba(20,10,12,.5)}
+.subnav a{display:flex;align-items:center;height:42px;padding:0 18px;color:#e9dcc4;text-decoration:none;font-family:Cinzel,serif;font-size:14px;letter-spacing:.06em}
+.subnav a.cur{background:rgba(212,166,72,.25);color:#f6dc97;box-shadow:inset 0 -2px 0 #d4a648}
+.tile{padding:18px 20px;display:flex;flex-direction:column;gap:4px}
+.tk{font-family:Cinzel,serif;font-size:12px;letter-spacing:.2em;color:#e8c46a}
+.big{font-family:Cinzel,Georgia,serif;font-weight:700;font-size:46px;line-height:1.05}
+.panel{padding:20px 22px;display:flex;flex-direction:column;gap:14px}
+.ph{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}
+.ph h2{margin:0;font-family:Cinzel,serif;font-weight:600;font-size:24px}
+.barrow{display:grid;grid-template-columns:34px 150px minmax(0,1fr) 92px;gap:12px;align-items:center;width:100%;padding:5px 8px;border:0;color:#f1e6d2;cursor:pointer}
+.barrow:hover{background:rgba(212,166,72,.08)!important}
+.crow{display:flex;align-items:center;gap:12px;padding:4px 6px}
+.track{flex:1;height:14px;background:rgba(0,0,0,.35);border-radius:0 4px 4px 0;overflow:hidden}
+.fill{display:block;height:100%;background:#b98b2e;border-radius:0 4px 4px 0}
+.val{width:80px;text-align:right;font-variant-numeric:tabular-nums}
+.records{margin:0;display:flex;flex-direction:column;gap:12px}
+.records>div{display:flex;flex-direction:column;gap:4px;padding-bottom:10px;border-bottom:1px solid rgba(212,166,72,.14)}
+.records dt{font-family:Cinzel,serif;font-size:12px;letter-spacing:.18em;color:#e8c46a;text-transform:uppercase}
+.records dd{margin:0;display:flex;align-items:center;gap:12px}
+.records dd img{border-radius:50%}
+.records dd>span:last-child{display:flex;flex-direction:column;line-height:1.25}
+.records dd>span:last-child>span{font-size:14px;color:#c2b39b}
+.noimg{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;border:2px dashed rgba(212,166,72,.5);color:#c2b39b;font-family:Cinzel,serif;flex:none}
+.noimg.sm{width:34px;height:34px}
+.bpill{width:34px;text-align:center;font-family:Cinzel,serif;font-size:13px;color:#f6dc97;border:1px solid rgba(212,166,72,.45);padding:2px 0}
+.ctip{position:absolute;top:0;display:flex;flex-direction:column;gap:2px;min-width:150px;padding:8px 12px;background:#1c1012;border:1px solid #d4a648;box-shadow:0 10px 24px rgba(0,0,0,.55);pointer-events:none;font-size:14px}
+.axl{position:absolute;left:0;width:3.2%;transform:translateY(-50%);text-align:right;font-size:12px;color:#a8987f;pointer-events:none}
+.axm{position:absolute;transform:translateX(-50%);font-size:13px;color:#c2b39b;pointer-events:none;white-space:nowrap}
+.axc{position:absolute;transform:translate(-50%,-100%);font-size:14px;color:#f1e6d2;pointer-events:none}
+.axb{position:absolute;transform:translateX(-50%);width:13%;text-align:center;font-size:12px;line-height:1.2;color:#c2b39b;pointer-events:none}
+</style>
+</helmet>
+<div class="realm" style="position: relative; min-height: 2500px; color: #f1e6d2; font-family: 'Alegreya Sans', 'Trebuchet MS', sans-serif; font-size: 17px; line-height: 1.5; overflow: hidden">
+<div class="peaks-bottom" aria-hidden="true"></div>
+<header style="position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 24px; padding: 18px 48px; border-bottom: 1px solid rgba(212,166,72,.22)">
+<a href="#" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #f1e6d2">
+<img src="/_blob/ad756951796f14877244b90e50099d59" alt="" width="46" height="46" style="width: 46px; height: 46px; filter: drop-shadow(0 3px 8px rgba(0,0,0,.6))">
+<span style="font-family: Cinzel, Georgia, serif; font-weight: 700; font-size: 22px; letter-spacing: .18em">EREBOR</span>
+</a>
+<nav aria-label="Navigation principale" style="display: flex; flex-wrap: wrap; gap: 26px; flex: 1; justify-content: center; font-family: Cinzel, Georgia, serif; font-size: 14px; letter-spacing: .08em">
+<a href="#" style="color: #e9dcc4; text-decoration: none">Accueil</a>
+<a href="#" style="color: #e9dcc4; text-decoration: none">Membres</a>
+<a href="#" style="color: #e9dcc4; text-decoration: none">Outils ▾</a>
+<a href="#" aria-current="page" style="color: #e8c46a; text-decoration: none; border-bottom: 2px solid #d4a648; padding-bottom: 4px">Statistiques ▾</a>
+<a href="#" style="color: #e9dcc4; text-decoration: none">Roues ▾</a>
+</nav>
+<a href="#" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #f1e6d2">
+<span style="width: 40px; height: 40px; border-radius: 50%; background: #8e1b2a; border: 2px solid #d4a648; display: grid; place-items: center; font-family: Cinzel, serif; font-weight: 700">S</span>
+<span style="display: flex; flex-direction: column; line-height: 1.15"><strong>Siisko</strong><span style="font-size: 13px; color: #e8c46a">Main du roi</span></span>
+</a>
+</header>
+
+<main style="position: relative; max-width: 1360px; margin: 0 auto; padding: 22px 40px 72px; display: flex; flex-direction: column; gap: 24px">
+
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-family: Cinzel, serif; font-size: 13px; letter-spacing: .28em; color: #e8c46a">STATISTIQUES</span>
+<h1 class="carved" style="margin: 0; font-family: Cinzel, Georgia, serif; font-weight: 700; font-size: 52px; line-height: 1.05">Le recensement d'Erebor</h1>
+<p style="margin: 0; max-width: 720px; font-size: 19px; color: #d9cbb2">La guilde en chiffres : qui nous sommes, quelles classes nous jouons, comment nous grandissons.</p>
+</div>
+<nav aria-label="Statistiques" class="subnav"><a href="#" aria-current="page" class="cur">Vue d'ensemble</a><a href="#">Recrutement</a></nav>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+<select class="stone-in fld" value="{{rankV}}" onChange="{{onRank}}" aria-label="Rang"><option value="">Tous les rangs</option><sc-for list="{{rankOpts}}" as="o" hint-placeholder-count="13"><option value="{{o.n}}">{{o.n}}</option></sc-for></select>
+<select class="stone-in fld" value="{{recV}}" onChange="{{onRec}}" aria-label="Recruteur"><option value="">Tous les recruteurs</option><sc-for list="{{recOpts}}" as="o" hint-placeholder-count="8"><option value="{{o.n}}">{{o.n}}</option></sc-for></select>
+<span style="margin-left: 8px; font-family: Cinzel, serif; font-size: 12px; letter-spacing: .16em; color: #e8c46a">ARRIVÉS</span>
+<div role="group" aria-label="Période d'arrivée" style="display: flex; border: 1px solid rgba(212,166,72,.45)"><sc-for list="{{periods}}" as="p" hint-placeholder-count="5"><button type="button" onClick="{{p.go}}" aria-pressed="{{p.pressed}}" style="height: 42px; padding: 0 14px; background: {{p.bg}}; color: {{p.c}}; border: 0; border-right: 1px solid rgba(212,166,72,.25); cursor: pointer">{{p.n}}</button></sc-for></div>
+<sc-if value="{{custom}}" hint-placeholder-val="{{ false }}"><input type="date" class="stone-in fld" value="2026-03-01" aria-label="Arrivés à partir du"><span style="color: #a8987f">au</span><input type="date" class="stone-in fld" value="2026-09-30" aria-label="Arrivés jusqu'au"></sc-if>
+<span style="flex: 1"></span>
+<span style="font-size: 15px; color: #a8987f">{{scope}}</span>
+</div>
+<sc-if value="{{hasChips}}" hint-placeholder-val="{{ false }}"><div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: -12px"><sc-for list="{{chips}}" as="c" hint-placeholder-count="2"><span class="chip">{{c.label}} <button type="button" onClick="{{c.clear}}" class="x" aria-label="Retirer ce filtre">×</button></span></sc-for><button type="button" onClick="{{clearAll}}" class="tbtn sm">Tout effacer</button></div></sc-if>
+
+<section aria-label="Chiffres clés" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+<div class="slab still tile"><span class="tk">MEMBRES</span><strong class="big carved">{{nMembers}}</strong><span class="note">personnages principaux actifs</span></div>
+<div class="slab still tile"><span class="tk">PERSONNAGES</span><strong class="big carved">{{nChars}}</strong><span class="note">en comptant les mules</span></div>
+<div class="slab still tile"><span class="tk">MULES</span><strong class="big carved">{{nMules}}</strong><span class="note">en moyenne 1,4 par membre</span></div>
+<div class="slab still tile"><span class="tk">ANCIENNETÉ MÉDIANE</span><strong class="big carved">{{median}}</strong><span class="note">la moitié des membres est là depuis plus longtemps</span></div>
+</section>
+
+<div style="display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 20px; align-items: start">
+<section class="slab still panel" aria-labelledby="h-paliers">
+<div class="ph"><h2 id="h-paliers">Les paliers d'ancienneté</h2><span class="note">Clique un palier pour filtrer la page.</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<sc-for list="{{ranks}}" as="r" hint-placeholder-count="8"><button type="button" onClick="{{r.go}}" class="barrow" style="background: {{r.on}}">
+<img src="{{r.icon}}" alt="" width="34" height="34">
+<span style="display: flex; flex-direction: column; line-height: 1.15; text-align: left"><strong style="font-weight: 500">{{r.n}}</strong><span style="font-size: 12px; color: #a8987f">{{r.d}}</span></span>
+<span class="track"><span class="fill" style="width: {{r.w}}"></span></span>
+<span class="val"><strong>{{r.c}}</strong> <span style="color: #a8987f">{{r.pct}}</span></span>
+</button></sc-for>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid rgba(212,166,72,.2)">
+<span class="tk">RANGS DE FONCTION</span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{fRanks}}" as="f" hint-placeholder-count="5"><span class="chip" style="height: 40px"><img src="{{f.icon}}" alt="" width="26" height="26">{{f.n}} <strong style="color: #f6dc97">{{f.c}}</strong></span></sc-for></div>
+</div>
+</section>
+
+<section class="slab still panel" aria-labelledby="h-records">
+<div class="ph"><h2 id="h-records">Les figures de la guilde</h2></div>
+<dl class="records">
+<div><dt>Le doyen</dt><dd><img src="/_blob/9f68ab56eccc07aadd00cc797d598a5b" alt="" width="42" height="42"><span><strong>Vorgan</strong><span>dans la guilde depuis 6 ans et 2 mois</span></span></dd></div>
+<div><dt>La dernière recrue</dt><dd><img src="/_blob/caa40ae6ec2d9cc931c756a57b9f2866" alt="" width="42" height="42"><span><strong>Brindille</strong><span>arrivée il y a 2 jours, recrutée par Kaelith</span></span></dd></div>
+<div><dt>La plus grande équipe</dt><dd><img src="/_blob/8493b253a15e4c24ded3ec0fd1f95af9" alt="" width="42" height="42"><span><strong>Pépin-Doré</strong><span>8 personnages : 1 principal et 7 mules</span></span></dd></div>
+<div><dt>La classe la plus jouée</dt><dd><img src="/_blob/1009a56737d43c98a32d3bf016cfbde3" alt="" width="42" height="42"><span><strong>Iop</strong><span>14 membres, 9 % de la guilde</span></span></dd></div>
+<div><dt>La classe la plus rare</dt><dd><span class="noimg">B</span><span><strong>Bellaphone</strong><span>3 membres : la petite dernière</span></span></dd></div>
+</dl>
+</section>
+</div>
+
+<section class="slab still panel" aria-labelledby="h-classes">
+<div class="ph"><h2 id="h-classes">Les classes</h2><span class="note">Personnages principaux seulement. Survole une classe pour la mettre en avant.</span></div>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px 36px">
+<div style="display: flex; flex-direction: column; gap: 2px"><sc-for list="{{classesL}}" as="c" hint-placeholder-count="10"><div class="crow" onMouseEnter="{{c.enter}}" onMouseLeave="{{c.leave}}" style="background: {{c.hl}}"><sc-if value="{{c.hasImg}}" hint-placeholder-val="{{ true }}"><img src="{{c.img}}" alt="" width="34" height="34" style="border-radius: 50%"></sc-if><sc-if value="{{c.noImg}}" hint-placeholder-val="{{ false }}"><span class="noimg sm">B</span></sc-if><span style="width: 108px">{{c.n}}</span><span class="track"><span class="fill" style="width: {{c.w}}"></span></span><span class="val"><strong>{{c.c}}</strong> <span style="color: #a8987f">{{c.pct}}</span></span></div></sc-for></div>
+<div style="display: flex; flex-direction: column; gap: 2px"><sc-for list="{{classesR}}" as="c" hint-placeholder-count="10"><div class="crow" onMouseEnter="{{c.enter}}" onMouseLeave="{{c.leave}}" style="background: {{c.hl}}"><sc-if value="{{c.hasImg}}" hint-placeholder-val="{{ true }}"><img src="{{c.img}}" alt="" width="34" height="34" style="border-radius: 50%"></sc-if><sc-if value="{{c.noImg}}" hint-placeholder-val="{{ false }}"><span class="noimg sm">B</span></sc-if><span style="width: 108px">{{c.n}}</span><span class="track"><span class="fill" style="width: {{c.w}}"></span></span><span class="val"><strong>{{c.c}}</strong> <span style="color: #a8987f">{{c.pct}}</span></span></div></sc-for></div>
+</div>
+</section>
+
+<div style="display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 20px; align-items: start">
+<section class="slab still panel" aria-labelledby="h-flux">
+<div class="ph"><h2 id="h-flux">Arrivées et départs, mois par mois</h2>
+<span style="display: flex; gap: 16px; font-size: 14px; color: #d9cbb2"><span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 2px; background: {{GOLD}}"></span>Arrivées · {{arrTot}}</span><span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 2px; background: {{RED}}"></span>Départs · {{depTot}}</span></span></div>
+<div style="position: relative">
+<svg viewBox="-30 -10 800 230" width="100%" role="img" aria-label="Arrivées et départs par mois en 2026" style="display: block; overflow: visible">
+<sc-for list="{{grid}}" as="g" hint-placeholder-count="4"><line x1="0" x2="760" y1="{{g.y}}" y2="{{g.y}}" stroke="rgba(212,166,72,.14)" stroke-width="1"></line></sc-for>
+<sc-for list="{{months}}" as="m" hint-placeholder-count="12"><g onMouseEnter="{{m.enter}}" onMouseLeave="{{m.leave}}"><rect x="{{m.hx}}" y="-10" width="{{m.hw}}" height="220" fill="{{m.hovFill}}"></rect><rect x="{{m.ax}}" y="{{m.ay}}" width="22" height="{{m.ah}}" rx="3" fill="{{GOLD}}"></rect><sc-if value="{{m.hasD}}" hint-placeholder-val="{{ false }}"><rect x="{{m.dx}}" y="{{m.dy}}" width="22" height="{{m.dh}}" rx="3" fill="{{RED}}"></rect></sc-if></g></sc-for>
+<line x1="0" x2="760" y1="{{H}}" y2="{{H}}" stroke="rgba(212,166,72,.45)" stroke-width="1"></line>
+</svg>
+<sc-for list="{{grid}}" as="g" hint-placeholder-count="4"><span class="axl" style="top: {{g.ty}}">{{g.v}}</span></sc-for><sc-for list="{{months}}" as="m" hint-placeholder-count="12"><span class="axm" style="left: {{m.lx}}; top: {{m.ly}}">{{m.m}}</span></sc-for>
+<sc-if value="{{tipM.on}}" hint-placeholder-val="{{ false }}"><div class="ctip" style="left: {{tipM.left}}"><strong>{{tipM.title}}</strong><span>{{tipM.a}}</span><span>{{tipM.d}}</span><span style="color: #f6dc97">{{tipM.net}}</span></div></sc-if>
+</div>
+<p class="note">Les départs ne sont suivis que depuis le journal de la guilde, ouvert en novembre 2026 : les mois d'avant n'en montrent pas.</p>
+</section>
+
+<section class="slab still panel" aria-labelledby="h-teams">
+<div class="ph"><h2 id="h-teams">La taille des équipes</h2><span class="note">Combien de personnages joue chaque membre, mules comprises.</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<sc-for list="{{teams}}" as="t" hint-placeholder-count="8"><div class="crow"><span class="bpill">{{t.b}}</span><span style="width: 96px">{{t.n}}</span><span class="track"><span class="fill" style="width: {{t.w}}"></span></span><span class="val"><strong>{{t.c}}</strong> <span style="color: #a8987f">{{t.pct}}</span></span></div></sc-for>
+</div>
+</section>
+</div>
+
+<section class="slab still panel" aria-labelledby="h-rec">
+<div class="ph"><h2 id="h-rec">Les recruteurs</h2><a href="#" class="tbtn sm" style="display: inline-flex; align-items: center; text-decoration: none">Tableau du recrutement →</a></div>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 4px 36px">
+<sc-for list="{{recruiters}}" as="r" hint-placeholder-count="8"><div class="crow"><span style="width: 22px; font-family: Cinzel, serif; color: #e8c46a">{{r.rank}}</span><img src="{{r.img}}" alt="" width="34" height="34" style="border-radius: 50%"><span style="width: 96px">{{r.n}}</span><span class="track"><span class="fill" style="width: {{r.w}}"></span></span><span class="val" style="width: 96px"><strong>{{r.lbl}}</strong></span></div></sc-for>
+</div>
+<p class="note">Recrues encore présentes dans la guilde. La rétention et le classement détaillé sont dans le tableau du recrutement (enrôleurs et table ronde).</p>
+</section>
+
+<p class="note" style="text-align: center">Chiffres au 10 décembre 2026 · membres archivés exclus · un membre = un personnage principal.</p>
+</main>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2500}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { rank: '', rec: '', period: 'all', hovM: -1, hovC: '', hovT: -1 };
+  }
+  renderVals() {
+    const s = this.state, set = (o) => this.setState(o);
+    const IMG = {cra:'/_blob/a2ae2dd7305440e61ce7e9eb85cf5656',ecaflip:'/_blob/8493b253a15e4c24ded3ec0fd1f95af9',eliotrope:'/_blob/b57e8770c1eb9a9b4ac0e36f11118acc',eniripsa:'/_blob/c483a3b8aaf65b3c29fc61ec7bf73d25',enutrof:'/_blob/79e8f2b9308c619bdc472df300afaf4d',feca:'/_blob/0fd56854b0e2e86769493bb6eaf6b114',forgelance:'/_blob/5ba498eb623c0e424dcb25782a8247fd',huppermage:'/_blob/0c4710c51e99f30dff3781c86131e924',iop:'/_blob/1009a56737d43c98a32d3bf016cfbde3',osamodas:'/_blob/53cbed00af8664cfe5214fdadce86439',ouginak:'/_blob/5ae35b7524f00ca5d720a810fbd9d152',pandawa:'/_blob/9f68ab56eccc07aadd00cc797d598a5b',roublard:'/_blob/e1407d3b7c45f981721738a365c849c6',sacrieur:'/_blob/a435bf2b6c7a484d49991635fc6180bb',sadida:'/_blob/caa40ae6ec2d9cc931c756a57b9f2866',sram:'/_blob/539de1c9db9982c9e09e0bf7e2fb224d',steamer:'/_blob/d694a8a8376d484c26ab58cd00ba0639',xelor:'/_blob/1d5813a73557e5a597d9eb17f673d723',zobal:'/_blob/0f7b1b3b9353b553b8a14ecc652e2a03'};
+    const RI = ['/_blob/bba64d47c807f3819489860a8838641c','/_blob/568742b821a6dea5260a5b2096f0be78','/_blob/4a9f043845adcdae2a78bfdfebb72c4e','/_blob/9c03de95defe0f5e1d756ab128412a81','/_blob/927a11a4d05e5b78615bcf8a97640f21','/_blob/21c8ce9d4640aeaba89fff6b4c1647e4','/_blob/8ba5e6f4de1518550934c8af043a7dfc','/_blob/00397093c5fef363f5c8e60f9b3f03a3'];
+    const FI = { 'Vieux roi': '/_blob/fe64b07c06a159d47493c6ecf929c6ef', 'Main du roi': '/_blob/37620996754d90744e2bfcd59cbbc872', 'Conseiller': '/_blob/4145952ff39acb1aeccec9b2ae869117', 'Enrôleur': '/_blob/1a773aa39a2db443ebb4d639e640f88c', 'Troubadour': '/_blob/2289b99304f0187adc72ddf99467d807' };
+    const GOLD = '#b98b2e', RED = '#c8404f';
+    // filtre : un facteur de réduction fictif, pour que la maquette réagisse
+    const f = (s.rank || s.rec ? 0.4 : 1) * ({ all: 1, y: 0.62, h: 0.34, q: 0.18, custom: 0.5 }[s.period]);
+    const k = (n) => Math.max(0, Math.round(n * f));
+
+    const RN = ['Néophyte', 'Explorateur', 'Sentinelle', 'Gardien', 'Vétéran', 'Seigneur', 'Héro', 'Légende'];
+    const RD = ['dès l\'arrivée', '2 semaines', '2 mois', '4 mois', '1 an', '1 an et demi', '2 ans', '2 ans et demi'];
+    const rc = [9, 14, 22, 25, 33, 19, 15, 5].map(k);
+    const fr = [['Vieux roi', 1], ['Main du roi', 1], ['Conseiller', 3], ['Enrôleur', 4], ['Troubadour', 1]].map((x) => [x[0], s.rank || s.rec ? 0 : x[1]]);
+    const total = rc.reduce((a, b) => a + b, 0) + fr.reduce((a, b) => a + b[1], 0);
+    const rmax = Math.max(1, ...rc);
+    const ranks = RN.map((n, i) => ({ n, d: 'à partir de ' + RD[i], icon: RI[i], c: rc[i], pct: total ? Math.round(100 * rc[i] / total) + ' %' : '—', w: (100 * rc[i] / rmax).toFixed(1) + '%', go: () => set({ rank: s.rank === n ? '' : n }), on: s.rank === n ? 'rgba(212,166,72,.12)' : 'transparent' }));
+    const fRanks = fr.map((x) => ({ n: x[0], c: x[1], icon: FI[x[0]] }));
+
+    const CL = [['iop', 'Iop', 14], ['cra', 'Crâ', 12], ['eniripsa', 'Eniripsa', 11], ['pandawa', 'Pandawa', 11], ['sram', 'Sram', 10], ['osamodas', 'Osamodas', 9], ['enutrof', 'Enutrof', 9], ['sadida', 'Sadida', 8], ['feca', 'Féca', 8], ['xelor', 'Xélor', 8], ['ecaflip', 'Ecaflip', 7], ['sacrieur', 'Sacrieur', 7], ['roublard', 'Roublard', 6], ['huppermage', 'Huppermage', 6], ['ouginak', 'Ouginak', 5], ['eliotrope', 'Éliotrope', 5], ['steamer', 'Steamer', 5], ['forgelance', 'Forgelance', 4], ['zobal', 'Zobal', 4], ['bellaphone', 'Bellaphone', 3]];
+    const cc = CL.map((c) => k(c[2])), cmax = Math.max(1, ...cc), ctot = cc.reduce((a, b) => a + b, 0) || 1;
+    const classes = CL.map((c, i) => ({ n: c[1], img: IMG[c[0]] || '', hasImg: !!IMG[c[0]], noImg: !IMG[c[0]], c: cc[i], pct: Math.round(100 * cc[i] / ctot) + ' %', w: (100 * cc[i] / cmax).toFixed(1) + '%', hl: s.hovC === c[0] ? 'rgba(212,166,72,.1)' : 'transparent', enter: () => set({ hovC: c[0] }), leave: () => set({ hovC: '' }) }));
+    const left = classes.slice(0, 10), right = classes.slice(10);
+
+    // arrivées et départs, 12 mois
+    const MO = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+    const arr = [6, 8, 5, 9, 7, 4, 10, 12, 9, 8, 11, 7].map(k), dep = [null, null, null, null, null, null, null, null, null, null, 6, 4].map((v) => v === null ? null : k(v));
+    const H = 190, W = 760, bw = 22, step = W / 12, amax = 14;
+    const y = (v) => H - (v / amax) * H;
+    const months = MO.map((m, i) => {
+      const x0 = i * step + step / 2 - bw - 1, x1 = i * step + step / 2 + 1;
+      return {
+        m, xl: (i * step + step / 2).toFixed(1), ax: x0.toFixed(1), ay: y(arr[i]).toFixed(1), ah: (H - y(arr[i])).toFixed(1),
+        hasD: dep[i] !== null, dx: x1.toFixed(1), dy: dep[i] === null ? H : y(dep[i]).toFixed(1), dh: dep[i] === null ? 0 : (H - y(dep[i])).toFixed(1),
+        hx: (i * step).toFixed(1), lx: ((i * step + step / 2 + 30) / 800 * 100).toFixed(2) + '%', ly: ((H + 10 + 8) / 230 * 100).toFixed(2) + '%', hw: step.toFixed(1), hov: s.hovM === i ? 1 : 0, hovFill: s.hovM === i ? 'rgba(212,166,72,.10)' : 'transparent',
+        enter: () => set({ hovM: i }), leave: () => set({ hovM: -1 }),
+      };
+    });
+    const hm = s.hovM;
+    const tipM = hm >= 0 ? { on: true, title: MO[hm] + ' 2026', a: arr[hm] + ' arrivées', d: dep[hm] === null ? 'départs : pas encore suivis' : dep[hm] + ' départs', net: dep[hm] === null ? '' : 'solde ' + (arr[hm] - dep[hm] >= 0 ? '+' : '') + (arr[hm] - dep[hm]), left: Math.min(620, Math.max(0, hm * step - 40)).toFixed(0) + 'px' } : { on: false, title: '', a: '', d: '', net: '', left: '0px' };
+    const grid = [0, 4, 8, 12].map((v) => ({ v, y: y(v).toFixed(1), ty: ((y(v) + 10) / 230 * 100).toFixed(2) + '%' }));
+
+    // taille des équipes
+    const TS = [['Seul', 'B1', 58], ['Duo', 'B2', 31], ['Trio', 'B3', 24], ['Team de 4', 'B4', 27], ['Team de 5', 'B5', 6], ['Team de 6', 'B6', 4], ['Team de 7', 'B7', 0], ['Team de 8', 'B8', 2]];
+    const tc = TS.map((t) => k(t[2])), tmax = Math.max(1, ...tc), ttot = tc.reduce((a, b) => a + b, 0) || 1;
+    const teams = TS.map((t, i) => ({ n: t[0], b: t[1], c: tc[i], pct: Math.round(100 * tc[i] / ttot) + ' %', w: (100 * tc[i] / tmax).toFixed(1) + '%' }));
+    const mules = tc.reduce((a, c, i) => a + c * i, 0);
+
+    // recruteurs
+    const RC = [['Kaelith', 'sadida', 31], ['Mirelune', 'huppermage', 24], ['Siisko', 'pandawa', 19], ['Tisonne', 'ouginak', 16], ['Corbalt', 'forgelance', 12], ['Oxalis', 'eniripsa', 9], ['Vorgan', 'pandawa', 7], ['Aldémire', 'feca', 5]];
+    const rec = RC.map((r) => k(r[2])), recmax = Math.max(1, ...rec);
+    const recruiters = RC.map((r, i) => ({ n: r[0], img: IMG[r[1]], c: rec[i], lbl: rec[i] + ' recrue' + (rec[i] > 1 ? 's' : ''), w: (100 * rec[i] / recmax).toFixed(1) + '%', rank: i + 1 }));
+
+    const periods = [['all', 'Depuis toujours'], ['y', '12 mois'], ['h', '6 mois'], ['q', '3 mois'], ['custom', 'Dates…']].map((p) => ({ n: p[1], pressed: s.period === p[0] ? 'true' : 'false', bg: s.period === p[0] ? 'rgba(212,166,72,.28)' : 'transparent', c: s.period === p[0] ? '#f6dc97' : '#e9dcc4', go: () => set({ period: p[0] }) }));
+    const chips = [];
+    if (s.rank) chips.push({ label: 'Rang : ' + s.rank, clear: () => set({ rank: '' }) });
+    if (s.rec) chips.push({ label: 'Recrues de ' + s.rec, clear: () => set({ rec: '' }) });
+    if (s.period !== 'all') chips.push({ label: 'Arrivés : ' + ({ y: 'ces 12 derniers mois', h: 'ces 6 derniers mois', q: 'ces 3 derniers mois', custom: 'du 1er mars au 30 sept. 2026' }[s.period]), clear: () => set({ period: 'all' }) });
+
+    return {
+      ranks, fRanks, classesL: left, classesR: right, months, grid, tipM, teams, recruiters,
+      GOLD, RED, H, W,
+      nMembers: total, nChars: total + mules, nMules: mules, median: f < 1 ? '3 mois' : '7 mois',
+      periods, chips, hasChips: chips.length > 0, clearAll: () => set({ rank: '', rec: '', period: 'all' }),
+      custom: s.period === 'custom',
+      rankV: s.rank, onRank: (e) => set({ rank: e.target.value }), rankOpts: RN.concat(['Vieux roi', 'Main du roi', 'Conseiller', 'Enrôleur', 'Troubadour']).map((n) => ({ n })),
+      recV: s.rec, onRec: (e) => set({ rec: e.target.value }), recOpts: RC.map((r) => ({ n: r[0] })),
+      scope: chips.length ? 'Filtré : ' + total + ' membres sur 152' : '152 membres actifs, archivés exclus',
+      arrTot: arr.reduce((a, b) => a + b, 0), depTot: dep.filter((v) => v !== null).reduce((a, b) => a + b, 0),
+    };
+  }
+}
+</script>
+</body>
+</html>
