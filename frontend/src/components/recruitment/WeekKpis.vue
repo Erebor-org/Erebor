@@ -1,214 +1,97 @@
 <template>
-  <DashCard :title="`Semaine ${weekNumber} · du ${shortDate(week.start)} au ${shortDate(week.end)}`" accent>
-    <template #icon>
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
-    </template>
-    <template #action>
-      <span v-if="week.isCurrent" class="week-live">semaine en cours</span>
-    </template>
+  <FramePanel as="section" variant="pierre" still class="wk" :aria-labelledby="headingId">
+    <header class="wk-head">
+      <h2 :id="headingId" class="rc-h2">La semaine</h2>
+      <span v-if="week.isCurrent" class="rc-badge">en cours</span>
+    </header>
 
-    <div class="week-kpis">
-      <div class="week-kpi week-kpi--main">
-        <span class="week-kpi-label">{{ week.recruits > 1 ? 'Recrues' : 'Recrue' }}</span>
-        <span class="week-kpi-value">{{ week.recruits }}</span>
-        <span class="week-kpi-compare" :class="tone(week.deltaPrevious)">
-          {{ compareCount(week.deltaPrevious, 'la semaine dernière') }}
-        </span>
-        <span class="week-kpi-compare" :class="habitTone">
-          {{ habit }} <span class="muted">({{ averageText }})</span>
-        </span>
+    <div class="wk-kpis">
+      <div class="wk-kpi">
+        <span class="wk-label">{{ week.recruits > 1 ? 'Recrues' : 'Recrue' }}</span>
+        <strong class="wk-value er-carved">{{ week.recruits }}</strong>
+        <span v-for="(line, i) in compare" :key="i" class="wk-note">{{ line }}</span>
       </div>
-      <div class="week-kpi">
-        <span class="week-kpi-label">{{ week.departures > 1 ? 'Départs' : 'Départ' }}</span>
-        <span class="week-kpi-value is-out">{{ week.departures }}</span>
+      <div class="wk-kpi">
+        <span class="wk-label">{{ week.departures > 1 ? 'Départs' : 'Départ' }}</span>
+        <strong class="wk-value wk-value--out">{{ week.departures }}</strong>
+        <span class="wk-note">archivés cette semaine</span>
       </div>
-      <div class="week-kpi">
-        <span class="week-kpi-label">Bilan</span>
-        <span class="week-kpi-sentence" :class="week.net > 0 ? 'is-up' : week.net < 0 ? 'is-down' : 'is-flat'">
-          {{ balance }}
-        </span>
+      <div class="wk-kpi">
+        <span class="wk-label">Bilan</span>
+        <strong class="wk-value er-carved">{{ signedNet(week.net) }}</strong>
+        <span class="wk-note">recrues moins départs</span>
       </div>
     </div>
 
-    <h3 class="week-list-title">Recrues de la semaine</h3>
-    <p v-if="!week.list.length" class="dash-empty">Aucune recrue cette semaine.</p>
-    <ul v-else class="week-list">
-      <li v-for="r in week.list" :key="r.characterId" class="week-row" :class="{ 'is-gone': !r.stillHere }">
-        <img :src="getClassIcon(r.class)" alt="" class="week-icon" />
-        <span class="week-name">{{ r.pseudo }}</span>
-        <span class="week-meta">{{ upcomingDay(r.recruitedAt) === "aujourd'hui" ? "aujourd'hui" : shortDate(r.recruitedAt) }}</span>
-        <span class="week-meta">{{ r.recruiter || '—' }}</span>
-        <span v-if="!r.stillHere" class="week-gone">partie le {{ shortDate(r.leftAt) }}</span>
+    <Kicker as="h3" class="wk-list-title">Les recrues de la semaine</Kicker>
+    <p v-if="!week.list.length" class="rc-empty">Aucune recrue cette semaine.</p>
+    <ul v-else class="wk-list">
+      <li v-for="r in week.list" :key="r.characterId" class="wk-row">
+        <img :src="classIcon(r.class)" alt="" width="38" height="38" class="rc-portrait" />
+        <span class="wk-who">
+          <strong>{{ r.pseudo }}</strong>
+          <span>{{ weekday(r.recruitedAt) }}<template v-if="r.recruiter"> · recruté par {{ r.recruiter }}</template></span>
+        </span>
+        <span v-if="r.stillHere" class="rc-tag rc-tag--gold">toujours là</span>
+        <span v-else class="rc-tag rc-tag--red">partie le {{ dayMonth(r.leftAt) }}</span>
       </li>
     </ul>
-  </DashCard>
+  </FramePanel>
 </template>
 
 <script setup>
-import { computed } from 'vue';
-import DashCard from '@/components/home/DashCard.vue';
-import { getClassIcon } from '@/config/classIcons';
-import { shortDate, upcomingDay } from '@/utils/dashboardFormat';
-import { compareCount, habitLabel } from '@/utils/plainLanguage';
+// « La semaine » (spec 07) : recrues, départs et bilan de la semaine choisie, puis ses recrues.
+import { computed, useId } from 'vue';
+import FramePanel from '@/components/royaume/FramePanel.vue';
+import Kicker from '@/components/royaume/Kicker.vue';
+import { classIcon } from '@/utils/classes';
+import { signedNet } from '@/utils/statistics';
+import { dayMonth, weekCompare, weekday } from '@/utils/recruitment';
 
 const props = defineProps({
   week: { type: Object, required: true },
+  restricted: { type: Boolean, default: false },
 });
 
-const weekNumber = computed(() => Number(props.week.week.split('-W')[1]));
-const tone = (v) => (v == null || v === 0 ? 'is-flat' : v > 0 ? 'is-up' : 'is-down');
-
-// « plus / moins / comme d'habitude », d'habitude = moyenne des 8 semaines précédentes.
-const habit = computed(() => habitLabel(props.week.recruits, props.week.average8));
-const habitTone = computed(() => ({ "plus que d'habitude": 'is-up', "moins que d'habitude": 'is-down' }[habit.value] || 'is-flat'));
-const averageText = computed(() => {
-  const avg = props.week.average8;
-  if (!avg) return "aucune recrue ces 2 derniers mois";
-  if (avg < 1) return "moins d'une par semaine en moyenne";
-  const rounded = Math.round(avg);
-  return `environ ${rounded} par semaine en moyenne`;
-});
-const balance = computed(() => {
-  const net = props.week.net;
-  if (net === 0) return 'autant d\'arrivées que de départs';
-  const n = Math.abs(net);
-  return `${n} membre${n > 1 ? 's' : ''} ${net > 0 ? 'gagné' : 'perdu'}${n > 1 ? 's' : ''}`;
-});
+const headingId = `wk-h-${useId()}`;
+const compare = computed(() => weekCompare(props.week, props.restricted));
 </script>
 
 <style scoped>
-.week-live {
-  padding: 0.15rem 0.6rem;
-  border-radius: 9999px;
-  font-size: 0.7rem;
-  color: var(--accent);
-  background-color: rgba(var(--accent-rgb), 0.14);
-}
-
-.week-kpis {
-  display: grid;
-  grid-template-columns: 2fr 1fr 1fr;
-  gap: 1rem;
-  margin-bottom: 1.25rem;
-}
-
-.week-kpi {
+.wk { display: flex; flex-direction: column; gap: 14px; padding: 20px 22px; min-width: 0; }
+.wk-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.wk-kpis { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 12px; }
+.wk-kpi {
   display: flex;
   flex-direction: column;
-  gap: 0.15rem;
+  gap: 2px;
+  padding: 12px 14px;
+  border: 1px solid var(--er-line-soft);
+  background: color-mix(in srgb, var(--er-bg) 45%, transparent);
 }
-
-.week-kpi-label {
-  font-family: ui-serif, Georgia, serif;
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--accent);
-}
-
-.week-kpi-value {
-  font-family: ui-monospace, "SF Mono", Menlo, monospace;
-  font-variant-numeric: tabular-nums;
-  font-weight: 700;
-  font-size: 2.4rem;
-  line-height: 1;
-  color: var(--text);
-}
-
-.week-kpi--main .week-kpi-value {
-  font-size: 3rem;
-}
-
-.week-kpi-sentence {
-  margin-top: 0.35rem;
-  font-size: 1rem;
-  font-weight: 600;
-  line-height: 1.3;
-}
-
-.week-kpi-compare {
-  font-size: 0.82rem;
-  font-weight: 600;
-}
-
-.muted { color: var(--text-muted); font-weight: 400; }
-.is-up { color: var(--success); }
-.is-down, .is-out { color: var(--primary); }
-.is-flat { color: var(--text-muted); }
-
-.week-list-title {
-  margin: 0 0 0.5rem;
-  font-family: ui-monospace, "SF Mono", Menlo, monospace;
-  font-size: 0.66rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-}
-
-.week-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  margin: 0;
-  padding: 0 0.25rem 0 0;
-  list-style: none;
-  max-height: 14rem;
-  overflow-y: auto;
-}
-
-.week-row {
+.wk-label { font-family: var(--er-font-display); font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--er-gold-light); }
+.wk-value { font-family: var(--er-font-display); font-weight: 700; font-size: 44px; line-height: 1.1; }
+.wk-value--out { color: var(--er-chart-out); }
+.wk-note { font-size: 14px; line-height: 1.35; color: var(--er-faint); }
+.wk-list-title { margin: 4px 0 0; }
+.wk-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
+.wk-row {
   display: grid;
-  grid-template-columns: 1.4rem minmax(0, 1fr) 4.5rem minmax(0, 8rem) auto;
+  grid-template-columns: 38px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 0.6rem;
-  font-size: 0.85rem;
+  gap: 10px;
+  padding: 7px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--er-gold) 12%, transparent);
 }
+.wk-row:last-child { border-bottom: 0; }
+.wk-who { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
+.wk-who strong { font-weight: 500; }
+.wk-who span { font-size: 14px; color: var(--er-muted); }
 
-.week-row.is-gone .week-name {
-  text-decoration: line-through;
-  color: var(--text-muted);
-}
-
-.week-icon {
-  width: 1.4rem;
-  height: 1.4rem;
-  border-radius: 9999px;
-  object-fit: cover;
-}
-
-.week-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-weight: 500;
-  color: var(--text);
-}
-
-.week-meta {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 0.75rem;
-  color: var(--text-muted);
-}
-
-.week-gone {
-  font-size: 0.72rem;
-  color: var(--primary);
-  white-space: nowrap;
-}
-
-.dash-empty {
-  margin: 0;
-  font-size: 0.85rem;
-  color: var(--text-muted);
-}
-
-@media (max-width: 640px) {
-  .week-kpis { grid-template-columns: 1fr 1fr; }
-  .week-kpi--main { grid-column: 1 / -1; }
-  .week-row { grid-template-columns: 1.4rem minmax(0, 1fr) auto; }
-  .week-row .week-meta:nth-of-type(2) { display: none; }
+@media (max-width: 520px) {
+  .wk { padding: 16px 14px; }
+  .wk-kpis { grid-template-columns: 1fr 1fr; }
+  .wk-kpi:first-child { grid-column: 1 / -1; }
+  .wk-value { font-size: 36px; }
 }
 </style>

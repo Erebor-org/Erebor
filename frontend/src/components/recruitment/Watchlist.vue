@@ -1,117 +1,67 @@
 <template>
-  <DashCard :title="`Recrues à surveiller · ${items.length}`">
-    <template #icon>
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
-    </template>
-    <p class="wl-rule">Recrues du dernier mois qui ont déjà un avertissement ou ont été signalées inactives.</p>
+  <FramePanel as="section" variant="pierre" still class="wl" :aria-labelledby="headingId">
+    <header class="wl-head">
+      <h2 :id="headingId" class="rc-h2">Recrues à surveiller</h2>
+      <span class="rc-badge" :aria-label="`${items.length} à surveiller`">{{ items.length }}</span>
+    </header>
+    <p class="rc-note">Recrues {{ days === 30 ? 'du dernier mois' : `des ${days} derniers jours` }} qui ont déjà un avertissement ou des signalements à la Veille.</p>
 
-    <p v-if="!items.length" class="dash-empty">Aucune recrue à surveiller. 👍</p>
+    <p v-if="!items.length" class="rc-empty">Aucune recrue à surveiller. 👍</p>
     <ul v-else class="wl-list">
-      <li v-for="r in items" :key="r.characterId" class="wl-row">
-        <img :src="getClassIcon(r.class)" alt="" class="wl-icon" />
-        <div class="wl-who">
-          <span class="wl-name">{{ r.pseudo }}</span>
-          <span class="wl-meta">{{ arrivedLabel(r.days) }}<template v-if="r.recruiter"> · par {{ r.recruiter }}</template></span>
-          <span v-if="r.lastWarning" class="wl-warning" :title="r.lastWarning">« {{ r.lastWarning }} »</span>
+      <li v-for="r in items" :key="r.characterId" class="wl-card">
+        <img :src="classIcon(r.class)" alt="" width="44" height="44" class="rc-portrait" />
+        <div class="wl-body">
+          <p class="wl-who">
+            <strong>{{ r.pseudo }}</strong>
+            <span> · {{ arrivedLabel(r.days) }}<template v-if="r.recruiter"> · recruté par {{ r.recruiter }}</template></span>
+          </p>
+          <p class="wl-tags">
+            <span v-if="r.warnings" class="rc-tag rc-tag--red">{{ r.warnings }} avertissement{{ r.warnings > 1 ? 's' : '' }}</span>
+            <span v-if="r.ghostVotes" class="rc-tag rc-tag--gold">{{ r.ghostVotes }} signalement{{ r.ghostVotes > 1 ? 's' : '' }} à la Veille</span>
+          </p>
+          <p v-if="r.lastWarning" class="wl-warning">« {{ r.lastWarning }} »</p>
         </div>
-        <span v-if="r.warnings" class="wl-flag wl-flag--warn">⚠ {{ r.warnings }} avertissement{{ r.warnings > 1 ? 's' : '' }}</span>
-        <span v-if="r.ghostVotes" class="wl-flag wl-flag--ghost">👁️ sous veille{{ r.ghostVotes > 1 ? ` · ${r.ghostVotes} signalements` : '' }}</span>
       </li>
     </ul>
-  </DashCard>
+  </FramePanel>
 </template>
 
 <script setup>
-import DashCard from '@/components/home/DashCard.vue';
-import { getClassIcon } from '@/config/classIcons';
+// « Recrues à surveiller » (spec 07) : les recrues récentes qui ont un avertissement ou sont
+// signalées à la Veille. Le motif de veille n'est pas renvoyé par l'API : seul le dernier
+// avertissement est cité.
+import { useId } from 'vue';
+import FramePanel from '@/components/royaume/FramePanel.vue';
+import { classIcon } from '@/utils/classes';
 import { arrivedLabel } from '@/utils/plainLanguage';
 
 defineProps({
   items: { type: Array, default: () => [] },
   days: { type: Number, default: 30 },
 });
+
+defineOptions({ name: 'RecruitWatchlist' });
+
+const headingId = `wl-h-${useId()}`;
 </script>
 
 <style scoped>
-.wl-rule {
-  margin: 0 0 0.75rem;
-  font-size: 0.75rem;
-  color: var(--text-muted);
+.wl { display: flex; flex-direction: column; gap: 12px; padding: 20px 22px; min-width: 0; }
+.wl-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.wl-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.wl-card {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--er-line-soft);
+  background: color-mix(in srgb, var(--er-bg) 45%, transparent);
 }
-
-.wl-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-  margin: 0;
-  padding: 0 0.25rem 0 0;
-  list-style: none;
-  max-height: 20rem;
-  overflow-y: auto;
-}
-
-.wl-row {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-}
-
-.wl-icon {
-  width: 1.9rem;
-  height: 1.9rem;
-  border-radius: 9999px;
-  object-fit: cover;
-  flex-shrink: 0;
-}
-
-.wl-who {
-  display: flex;
-  flex: 1;
-  min-width: 0;
-  flex-direction: column;
-}
-
-.wl-name {
-  font-size: 0.88rem;
-  font-weight: 600;
-  color: var(--text);
-}
-
-.wl-meta {
-  font-size: 0.72rem;
-  color: var(--text-muted);
-}
-
-.wl-warning {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 0.72rem;
-  font-style: italic;
-  color: var(--text-muted);
-}
-
-.wl-flag {
-  flex-shrink: 0;
-  padding: 0.1rem 0.5rem;
-  border-radius: 9999px;
-  font-size: 0.78rem;
-  font-weight: 600;
-}
-
-.wl-flag--warn {
-  color: var(--warning);
-  background-color: rgba(var(--accent-rgb), 0.14);
-}
-
-.wl-flag--ghost {
-  color: var(--primary);
-  background-color: rgba(var(--primary-rgb), 0.12);
-}
-
-.dash-empty {
-  margin: 0;
-  font-size: 0.85rem;
-  color: var(--text-muted);
-}
+.wl-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.wl-body p { margin: 0; }
+.wl-who strong { font-weight: 500; font-size: 17px; }
+.wl-who span { font-size: 14px; color: var(--er-muted); }
+.wl-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.wl-warning { font-size: 14px; color: var(--er-text-soft); overflow-wrap: anywhere; }
+@media (max-width: 520px) { .wl { padding: 16px 14px; } }
 </style>

@@ -166,6 +166,17 @@
   --er-font-display: 'Cinzel', Georgia, serif;
   --er-font-body: 'Alegreya Sans', 'Trebuchet MS', sans-serif;
 
+  /* Graphiques (spec 07) : une couleur par rôle, validées sur --er-panel Royaume (daltonisme, 3:1).
+     N'en ajouter aucune autre. */
+  --er-chart-qty: #b98b2e;   /* quantités : barres, arrivées */
+  --er-chart-out: #c8404f;   /* départs, ce qui part trop tôt */
+  --er-chart-rate: #d6aa50;  /* taux : dégradé du transparent à cette couleur */
+
+  /* Podium du tableau du recrutement (spec 07) : marches or, argent et bronze */
+  --er-medal-gold: #e8c46a;
+  --er-medal-silver: #c9ced6;
+  --er-medal-bronze: #c08a55;
+
   /* Parchemin (fiche du registre, lot 2.2) : un objet « physique », identique dans tous les thèmes */
   --er-parchment: #ead8b0;
   --er-parchment-light: rgba(255, 250, 232, .55);
@@ -384,4 +395,17 @@ body {
   transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   transition-duration: 300ms;
+}
+
+/* Masqué à l'écran, lu par les lecteurs d'écran (vues tableau des graphiques). */
+.er-sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }

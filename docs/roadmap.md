@@ -37,9 +37,11 @@
 - [ ] 2.3 Fiche publique du membre et Chemin des rangs
 - [ ] 2.4 La table ronde
 - [x] 2.5 **Les outils du registre** : les 7 pages d'administration au style outil, gabarit commun avec compteurs, avertissements en une vue (spec `docs/specs/05-outils-registre.md`, PR `docs/audits/outils-registre-pr.md`) (9 décembre 2026)
-- [ ] 2.6 Tableau de bord de la direction et dashboard recruteur
+- [ ] 2.6 Tableau de bord de la direction
+- [x] 2.6b **Dashboard recruteur** : « Le tableau du recrutement » restylé bloc par bloc (semaine, podium, qui reste, recrues à surveiller, départs, mois par mois, réglages des Meneurs), mode TV supprimé, droits inchangés (`RecruitmentAccess`). Spec `docs/specs/07-statistiques.md` (10 décembre 2026)
 - [ ] 2.7 Gazette et chronologie d'un membre (le journal `GuildEvent` et le fil d'activité existent déjà : il reste les pages)
-- [ ] 2.8 Statistiques et Roues
+- [x] 2.8 **Statistiques** : « Le recensement d'Erebor », filtres combinés, paliers cliquables, figures, arrivées et départs, graphiques partagés avec bulle et vue tableau. Spec `docs/specs/07-statistiques.md` (10 décembre 2026)
+- [ ] 2.8b Roues
 
 ## Phase 3 : nouvelles données communautaires
 
