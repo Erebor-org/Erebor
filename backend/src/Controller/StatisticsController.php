@@ -2,203 +2,84 @@
 
 namespace App\Controller;
 
-use App\Repository\CharactersRepository;
-use App\Repository\MuleRepository;
-use App\Repository\RanksRepository;
+use App\Dashboard\StatisticsQueries;
+use App\Entity\User;
+use App\Security\RecruitmentAccess;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Annotation\Route;
 
+/**
+ * GET /statistics : la page Statistiques (« Le recensement d'Erebor »), pour tout membre connecté.
+ *
+ * Paramètres :
+ *   roleId, recruiterId    : rang et recruteur. Sans `filter`, les deux se combinent.
+ *   filter                 : ancien sélecteur, gardé tel quel pour les anciens appels :
+ *                            byRole → seul roleId s'applique ; byRecruiter → seul recruiterId ;
+ *                            global → aucun des deux.
+ *   startDate, endDate     : période d'arrivée (Y-m-d), bornes incluses.
+ *
+ * Toutes les agrégations sont dans StatisticsQueries (SQL groupé).
+ */
 class StatisticsController extends AbstractController
 {
     #[Route('/statistics', name: 'statistics', methods: ['GET'])]
-    public function getStatistics(
-        Request $request,
-        CharactersRepository $charactersRepository,
-        MuleRepository $muleRepository,
-        RanksRepository $ranksRepository
-    ): JsonResponse {
-        // Get filter parameters
-        $filter = $request->query->get('filter', 'global');
-        $roleId = $request->query->get('roleId');
-        $recruiterId = $request->query->get('recruiterId');
-        $startDate = $request->query->get('startDate');
-        $endDate = $request->query->get('endDate');
-
-        // Prepare date range DateTime objects if provided
-        $startDateTime = null;
-        $endDateTime = null;
-        if ($startDate) {
-            $startDateTime = new \DateTime($startDate);
-            $startDateTime->setTime(0, 0, 0);
-        }
-        if ($endDate) {
-            $endDateTime = new \DateTime($endDate);
-            $endDateTime->setTime(23, 59, 59);
+    public function getStatistics(Request $request, StatisticsQueries $queries, RecruitmentAccess $access): JsonResponse
+    {
+        try {
+            $roleId = $this->optionalId($request->query->get('roleId'));
+            $recruiterId = $this->optionalId($request->query->get('recruiterId'));
+            $start = $this->optionalDate($request->query->get('startDate'));
+            $end = $this->optionalDate($request->query->get('endDate'));
+        } catch (\InvalidArgumentException $e) {
+            return $this->json(['error' => $e->getMessage()], 400);
         }
 
-        // Base query to get active characters
-        $charactersQueryBuilder = $charactersRepository->createQueryBuilder('c')
-            ->where('c.isArchived = :isArchived')
-            ->setParameter('isArchived', false);
-
-        // Apply date range filter for recruitment stats
-        if ($startDateTime) {
-            $charactersQueryBuilder->andWhere('c.recruitedAt >= :startDate')
-                ->setParameter('startDate', $startDateTime);
-        }
-        
-        if ($endDateTime) {
-            $charactersQueryBuilder->andWhere('c.recruitedAt <= :endDate')
-                ->setParameter('endDate', $endDateTime);
+        // Ancien sélecteur exclusif : les anciens appels répondent exactement comme avant.
+        $filter = $request->query->get('filter');
+        if ($filter !== null) {
+            $roleId = $filter === 'byRole' ? $roleId : null;
+            $recruiterId = $filter === 'byRecruiter' ? $recruiterId : null;
         }
 
-        // Apply filters
-        if ($filter === 'byRole' && $roleId) {
-            $charactersQueryBuilder->andWhere('c.rank = :rankId')
-                ->setParameter('rankId', $roleId);
-        } elseif ($filter === 'byRecruiter' && $recruiterId) {
-            $charactersQueryBuilder->andWhere('c.recruiter = :recruiterId')
-                ->setParameter('recruiterId', $recruiterId);
-        }
+        $now = new \DateTimeImmutable();
+        $statistics = $queries->overview(
+            ['roleId' => $roleId, 'recruiterId' => $recruiterId, 'start' => $start, 'end' => $end],
+            $now,
+        );
+        $statistics['flows'] = $queries->flows($now, $recruiterId);
 
-        // Execute query
-        $characters = $charactersQueryBuilder
-            ->leftJoin('c.rank', 'r')
-            ->leftJoin('c.recruiter', 'recruiter')
-            ->leftJoin('c.mules', 'mules')
-            ->addSelect('r', 'recruiter', 'mules')
-            ->getQuery()
-            ->getResult();
-
-        // Get all mules for active characters
-        $mulesQueryBuilder = $muleRepository->createQueryBuilder('m')
-            ->join('m.mainCharacter', 'c')
-            ->where('c.isArchived = :isArchived')
-            ->andWhere('m.isArchived = :muleIsArchived')
-            ->setParameter('isArchived', false)
-            ->setParameter('muleIsArchived', false);
-
-        // Apply date range filter to mules query (based on main character's recruitment date)
-        if ($startDateTime) {
-            $mulesQueryBuilder->andWhere('c.recruitedAt >= :muleStartDate')
-                ->setParameter('muleStartDate', $startDateTime);
-        }
-        
-        if ($endDateTime) {
-            $mulesQueryBuilder->andWhere('c.recruitedAt <= :muleEndDate')
-                ->setParameter('muleEndDate', $endDateTime);
-        }
-
-        // Count active mules
-        $totalMules = count($mulesQueryBuilder->getQuery()->getResult());
-
-        // Apply filters to mules query
-        if ($filter === 'byRole' && $roleId) {
-            $mulesQueryBuilder->andWhere('c.rank = :rankId')
-                ->setParameter('rankId', $roleId);
-        } elseif ($filter === 'byRecruiter' && $recruiterId) {
-            $mulesQueryBuilder->andWhere('c.recruiter = :recruiterId')
-                ->setParameter('recruiterId', $recruiterId);
-        }
-
-        $mules = $mulesQueryBuilder->getQuery()->getResult();
-
-        // Calculate statistics
-        $totalCharacters = count($characters);
-        $totalMules = count($mules);
-        $totalCharactersIncludingMules = $totalCharacters + $totalMules;
-
-        // Calculate booty counts (B2, B3, B4, etc.)
-        $bootyCounts = [];
-        foreach ($characters as $character) {
-            // Count active mules for booty distribution
-            $activeMules = $character->getMules()->filter(function($mule) {
-                return !$mule->isArchived();
-            });
-            $muleCount = count($activeMules);
-            
-            $bootyLevel = 'B' . ($muleCount + 1);
-            if (!isset($bootyCounts[$bootyLevel])) {
-                $bootyCounts[$bootyLevel] = 0;
-            }
-            $bootyCounts[$bootyLevel]++;
-        }
-        
-        // Sort booty counts by key
-        ksort($bootyCounts);
-
-        // Calculate class distribution
-        $classCounts = [];
-        foreach ($characters as $character) {
-            $class = $character->getClass();
-            if (!isset($classCounts[$class])) {
-                $classCounts[$class] = 0;
-            }
-            $classCounts[$class]++;
-        }
-
-        // Convert to percentages (kept alongside the raw counts, which some UI needs verbatim)
-        $classDistribution = $classCounts;
-        if ($totalCharacters > 0) {
-            foreach ($classDistribution as $class => $count) {
-                $classDistribution[$class] = round(($count / $totalCharacters) * 100);
-            }
-        }
-
-        // Sort class distribution by class name
-        ksort($classDistribution);
-        ksort($classCounts);
-
-        // Calculate recruiter performance with full recruiter info
-        $recruiterPerformance = [];
-        foreach ($characters as $character) {
-            $recruiter = $character->getRecruiter();
-            if ($recruiter) {
-                $recruiterName = $recruiter->getPseudo();
-                if (!isset($recruiterPerformance[$recruiterName])) {
-                    $recruiterPerformance[$recruiterName] = [
-                        'count' => 0,
-                        'class' => $recruiter->getClass(),
-                    ];
-                }
-                $recruiterPerformance[$recruiterName]['count']++;
-            }
-        }
-
-        // Sort recruiter performance by count (descending)
-        uasort($recruiterPerformance, function($a, $b) {
-            return $b['count'] - $a['count'];
-        });
-
-        // Calculate member roles distribution
-        $memberRolesDistribution = [];
-        foreach ($characters as $character) {
-            $rank = $character->getRank();
-            if ($rank) {
-                $rankName = $rank->getName();
-                if (!isset($memberRolesDistribution[$rankName])) {
-                    $memberRolesDistribution[$rankName] = 0;
-                }
-                $memberRolesDistribution[$rankName]++;
-            }
-        }
-
-        // Sort member roles distribution by count (descending)
-        arsort($memberRolesDistribution);
-
-        // Prepare response
-        $statistics = [
-            'totalCharacters' => $totalCharacters,
-            'totalCharactersIncludingMules' => $totalCharactersIncludingMules,
-            'bootyCounts' => $bootyCounts,
-            'classDistribution' => $classDistribution,
-            'classCounts' => $classCounts,
-            'recruiterPerformance' => $recruiterPerformance,
-            'memberRolesDistribution' => $memberRolesDistribution,
-        ];
+        // Ce que le compte peut voir du tableau du recrutement (onglet et bouton de la page).
+        // RecruitmentAccess reste seul juge ; /recruitment/dashboard revérifie de toute façon.
+        $user = $this->getUser();
+        $statistics['recruitmentAccess'] = $access->resolve($user instanceof User ? $user : null)['scope'] ?? null;
 
         return $this->json($statistics);
+    }
+
+    private function optionalId(mixed $value): ?int
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+        if (!is_string($value) || !ctype_digit($value)) {
+            throw new \InvalidArgumentException('Identifiant invalide (entier attendu).');
+        }
+
+        return (int) $value;
+    }
+
+    private function optionalDate(mixed $value): ?\DateTimeImmutable
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+        $date = is_string($value) ? \DateTimeImmutable::createFromFormat('!Y-m-d', $value) : false;
+        if ($date === false || $date->format('Y-m-d') !== $value) {
+            throw new \InvalidArgumentException('Date invalide (format attendu : AAAA-MM-JJ).');
+        }
+
+        return $date;
     }
 }
