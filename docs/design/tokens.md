@@ -33,6 +33,14 @@
 
 Les valeurs s'écrivent dans les couleurs du texte, jamais dans celles des séries.
 
+**Podium** (tableau du recrutement, spec 07) : la couleur de la marche et du liseré du portrait. Ce ne sont pas des couleurs de graphique.
+
+| Place | Variable | Valeur |
+|---|---|---|
+| 1re (or) | `--er-medal-gold` | `#e8c46a` |
+| 2e (argent) | `--er-medal-silver` | `#c9ced6` |
+| 3e (bronze) | `--er-medal-bronze` | `#c08a55` |
+
 **Rangs franchis, actuel et à venir** (losanges, jalons, marches) :
 - rang franchi : remplissage `--er-gold` ;
 - rang actuel : remplissage `--er-red-bright` sur fond or, ou or pâle avec halo ;

@@ -172,6 +172,11 @@
   --er-chart-out: #c8404f;   /* départs, ce qui part trop tôt */
   --er-chart-rate: #d6aa50;  /* taux : dégradé du transparent à cette couleur */
 
+  /* Podium du tableau du recrutement (spec 07) : marches or, argent et bronze */
+  --er-medal-gold: #e8c46a;
+  --er-medal-silver: #c9ced6;
+  --er-medal-bronze: #c08a55;
+
   /* Parchemin (fiche du registre, lot 2.2) : un objet « physique », identique dans tous les thèmes */
   --er-parchment: #ead8b0;
   --er-parchment-light: rgba(255, 250, 232, .55);

@@ -74,6 +74,30 @@ class RecruitmentDashboardControllerTest extends DatabaseTestCase
         $this->assertStringNotContainsString('RecrueBob', json_encode($body), 'aucune donnée sur les recrues de Bob');
     }
 
+    /**
+     * Spec 07 : en périmètre restreint, aucun nom d'un autre recruteur ne quitte le serveur,
+     * même quand il a une recrue cette semaine (liste de la semaine) ou une recrue récente
+     * (recrues à surveiller, cohortes, départs).
+     */
+    public function testRestrictedScopeNeverSendsAnotherRecruiterName(): void
+    {
+        $this->setScope(AppSettings::SCOPE_OWN);
+        $rank = $this->bob->getRank();
+        $this->makeCharacter('NouvelleDeBob', $rank, '-1 minutes', $this->bob);
+        $this->makeCharacter('NouvelleDAlice', $rank, '-1 minutes', $this->alice);
+        $this->em->flush();
+
+        $body = $this->requestAs($this->enroleur($this->alice), 'GET', '/recruitment/dashboard?months=0');
+        $json = json_encode($body, \JSON_UNESCAPED_UNICODE);
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSame(['NouvelleDAlice'], array_column($body['week']['list'], 'pseudo'));
+        $this->assertSame(['Alice'], array_unique(array_column($body['week']['list'], 'recruiter')));
+        $this->assertDoesNotMatchRegularExpression('/"Bob"/', $json, 'le pseudo de Bob n\'apparaît nulle part');
+        $this->assertStringNotContainsString('DeBob', $json);
+        $this->assertStringNotContainsString('RecrueBob', $json);
+    }
+
     public function testEnroleurWithoutCharacterSeesNothing(): void
     {
         $this->setScope(AppSettings::SCOPE_OWN);
