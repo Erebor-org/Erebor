@@ -23,6 +23,16 @@
 | Filet léger | `--er-line-soft` | `rgba(212,166,72,.2)` | séparateurs internes |
 | Braise | `--er-ember` | `#ffb070` (lueur `#e8622c`) | particules décoratives seulement |
 
+**Graphiques** (spec 07, statistiques) : une couleur par rôle, validée sur `--er-panel` (`#1c1012`), lisible pour les daltoniens, contraste de 3:1 ou plus. **N'en ajouter aucune autre.** Déclarées dans `:root`, communes à tous les thèmes.
+
+| Rôle | Variable | Valeur |
+|---|---|---|
+| Quantités (barres, arrivées) | `--er-chart-qty` | `#b98b2e` |
+| Départs, ce qui part trop tôt | `--er-chart-out` | `#c8404f` |
+| Taux (dégradé depuis le transparent) | `--er-chart-rate` | `#d6aa50` |
+
+Les valeurs s'écrivent dans les couleurs du texte, jamais dans celles des séries.
+
 **Rangs franchis, actuel et à venir** (losanges, jalons, marches) :
 - rang franchi : remplissage `--er-gold` ;
 - rang actuel : remplissage `--er-red-bright` sur fond or, ou or pâle avec halo ;
