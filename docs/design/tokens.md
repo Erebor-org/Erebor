@@ -76,6 +76,23 @@ Le fond de page et les cartes « dalle » ne s'appliquent **qu'en thème Royaume
 - **Carte dalle** : `FramePanel variant="pierre"`. Double équerre dorée aux **4 angles** (au lieu de 2 pour les autres variantes). Combinable avec `lift` sur les vitrines. Hors Royaume, elle s'affiche comme `variant="gradient"`.
 - **Textures** : `frontend/src/assets/textures/` (`pierre-sombre.webp` 9 Ko, `pierre.webp` 20 Ko, `montagnes.webp` 27 Ko).
 
+## Profil d'entraide (lot 08)
+
+**Les trois états d'un donjon** se distinguent par la teinte, **la clarté** et l'icône, jamais par la teinte seule. Bouton actif : fond de l'état et texte `--er-on-state`.
+
+| État | Variable | Royaume | Sombre | Clair | Icône |
+|---|---|---|---|---|---|
+| Partant pour y aller | `--er-state-partant` | `#a9cdee` (le plus clair) | `#c3dcf3` | `#3679bd` | ✓ |
+| Je fais passer | `--er-state-carry` | `--er-gold` | `--er-gold` | `#7a5418` | ★ |
+| Je cherche | `--er-state-cherche` | `#c8697a` (le plus sombre) | `#c8697a` | `#8c2440` | loupe |
+| Texte sur un état | `--er-on-state` | `#1a0e0a` | `#1a0e0a` | `#ffffff` | |
+
+Contrastes du texte sur l'état actif : 5:1 au moins dans chaque thème.
+
+**Discord**, identique dans tous les thèmes : `--er-discord` `#4f5bd5` (le bleu de la marque `#5865f2`, assombri pour un texte blanc à 5,3:1), `--er-discord-hover` `#4752c4`, `--er-on-discord` `#ffffff`.
+
+**Éléments** (pastilles décoratives, toujours accompagnées du nom) : `--er-el-terre` `#9a6b3a`, `--er-el-feu` `#d0533a`, `--er-el-eau` `#3f86d1`, `--er-el-air` `#4fae6a`, `--er-el-neutre` `#9a9a9a`.
+
 ## Parchemin (fiche du registre, lot 2.2)
 
 La fiche d'un membre est un parchemin clair, identique dans les trois thèmes (encre sombre sur papier). Variables communes, déclarées dans `:root` :

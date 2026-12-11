@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia';
-import axios from '@/config/axios';
+import axios, { startDisconnectPolling } from '@/config/axios';
 import router from '@/router'; // ✅ Import router globally
 const API_URL = import.meta.env.VITE_API_URL;
 export const useAuthStore = defineStore('auth', {
@@ -69,28 +69,36 @@ export const useAuthStore = defineStore('auth', {
   },
 
   actions: {
-    async register(username, password, characterId) {
+    // Ouvre la session reçue du serveur (connexion, inscription ou Discord) : même JWT dans
+    // les trois cas. `to` : la page où aller ensuite (aucune si null).
+    openSession(token, user, to = '/accueil') {
+      if (!token || !user?.username) {
+        throw new Error('Invalid response from server');
+      }
+      this.token = token;
+      this.user = user;
+      localStorage.setItem('token', token);
+      localStorage.setItem('user', JSON.stringify(user));
+      startDisconnectPolling();
+      if (to && router.currentRoute.value.path !== to) {
+        router.push(to);
+      }
+    },
+
+    // Met à jour une partie du compte gardé en mémoire (état du parcours, Discord…) après
+    // une réponse du serveur, sans relire tout le profil.
+    patchUser(fields) {
+      if (!this.user) return;
+      this.user = { ...this.user, ...fields };
+      localStorage.setItem('user', JSON.stringify(this.user));
+    },
+
+    // Inscription. Avec un ticket Discord, pas de mot de passe : le compte se connecte par Discord.
+    async register(username, password, characterId, discordTicket = null, to = '/accueil') {
       try {
-        const response = await axios.post(`${API_URL}/register`, { 
-          username, 
-          password,
-          characterId 
-        });
-
-        if (response.data.token && response.data.user) {
-          this.token = response.data.token;
-          this.user = response.data.user;
-          
-          localStorage.setItem('token', this.token);
-          if (this.user && this.user.username) {
-            localStorage.setItem('user', JSON.stringify(this.user));
-          }
-
-          // ✅ Redirect to /accueil using the global router
-          router.push('/accueil');
-        } else {
-          throw new Error('Invalid response from server');
-        }
+        const body = discordTicket ? { username, characterId, discordTicket } : { username, password, characterId };
+        const response = await axios.post(`${API_URL}/register`, body);
+        this.openSession(response.data.token, response.data.user, to);
       } catch (error) {
         console.error("Erreur d'inscription:", error.response?.data || error.message);
         // Re-throw error so calling component can handle it
@@ -98,28 +106,13 @@ export const useAuthStore = defineStore('auth', {
       }
     },
 
-    async login(username, password) {
+    // Connexion par identifiant. L'erreur remonte à la page, qui l'affiche
+    // (identifiants faux, ou compte créé par Discord sans mot de passe).
+    async login(username, password, to = '/accueil') {
       this.isLoading = true;
       try {
         const response = await axios.post(`${API_URL}/login`, { username, password });
-
-        if (response.data.token && response.data.user) {
-          this.token = response.data.token;
-          this.user = response.data.user;
-          
-          // Only store if we have valid data
-          localStorage.setItem("token", this.token);
-          if (this.user && this.user.username) {
-            localStorage.setItem("user", JSON.stringify(this.user));
-          }
-
-          // ✅ Redirect only if not already on /accueil
-          if (router.currentRoute.value.path !== "/accueil") {
-            router.push("/accueil");
-          }
-        }
-      } catch (error) {
-        console.error("Login error:", error);
+        this.openSession(response.data.token, response.data.user, to);
       } finally {
         this.isLoading = false;
       }
