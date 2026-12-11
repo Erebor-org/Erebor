@@ -1,0 +1,5744 @@
+[
+{
+"id": 52,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 147,
+"completionCriterion": "ST<20"
+},
+{
+"id": 53,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 2854,
+"completionCriterion": "ST<20"
+},
+{
+"id": 54,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 2848,
+"completionCriterion": "ST<20"
+},
+{
+"id": 55,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 2877,
+"completionCriterion": "ST<20"
+},
+{
+"id": 56,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 2924,
+"completionCriterion": "ST<20"
+},
+{
+"id": 57,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 2967,
+"completionCriterion": "ST<15"
+},
+{
+"id": 58,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 3234,
+"completionCriterion": "ST<20"
+},
+{
+"id": 59,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 2968,
+"completionCriterion": "ST<15"
+},
+{
+"id": 60,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 2986,
+"completionCriterion": "ST<20"
+},
+{
+"id": 61,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 2864,
+"completionCriterion": "ST<20"
+},
+{
+"id": 62,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 2942,
+"completionCriterion": "ST<28"
+},
+{
+"id": 63,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 1027,
+"completionCriterion": "ST<20"
+},
+{
+"id": 64,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 1051,
+"completionCriterion": "ST<20"
+},
+{
+"id": 65,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 1071,
+"completionCriterion": "ST<20"
+},
+{
+"id": 66,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 1087,
+"completionCriterion": "ST<20"
+},
+{
+"id": 67,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 1045,
+"completionCriterion": "ST<8"
+},
+{
+"id": 68,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 423,
+"completionCriterion": "ST<40"
+},
+{
+"id": 73,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 1159,
+"completionCriterion": "ST<15"
+},
+{
+"id": 74,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 478,
+"completionCriterion": "ST<15"
+},
+{
+"id": 75,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 943,
+"completionCriterion": "ST<20"
+},
+{
+"id": 76,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 257,
+"completionCriterion": "ST<20"
+},
+{
+"id": 77,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 827,
+"completionCriterion": "ST<20"
+},
+{
+"id": 78,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 1188,
+"completionCriterion": "ST<20"
+},
+{
+"id": 79,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 780,
+"completionCriterion": "ST<26"
+},
+{
+"id": 80,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 854,
+"completionCriterion": "ST<20"
+},
+{
+"id": 81,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 382,
+"completionCriterion": "ST<20"
+},
+{
+"id": 82,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 121,
+"completionCriterion": "ST<20"
+},
+{
+"id": 83,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 226,
+"completionCriterion": "ST<20"
+},
+{
+"id": 84,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 113,
+"completionCriterion": "ST<20"
+},
+{
+"id": 85,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 670,
+"completionCriterion": "ST<20"
+},
+{
+"id": 86,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 232,
+"completionCriterion": "ST<20"
+},
+{
+"id": 87,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 939,
+"completionCriterion": "ST<20"
+},
+{
+"id": 88,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 940,
+"completionCriterion": "ST<20"
+},
+{
+"id": 89,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 289,
+"completionCriterion": "ST<20"
+},
+{
+"id": 90,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 252,
+"completionCriterion": "ST<20"
+},
+{
+"id": 91,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 792,
+"completionCriterion": "ST<20"
+},
+{
+"id": 92,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 2995,
+"completionCriterion": "ST<20"
+},
+{
+"id": 96,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 1187,
+"completionCriterion": "ST<20"
+},
+{
+"id": 97,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 2960,
+"completionCriterion": "ST<20"
+},
+{
+"id": 98,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 669,
+"completionCriterion": "ST<20"
+},
+{
+"id": 99,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 3100,
+"completionCriterion": "ST<20"
+},
+{
+"id": 101,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 173,
+"completionCriterion": "ST<20"
+},
+{
+"id": 102,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 4051,
+"completionCriterion": "ST<20"
+},
+{
+"id": 103,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 799,
+"completionCriterion": "ST<20"
+},
+{
+"id": 104,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 928,
+"completionCriterion": "ST<20"
+},
+{
+"id": 105,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 797,
+"completionCriterion": "ST<20"
+},
+{
+"id": 106,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 800,
+"completionCriterion": "ST<20"
+},
+{
+"id": 107,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 2975,
+"completionCriterion": "ST<20"
+},
+{
+"id": 108,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 3238,
+"completionCriterion": "ST<20"
+},
+{
+"id": 109,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 457,
+"completionCriterion": "ST<20"
+},
+{
+"id": 110,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 180,
+"completionCriterion": "ST<20"
+},
+{
+"id": 111,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 85,
+"completionCriterion": "ST<20"
+},
+{
+"id": 115,
+"name": {
+"fr": "Zombie"
+},
+"description": {
+"fr": "Les combattants alliés doivent utiliser exactement un point de mouvement par tour de jeu."
+},
+"targetMonsterId": 4051,
+"completionCriterion": "TM=1,0"
+},
+{
+"id": 116,
+"name": {
+"fr": "Collant"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un autre combattant allié."
+},
+"targetMonsterId": 799,
+"completionCriterion": "TD<2,hc0,hc0"
+},
+{
+"id": 117,
+"name": {
+"fr": "Premier"
+},
+"description": {
+"fr": "{0} doit être achevé en premier."
+},
+"targetMonsterId": 4051,
+"completionCriterion": "CK#4051,1"
+},
+{
+"id": 118,
+"name": {
+"fr": "Premier"
+},
+"description": {
+"fr": "{0} doit être achevé en premier."
+},
+"targetMonsterId": 799,
+"completionCriterion": "CK#799,1"
+},
+{
+"id": 119,
+"name": {
+"fr": "Misanthrope"
+},
+"description": {
+"fr": "Les combattants alliés ne doivent jamais finir leur tour sur une cellule adjacente à celle d'un autre combattant allié."
+},
+"targetMonsterId": 928,
+"completionCriterion": "TD>1,hc0,hc0"
+},
+{
+"id": 120,
+"name": {
+"fr": "Versatile"
+},
+"description": {
+"fr": "Les combattants alliés ne doivent utiliser qu'une seule fois une même action pendant leurs tours de jeu."
+},
+"targetMonsterId": 928,
+"completionCriterion": "SAt0"
+},
+{
+"id": 121,
+"name": {
+"fr": "Prudent"
+},
+"description": {
+"fr": "Les combattants alliés ne doivent jamais finir leur tour sur une cellule adjacente à celle d'un ennemi."
+},
+"targetMonsterId": 147,
+"completionCriterion": "TD>1,hc0,e1"
+},
+{
+"id": 122,
+"name": {
+"fr": "Blitzkrieg"
+},
+"description": {
+"fr": "Lorsqu'un ennemi est attaqué, il doit être achevé avant le début de son tour de jeu."
+},
+"targetMonsterId": 147,
+"completionCriterion": "SW<1,1"
+},
+{
+"id": 123,
+"name": {
+"fr": "Zombie"
+},
+"description": {
+"fr": "Les combattants alliés doivent utiliser exactement un point de mouvement par tour de jeu."
+},
+"targetMonsterId": 797,
+"completionCriterion": "TM=1,0"
+},
+{
+"id": 124,
+"name": {
+"fr": "Mains propres"
+},
+"description": {
+"fr": "Les personnages alliés doivent achever les ennemis en utilisant un des éléments suivants :\n• des poisons,\n• des dommages à retardement,\n• des dommages de poussée,\n• des renvois de dommages,\n• des pièges,\n• des glyphes,\n• des runes,\n• des invocations."
+},
+"targetMonsterId": 797,
+"completionCriterion": "Sd!0"
+},
+{
+"id": 125,
+"name": {
+"fr": "Statue"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur la même case que celle où ils l'ont commencé, pendant toute la durée du combat."
+},
+"targetMonsterId": 800,
+"completionCriterion": "Tm<1,0"
+},
+{
+"id": 126,
+"name": {
+"fr": "Versatile"
+},
+"description": {
+"fr": "Les combattants alliés ne doivent utiliser qu'une seule fois une même action pendant leurs tours de jeu."
+},
+"targetMonsterId": 800,
+"completionCriterion": "SAt0"
+},
+{
+"id": 127,
+"name": {
+"fr": "Misanthrope"
+},
+"description": {
+"fr": "Les combattants alliés ne doivent jamais finir leur tour sur une cellule adjacente à celle d'un autre combattant allié."
+},
+"targetMonsterId": 2975,
+"completionCriterion": "TD>1,hc0,hc0"
+},
+{
+"id": 128,
+"name": {
+"fr": "Dernier"
+},
+"description": {
+"fr": "{0} doit être achevé en dernier."
+},
+"targetMonsterId": 2975,
+"completionCriterion": "Ck#2975,1"
+},
+{
+"id": 129,
+"name": {
+"fr": "Nomade"
+},
+"description": {
+"fr": "Les combattants alliés doivent utiliser tous leurs points de mouvement à chaque tour pendant toute la durée du combat.\n\nLa fuite partielle fait échouer le challenge."
+},
+"targetMonsterId": 3238,
+"completionCriterion": "TM=m,0&TT=0,0"
+},
+{
+"id": 130,
+"name": {
+"fr": "Premier"
+},
+"description": {
+"fr": "{0} doit être achevé en premier."
+},
+"targetMonsterId": 3238,
+"completionCriterion": "CK#3238,1"
+},
+{
+"id": 131,
+"name": {
+"fr": "Misanthrope"
+},
+"description": {
+"fr": "Les combattants alliés ne doivent jamais finir leur tour sur une cellule adjacente à celle d'un autre combattant allié."
+},
+"targetMonsterId": 792,
+"completionCriterion": "TD>1,hc0,hc0"
+},
+{
+"id": 132,
+"name": {
+"fr": "Premier"
+},
+"description": {
+"fr": "{0} doit être achevé en premier."
+},
+"targetMonsterId": 792,
+"completionCriterion": "CK#792,1"
+},
+{
+"id": 133,
+"name": {
+"fr": "Nomade"
+},
+"description": {
+"fr": "Les combattants alliés doivent utiliser tous leurs points de mouvement à chaque tour pendant toute la durée du combat.\n\nLa fuite partielle fait échouer le challenge."
+},
+"targetMonsterId": 252,
+"completionCriterion": "TM=m,0&TT=0,0"
+},
+{
+"id": 134,
+"name": {
+"fr": "Premier"
+},
+"description": {
+"fr": "{0} doit être achevé en premier."
+},
+"targetMonsterId": 252,
+"completionCriterion": "CK#252,1"
+},
+{
+"id": 135,
+"name": {
+"fr": "Prudent"
+},
+"description": {
+"fr": "Les combattants alliés ne doivent jamais finir leur tour sur une cellule adjacente à celle d'un ennemi."
+},
+"targetMonsterId": 457,
+"completionCriterion": "TD>1,hc0,e1"
+},
+{
+"id": 136,
+"name": {
+"fr": "Versatile"
+},
+"description": {
+"fr": "Les combattants alliés ne doivent utiliser qu'une seule fois une même action pendant leurs tours de jeu."
+},
+"targetMonsterId": 457,
+"completionCriterion": "SAt0"
+},
+{
+"id": 137,
+"name": {
+"fr": "Hardi"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un ennemi."
+},
+"targetMonsterId": 1027,
+"completionCriterion": "TD<2,hc0,e1"
+},
+{
+"id": 138,
+"name": {
+"fr": "Blitzkrieg"
+},
+"description": {
+"fr": "Lorsqu'un ennemi est attaqué, il doit être achevé avant le début de son tour de jeu."
+},
+"targetMonsterId": 1027,
+"completionCriterion": "SW<1,1"
+},
+{
+"id": 139,
+"name": {
+"fr": "Zombie"
+},
+"description": {
+"fr": "Les combattants alliés doivent utiliser exactement un point de mouvement par tour de jeu."
+},
+"targetMonsterId": 2995,
+"completionCriterion": "TM=1,0"
+},
+{
+"id": 140,
+"name": {
+"fr": "Mains propres"
+},
+"description": {
+"fr": "Les personnages alliés doivent achever les ennemis en utilisant un des éléments suivants :\n• des poisons,\n• des dommages à retardement,\n• des dommages de poussée,\n• des renvois de dommages,\n• des pièges,\n• des glyphes,\n• des runes,\n• des invocations."
+},
+"targetMonsterId": 2995,
+"completionCriterion": "Sd!0"
+},
+{
+"id": 143,
+"name": {
+"fr": "Hardi"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un ennemi."
+},
+"targetMonsterId": 180,
+"completionCriterion": "TD<2,hc0,e1"
+},
+{
+"id": 144,
+"name": {
+"fr": "Blitzkrieg"
+},
+"description": {
+"fr": "Lorsqu'un ennemi est attaqué, il doit être achevé avant le début de son tour de jeu."
+},
+"targetMonsterId": 180,
+"completionCriterion": "SW<1,1"
+},
+{
+"id": 145,
+"name": {
+"fr": "Zombie"
+},
+"description": {
+"fr": "Les combattants alliés doivent utiliser exactement un point de mouvement par tour de jeu."
+},
+"targetMonsterId": 2960,
+"completionCriterion": "TM=1,0"
+},
+{
+"id": 146,
+"name": {
+"fr": "Premier"
+},
+"description": {
+"fr": "{0} doit être achevé en premier."
+},
+"targetMonsterId": 2960,
+"completionCriterion": "CK#2960,1"
+},
+{
+"id": 153,
+"name": {
+"fr": "Duel"
+},
+"description": {
+"fr": "Lorsqu'un combattant allié attaque un ennemi, aucun autre combattant allié ne doit attaquer cet ennemi pendant toute la durée du combat."
+},
+"targetMonsterId": 1187,
+"completionCriterion": "SO=hc0,e1,d"
+},
+{
+"id": 154,
+"name": {
+"fr": "Prudent"
+},
+"description": {
+"fr": "Les combattants alliés ne doivent jamais finir leur tour sur une cellule adjacente à celle d'un ennemi."
+},
+"targetMonsterId": 1187,
+"completionCriterion": "TD>1,hc0,e1"
+},
+{
+"id": 155,
+"name": {
+"fr": "Dernier"
+},
+"description": {
+"fr": "{0} doit être achevé en dernier."
+},
+"targetMonsterId": 3100,
+"completionCriterion": "Ck#3100,1"
+},
+{
+"id": 156,
+"name": {
+"fr": "Misanthrope"
+},
+"description": {
+"fr": "Les combattants alliés ne doivent jamais finir leur tour sur une cellule adjacente à celle d'un autre combattant allié."
+},
+"targetMonsterId": 3100,
+"completionCriterion": "TD>1,hc0,hc0"
+},
+{
+"id": 157,
+"name": {
+"fr": "Premier"
+},
+"description": {
+"fr": "{0} doit être achevé en premier."
+},
+"targetMonsterId": 1051,
+"completionCriterion": "CK#1051,1"
+},
+{
+"id": 158,
+"name": {
+"fr": "Econome"
+},
+"description": {
+"fr": "Les combattants alliés ne doivent utiliser qu'une seule fois la même action durant toute la durée du combat."
+},
+"targetMonsterId": 1051,
+"completionCriterion": "SAg0"
+},
+{
+"id": 159,
+"name": {
+"fr": "Prudent"
+},
+"description": {
+"fr": "Les combattants alliés ne doivent jamais finir leur tour sur une cellule adjacente à celle d'un ennemi."
+},
+"targetMonsterId": 669,
+"completionCriterion": "TD>1,hc0,e1"
+},
+{
+"id": 160,
+"name": {
+"fr": "Premier"
+},
+"description": {
+"fr": "{0} doit être achevé en premier."
+},
+"targetMonsterId": 669,
+"completionCriterion": "CK#669,1"
+},
+{
+"id": 161,
+"name": {
+"fr": "Duel"
+},
+"description": {
+"fr": "Lorsqu'un combattant allié attaque un ennemi, aucun autre combattant allié ne doit attaquer cet ennemi pendant toute la durée du combat."
+},
+"targetMonsterId": 85,
+"completionCriterion": "SO=hc0,e1,d"
+},
+{
+"id": 162,
+"name": {
+"fr": "Collant"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un autre combattant allié."
+},
+"targetMonsterId": 85,
+"completionCriterion": "TD<2,hc0,hc0"
+},
+{
+"id": 171,
+"name": {
+"fr": "Nomade"
+},
+"description": {
+"fr": "Les combattants alliés doivent utiliser tous leurs points de mouvement à chaque tour pendant toute la durée du combat.\n\nLa fuite partielle fait échouer le challenge."
+},
+"targetMonsterId": 173,
+"completionCriterion": "TM=m,0&TT=0,0"
+},
+{
+"id": 172,
+"name": {
+"fr": "Premier"
+},
+"description": {
+"fr": "{0} doit être achevé en premier."
+},
+"targetMonsterId": 173,
+"completionCriterion": "CK#173,1"
+},
+{
+"id": 173,
+"name": {
+"fr": "Hardi"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un ennemi."
+},
+"targetMonsterId": 113,
+"completionCriterion": "TD<2,hc0,e1"
+},
+{
+"id": 174,
+"name": {
+"fr": "Versatile"
+},
+"description": {
+"fr": "Les combattants alliés ne doivent utiliser qu'une seule fois une même action pendant leurs tours de jeu."
+},
+"targetMonsterId": 113,
+"completionCriterion": "SAt0"
+},
+{
+"id": 175,
+"name": {
+"fr": "Zombie"
+},
+"description": {
+"fr": "Les combattants alliés doivent utiliser exactement un point de mouvement par tour de jeu."
+},
+"targetMonsterId": 670,
+"completionCriterion": "TM=1,0"
+},
+{
+"id": 176,
+"name": {
+"fr": "Mains propres"
+},
+"description": {
+"fr": "Les personnages alliés doivent achever les ennemis en utilisant un des éléments suivants :\n• des poisons,\n• des dommages à retardement,\n• des dommages de poussée,\n• des renvois de dommages,\n• des pièges,\n• des glyphes,\n• des runes,\n• des invocations."
+},
+"targetMonsterId": 670,
+"completionCriterion": "Sd!0"
+},
+{
+"id": 177,
+"name": {
+"fr": "Premier"
+},
+"description": {
+"fr": "{0} doit être achevé en premier."
+},
+"targetMonsterId": 232,
+"completionCriterion": "CK#232,1"
+},
+{
+"id": 178,
+"name": {
+"fr": "Hardi"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un ennemi."
+},
+"targetMonsterId": 232,
+"completionCriterion": "TD<2,hc0,e1"
+},
+{
+"id": 179,
+"name": {
+"fr": "Versatile"
+},
+"description": {
+"fr": "Les combattants alliés ne doivent utiliser qu'une seule fois une même action pendant leurs tours de jeu."
+},
+"targetMonsterId": 226,
+"completionCriterion": "SAt0"
+},
+{
+"id": 180,
+"name": {
+"fr": "Statue"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur la même case que celle où ils l'ont commencé, pendant toute la durée du combat."
+},
+"targetMonsterId": 226,
+"completionCriterion": "Tm<1,0"
+},
+{
+"id": 181,
+"name": {
+"fr": "Premier"
+},
+"description": {
+"fr": "{0} doit être achevé en premier."
+},
+"targetMonsterId": 1071,
+"completionCriterion": "CK#1071,1"
+},
+{
+"id": 182,
+"name": {
+"fr": "Temps qui court"
+},
+"description": {
+"fr": "Vaincre Silf le Rasboul Majeur dans son donjon. Les personnages ne doivent pas retirer de PA aux adversaires."
+},
+"targetMonsterId": 1071,
+"completionCriterion": "Ta=0,168,1&Ta=0,84,1&Ta=0,101,1&Ta=0,1079,1"
+},
+{
+"id": 183,
+"name": {
+"fr": "Collant"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un autre combattant allié."
+},
+"targetMonsterId": 289,
+"completionCriterion": "TD<2,hc0,hc0"
+},
+{
+"id": 184,
+"name": {
+"fr": "Premier"
+},
+"description": {
+"fr": "{0} doit être achevé en premier."
+},
+"targetMonsterId": 289,
+"completionCriterion": "CK#289,1"
+},
+{
+"id": 185,
+"name": {
+"fr": "Premier"
+},
+"description": {
+"fr": "{0} doit être achevé en premier."
+},
+"targetMonsterId": 940,
+"completionCriterion": "CK#940,1"
+},
+{
+"id": 186,
+"name": {
+"fr": "Hardi"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un ennemi."
+},
+"targetMonsterId": 940,
+"completionCriterion": "TD<2,hc0,e1"
+},
+{
+"id": 187,
+"name": {
+"fr": "Hardi"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un ennemi."
+},
+"targetMonsterId": 939,
+"completionCriterion": "TD<2,hc0,e1"
+},
+{
+"id": 188,
+"name": {
+"fr": "Blitzkrieg"
+},
+"description": {
+"fr": "Lorsqu'un ennemi est attaqué, il doit être achevé avant le début de son tour de jeu."
+},
+"targetMonsterId": 939,
+"completionCriterion": "SW<1,1"
+},
+{
+"id": 189,
+"name": {
+"fr": "Hardi"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un ennemi."
+},
+"targetMonsterId": 1188,
+"completionCriterion": "TD<2,hc0,e1"
+},
+{
+"id": 190,
+"name": {
+"fr": "Duel"
+},
+"description": {
+"fr": "Lorsqu'un combattant allié attaque un ennemi, aucun autre combattant allié ne doit attaquer cet ennemi pendant toute la durée du combat."
+},
+"targetMonsterId": 1188,
+"completionCriterion": "SO=hc0,e1,d"
+},
+{
+"id": 191,
+"name": {
+"fr": "Misanthrope"
+},
+"description": {
+"fr": "Les combattants alliés ne doivent jamais finir leur tour sur une cellule adjacente à celle d'un autre combattant allié."
+},
+"targetMonsterId": 121,
+"completionCriterion": "TD>1,hc0,hc0"
+},
+{
+"id": 192,
+"name": {
+"fr": "Mains propres"
+},
+"description": {
+"fr": "Les personnages alliés doivent achever les ennemis en utilisant un des éléments suivants :\n• des poisons,\n• des dommages à retardement,\n• des dommages de poussée,\n• des renvois de dommages,\n• des pièges,\n• des glyphes,\n• des runes,\n• des invocations."
+},
+"targetMonsterId": 121,
+"completionCriterion": "Sd!0"
+},
+{
+"id": 193,
+"name": {
+"fr": "Mains propres"
+},
+"description": {
+"fr": "Les personnages alliés doivent achever les ennemis en utilisant un des éléments suivants :\n• des poisons,\n• des dommages à retardement,\n• des dommages de poussée,\n• des renvois de dommages,\n• des pièges,\n• des glyphes,\n• des runes,\n• des invocations."
+},
+"targetMonsterId": 2854,
+"completionCriterion": "Sd!0"
+},
+{
+"id": 194,
+"name": {
+"fr": "Premier"
+},
+"description": {
+"fr": "{0} doit être achevé en premier."
+},
+"targetMonsterId": 2854,
+"completionCriterion": "CK#2854,1"
+},
+{
+"id": 197,
+"name": {
+"fr": "Dernier"
+},
+"description": {
+"fr": "{0} doit être achevé en dernier."
+},
+"targetMonsterId": 382,
+"completionCriterion": "Ck#382,1"
+},
+{
+"id": 198,
+"name": {
+"fr": "Statue"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur la même case que celle où ils l'ont commencé, pendant toute la durée du combat."
+},
+"targetMonsterId": 382,
+"completionCriterion": "Tm<1,0"
+},
+{
+"id": 199,
+"name": {
+"fr": "Statue"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur la même case que celle où ils l'ont commencé, pendant toute la durée du combat."
+},
+"targetMonsterId": 854,
+"completionCriterion": "Tm<1,0"
+},
+{
+"id": 200,
+"name": {
+"fr": "Versatile"
+},
+"description": {
+"fr": "Les combattants alliés ne doivent utiliser qu'une seule fois une même action pendant leurs tours de jeu."
+},
+"targetMonsterId": 854,
+"completionCriterion": "SAt0"
+},
+{
+"id": 201,
+"name": {
+"fr": "Statue"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur la même case que celle où ils l'ont commencé, pendant toute la durée du combat."
+},
+"targetMonsterId": 780,
+"completionCriterion": "Tm<1,0"
+},
+{
+"id": 202,
+"name": {
+"fr": "Blitzkrieg"
+},
+"description": {
+"fr": "Lorsqu'un ennemi est attaqué, il doit être achevé avant le début de son tour de jeu."
+},
+"targetMonsterId": 780,
+"completionCriterion": "SW<1,1"
+},
+{
+"id": 207,
+"name": {
+"fr": "Liberté"
+},
+"description": {
+"fr": "Ne pas tenter de retirer de PM ou de PO aux adversaires pendant toute la durée du combat."
+},
+"targetMonsterId": 257,
+"completionCriterion": "Ta=0,77,1&Ta=0,127,1&Ta=0,169,1&Ta=0,1080,1&Ta=0,116,1&Ta=0,320,1"
+},
+{
+"id": 208,
+"name": {
+"fr": "Premier"
+},
+"description": {
+"fr": "{0} doit être achevé en premier."
+},
+"targetMonsterId": 257,
+"completionCriterion": "CK#257,1"
+},
+{
+"id": 209,
+"name": {
+"fr": "Intouchable"
+},
+"description": {
+"fr": "Les combattants alliés ne doivent pas perdre de points de vie."
+},
+"targetMonsterId": 1087,
+"completionCriterion": "SD!hc0,e-1"
+},
+{
+"id": 210,
+"name": {
+"fr": "Zombie"
+},
+"description": {
+"fr": "Les combattants alliés doivent utiliser exactement un point de mouvement par tour de jeu."
+},
+"targetMonsterId": 1087,
+"completionCriterion": "TM=1,0"
+},
+{
+"id": 211,
+"name": {
+"fr": "Dernier"
+},
+"description": {
+"fr": "{0} doit être achevé en dernier."
+},
+"targetMonsterId": 2848,
+"completionCriterion": "Ck#2848,1"
+},
+{
+"id": 212,
+"name": {
+"fr": "Collant"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un autre combattant allié."
+},
+"targetMonsterId": 2848,
+"completionCriterion": "TD<2,hc0,hc0"
+},
+{
+"id": 213,
+"name": {
+"fr": "Circulez !"
+},
+"description": {
+"fr": "Ne pas tenter de retirer de PM aux adversaires pendant toute la durée du combat."
+},
+"targetMonsterId": 2877,
+"completionCriterion": "Ta=0,77,1&Ta=0,127,1&Ta=0,169,1&Ta=0,1080,1"
+},
+{
+"id": 214,
+"name": {
+"fr": "Statue"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur la même case que celle où ils l'ont commencé, pendant toute la durée du combat."
+},
+"targetMonsterId": 2877,
+"completionCriterion": "Tm<1,0"
+},
+{
+"id": 215,
+"name": {
+"fr": "Hardi"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un ennemi."
+},
+"targetMonsterId": 943,
+"completionCriterion": "TD<2,hc0,e1"
+},
+{
+"id": 216,
+"name": {
+"fr": "Dernier"
+},
+"description": {
+"fr": "{0} doit être achevé en dernier."
+},
+"targetMonsterId": 943,
+"completionCriterion": "Ck#943,1"
+},
+{
+"id": 217,
+"name": {
+"fr": "Statue"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur la même case que celle où ils l'ont commencé, pendant toute la durée du combat."
+},
+"targetMonsterId": 1045,
+"completionCriterion": "Tm<1,0"
+},
+{
+"id": 218,
+"name": {
+"fr": "Premier"
+},
+"description": {
+"fr": "{0} doit être achevé en premier."
+},
+"targetMonsterId": 1045,
+"completionCriterion": "CK#1045,1"
+},
+{
+"id": 219,
+"name": {
+"fr": "Circulez !"
+},
+"description": {
+"fr": "Ne pas tenter de retirer de PM aux adversaires pendant toute la durée du combat."
+},
+"targetMonsterId": 827,
+"completionCriterion": "Ta=0,77,1&Ta=0,127,1&Ta=0,169,1&Ta=0,1080,1"
+},
+{
+"id": 220,
+"name": {
+"fr": "Premier"
+},
+"description": {
+"fr": "{0} doit être achevé en premier."
+},
+"targetMonsterId": 827,
+"completionCriterion": "CK#827,1"
+},
+{
+"id": 221,
+"name": {
+"fr": "Premier"
+},
+"description": {
+"fr": "{0} doit être achevé en premier."
+},
+"targetMonsterId": 2924,
+"completionCriterion": "CK#2924,1"
+},
+{
+"id": 222,
+"name": {
+"fr": "Statue"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur la même case que celle où ils l'ont commencé, pendant toute la durée du combat."
+},
+"targetMonsterId": 2924,
+"completionCriterion": "Tm<1,0"
+},
+{
+"id": 223,
+"name": {
+"fr": "Premier"
+},
+"description": {
+"fr": "{0} doit être achevé en premier."
+},
+"targetMonsterId": 2967,
+"completionCriterion": "CK#2967,1"
+},
+{
+"id": 224,
+"name": {
+"fr": "Statue"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur la même case que celle où ils l'ont commencé, pendant toute la durée du combat."
+},
+"targetMonsterId": 2967,
+"completionCriterion": "Tm<1,0"
+},
+{
+"id": 225,
+"name": {
+"fr": "Mystique"
+},
+"description": {
+"fr": "Les combattants alliés ne doivent infliger que des dégâts et soins de sorts durant leurs tours de jeu."
+},
+"targetMonsterId": 2968,
+"completionCriterion": "Tc=0,0"
+},
+{
+"id": 226,
+"name": {
+"fr": "Zombie"
+},
+"description": {
+"fr": "Les combattants alliés doivent utiliser exactement un point de mouvement par tour de jeu."
+},
+"targetMonsterId": 2968,
+"completionCriterion": "TM=1,0"
+},
+{
+"id": 227,
+"name": {
+"fr": "Nomade"
+},
+"description": {
+"fr": "Les combattants alliés doivent utiliser tous leurs points de mouvement à chaque tour pendant toute la durée du combat.\n\nLa fuite partielle fait échouer le challenge."
+},
+"targetMonsterId": 423,
+"completionCriterion": "TM=m,0&TT=0,0"
+},
+{
+"id": 228,
+"name": {
+"fr": "Blitzkrieg"
+},
+"description": {
+"fr": "Lorsqu'un combattant ennemi est attaqué, il doit être achevé avant le début de son tour de jeu."
+},
+"targetMonsterId": 423,
+"completionCriterion": "SW<1,1"
+},
+{
+"id": 229,
+"name": {
+"fr": "Hardi"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un ennemi."
+},
+"targetMonsterId": 478,
+"completionCriterion": "TD<2,hc0,e1"
+},
+{
+"id": 230,
+"name": {
+"fr": "Blitzkrieg"
+},
+"description": {
+"fr": "Lorsqu'un ennemi est attaqué, il doit être achevé avant le début de son tour de jeu."
+},
+"targetMonsterId": 478,
+"completionCriterion": "SW<1,1"
+},
+{
+"id": 231,
+"name": {
+"fr": "Collant"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un autre combattant allié."
+},
+"targetMonsterId": 1159,
+"completionCriterion": "TD<2,hc0,hc0"
+},
+{
+"id": 232,
+"name": {
+"fr": "Dernier"
+},
+"description": {
+"fr": "{0} doit être achevé en dernier."
+},
+"targetMonsterId": 1159,
+"completionCriterion": "Ck#1159,1"
+},
+{
+"id": 234,
+"name": {
+"fr": "Premier"
+},
+"description": {
+"fr": "{0} doit être achevé en premier."
+},
+"targetMonsterId": 2992,
+"completionCriterion": "CK#2992,1"
+},
+{
+"id": 235,
+"name": {
+"fr": "Dernier"
+},
+"description": {
+"fr": "{0} doit être achevé en dernier."
+},
+"targetMonsterId": 3234,
+"completionCriterion": "Ck#3234,1"
+},
+{
+"id": 236,
+"name": {
+"fr": "Statue"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur la même case que celle où ils l'ont commencé, pendant toute la durée du combat."
+},
+"targetMonsterId": 3234,
+"completionCriterion": "Tm<1,0"
+},
+{
+"id": 237,
+"name": {
+"fr": "Versatile"
+},
+"description": {
+"fr": "Les combattants alliés ne doivent utiliser qu'une seule fois une même action pendant leurs tours de jeu."
+},
+"targetMonsterId": 2942,
+"completionCriterion": "SAt0"
+},
+{
+"id": 238,
+"name": {
+"fr": "Blitzkrieg"
+},
+"description": {
+"fr": "Lorsqu'un ennemi est attaqué, il doit être achevé avant le début de son tour de jeu."
+},
+"targetMonsterId": 2942,
+"completionCriterion": "SW<1,1"
+},
+{
+"id": 239,
+"name": {
+"fr": "Premier"
+},
+"description": {
+"fr": "{0} doit être achevé en premier."
+},
+"targetMonsterId": 2864,
+"completionCriterion": "CK#2864,1"
+},
+{
+"id": 240,
+"name": {
+"fr": "Collant"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un autre combattant allié."
+},
+"targetMonsterId": 2864,
+"completionCriterion": "TD<2,hc0,hc0"
+},
+{
+"id": 253,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 3397,
+"completionCriterion": "ST<40"
+},
+{
+"id": 254,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 3391,
+"completionCriterion": "ST<40"
+},
+{
+"id": 255,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 3409,
+"completionCriterion": "ST<40"
+},
+{
+"id": 256,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 3384,
+"completionCriterion": "ST<40"
+},
+{
+"id": 257,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 3416,
+"completionCriterion": "ST<40"
+},
+{
+"id": 258,
+"name": {
+"fr": "Prudent"
+},
+"description": {
+"fr": "Les combattants alliés ne doivent jamais finir leur tour sur une cellule adjacente à celle d'un ennemi."
+},
+"targetMonsterId": 3397,
+"completionCriterion": "TD>1,hc0,e1"
+},
+{
+"id": 259,
+"name": {
+"fr": "Prudent"
+},
+"description": {
+"fr": "Les combattants alliés ne doivent jamais finir leur tour sur une cellule adjacente à celle d'un ennemi."
+},
+"targetMonsterId": 3384,
+"completionCriterion": "TD>1,hc0,e1"
+},
+{
+"id": 260,
+"name": {
+"fr": "Nomade"
+},
+"description": {
+"fr": "Les combattants alliés doivent utiliser tous leurs points de mouvement à chaque tour pendant toute la durée du combat.\n\nLa fuite partielle fait échouer le challenge."
+},
+"targetMonsterId": 3391,
+"completionCriterion": "TM=m,0&TT=0,0"
+},
+{
+"id": 261,
+"name": {
+"fr": "Nomade"
+},
+"description": {
+"fr": "Les combattants alliés doivent utiliser tous leurs points de mouvement à chaque tour pendant toute la durée du combat.\n\nLa fuite partielle fait échouer le challenge."
+},
+"targetMonsterId": 3384,
+"completionCriterion": "TM=m,0&TT=0,0"
+},
+{
+"id": 262,
+"name": {
+"fr": "Misanthrope"
+},
+"description": {
+"fr": "Les combattants alliés ne doivent jamais finir leur tour sur une cellule adjacente à celle d'un autre combattant allié."
+},
+"targetMonsterId": 3409,
+"completionCriterion": "TD>1,hc0,hc0"
+},
+{
+"id": 263,
+"name": {
+"fr": "Versatile"
+},
+"description": {
+"fr": "Les combattants alliés ne doivent utiliser qu'une seule fois une même action pendant leurs tours de jeu."
+},
+"targetMonsterId": 3416,
+"completionCriterion": "SAt0"
+},
+{
+"id": 264,
+"name": {
+"fr": "Dernier"
+},
+"description": {
+"fr": "{0} doit être achevé en dernier."
+},
+"targetMonsterId": 3397,
+"completionCriterion": "Ck#3397,1"
+},
+{
+"id": 265,
+"name": {
+"fr": "Collant"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un autre combattant allié."
+},
+"targetMonsterId": 3391,
+"completionCriterion": "TD<2,hc0,hc0"
+},
+{
+"id": 266,
+"name": {
+"fr": "Barbare"
+},
+"description": {
+"fr": "Les personnages alliés doivent achever les ennemis avec une arme."
+},
+"targetMonsterId": 3409,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 267,
+"name": {
+"fr": "Statue"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur la même case que celle où ils l'ont commencé, pendant toute la durée du combat."
+},
+"targetMonsterId": 3416,
+"completionCriterion": "Tm<1,0"
+},
+{
+"id": 288,
+"name": {
+"fr": "Mains propres"
+},
+"description": {
+"fr": "Les personnages alliés doivent achever les ennemis en utilisant un des éléments suivants :\n• des poisons,\n• des dommages à retardement,\n• des dommages de poussée,\n• des renvois de dommages,\n• des pièges,\n• des glyphes,\n• des runes,\n• des invocations."
+},
+"targetMonsterId": 3460,
+"completionCriterion": "Sd!0"
+},
+{
+"id": 289,
+"name": {
+"fr": "Blitzkrieg"
+},
+"description": {
+"fr": "Lorsqu'un ennemi est attaqué, il doit être achevé avant le début de son tour de jeu."
+},
+"targetMonsterId": 3460,
+"completionCriterion": "SW<1,1"
+},
+{
+"id": 290,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 3460,
+"completionCriterion": "ST<20"
+},
+{
+"id": 291,
+"name": {
+"fr": "Statue"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur la même case que celle où ils l'ont commencé, pendant toute la durée du combat."
+},
+"targetMonsterId": 3476,
+"completionCriterion": "Tm<1,0"
+},
+{
+"id": 292,
+"name": {
+"fr": "Mains propres"
+},
+"description": {
+"fr": "Les personnages alliés doivent achever les ennemis en utilisant un des éléments suivants :\n• des poisons,\n• des dommages à retardement,\n• des dommages de poussée,\n• des renvois de dommages,\n• des pièges,\n• des glyphes,\n• des runes,\n• des invocations."
+},
+"targetMonsterId": 3476,
+"completionCriterion": "Sd!0"
+},
+{
+"id": 293,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 3476,
+"completionCriterion": "ST<20"
+},
+{
+"id": 294,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 3534,
+"completionCriterion": "ST<40"
+},
+{
+"id": 295,
+"name": {
+"fr": "Dernier"
+},
+"description": {
+"fr": "{0} doit être achevé en dernier."
+},
+"targetMonsterId": 3534,
+"completionCriterion": "Ck#3534,1"
+},
+{
+"id": 296,
+"name": {
+"fr": "Mystique"
+},
+"description": {
+"fr": "Les combattants alliés ne doivent infliger que des dégâts et soins de sorts durant leurs tours de jeu."
+},
+"targetMonsterId": 3534,
+"completionCriterion": "Tc=0,0"
+},
+{
+"id": 297,
+"name": {
+"fr": "Premier"
+},
+"description": {
+"fr": "{0} doit être achevé en premier."
+},
+"targetMonsterId": 3564,
+"completionCriterion": "CK#3564,1"
+},
+{
+"id": 298,
+"name": {
+"fr": "Collant"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un autre combattant allié."
+},
+"targetMonsterId": 3564,
+"completionCriterion": "TD<2,hc0,hc0"
+},
+{
+"id": 299,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 3564,
+"completionCriterion": "ST<26"
+},
+{
+"id": 300,
+"name": {
+"fr": "Premier"
+},
+"description": {
+"fr": "{0} doit être achevé en premier."
+},
+"targetMonsterId": 3556,
+"completionCriterion": "CK#3556,1"
+},
+{
+"id": 301,
+"name": {
+"fr": "Hardi"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un ennemi."
+},
+"targetMonsterId": 3556,
+"completionCriterion": "TD<2,hc0,e1"
+},
+{
+"id": 302,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 3556,
+"completionCriterion": "ST<20"
+},
+{
+"id": 303,
+"name": {
+"fr": "Premier"
+},
+"description": {
+"fr": "{0} doit être achevé en premier."
+},
+"targetMonsterId": 3618,
+"completionCriterion": "CK#3618,1"
+},
+{
+"id": 304,
+"name": {
+"fr": "Barbare"
+},
+"description": {
+"fr": "Les personnages alliés doivent achever les ennemis avec une arme."
+},
+"targetMonsterId": 3618,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 305,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 3618,
+"completionCriterion": "ST<20"
+},
+{
+"id": 306,
+"name": {
+"fr": "Premier"
+},
+"description": {
+"fr": "{0} doit être achevé en premier."
+},
+"targetMonsterId": 3648,
+"completionCriterion": "CK#3648,1"
+},
+{
+"id": 307,
+"name": {
+"fr": "Statue"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur la même case que celle où ils l'ont commencé, pendant toute la durée du combat."
+},
+"targetMonsterId": 3648,
+"completionCriterion": "Tm<1,0"
+},
+{
+"id": 308,
+"name": {
+"fr": "Trio"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 3 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 3648,
+"completionCriterion": "ST<80"
+},
+{
+"id": 309,
+"name": {
+"fr": "Hardi"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un ennemi."
+},
+"targetMonsterId": 3651,
+"completionCriterion": "TD<2,hc0,e1"
+},
+{
+"id": 310,
+"name": {
+"fr": "Liberté"
+},
+"description": {
+"fr": "Ne pas tenter de retirer de PM ou de PO aux adversaires pendant toute la durée du combat."
+},
+"targetMonsterId": 3651,
+"completionCriterion": "Ta=0,77,1&Ta=0,127,1&Ta=0,169,1&Ta=0,1080,1&Ta=0,116,1&Ta=0,320,1"
+},
+{
+"id": 311,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 3651,
+"completionCriterion": "ST<30"
+},
+{
+"id": 312,
+"name": {
+"fr": "Circulez !"
+},
+"description": {
+"fr": "Ne pas tenter de retirer de PM aux adversaires pendant toute la durée du combat."
+},
+"targetMonsterId": 3652,
+"completionCriterion": "Ta=0,77,1&Ta=0,127,1&Ta=0,169,1&Ta=0,1080,1"
+},
+{
+"id": 313,
+"name": {
+"fr": "Blitzkrieg"
+},
+"description": {
+"fr": "Lorsqu'un ennemi est attaqué, il doit être achevé avant le début de son tour de jeu."
+},
+"targetMonsterId": 3652,
+"completionCriterion": "SW<1,1"
+},
+{
+"id": 314,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 3652,
+"completionCriterion": "ST<30"
+},
+{
+"id": 315,
+"name": {
+"fr": "Premier"
+},
+"description": {
+"fr": "{0} doit être achevé en premier."
+},
+"targetMonsterId": 3726,
+"completionCriterion": "CK#3726,1"
+},
+{
+"id": 316,
+"name": {
+"fr": "Collant"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un autre combattant allié."
+},
+"targetMonsterId": 3726,
+"completionCriterion": "TD<2,hc0,hc0"
+},
+{
+"id": 317,
+"name": {
+"fr": "Trio"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 3 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 3726,
+"completionCriterion": "ST<80"
+},
+{
+"id": 319,
+"name": {
+"fr": "Misanthrope"
+},
+"description": {
+"fr": "Les combattants alliés ne doivent jamais finir leur tour sur une cellule adjacente à celle d'un autre combattant allié."
+},
+"targetMonsterId": 3752,
+"completionCriterion": "TD>1,hc0,hc0"
+},
+{
+"id": 320,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 3752,
+"completionCriterion": "ST<80"
+},
+{
+"id": 321,
+"name": {
+"fr": "Statue"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur la même case que celle où ils l'ont commencé, pendant toute la durée du combat."
+},
+"targetMonsterId": 3753,
+"completionCriterion": "Tm<1,0"
+},
+{
+"id": 322,
+"name": {
+"fr": "Focus"
+},
+"description": {
+"fr": "Lorsqu'un ennemi est attaqué par un allié, il doit être achevé avant qu'un autre ennemi ne soit attaqué."
+},
+"targetMonsterId": 3753,
+"completionCriterion": "SF=1"
+},
+{
+"id": 323,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 3753,
+"completionCriterion": "ST<30"
+},
+{
+"id": 324,
+"name": {
+"fr": "Circulez !"
+},
+"description": {
+"fr": "Ne pas tenter de retirer de PM aux adversaires pendant toute la durée du combat."
+},
+"targetMonsterId": 3752,
+"completionCriterion": "Ta=0,77,1&Ta=0,127,1&Ta=0,169,1&Ta=0,1080,1"
+},
+{
+"id": 325,
+"name": {
+"fr": "Barbare"
+},
+"description": {
+"fr": "Les personnages alliés doivent achever les ennemis avec une arme."
+},
+"targetMonsterId": 3828,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 326,
+"name": {
+"fr": "Statue"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur la même case que celle où ils l'ont commencé, pendant toute la durée du combat."
+},
+"targetMonsterId": 3828,
+"completionCriterion": "Tm<1,0"
+},
+{
+"id": 327,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 3828,
+"completionCriterion": "ST<40"
+},
+{
+"id": 332,
+"name": {
+"fr": "Focus"
+},
+"description": {
+"fr": "Lorsqu'un ennemi est attaqué par un allié, il doit être achevé avant qu'un autre ennemi ne soit attaqué."
+},
+"targetMonsterId": 3835,
+"completionCriterion": "SF=1"
+},
+{
+"id": 333,
+"name": {
+"fr": "Hardi"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un ennemi."
+},
+"targetMonsterId": 3835,
+"completionCriterion": "TD<2,hc0,e1"
+},
+{
+"id": 334,
+"name": {
+"fr": "Trio"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 3 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 3835,
+"completionCriterion": "ST<80"
+},
+{
+"id": 335,
+"name": {
+"fr": "Barbare"
+},
+"description": {
+"fr": "Les personnages alliés doivent achever les ennemis avec une arme."
+},
+"targetMonsterId": 3849,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 336,
+"name": {
+"fr": "Collant"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un autre combattant allié."
+},
+"targetMonsterId": 3849,
+"completionCriterion": "TD<2,hc0,hc0"
+},
+{
+"id": 337,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 3849,
+"completionCriterion": "ST<80"
+},
+{
+"id": 338,
+"name": {
+"fr": "Misanthrope"
+},
+"description": {
+"fr": "Les combattants alliés ne doivent jamais finir leur tour sur une cellule adjacente à celle d'un autre combattant allié."
+},
+"targetMonsterId": 3852,
+"completionCriterion": "TD>1,hc0,hc0"
+},
+{
+"id": 339,
+"name": {
+"fr": "Blitzkrieg"
+},
+"description": {
+"fr": "Lorsqu'un ennemi est attaqué, il doit être achevé avant le début de son tour de jeu."
+},
+"targetMonsterId": 3852,
+"completionCriterion": "SW<1,1"
+},
+{
+"id": 340,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 3852,
+"completionCriterion": "ST<30"
+},
+{
+"id": 341,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 3945,
+"completionCriterion": "ST<20"
+},
+{
+"id": 342,
+"name": {
+"fr": "Collant"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un autre combattant allié."
+},
+"targetMonsterId": 3945,
+"completionCriterion": "TD<2,hc0,hc0"
+},
+{
+"id": 343,
+"name": {
+"fr": "Dernier"
+},
+"description": {
+"fr": "{0} doit être achevé en dernier."
+},
+"targetMonsterId": 3945,
+"completionCriterion": "Ck#3945,1"
+},
+{
+"id": 344,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 3996,
+"completionCriterion": "ST<20"
+},
+{
+"id": 345,
+"name": {
+"fr": "Premier"
+},
+"description": {
+"fr": "{0} doit être achevé en premier."
+},
+"targetMonsterId": 3996,
+"completionCriterion": "CK#3996,1"
+},
+{
+"id": 346,
+"name": {
+"fr": "Hardi"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un ennemi."
+},
+"targetMonsterId": 3996,
+"completionCriterion": "TD<2,hc0,e1"
+},
+{
+"id": 347,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 230,
+"completionCriterion": "ST<20"
+},
+{
+"id": 348,
+"name": {
+"fr": "Dernier"
+},
+"description": {
+"fr": "{0} doit être achevé en dernier."
+},
+"targetMonsterId": 230,
+"completionCriterion": "Ck#230,1"
+},
+{
+"id": 349,
+"name": {
+"fr": "Nomade"
+},
+"description": {
+"fr": "Les combattants alliés doivent utiliser tous leurs points de mouvement à chaque tour pendant toute la durée du combat.\n\nLa fuite partielle fait échouer le challenge."
+},
+"targetMonsterId": 230,
+"completionCriterion": "TM=m,0&TT=0,0"
+},
+{
+"id": 350,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 4278,
+"completionCriterion": "ST<30"
+},
+{
+"id": 351,
+"name": {
+"fr": "Blitzkrieg"
+},
+"description": {
+"fr": "Lorsqu'un combattant ennemi est attaqué, il doit être achevé avant le début de son tour de jeu."
+},
+"targetMonsterId": 4278,
+"completionCriterion": "SW<1,1"
+},
+{
+"id": 352,
+"name": {
+"fr": "Statue"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur la même case que celle où ils l'ont commencé, pendant toute la durée du combat."
+},
+"targetMonsterId": 4278,
+"completionCriterion": "Tm<1,0"
+},
+{
+"id": 353,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 4264,
+"completionCriterion": "ST<30"
+},
+{
+"id": 354,
+"name": {
+"fr": "Zombie"
+},
+"description": {
+"fr": "Les combattants alliés doivent utiliser exactement un point de mouvement par tour de jeu."
+},
+"targetMonsterId": 4264,
+"completionCriterion": "TM=1,0"
+},
+{
+"id": 355,
+"name": {
+"fr": "Premier"
+},
+"description": {
+"fr": "{0} doit être achevé en premier."
+},
+"targetMonsterId": 4264,
+"completionCriterion": "CK#4264,1|CK#4265,1"
+},
+{
+"id": 356,
+"name": {
+"fr": "Liberté"
+},
+"description": {
+"fr": "Ne pas tenter de retirer de PM ou de PO aux adversaires pendant toute la durée du combat."
+},
+"targetMonsterId": 4263,
+"completionCriterion": "Ta=0,77,1&Ta=0,127,1&Ta=0,169,1&Ta=0,1080,1&Ta=0,116,1&Ta=0,320,1"
+},
+{
+"id": 357,
+"name": {
+"fr": "Prudent"
+},
+"description": {
+"fr": "Les combattants alliés ne doivent jamais finir leur tour sur une cellule adjacente à celle d'un ennemi."
+},
+"targetMonsterId": 4263,
+"completionCriterion": "TD>1,hc0,e1"
+},
+{
+"id": 358,
+"name": {
+"fr": "Trio"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 3 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 4263,
+"completionCriterion": "ST<80"
+},
+{
+"id": 359,
+"name": {
+"fr": "Blitzkrieg"
+},
+"description": {
+"fr": "Lorsqu'un ennemi est attaqué, il doit être achevé avant le début de son tour de jeu."
+},
+"targetMonsterId": 4460,
+"completionCriterion": "SW<1,1"
+},
+{
+"id": 360,
+"name": {
+"fr": "Prudent"
+},
+"description": {
+"fr": "Les combattants alliés ne doivent jamais finir leur tour sur une cellule adjacente à celle d'un ennemi."
+},
+"targetMonsterId": 4460,
+"completionCriterion": "TD>1,hc0,e1"
+},
+{
+"id": 361,
+"name": {
+"fr": "Prudent"
+},
+"description": {
+"fr": "Les combattants alliés ne doivent jamais finir leur tour sur une cellule adjacente à celle d'un ennemi."
+},
+"targetMonsterId": 4453,
+"completionCriterion": "TD>1,hc0,e1"
+},
+{
+"id": 362,
+"name": {
+"fr": "Hardi"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un ennemi."
+},
+"targetMonsterId": 4453,
+"completionCriterion": "TD<2,hc0,e1"
+},
+{
+"id": 363,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 4453,
+"completionCriterion": "ST<40"
+},
+{
+"id": 364,
+"name": {
+"fr": "Dernier"
+},
+"description": {
+"fr": "{0} doit être achevé en dernier."
+},
+"targetMonsterId": 4444,
+"completionCriterion": "Ck#4444,1"
+},
+{
+"id": 365,
+"name": {
+"fr": "Statue"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur la même case que celle où ils l'ont commencé, pendant toute la durée du combat."
+},
+"targetMonsterId": 4444,
+"completionCriterion": "Tm<1,0"
+},
+{
+"id": 366,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 4444,
+"completionCriterion": "ST<40"
+},
+{
+"id": 367,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 4460,
+"completionCriterion": "ST<40"
+},
+{
+"id": 368,
+"name": {
+"fr": "Mains propres"
+},
+"description": {
+"fr": "Les personnages alliés doivent achever les ennemis en utilisant un des éléments suivants :\n• des poisons,\n• des dommages à retardement,\n• des dommages de poussée,\n• des renvois de dommages,\n• des pièges,\n• des glyphes,\n• des runes,\n• des invocations."
+},
+"targetMonsterId": 4621,
+"completionCriterion": "Sd!0"
+},
+{
+"id": 369,
+"name": {
+"fr": "Zombie"
+},
+"description": {
+"fr": "Les combattants alliés doivent utiliser exactement un point de mouvement par tour de jeu."
+},
+"targetMonsterId": 4621,
+"completionCriterion": "TM=1,0"
+},
+{
+"id": 370,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 4621,
+"completionCriterion": "ST<20"
+},
+{
+"id": 371,
+"name": {
+"fr": "Blitzkrieg"
+},
+"description": {
+"fr": "Lorsqu'un ennemi est attaqué, il doit être achevé avant le début de son tour de jeu."
+},
+"targetMonsterId": 4609,
+"completionCriterion": "SW<1,1"
+},
+{
+"id": 372,
+"name": {
+"fr": "Duel"
+},
+"description": {
+"fr": "Lorsqu'un combattant allié attaque un ennemi, aucun autre combattant allié ne doit attaquer cet ennemi pendant toute la durée du combat."
+},
+"targetMonsterId": 4609,
+"completionCriterion": "SO=hc0,e1,d"
+},
+{
+"id": 373,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 4609,
+"completionCriterion": "ST<20"
+},
+{
+"id": 374,
+"name": {
+"fr": "Premier"
+},
+"description": {
+"fr": "{0} doit être achevé en premier."
+},
+"targetMonsterId": 4726,
+"completionCriterion": "CK#4726,1"
+},
+{
+"id": 375,
+"name": {
+"fr": "Zombie"
+},
+"description": {
+"fr": "Les combattants alliés doivent utiliser exactement un point de mouvement par tour de jeu."
+},
+"targetMonsterId": 4726,
+"completionCriterion": "TM=1,0"
+},
+{
+"id": 376,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 4726,
+"completionCriterion": "ST<20"
+},
+{
+"id": 377,
+"name": {
+"fr": "Focus"
+},
+"description": {
+"fr": "Lorsqu'un ennemi est attaqué par un allié, il doit être achevé avant qu'un autre ennemi ne soit attaqué."
+},
+"targetMonsterId": 4744,
+"completionCriterion": "SF=1"
+},
+{
+"id": 378,
+"name": {
+"fr": "Statue"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur la même case que celle où ils l'ont commencé, pendant toute la durée du combat."
+},
+"targetMonsterId": 4744,
+"completionCriterion": "Tm<1,0"
+},
+{
+"id": 379,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 4744,
+"completionCriterion": "ST<40"
+},
+{
+"id": 380,
+"name": {
+"fr": "Liberté"
+},
+"description": {
+"fr": "Ne pas tenter de retirer de PM ou de PO aux adversaires pendant toute la durée du combat."
+},
+"targetMonsterId": 4803,
+"completionCriterion": "Ta=0,77,1&Ta=0,127,1&Ta=0,169,1&Ta=0,1080,1&Ta=0,116,1&Ta=0,320,1"
+},
+{
+"id": 381,
+"name": {
+"fr": "Premier"
+},
+"description": {
+"fr": "{0} doit être achevé en premier."
+},
+"targetMonsterId": 4803,
+"completionCriterion": "CK#4803,1"
+},
+{
+"id": 382,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 4803,
+"completionCriterion": "ST<20"
+},
+{
+"id": 383,
+"name": {
+"fr": "Collant"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un autre combattant allié."
+},
+"targetMonsterId": 4860,
+"completionCriterion": "TD<2,hc0,hc0"
+},
+{
+"id": 384,
+"name": {
+"fr": "Hardi"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un ennemi."
+},
+"targetMonsterId": 4860,
+"completionCriterion": "TD<2,hc0,e1"
+},
+{
+"id": 385,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 4860,
+"completionCriterion": "ST<20"
+},
+{
+"id": 386,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 4882,
+"completionCriterion": "ST<40"
+},
+{
+"id": 387,
+"name": {
+"fr": "Prudent"
+},
+"description": {
+"fr": "Les combattants alliés ne doivent jamais finir leur tour sur une cellule adjacente à celle d'un ennemi."
+},
+"targetMonsterId": 4882,
+"completionCriterion": "TD>1,hc0,e1"
+},
+{
+"id": 388,
+"name": {
+"fr": "Premier"
+},
+"description": {
+"fr": "{0} doit être achevé en premier."
+},
+"targetMonsterId": 4882,
+"completionCriterion": "CK#4882,1"
+},
+{
+"id": 389,
+"name": {
+"fr": "Liberté"
+},
+"description": {
+"fr": "Ne pas tenter de retirer de PM ou de PO aux adversaires pendant toute la durée du combat."
+},
+"targetMonsterId": 4967,
+"completionCriterion": "Ta=0,77,1&Ta=0,127,1&Ta=0,169,1&Ta=0,1080,1&Ta=0,116,1&Ta=0,320,1"
+},
+{
+"id": 390,
+"name": {
+"fr": "Focus"
+},
+"description": {
+"fr": "Lorsqu'un ennemi est attaqué par un allié, il doit être achevé avant qu'un autre ennemi ne soit attaqué."
+},
+"targetMonsterId": 4967,
+"completionCriterion": "SF=1"
+},
+{
+"id": 391,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 4967,
+"completionCriterion": "ST<40"
+},
+{
+"id": 392,
+"name": {
+"fr": "Versatile"
+},
+"description": {
+"fr": "Les combattants alliés ne doivent utiliser qu'une seule fois une même action pendant leurs tours de jeu."
+},
+"targetMonsterId": 5100,
+"completionCriterion": "SAt0"
+},
+{
+"id": 393,
+"name": {
+"fr": "Focus"
+},
+"description": {
+"fr": "Lorsqu'un ennemi est attaqué par un allié, il doit être achevé avant qu'un autre ennemi ne soit attaqué."
+},
+"targetMonsterId": 5100,
+"completionCriterion": "SF=1"
+},
+{
+"id": 394,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 5100,
+"completionCriterion": "ST<40"
+},
+{
+"id": 395,
+"name": {
+"fr": "Mystique"
+},
+"description": {
+"fr": "Les combattants alliés ne doivent infliger que des dégâts et soins de sorts durant leurs tours de jeu."
+},
+"targetMonsterId": 5110,
+"completionCriterion": "Tc=0,0"
+},
+{
+"id": 396,
+"name": {
+"fr": "Zombie"
+},
+"description": {
+"fr": "Les combattants alliés doivent utiliser exactement un point de mouvement par tour de jeu."
+},
+"targetMonsterId": 5110,
+"completionCriterion": "TM=1,0"
+},
+{
+"id": 397,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 5110,
+"completionCriterion": "ST<40"
+},
+{
+"id": 398,
+"name": {
+"fr": "Premier"
+},
+"description": {
+"fr": "{0} doit être achevé en premier."
+},
+"targetMonsterId": 5319,
+"completionCriterion": "CK#5319,1"
+},
+{
+"id": 399,
+"name": {
+"fr": "Liberté"
+},
+"description": {
+"fr": "Ne pas tenter de retirer de PM ou de PO aux adversaires pendant toute la durée du combat."
+},
+"targetMonsterId": 5319,
+"completionCriterion": "Ta=0,77,1&Ta=0,127,1&Ta=0,169,1&Ta=0,1080,1&Ta=0,116,1&Ta=0,320,1"
+},
+{
+"id": 400,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 5319,
+"completionCriterion": "ST<40"
+},
+{
+"id": 401,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 5653,
+"completionCriterion": "ST<20"
+},
+{
+"id": 402,
+"name": {
+"fr": "Collant"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un autre combattant allié."
+},
+"targetMonsterId": 5653,
+"completionCriterion": "TD<2,hc0,hc0"
+},
+{
+"id": 403,
+"name": {
+"fr": "Versatile"
+},
+"description": {
+"fr": "Les combattants alliés ne doivent utiliser qu'une seule fois une même action pendant leurs tours de jeu."
+},
+"targetMonsterId": 5653,
+"completionCriterion": "SAt0"
+},
+{
+"id": 404,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 5664,
+"completionCriterion": "ST<20"
+},
+{
+"id": 405,
+"name": {
+"fr": "Circulez !"
+},
+"description": {
+"fr": "Ne pas tenter de retirer de PM aux adversaires pendant toute la durée du combat."
+},
+"targetMonsterId": 5664,
+"completionCriterion": "Ta=0,77,1&Ta=0,127,1&Ta=0,169,1&Ta=0,1080,1"
+},
+{
+"id": 406,
+"name": {
+"fr": "Blitzkrieg"
+},
+"description": {
+"fr": "Lorsqu'un ennemi est attaqué, il doit être achevé avant le début de son tour de jeu."
+},
+"targetMonsterId": 5664,
+"completionCriterion": "SW<1,1"
+},
+{
+"id": 407,
+"name": {
+"fr": "Premier"
+},
+"description": {
+"fr": "{0} doit être achevé en premier."
+},
+"targetMonsterId": 5666,
+"completionCriterion": "CK#5666,1"
+},
+{
+"id": 408,
+"name": {
+"fr": "Liberté"
+},
+"description": {
+"fr": "Ne pas tenter de retirer de PM ou de PO aux adversaires pendant toute la durée du combat."
+},
+"targetMonsterId": 5666,
+"completionCriterion": "Ta=0,77,1&Ta=0,127,1&Ta=0,169,1&Ta=0,1080,1&Ta=0,116,1&Ta=0,320,1"
+},
+{
+"id": 409,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 5666,
+"completionCriterion": "ST<40"
+},
+{
+"id": 410,
+"name": {
+"fr": "Chrono"
+},
+"description": {
+"fr": "Vaincre tous les monstres en moins de {1} tours."
+},
+"targetMonsterId": 5653,
+"completionCriterion": "ST<9"
+},
+{
+"id": 411,
+"name": {
+"fr": "Chrono"
+},
+"description": {
+"fr": "Vaincre tous les monstres en moins de {1} tours."
+},
+"targetMonsterId": 5664,
+"completionCriterion": "ST<9"
+},
+{
+"id": 412,
+"name": {
+"fr": "Chrono"
+},
+"description": {
+"fr": "Vaincre tous les monstres en moins de {1} tours."
+},
+"targetMonsterId": 5666,
+"completionCriterion": "ST<9"
+},
+{
+"id": 413,
+"name": {
+"fr": "Statue"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur la même case que celle où ils l'ont commencé, pendant toute la durée du combat."
+},
+"targetMonsterId": 5806,
+"completionCriterion": "Tm<1,0"
+},
+{
+"id": 414,
+"name": {
+"fr": "Dernier"
+},
+"description": {
+"fr": "{0} doit être achevé en dernier."
+},
+"targetMonsterId": 5806,
+"completionCriterion": "Ck#5806,1"
+},
+{
+"id": 415,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 5806,
+"completionCriterion": "ST<40"
+},
+{
+"id": 416,
+"name": {
+"fr": "Dernier"
+},
+"description": {
+"fr": "{0} doit être achevé en dernier."
+},
+"targetMonsterId": 5819,
+"completionCriterion": "Ck#5819,1"
+},
+{
+"id": 417,
+"name": {
+"fr": "Circulez !"
+},
+"description": {
+"fr": "Ne pas tenter de retirer de PM aux adversaires pendant toute la durée du combat."
+},
+"targetMonsterId": 5819,
+"completionCriterion": "Ta=0,77,1&Ta=0,127,1&Ta=0,169,1&Ta=0,1080,1"
+},
+{
+"id": 418,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 5819,
+"completionCriterion": "ST<20"
+},
+{
+"id": 419,
+"name": {
+"fr": "Focus"
+},
+"description": {
+"fr": "Lorsqu'un ennemi est attaqué par un allié, il doit être achevé avant qu'un autre ennemi ne soit attaqué."
+},
+"targetMonsterId": 5823,
+"completionCriterion": "SF=1"
+},
+{
+"id": 420,
+"name": {
+"fr": "Hardi"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un ennemi."
+},
+"targetMonsterId": 5823,
+"completionCriterion": "TD<2,hc0,e1"
+},
+{
+"id": 421,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 5823,
+"completionCriterion": "ST<20"
+},
+{
+"id": 422,
+"name": {
+"fr": "Collant"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un autre combattant allié."
+},
+"targetMonsterId": 6026,
+"completionCriterion": "TD<2,hc0,hc0"
+},
+{
+"id": 423,
+"name": {
+"fr": "Mains propres"
+},
+"description": {
+"fr": "Les personnages alliés doivent achever les ennemis en utilisant un des éléments suivants :\n• des poisons,\n• des dommages à retardement,\n• des dommages de poussée,\n• des renvois de dommages,\n• des pièges,\n• des glyphes,\n• des runes,\n• des invocations."
+},
+"targetMonsterId": 6026,
+"completionCriterion": "Sd!0"
+},
+{
+"id": 424,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 6026,
+"completionCriterion": "ST<40"
+},
+{
+"id": 425,
+"name": {
+"fr": "Zombie"
+},
+"description": {
+"fr": "Les combattants alliés doivent utiliser exactement un point de mouvement par tour de jeu."
+},
+"targetMonsterId": 6014,
+"completionCriterion": "TM=1,0"
+},
+{
+"id": 426,
+"name": {
+"fr": "Misanthrope"
+},
+"description": {
+"fr": "Les combattants alliés ne doivent jamais finir leur tour sur une cellule adjacente à celle d'un autre combattant allié."
+},
+"targetMonsterId": 6014,
+"completionCriterion": "TD>1,hc0,hc0"
+},
+{
+"id": 427,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 6014,
+"completionCriterion": "ST<40"
+},
+{
+"id": 428,
+"name": {
+"fr": "Focus"
+},
+"description": {
+"fr": "Lorsqu'un ennemi est attaqué par un allié, il doit être achevé avant qu'un autre ennemi ne soit attaqué."
+},
+"targetMonsterId": 5955,
+"completionCriterion": "SF=1"
+},
+{
+"id": 429,
+"name": {
+"fr": "Versatile"
+},
+"description": {
+"fr": "Les combattants alliés ne doivent utiliser qu'une seule fois une même action pendant leurs tours de jeu."
+},
+"targetMonsterId": 5955,
+"completionCriterion": "SAt0"
+},
+{
+"id": 430,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 5955,
+"completionCriterion": "ST<40"
+},
+{
+"id": 431,
+"name": {
+"fr": "Hardi"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un ennemi."
+},
+"targetMonsterId": 5990,
+"completionCriterion": "TD<2,hc0,e1"
+},
+{
+"id": 432,
+"name": {
+"fr": "Mains propres"
+},
+"description": {
+"fr": "Les personnages alliés doivent achever les ennemis en utilisant un des éléments suivants :\n• des poisons,\n• des dommages à retardement,\n• des dommages de poussée,\n• des renvois de dommages,\n• des pièges,\n• des glyphes,\n• des runes,\n• des invocations."
+},
+"targetMonsterId": 5990,
+"completionCriterion": "Sd!0"
+},
+{
+"id": 433,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 5990,
+"completionCriterion": "ST<40"
+},
+{
+"id": 442,
+"name": {
+"fr": "Statue"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur la même case que celle où ils l'ont commencé, pendant toute la durée du combat."
+},
+"targetMonsterId": 6218,
+"completionCriterion": "Tm<1,0"
+},
+{
+"id": 443,
+"name": {
+"fr": "Versatile"
+},
+"description": {
+"fr": "Les combattants alliés ne doivent utiliser qu'une seule fois une même action pendant leurs tours de jeu."
+},
+"targetMonsterId": 6218,
+"completionCriterion": "SAt0"
+},
+{
+"id": 444,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 6218,
+"completionCriterion": "ST<20"
+},
+{
+"id": 445,
+"name": {
+"fr": "Prudent"
+},
+"description": {
+"fr": "Les combattants alliés ne doivent jamais finir leur tour sur une cellule adjacente à celle d'un ennemi."
+},
+"targetMonsterId": 6212,
+"completionCriterion": "TD>1,hc0,e1"
+},
+{
+"id": 446,
+"name": {
+"fr": "Dernier"
+},
+"description": {
+"fr": "{0} doit être achevé en dernier."
+},
+"targetMonsterId": 6212,
+"completionCriterion": "Ck#6212,1"
+},
+{
+"id": 447,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 6212,
+"completionCriterion": "ST<20"
+},
+{
+"id": 448,
+"name": {
+"fr": "Prudent"
+},
+"description": {
+"fr": "Les combattants alliés ne doivent jamais finir leur tour sur une cellule adjacente à celle d'un ennemi."
+},
+"targetMonsterId": 6256,
+"completionCriterion": "TD>1,hc0,e1"
+},
+{
+"id": 449,
+"name": {
+"fr": "Nomade"
+},
+"description": {
+"fr": "Les combattants alliés doivent utiliser tous leurs points de mouvement à chaque tour pendant toute la durée du combat.\n\nLa fuite partielle fait échouer le challenge."
+},
+"targetMonsterId": 6256,
+"completionCriterion": "TM=m,0&TT=0,0"
+},
+{
+"id": 450,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 6256,
+"completionCriterion": "ST<20"
+},
+{
+"id": 454,
+"name": {
+"fr": "Prudent"
+},
+"description": {
+"fr": "Les combattants alliés ne doivent jamais finir leur tour sur une cellule adjacente à celle d'un ennemi."
+},
+"targetMonsterId": 6249,
+"completionCriterion": "TD>1,hc0,e1"
+},
+{
+"id": 455,
+"name": {
+"fr": "Collant"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un autre combattant allié."
+},
+"targetMonsterId": 6249,
+"completionCriterion": "TD<2,hc0,hc0"
+},
+{
+"id": 456,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 6249,
+"completionCriterion": "ST<20"
+},
+{
+"id": 464,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 6326,
+"completionCriterion": "ST<20"
+},
+{
+"id": 465,
+"name": {
+"fr": "Premier"
+},
+"description": {
+"fr": "{0} doit être achevé en premier."
+},
+"targetMonsterId": 6326,
+"completionCriterion": "CK#6326,1"
+},
+{
+"id": 466,
+"name": {
+"fr": "Hardi"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un ennemi."
+},
+"targetMonsterId": 6326,
+"completionCriterion": "TD<2,hc0,e1"
+},
+{
+"id": 494,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 6394,
+"completionCriterion": "ST<20"
+},
+{
+"id": 495,
+"name": {
+"fr": "Premier"
+},
+"description": {
+"fr": "{0} doit être achevé en premier."
+},
+"targetMonsterId": 6394,
+"completionCriterion": "CK#6394,1"
+},
+{
+"id": 496,
+"name": {
+"fr": "Focus"
+},
+"description": {
+"fr": "Lorsqu'un ennemi est attaqué par un allié, il doit être achevé avant qu'un autre ennemi ne soit attaqué."
+},
+"targetMonsterId": 6394,
+"completionCriterion": "SF=1"
+},
+{
+"id": 508,
+"name": {
+"fr": "Premier"
+},
+"description": {
+"fr": "{0} doit être achevé en premier."
+},
+"targetMonsterId": 6388,
+"completionCriterion": "CK#6388,1"
+},
+{
+"id": 509,
+"name": {
+"fr": "Hardi"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un ennemi."
+},
+"targetMonsterId": 6388,
+"completionCriterion": "TD<2,hc0,e1"
+},
+{
+"id": 510,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 6388,
+"completionCriterion": "ST<20"
+},
+{
+"id": 516,
+"name": {
+"fr": "Hardi"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un ennemi."
+},
+"targetMonsterId": 6472,
+"completionCriterion": "TD<2,hc0,e1"
+},
+{
+"id": 517,
+"name": {
+"fr": "Mains propres"
+},
+"description": {
+"fr": "Les personnages alliés doivent achever les ennemis en utilisant un des éléments suivants :\n• des poisons,\n• des dommages à retardement,\n• des dommages de poussée,\n• des renvois de dommages,\n• des pièges,\n• des glyphes,\n• des runes,\n• des invocations."
+},
+"targetMonsterId": 6472,
+"completionCriterion": "Sd!0"
+},
+{
+"id": 518,
+"name": {
+"fr": "Trio"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 3 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 6472,
+"completionCriterion": "ST<80"
+},
+{
+"id": 519,
+"name": {
+"fr": "Prudent"
+},
+"description": {
+"fr": "Les combattants alliés ne doivent jamais finir leur tour sur une cellule adjacente à celle d'un ennemi."
+},
+"targetMonsterId": 6478,
+"completionCriterion": "TD>1,hc0,e1"
+},
+{
+"id": 520,
+"name": {
+"fr": "Mains propres"
+},
+"description": {
+"fr": "Les personnages alliés doivent achever les ennemis en utilisant un des éléments suivants :\n• des poisons,\n• des dommages à retardement,\n• des dommages de poussée,\n• des renvois de dommages,\n• des pièges,\n• des glyphes,\n• des runes,\n• des invocations."
+},
+"targetMonsterId": 6478,
+"completionCriterion": "Sd!0"
+},
+{
+"id": 521,
+"name": {
+"fr": "Trio"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 3 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 6478,
+"completionCriterion": "ST<80"
+},
+{
+"id": 530,
+"name": {
+"fr": "Hardi"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un ennemi."
+},
+"targetMonsterId": 6654,
+"completionCriterion": "TD<2,hc0,e1"
+},
+{
+"id": 531,
+"name": {
+"fr": "Mains propres"
+},
+"description": {
+"fr": "Les personnages alliés doivent achever les ennemis en utilisant un des éléments suivants :\n• des poisons,\n• des dommages à retardement,\n• des dommages de poussée,\n• des renvois de dommages,\n• des pièges,\n• des glyphes,\n• des runes,\n• des invocations."
+},
+"targetMonsterId": 6654,
+"completionCriterion": "Sd!0"
+},
+{
+"id": 532,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 6654,
+"completionCriterion": "ST<40"
+},
+{
+"id": 584,
+"name": {
+"fr": "Zombie"
+},
+"description": {
+"fr": "Les combattants alliés doivent utiliser exactement un point de mouvement par tour de jeu."
+},
+"targetMonsterId": 6792,
+"completionCriterion": "TM=1,0"
+},
+{
+"id": 585,
+"name": {
+"fr": "Premier"
+},
+"description": {
+"fr": "{0} doit être achevé en premier."
+},
+"targetMonsterId": 6792,
+"completionCriterion": "CK#6792,1"
+},
+{
+"id": 586,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 6792,
+"completionCriterion": "ST<40"
+},
+{
+"id": 587,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 107,
+"completionCriterion": "ST<20"
+},
+{
+"id": 589,
+"name": {
+"fr": "Statue"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur la même case que celle où ils l'ont commencé, pendant toute la durée du combat."
+},
+"targetMonsterId": 107,
+"completionCriterion": "Tm<1,0"
+},
+{
+"id": 590,
+"name": {
+"fr": "Dernier"
+},
+"description": {
+"fr": "{0} doit être achevé en dernier."
+},
+"targetMonsterId": 107,
+"completionCriterion": "Ck#107,1"
+},
+{
+"id": 591,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 6903,
+"completionCriterion": "ST<20"
+},
+{
+"id": 592,
+"name": {
+"fr": "Premier"
+},
+"description": {
+"fr": "{0} doit être achevé en premier."
+},
+"targetMonsterId": 6903,
+"completionCriterion": "CK#6903,1"
+},
+{
+"id": 593,
+"name": {
+"fr": "Nomade"
+},
+"description": {
+"fr": "Les combattants alliés doivent utiliser tous leurs points de mouvement à chaque tour pendant toute la durée du combat.\n\nLa fuite partielle fait échouer le challenge."
+},
+"targetMonsterId": 6903,
+"completionCriterion": "TM=m,0&TT=0,0"
+},
+{
+"id": 819,
+"name": {
+"fr": "Collant"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un autre combattant allié."
+},
+"targetMonsterId": 7210,
+"completionCriterion": "TD<2,hc0,hc0"
+},
+{
+"id": 820,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 7210,
+"completionCriterion": "ST<40"
+},
+{
+"id": 821,
+"name": {
+"fr": "Mains propres"
+},
+"description": {
+"fr": "Les personnages alliés doivent achever les ennemis en utilisant un des éléments suivants :\n• des poisons,\n• des dommages à retardement,\n• des dommages de poussée,\n• des renvois de dommages,\n• des pièges,\n• des glyphes,\n• des runes,\n• des invocations."
+},
+"targetMonsterId": 7210,
+"completionCriterion": "Sd!0"
+},
+{
+"id": 822,
+"name": {
+"fr": "Versatile"
+},
+"description": {
+"fr": "Les combattants alliés ne doivent utiliser qu'une seule fois une même action pendant leurs tours de jeu."
+},
+"targetMonsterId": 7219,
+"completionCriterion": "SAt0"
+},
+{
+"id": 823,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 7219,
+"completionCriterion": "ST<20"
+},
+{
+"id": 824,
+"name": {
+"fr": "Dernier"
+},
+"description": {
+"fr": "{0} doit être achevé en dernier."
+},
+"targetMonsterId": 7219,
+"completionCriterion": "Ck#7219,1"
+},
+{
+"id": 868,
+"name": {
+"fr": "Dernier"
+},
+"description": {
+"fr": "{0} doit être achevé en dernier."
+},
+"targetMonsterId": 7197,
+"completionCriterion": "Ck#7197,1"
+},
+{
+"id": 869,
+"name": {
+"fr": "Prudent"
+},
+"description": {
+"fr": "Les combattants alliés ne doivent jamais finir leur tour sur une cellule adjacente à celle d'un ennemi."
+},
+"targetMonsterId": 7197,
+"completionCriterion": "TD>1,hc0,e1"
+},
+{
+"id": 870,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 7197,
+"completionCriterion": "ST<20"
+},
+{
+"id": 977,
+"name": {
+"fr": "Lâche mes côtes"
+},
+"description": {
+"fr": "Kardorim ne doit jamais terminer son tour au contact d'un combattant. \nLes Kardoribs ne doivent pas subir de dommages, ni être poussés."
+},
+"targetMonsterId": 4051,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 978,
+"name": {
+"fr": "Mauvaise graine"
+},
+"description": {
+"fr": "Les invocations du Tournesol Affamé doivent systématiquement être achevées avant le début de leur deuxième tour de jeu."
+},
+"targetMonsterId": 799,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 979,
+"name": {
+"fr": "Passer l'éponge"
+},
+"description": {
+"fr": "À partir du tour 2, Mob l'éponge doit être poussé ou attiré au moins une fois à chaque tour global."
+},
+"targetMonsterId": 928,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 980,
+"name": {
+"fr": "Un Mulou dans la Bergerie"
+},
+"description": {
+"fr": "Les ennemis ne doivent pas recevoir de soin."
+},
+"targetMonsterId": 147,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 981,
+"name": {
+"fr": "Empêtrement d'esprit entêtant"
+},
+"description": {
+"fr": "Aucun Ashi-magari ne doit être achevé pendant toute la durée du combat."
+},
+"targetMonsterId": 2975,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 982,
+"name": {
+"fr": "Dorée, mi fa sol"
+},
+"description": {
+"fr": "Les invocations ennemies ne doivent subir aucun dommage."
+},
+"targetMonsterId": 797,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 983,
+"name": {
+"fr": "Désillusion"
+},
+"description": {
+"fr": "Aucune illusion du Chafer Rōnin ne doit être présente au début de son tour."
+},
+"targetMonsterId": 3238,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 984,
+"name": {
+"fr": "Bécotam"
+},
+"description": {
+"fr": "Lorsque les combattants alliés infligent des dommages aux ennemis, ils doivent être en ligne de ces derniers."
+},
+"targetMonsterId": 800,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 985,
+"name": {
+"fr": "La ligne interdite"
+},
+"description": {
+"fr": "Les alliés (hors invocations statiques) ne doivent terminer leur tour ni en ligne d'un ennemi, ni en ligne d'un autre allié."
+},
+"targetMonsterId": 3945,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 986,
+"name": {
+"fr": "Dirige mais mal rédige"
+},
+"description": {
+"fr": "À partir du tour 2, les combattants ennemis doivent commencer leur tour sur une cellule adjacente à celle d'un allié ou d'un ennemi."
+},
+"targetMonsterId": 6903,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 987,
+"name": {
+"fr": "Tombés sous le charme"
+},
+"description": {
+"fr": "Les ennemis ne doivent être achevés que par des combattants dans l'état insoignable."
+},
+"targetMonsterId": 792,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 988,
+"name": {
+"fr": "Ouverture facile"
+},
+"description": {
+"fr": "Les ennemis doivent être achevés uniquement lorsque le Coffre des Forgerons possède moins de 50 % de sa vie.\nLe challenge échoue si le Coffre des Forgerons n'est pas achevé en dernier."
+},
+"targetMonsterId": 252,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 989,
+"name": {
+"fr": "Collé-serré"
+},
+"description": {
+"fr": "À partir du tour global 2, les combattants alliés doivent commencer leur tour au contact du Corailleur Magistral.\nLe challenge échoue si le Corailleur Magistral n'est pas achevé en dernier."
+},
+"targetMonsterId": 1027,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 990,
+"name": {
+"fr": "Kwakwa ? Kwapoussée !"
+},
+"description": {
+"fr": "Les ennemis ne doivent pas subir de dommages de poussée."
+},
+"targetMonsterId": 2995,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 991,
+"name": {
+"fr": "Enlisement larvaire"
+},
+"description": {
+"fr": "Les alliés ne doivent infliger des dégats qu'au Shin Larve lorsqu'ils sont sous l'effet du sort Enlisement."
+},
+"targetMonsterId": 457,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 992,
+"name": {
+"fr": "Vigilance forestière"
+},
+"description": {
+"fr": "Les alliés ne doivent pas cumuler plus de deux faiblesses élémentaires différentes au début de leur tour."
+},
+"targetMonsterId": 7197,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 996,
+"name": {
+"fr": "Touche pas à mon blop"
+},
+"description": {
+"fr": "Les invocations ennemies ne doivent subir aucun dommage."
+},
+"targetMonsterId": 1185,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 997,
+"name": {
+"fr": "Rituel de survie"
+},
+"description": {
+"fr": "Lorsqu'un combattant ennemi subit des dommages, il doit être sur une cellule adjacente à celle d'au moins une entité, qu'elle soit alliée ou ennemie."
+},
+"targetMonsterId": 2960,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1001,
+"name": {
+"fr": "Privé de dessert"
+},
+"description": {
+"fr": "Les invocations ennemies ne doivent subir aucun dommage."
+},
+"targetMonsterId": 86,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1002,
+"name": {
+"fr": "Mené à la cawotte"
+},
+"description": {
+"fr": "Lorsqu'une Cawotte Woyale est présente, seul le Wa Wabbit doit recevoir des dommages."
+},
+"targetMonsterId": 180,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1003,
+"name": {
+"fr": "De véritables craqu'"
+},
+"description": {
+"fr": "Aucun combattant ennemi ne doit subir de dommages lorsque des invocations ennemies sont en vie."
+},
+"targetMonsterId": 669,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1004,
+"name": {
+"fr": "Tonneaux truands"
+},
+"description": {
+"fr": "Tous les combattants ennemis doivent subir au moins une fois les effets d'un tonneau de pirate."
+},
+"targetMonsterId": 1051,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1005,
+"name": {
+"fr": "Laboratoire de curiosité"
+},
+"description": {
+"fr": "Les combattants alliés ne doivent avoir aucun allié situé à 3 cases ou moins d'eux lorsqu'ils infligent des dommages à un ennemi."
+},
+"targetMonsterId": 3100,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1006,
+"name": {
+"fr": "Sortir de sa coquille"
+},
+"description": {
+"fr": "Les ennemis ne doivent être achevés que lorsqu'au moins l'un d'eux se trouve dans l'état Intrépide (évolution maximale)."
+},
+"targetMonsterId": 5823,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1007,
+"name": {
+"fr": "À portée de dard"
+},
+"description": {
+"fr": "Le Mantiscore ne doit pas recevoir de dommages à distance."
+},
+"targetMonsterId": 4621,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1008,
+"name": {
+"fr": "À fond les boulons"
+},
+"description": {
+"fr": "Les alliés ne doivent pas recevoir de dommages de poussée."
+},
+"targetMonsterId": 3460,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1009,
+"name": {
+"fr": "Saute-pirate"
+},
+"description": {
+"fr": "Lorsque le Chouque échange de place avec un de ses alliés, ce dernier doit être achevé en moins de deux tours."
+},
+"targetMonsterId": 230,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1010,
+"name": {
+"fr": "Distance respectueuse"
+},
+"description": {
+"fr": "Les combattants alliés ne doivent avoir aucun ennemi situé à 3 cases ou moins d'eux lorsqu'ils occasionnent des dommages à un ennemi."
+},
+"targetMonsterId": 173,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1011,
+"name": {
+"fr": "Chacun son tour de magie"
+},
+"description": {
+"fr": "Lorsqu'un ennemi déplace un allié, cet ennemi doit être lui-même déplacé par un allié avant le début de son prochain tour."
+},
+"targetMonsterId": 4860,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1012,
+"name": {
+"fr": "On ne peut la Nyée"
+},
+"description": {
+"fr": "Lorsque la Reine Nyée invoque un Oeuf de Trégénaire, celui-ci doit être achevé avant le début de son prochain tour."
+},
+"targetMonsterId": 3996,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1013,
+"name": {
+"fr": "Faut pas pousser les cochons dans la confiture d'orties"
+},
+"description": {
+"fr": "Les alliés ne doivent pas recevoir de dommages de poussée."
+},
+"targetMonsterId": 113,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1014,
+"name": {
+"fr": "À la cool"
+},
+"description": {
+"fr": "Aucun allié ne doit être transformé en Boufcool."
+},
+"targetMonsterId": 670,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1015,
+"name": {
+"fr": "Meulou y es-tu ?"
+},
+"description": {
+"fr": "Les ennemis ne doivent pas subir plus de trois attaques par tour de la part du même allié."
+},
+"targetMonsterId": 232,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1016,
+"name": {
+"fr": "Les yeux aussi gros que le ventre"
+},
+"description": {
+"fr": "À partir du deuxième tour, tous les ennemis doivent avoir au moins un allié en ligne de vue au début de leur tour."
+},
+"targetMonsterId": 5819,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1017,
+"name": {
+"fr": "Échapper au fisk"
+},
+"description": {
+"fr": "Tuer {0} en dernier."
+},
+"targetMonsterId": 3652,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1018,
+"name": {
+"fr": "Animal totem"
+},
+"description": {
+"fr": "Les totems de Darkli Moon ne doivent jamais perdre de vie."
+},
+"targetMonsterId": 226,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1019,
+"name": {
+"fr": "Spectacle de marionnettes"
+},
+"description": {
+"fr": "Les marionnettes doivent être achevées dans l'ordre dans lequel elles ont été invoquées."
+},
+"targetMonsterId": 3476,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1020,
+"name": {
+"fr": "Ras le boule"
+},
+"description": {
+"fr": "Il ne doit jamais y avoir plus de 2 Rasbouls mineurs sur le terrain au début du tour de Silf le Rasboul Majeur."
+},
+"targetMonsterId": 1071,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1021,
+"name": {
+"fr": "La taille du rat"
+},
+"description": {
+"fr": "Chaque ennemi doit subir des dégâts au moins une fois entre chacun de ses tours."
+},
+"targetMonsterId": 940,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1022,
+"name": {
+"fr": "Rat-trapage"
+},
+"description": {
+"fr": "Le Rat Noir ne doit pas subir de dommages avant que tous les autres ennemis soient achevés."
+},
+"targetMonsterId": 939,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1023,
+"name": {
+"fr": "Maître Corbac sur un arbre perché"
+},
+"description": {
+"fr": "Les combattants alliés doivent terminer leur tour à 5 cases ou moins d'un ennemi."
+},
+"targetMonsterId": 289,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1024,
+"name": {
+"fr": "On lui pèlera le bourgeon"
+},
+"description": {
+"fr": "Un allié ne doit pas subir plus d'une fois l'explosion d'un Bourgeon de Damadrya."
+},
+"targetMonsterId": 6326,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1025,
+"name": {
+"fr": "Sac à pupuces"
+},
+"description": {
+"fr": "Chaque pupuce invoquée par le Pounicheur ne doit pas changer d'état plus d'une fois par tour.\nCette limitation se réinitialise au début du tour du Pounicheur."
+},
+"targetMonsterId": 4278,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1026,
+"name": {
+"fr": "Poursuite royale"
+},
+"description": {
+"fr": "Chaque combattant ennemi doit jouer au moins un tour de jeu sans utiliser de PM avant d'être achevé."
+},
+"targetMonsterId": 382,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1027,
+"name": {
+"fr": "Les fans et les enfants d'abord"
+},
+"description": {
+"fr": "Les poupées doivent être achevées dans l'ordre défini. Au début du combat, l'une d'elles est choisie, puis détermine la prochaine à sa mort.\nToutes les poupées doivent être achevées avant que Skeunk ne puisse subir de dégâts."
+},
+"targetMonsterId": 780,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1028,
+"name": {
+"fr": "Garde emplumée"
+},
+"description": {
+"fr": "Le Minotoror ne doit pas subir de dommages si au moins un de ses tofus est présent sur le terrain."
+},
+"targetMonsterId": 121,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1029,
+"name": {
+"fr": "L'heure tourne"
+},
+"description": {
+"fr": "Les ennemis ne doivent pas infliger de dommages aux autres ennemis."
+},
+"targetMonsterId": 3852,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1030,
+"name": {
+"fr": "Touche pas à mes blops"
+},
+"description": {
+"fr": "Toutes les attaques doivent être concentrées sur le Blop Multicolore Royal jusqu'à ce qu'il meure."
+},
+"targetMonsterId": 1188,
+"completionCriterion": "CK#1188,1&Ma=1"
+},
+{
+"id": 1031,
+"name": {
+"fr": "En cassant des œufs"
+},
+"description": {
+"fr": "Les coquilles invoquées doivent être achevées avant le début de leur troisième tour et aucun allié ne doit subir de dommages causés par leur explosion."
+},
+"targetMonsterId": 854,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1032,
+"name": {
+"fr": "Parcimonie royale"
+},
+"description": {
+"fr": "Durant son tour de jeu, si un allié déplace un ennemi, il ne doit plus occasionner de dommages à cet ennemi pendant le reste de son tour."
+},
+"targetMonsterId": 2854,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1033,
+"name": {
+"fr": "Sortie de ring"
+},
+"description": {
+"fr": "Les combattants alliés doivent terminer leur tour sur leur cellule de début de combat."
+},
+"targetMonsterId": 3753,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1034,
+"name": {
+"fr": "Guerilla"
+},
+"description": {
+"fr": "Les alliés ne doivent pas infliger de dommages à un autre allié par le biais du sort Guerillero."
+},
+"targetMonsterId": 4609,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1035,
+"name": {
+"fr": "Truchement"
+},
+"description": {
+"fr": "Les ennemis doivent être déplacés avant de subir des dommages. Un ennemi déplacé est considéré comme tel jusqu'au début de son prochain tour."
+},
+"targetMonsterId": 3618,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1036,
+"name": {
+"fr": "Le jeu de la Dame"
+},
+"description": {
+"fr": "Les Bombombres ne doivent subir aucun dommage."
+},
+"targetMonsterId": 6256,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1037,
+"name": {
+"fr": "Enchaînemou"
+},
+"description": {
+"fr": "Les alliés (hors invocations statiques) doivent terminer leur tour en ligne d'un ennemi."
+},
+"targetMonsterId": 257,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1038,
+"name": {
+"fr": "Se faire des kouïs en or"
+},
+"description": {
+"fr": "Un ennemi ne doit pas être déplacé plus d'une fois entre chacun de ses tours."
+},
+"targetMonsterId": 6218,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1039,
+"name": {
+"fr": "Prendre racine"
+},
+"description": {
+"fr": "Les ennemis ne doivent ni être déplacés, ni subir de tentative de retrait PM par les alliés."
+},
+"targetMonsterId": 1072,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1040,
+"name": {
+"fr": "Privilège royal"
+},
+"description": {
+"fr": "Chaque début de tour, le Mansot Royal désigne un combattant allié. Seul le combattant désigné peut recevoir des soins."
+},
+"targetMonsterId": 2848,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1041,
+"name": {
+"fr": "Vents contraires"
+},
+"description": {
+"fr": "Les ennemis qui maitrisent le souffle du Wukin ne doivent subir que des dommages en mêlée et les ennemis qui maitrisent le souffle du Wukang ne doivent subir que des dommages à distance."
+},
+"targetMonsterId": 6212,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1042,
+"name": {
+"fr": "Raviver la flamme"
+},
+"description": {
+"fr": "Aucun feu ne doit se rallumer, une fois éteint."
+},
+"targetMonsterId": 6249,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1043,
+"name": {
+"fr": "Pizwa quatre couleurs"
+},
+"description": {
+"fr": "Aucun allié ne doit subir les effets du sort Kawabunga."
+},
+"targetMonsterId": 943,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1044,
+"name": {
+"fr": "Hamrack'n roll"
+},
+"description": {
+"fr": "Les alliés ne doivent pas subir de dommages provenant d'un Hamrack."
+},
+"targetMonsterId": 2877,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1045,
+"name": {
+"fr": "Diagonale du vide"
+},
+"description": {
+"fr": "Les alliés (hors invocations statiques) ne doivent pas terminer leur tour en étant placés en diagonale d'un ennemi ou d'un allié."
+},
+"targetMonsterId": 3651,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1046,
+"name": {
+"fr": "Hellémentaire"
+},
+"description": {
+"fr": "Les alliés doivent obligatoirement occasionner des dommages à Hell Mina correspondant à l'état élémentaire qu'elle attribue à chaque tour."
+},
+"targetMonsterId": 107,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1047,
+"name": {
+"fr": "Une paire d'impairs"
+},
+"description": {
+"fr": "Chaque combattant ennemi doit être sous les effets d'un des glyphes du Disciple du Kimbo avant de recevoir des dégâts."
+},
+"targetMonsterId": 1045,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1048,
+"name": {
+"fr": "Tofu-phobie"
+},
+"description": {
+"fr": "Aucun combattant allié ne doit subir l'effet du sort Destinos."
+},
+"targetMonsterId": 827,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1049,
+"name": {
+"fr": "À son hypogée"
+},
+"description": {
+"fr": "Les ennemis ne doivent être ni attirés, ni poussés."
+},
+"targetMonsterId": 2924,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1050,
+"name": {
+"fr": "Crocs à crocs"
+},
+"description": {
+"fr": "Les combattants ennemis ne doivent subir aucune tentative de dommages à distance."
+},
+"targetMonsterId": 3556,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1051,
+"name": {
+"fr": "Duel et pique"
+},
+"description": {
+"fr": "Les alliés ne doivent pas attaquer plusieurs fois dans le même tour un même ennemi."
+},
+"targetMonsterId": 4264,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1052,
+"name": {
+"fr": "Une lanterne dans la nuit"
+},
+"description": {
+"fr": "Aucun ennemi ne doit subir les effets du sort Lanterne des Spiritueurs à l'exception du Shogun Tofugawa."
+},
+"targetMonsterId": 6388,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1053,
+"name": {
+"fr": "Autonomie givrée"
+},
+"description": {
+"fr": "Les alliés (hors invocations statiques) doivent terminer leur tour à plus de 4 cases de tous les autres alliés."
+},
+"targetMonsterId": 2967,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1054,
+"name": {
+"fr": "Émancipation maternelle"
+},
+"description": {
+"fr": "Les combattants alliés ne doivent jamais terminer leur tour en ligne d'un ennemi."
+},
+"targetMonsterId": 3234,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1055,
+"name": {
+"fr": "C'est très vague !"
+},
+"description": {
+"fr": "Tous les ennemis d'une vague doivent être achevés avant l'arrivée d'une nouvelle vague."
+},
+"targetMonsterId": 3849,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1056,
+"name": {
+"fr": "On ne touche pas"
+},
+"description": {
+"fr": "Les combattants alliés doivent terminer leur tour en diagonale d'un ennemi."
+},
+"targetMonsterId": 4726,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1057,
+"name": {
+"fr": "La lumière ne fut jamais"
+},
+"description": {
+"fr": "Aucun allié ne doit utiliser le sort Lanterne des Spiritueurs."
+},
+"targetMonsterId": 6394,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1058,
+"name": {
+"fr": "Baston équitable"
+},
+"description": {
+"fr": "Les ennemis ne doivent subir ni retrait PM, ni retrait PA, ni retrait PO, ni tentative de déplacement."
+},
+"targetMonsterId": 478,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1059,
+"name": {
+"fr": "Mycologie"
+},
+"description": {
+"fr": "Les combattants alliés ne doivent pas terminer leur tour en ligne ou en diagonale d'un ennemi."
+},
+"targetMonsterId": 1159,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1060,
+"name": {
+"fr": "Un projet tentaculaire"
+},
+"description": {
+"fr": "Les combattants ne doivent pas terminer leur tour en ligne d'un allié."
+},
+"targetMonsterId": 423,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1061,
+"name": {
+"fr": "Pas dans mes pattes"
+},
+"description": {
+"fr": "Les combattants alliés doivent terminer leur tour à plus de 3 cases d'un allié."
+},
+"targetMonsterId": 2968,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1062,
+"name": {
+"fr": "Relation toxique"
+},
+"description": {
+"fr": "Tuer {0} en dernier."
+},
+"targetMonsterId": 3752,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1063,
+"name": {
+"fr": "Alliés passés au futur"
+},
+"description": {
+"fr": "Les alliés ne doivent pas recevoir de soin."
+},
+"targetMonsterId": 2986,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1064,
+"name": {
+"fr": "Complaisance gloursonne"
+},
+"description": {
+"fr": "Les ennemis ne doivent subir aucune tentative de retrait de PM, de PA, de PO, ou de déplacement par les alliés."
+},
+"targetMonsterId": 2864,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1065,
+"name": {
+"fr": "On voulait l'autre"
+},
+"description": {
+"fr": "Les ennemis dans l'état Zombi ne doivent pas être déplacés par les alliés."
+},
+"targetMonsterId": 2942,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1066,
+"name": {
+"fr": "Jeux d'ombres"
+},
+"description": {
+"fr": "Les combattants ennemis ne doivent subir aucune tentative de dommages à distance."
+},
+"targetMonsterId": 3564,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1067,
+"name": {
+"fr": "Nos amies les bêtes"
+},
+"description": {
+"fr": "Aucune invocation alliée ne doit être achevée par un ennemi."
+},
+"targetMonsterId": 4803,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1068,
+"name": {
+"fr": "Antioxydant"
+},
+"description": {
+"fr": "Aucun ennemi ne doit entrer dans l'état Nimpatience V."
+},
+"targetMonsterId": 7219,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1069,
+"name": {
+"fr": "Brikolère"
+},
+"description": {
+"fr": "Les ennemis dans l'état Zombi ne doivent pas être achevés à 5 cases ou moins d'un allié ou d'un autre ennemi."
+},
+"targetMonsterId": 3409,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1070,
+"name": {
+"fr": "Dur à cuir"
+},
+"description": {
+"fr": "Aucun allié ne doit entrer dans l'état Pacifiste."
+},
+"targetMonsterId": 3384,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1071,
+"name": {
+"fr": "Attention, sol glissant"
+},
+"description": {
+"fr": "Aucun allié ne doit subir de dommages de poussée."
+},
+"targetMonsterId": 3391,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1072,
+"name": {
+"fr": "Alchi-pludent"
+},
+"description": {
+"fr": "Aucun allié ne doit entrer dans l'état Pacifiste."
+},
+"targetMonsterId": 3397,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1073,
+"name": {
+"fr": "L'échec n'est pas une option"
+},
+"description": {
+"fr": "Les ennemis ne doivent pas subir de dommages de mêlée."
+},
+"targetMonsterId": 3416,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1074,
+"name": {
+"fr": "Voyez, il y a du monde"
+},
+"description": {
+"fr": "Chaque combattant allié doit commencer ou terminer son tour en ligne d'un ennemi."
+},
+"targetMonsterId": 3534,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1075,
+"name": {
+"fr": "Pingrerie"
+},
+"description": {
+"fr": "Lorsqu'un allié occasionne des dommages, il doit se situer en ligne ou en diagonale de sa cible."
+},
+"targetMonsterId": 3648,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1076,
+"name": {
+"fr": "La vie est une chausse-trappe"
+},
+"description": {
+"fr": "Les alliés ne doivent pas être soignés par le biais des Bonbombes bleues."
+},
+"targetMonsterId": 3726,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1077,
+"name": {
+"fr": "Qui dit boum ?"
+},
+"description": {
+"fr": "La Malamibe doit toujours être achevée avant le début de son prochain tour."
+},
+"targetMonsterId": 3828,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1078,
+"name": {
+"fr": "Heure de la mort"
+},
+"description": {
+"fr": "Tous les ennemis doivent être achevés à la même heure."
+},
+"targetMonsterId": 3835,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1079,
+"name": {
+"fr": "Les bons comptes font les bons ennemis"
+},
+"description": {
+"fr": "Les combattants alliés doivent toujours terminer leur tour sur une cellule correspondant au numéro de leur cellule de début de combat."
+},
+"targetMonsterId": 4263,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1080,
+"name": {
+"fr": "Parfum de mutinerie"
+},
+"description": {
+"fr": "Les combattants alliés doivent terminer leur tour en ligne d'un combattant allié."
+},
+"targetMonsterId": 4460,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1081,
+"name": {
+"fr": "Chaises musicales"
+},
+"description": {
+"fr": "Après son premier tour, un ennemi doit échanger de place avec un allié au moins une fois entre chacun de ses tours."
+},
+"targetMonsterId": 4453,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1082,
+"name": {
+"fr": "Chasse aux coquillages"
+},
+"description": {
+"fr": "Un Grokillage ne doit subir des dommages que de la part du combattant auquel il est lié."
+},
+"targetMonsterId": 4444,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1083,
+"name": {
+"fr": "Système pyramidal"
+},
+"description": {
+"fr": "Un ennemi ne doit pas être ressuscité plus de deux fois."
+},
+"targetMonsterId": 4744,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1084,
+"name": {
+"fr": "Qu'est-ce qu'elle a ma goule ?"
+},
+"description": {
+"fr": "Chaque combattant allié doit être goulifié au moins une fois au cours du combat."
+},
+"targetMonsterId": 4882,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1085,
+"name": {
+"fr": "Aux portes d'Externam"
+},
+"description": {
+"fr": "Ilyzaelle doit être achevée avant l'apparition de la troisième vague de monstres."
+},
+"targetMonsterId": 4967,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1086,
+"name": {
+"fr": "La mort sait attendre"
+},
+"description": {
+"fr": "Aucun ennemi ne doit entrer dans l'état Nécronyx avant la mort de Bethel."
+},
+"targetMonsterId": 5110,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1087,
+"name": {
+"fr": "La mort sait attendre"
+},
+"description": {
+"fr": "Aucun ennemi (à l'exception de Solar) ne doit entrer dans l'état Necronyx avant la mort de Solar."
+},
+"targetMonsterId": 5100,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1088,
+"name": {
+"fr": "Manque de nimpatience"
+},
+"description": {
+"fr": "Les ennemis ne doivent être achevés que lorsqu'ils se trouvent dans l'état Nimpatience III."
+},
+"targetMonsterId": 5319,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1089,
+"name": {
+"fr": "Lunatique"
+},
+"description": {
+"fr": "Chaque ennemi doit être achevé soit durant la phase de Nouvelle Lune, soit durant la phase de Pleine Lune. \nLa Lunorbe ne doit jamais être utilisée pour accélérer le rythme du cycle lunaire."
+},
+"targetMonsterId": 5806,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1090,
+"name": {
+"fr": "Immunité collective"
+},
+"description": {
+"fr": "Seuls les alliés sans aucune maladie peuvent occasionner des dommages aux ennemis."
+},
+"targetMonsterId": 6026,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1091,
+"name": {
+"fr": "Bain de foule"
+},
+"description": {
+"fr": "Les alliés ne doivent pas achever les Armécréantes invoquées."
+},
+"targetMonsterId": 5955,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1092,
+"name": {
+"fr": "Abjecte opulence"
+},
+"description": {
+"fr": "Misère doit être achevée en premier, elle doit également rentrer dans l'état Collecte au moins une fois par tour."
+},
+"targetMonsterId": 5990,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1093,
+"name": {
+"fr": "Arsenal total"
+},
+"description": {
+"fr": "Aucune arme de Guerre ne doit être achevée ou déplacée par un allié."
+},
+"targetMonsterId": 6014,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1094,
+"name": {
+"fr": "Régence d'encre"
+},
+"description": {
+"fr": "L'invocation \"Reine Amirukam\" doit être achevée par un allié avant que le Roi Imagami ne sorte de sa phase Lotus."
+},
+"targetMonsterId": 6472,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1095,
+"name": {
+"fr": "Régence de papier"
+},
+"description": {
+"fr": "L'invocation \"Roi Imagami\" doit être achevée par un allié avant que la Reine Amirukam ne sorte de sa phase Lotus."
+},
+"targetMonsterId": 6478,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1096,
+"name": {
+"fr": "Gros Bras"
+},
+"description": {
+"fr": "Les ennemis doivent être achevés uniquement à l'aide des bras démoniaques."
+},
+"targetMonsterId": 6654,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1097,
+"name": {
+"fr": "Jusqu'à l'Aurore"
+},
+"description": {
+"fr": "Les alliés ne doivent pas achever le Bonraphin et le Brâklotin."
+},
+"targetMonsterId": 6792,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1098,
+"name": {
+"fr": "Cible facile"
+},
+"description": {
+"fr": "À la fin de son tour, Belladone désigne un combattant allié. Ce combattant doit se trouver en ligne de vue de Belladone au début du prochain tour de cette dernière. \nSi l'allié meurt alors qu'il est désigné, le challenge échoue."
+},
+"targetMonsterId": 7210,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1268,
+"name": {
+"fr": "Les héros"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Krosmoglob\n• Korbax\n• Masse\n• Chevalier d'Astrub"
+},
+"targetMonsterId": 0,
+"completionCriterion": "Ma=0"
+},
+{
+"id": 1269,
+"name": {
+"fr": "Chevaliers tourmentés"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Flamme\n• Goutte\n• Nuage\n• Feuille\n• Ténèbre"
+},
+"targetMonsterId": 0,
+"completionCriterion": "Ma=0"
+},
+{
+"id": 1270,
+"name": {
+"fr": "Bandits du Magik Riktus"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Riktus fine-lame\n• Riktus archer\n• Riktus baroudeur\n• Riktus ensorceleuse"
+},
+"targetMonsterId": 0,
+"completionCriterion": "Ma=0"
+},
+{
+"id": 1271,
+"name": {
+"fr": "Rats... au sens propre ou au figuré"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Rapiat\n• Rapine\n• Ougicle\n• Hulkrap"
+},
+"targetMonsterId": 0,
+"completionCriterion": "Ma=0"
+},
+{
+"id": 1272,
+"name": {
+"fr": "Les crados"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Grüt\n• Gobeuf\n• Turyé\n• Piggy Paupe"
+},
+"targetMonsterId": 0,
+"completionCriterion": "Ma=0"
+},
+{
+"id": 1273,
+"name": {
+"fr": "Revenus d'outre-tombe"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Kocksis\n• Kubitus\n• Kalkanéus\n• Hectaupe\n• Hichète"
+},
+"targetMonsterId": 0,
+"completionCriterion": "Ma=0"
+},
+{
+"id": 1274,
+"name": {
+"fr": "Les z'autres"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Haku\n• Manitou Zoth\n• Karotz\n• Grouillot\n• Phong Huss"
+},
+"targetMonsterId": 0,
+"completionCriterion": "Ma=0"
+},
+{
+"id": 1275,
+"name": {
+"fr": "Compagnons, quel est votre métier ?"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Kloug\n• Klüme\n• Grizou\n• Laikteur"
+},
+"targetMonsterId": 0,
+"completionCriterion": "Ma=0"
+},
+{
+"id": 1276,
+"name": {
+"fr": "Les pandaliens"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Mirh\n• Rekto Topi\n• Traçon\n• Logram"
+},
+"targetMonsterId": 0,
+"completionCriterion": "Ma=0"
+},
+{
+"id": 1277,
+"name": {
+"fr": "Mini Nuits'"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Inferno\n• Styx\n• Mandrin\n• Will Killson"
+},
+"targetMonsterId": 0,
+"completionCriterion": "Ma=0"
+},
+{
+"id": 1404,
+"name": {
+"fr": "J'accours, les croquants !"
+},
+"description": {
+"fr": "Les combattants ennemis ne doivent subir aucune tentative de dommages à distance."
+},
+"targetMonsterId": 5664,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1405,
+"name": {
+"fr": "Fou de choco"
+},
+"description": {
+"fr": "Tous les combattants alliés doivent entrer dans l'état Chocomatose au moins une fois au cours du combat."
+},
+"targetMonsterId": 5653,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 1406,
+"name": {
+"fr": "Charier la chocolaterie"
+},
+"description": {
+"fr": "Aucun Éclats du Kao ne doit être sur le terrain lorsqu'un combattant ennemi est achevé."
+},
+"targetMonsterId": 5666,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 2083,
+"name": {
+"fr": "Nomade"
+},
+"description": {
+"fr": "Les combattants alliés doivent utiliser tous leurs points de mouvement à chaque tour pendant toute la durée du combat.\n\nLa fuite partielle fait échouer le challenge."
+},
+"targetMonsterId": 8037,
+"completionCriterion": "TM=m,0&TT=0,0"
+},
+{
+"id": 2084,
+"name": {
+"fr": "En ligne de mire"
+},
+"description": {
+"fr": "Les combattants alliés doivent terminer leurs tours en ligne de vue d'au moins un ennemi.\n\nLa condition est vérifiée après exécution de tous les effets de fin de tour."
+},
+"targetMonsterId": 8037,
+"completionCriterion": "SV=te,hc0,e1,s1,a"
+},
+{
+"id": 2085,
+"name": {
+"fr": "Trio"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 3 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 8037,
+"completionCriterion": "ST<80"
+},
+{
+"id": 2086,
+"name": {
+"fr": "Autelière"
+},
+"description": {
+"fr": "Aucun ennemi autre que la Déchireuse ne doit subir les effets de l'Autel de la Chasse"
+},
+"targetMonsterId": 8037,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 2087,
+"name": {
+"fr": "Conquérant"
+},
+"description": {
+"fr": "Lorsqu'un combattant allié tue un ou plusieurs ennemis, il doit finir son tour sur la case qu'occupait l'un de ce ou ces ennemis."
+},
+"targetMonsterId": 8052,
+"completionCriterion": "TD<1,hc0,k1"
+},
+{
+"id": 2088,
+"name": {
+"fr": "Collant"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un autre combattant allié."
+},
+"targetMonsterId": 8052,
+"completionCriterion": "TD<2,hc0,hc0"
+},
+{
+"id": 2089,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 8052,
+"completionCriterion": "ST<60"
+},
+{
+"id": 2090,
+"name": {
+"fr": "Bombzerman"
+},
+"description": {
+"fr": "Le Supervizœuf ne doit plus être invulnérable à l'arrivée de la deuxième vague."
+},
+"targetMonsterId": 8052,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 2091,
+"name": {
+"fr": "Premier"
+},
+"description": {
+"fr": "{0} doit être achevé en premier."
+},
+"targetMonsterId": 8047,
+"completionCriterion": "CK#8047,1"
+},
+{
+"id": 2092,
+"name": {
+"fr": "Hardi"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un ennemi."
+},
+"targetMonsterId": 8047,
+"completionCriterion": "TD<2,hc0,e1"
+},
+{
+"id": 2093,
+"name": {
+"fr": "Ça ronfle fort"
+},
+"description": {
+"fr": "Tuer {0} en dernier."
+},
+"targetMonsterId": 8047,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 2094,
+"name": {
+"fr": "Trio"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 3 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 8047,
+"completionCriterion": "ST<80"
+},
+{
+"id": 2136,
+"name": {
+"fr": "Blitzkrieg"
+},
+"description": {
+"fr": "Lorsqu'un ennemi est attaqué, il doit être achevé avant le début de son tour de jeu."
+},
+"targetMonsterId": 8394,
+"completionCriterion": "SW<1,1"
+},
+{
+"id": 2137,
+"name": {
+"fr": "Hardi"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un ennemi."
+},
+"targetMonsterId": 8394,
+"completionCriterion": "TD<2,hc0,e1"
+},
+{
+"id": 2138,
+"name": {
+"fr": "Trio"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 3 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 8394,
+"completionCriterion": "ST<60"
+},
+{
+"id": 2139,
+"name": {
+"fr": "Paix à son âme"
+},
+"description": {
+"fr": "Aucun allié ne doit recevoir l'Amalgâme d'une Ombrâme."
+},
+"targetMonsterId": 8394,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 2140,
+"name": {
+"fr": "Premier"
+},
+"description": {
+"fr": "{0} doit être achevé en premier."
+},
+"targetMonsterId": 8421,
+"completionCriterion": "CK#8421,1"
+},
+{
+"id": 2141,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 8421,
+"completionCriterion": "ST<40"
+},
+{
+"id": 2142,
+"name": {
+"fr": "Hardi"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un ennemi."
+},
+"targetMonsterId": 8421,
+"completionCriterion": "TD<2,hc0,e1"
+},
+{
+"id": 2143,
+"name": {
+"fr": "Syncrise en folie"
+},
+"description": {
+"fr": "Remporter le combat contre Fardeau de l'Historienne en déclenchant une Syncrise sur 5 monstres ou plus en un déclenchement."
+},
+"targetMonsterId": 8421,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 2144,
+"name": {
+"fr": "Premier"
+},
+"description": {
+"fr": "{0} doit être achevé en premier."
+},
+"targetMonsterId": 8383,
+"completionCriterion": "CK#8383,1"
+},
+{
+"id": 2145,
+"name": {
+"fr": "Statue"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur la même case que celle où ils l'ont commencé, pendant toute la durée du combat."
+},
+"targetMonsterId": 8383,
+"completionCriterion": "Tm<1,0"
+},
+{
+"id": 2146,
+"name": {
+"fr": "Trio"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 3 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 8383,
+"completionCriterion": "ST<80"
+},
+{
+"id": 2147,
+"name": {
+"fr": "Pyrophilie"
+},
+"description": {
+"fr": "Aucun combattant ennemi ne doit subir des dégâts en étant en forme éteinte. Achever les monstres ne fait pas échouer le challenge."
+},
+"targetMonsterId": 8383,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 2148,
+"name": {
+"fr": "Premier"
+},
+"description": {
+"fr": "{0} doit être achevé en premier."
+},
+"targetMonsterId": 8378,
+"completionCriterion": "CK#8378,1"
+},
+{
+"id": 2149,
+"name": {
+"fr": "Statue"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur la même case que celle où ils l'ont commencé, pendant toute la durée du combat."
+},
+"targetMonsterId": 8378,
+"completionCriterion": "Tm<1,0"
+},
+{
+"id": 2150,
+"name": {
+"fr": "Echos logiques"
+},
+"description": {
+"fr": "Aucun personnage allié ne doit subir des dommages provenant des Echos."
+},
+"targetMonsterId": 8378,
+"completionCriterion": "Ma=1"
+},
+{
+"id": 2151,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 8378,
+"completionCriterion": "ST<40"
+},
+{
+"id": 2153,
+"name": {
+"fr": "Premier"
+},
+"description": {
+"fr": "{0} doit être achevé en premier."
+},
+"targetMonsterId": 8426,
+"completionCriterion": "CK#8426,1"
+},
+{
+"id": 2154,
+"name": {
+"fr": "Hardi"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un ennemi."
+},
+"targetMonsterId": 8426,
+"completionCriterion": "TD<2,hc0,e1"
+},
+{
+"id": 2156,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 8426,
+"completionCriterion": "ST<40"
+},
+{
+"id": 2157,
+"name": {
+"fr": "Hardi"
+},
+"description": {
+"fr": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un ennemi."
+},
+"targetMonsterId": 8416,
+"completionCriterion": "TD<2,hc0,e1"
+},
+{
+"id": 2158,
+"name": {
+"fr": "Dernier"
+},
+"description": {
+"fr": "{0} doit être achevé en dernier."
+},
+"targetMonsterId": 8416,
+"completionCriterion": "Ck#8416,1"
+},
+{
+"id": 2159,
+"name": {
+"fr": "Duo"
+},
+"description": {
+"fr": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours."
+},
+"targetMonsterId": 8416,
+"completionCriterion": "ST<40"
+}
+]
