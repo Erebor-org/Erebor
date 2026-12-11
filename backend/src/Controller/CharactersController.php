@@ -906,6 +906,17 @@ class CharactersController extends AbstractController
         }
         $em->flush();
 
+        // Profil d'entraide (lot 08) : niveau, éléments, Dofusbook et métiers suivent le
+        // personnage, AVANT la suppression des anciennes lignes (ON DELETE CASCADE).
+        $moves = [
+            'toMule' => ['old' => $oldId, 'newMule' => $newMule->getId()],
+            'toMain' => ['oldMule' => $mule->getId(), 'new' => $newId],
+        ];
+        foreach (['played_character_profile', 'character_job'] as $table) {
+            $connection->executeStatement(sprintf('UPDATE %s SET character_id = NULL, mule_id = :newMule WHERE character_id = :old', $table), $moves['toMule']);
+            $connection->executeStatement(sprintf('UPDATE %s SET mule_id = NULL, character_id = :new WHERE mule_id = :oldMule', $table), $moves['toMain']);
+        }
+
         $em->remove($character);
         $em->remove($mule);
         $em->flush();
