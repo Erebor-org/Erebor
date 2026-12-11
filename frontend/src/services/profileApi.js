@@ -48,6 +48,11 @@ export const me = {
   setPassword: (password, currentPassword) => post('/me/password', { password, currentPassword }),
 };
 
+export const members = {
+  /** L'onglet Entraide de la fiche d'un membre (son personnage principal). */
+  helpProfile: (characterId) => get(`/members/${characterId}/help-profile`),
+};
+
 export const discordAuth = {
   /** Adresse de départ de « Se connecter avec Discord » (le serveur redirige vers Discord). */
   loginUrl: () => `${API_URL}/auth/discord/start?mode=login`,

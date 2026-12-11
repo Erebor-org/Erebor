@@ -89,6 +89,8 @@ Le fond de page et les cartes « dalle » ne s'appliquent **qu'en thème Royaume
 
 Contrastes du texte sur l'état actif : 5:1 au moins dans chaque thème.
 
+**Sur le parchemin** de la fiche (identique dans tous les thèmes), les états reprennent les valeurs du thème clair : `--er-ink-partant` `#3679bd`, `--er-ink-carry` `#7a5418`, `--er-ink-cherche` `#8c2440`. Ils colorent l'icône et le filet de chaque colonne ; le texte reste à l'encre.
+
 **Discord**, identique dans tous les thèmes : `--er-discord` `#4f5bd5` (le bleu de la marque `#5865f2`, assombri pour un texte blanc à 5,3:1), `--er-discord-hover` `#4752c4`, `--er-on-discord` `#ffffff`.
 
 **Éléments** (pastilles décoratives, toujours accompagnées du nom) : `--er-el-terre` `#9a6b3a`, `--er-el-feu` `#d0533a`, `--er-el-eau` `#3f86d1`, `--er-el-air` `#4fae6a`, `--er-el-neutre` `#9a9a9a`.

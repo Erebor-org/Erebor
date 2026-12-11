@@ -206,6 +206,10 @@
   --er-el-eau: #3f86d1;
   --er-el-air: #4fae6a;
   --er-el-neutre: #9a9a9a;
+  /* États des donjons sur le parchemin de la fiche : mêmes teintes, clartés et icônes que le thème clair */
+  --er-ink-partant: #3679bd;
+  --er-ink-carry: #7a5418;
+  --er-ink-cherche: #8c2440;
 }
 
 /* Royaume : textures de pierre (spec 02 § 6). Seul ce thème les utilise ;
