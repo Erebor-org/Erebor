@@ -31,3 +31,9 @@ done
 
 console doctrine:migrations:migrate --allow-no-migration
 console doctrine:migrations:status | tail -n 20
+
+# Référentiels dofusdb (lot 08) : remplis ici au premier déploiement seulement, ensuite par le
+# CronJob mensuel (ops/helm/templates/cronjobs/dofusdb-sync.yaml). Sans les images, commitées
+# dans le front. Un échec (dofusdb injoignable) ne bloque jamais le démarrage du pod.
+console app:dofusdb:sync --only=jobs,dungeons,achievements --if-empty \
+    || echo "Avertissement : synchronisation dofusdb échouée, le CronJob mensuel réessaiera." >&2

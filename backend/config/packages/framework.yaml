@@ -10,6 +10,16 @@ framework:
   #esi: true
   #fragments: true
 
+  # dofusdb : lu seulement par la commande app:dofusdb:sync (jamais pendant la navigation).
+  http_client:
+    scoped_clients:
+      dofusdb.client:
+        base_uri: "https://api.dofusdb.fr"
+        timeout: 30
+        headers:
+          User-Agent: "EreborSite/1.0 (+https://erebor-dofus.fr)"
+          Accept: "application/json"
+
 when@test:
   framework:
     test: true
