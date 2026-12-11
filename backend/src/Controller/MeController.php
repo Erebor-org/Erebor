@@ -53,6 +53,7 @@ class MeController extends AbstractController
     {
         return $this->guard(function () use ($type, $id, $request, $user) {
             $profile = $this->profiles->updatePlayed($this->profiles->ownedPlayed($user, $type, $id), $this->body($request));
+            $this->profiles->touch($user);
 
             return [
                 'type' => $type,
@@ -69,7 +70,15 @@ class MeController extends AbstractController
     {
         return $this->guard(function () use ($type, $id, $request, $user) {
             $jobs = $this->profiles->replaceJobs($this->profiles->ownedPlayed($user, $type, $id), $this->body($request, true));
-            $list = array_map(fn ($j) => ['jobId' => $j->getJob()->getId(), 'name' => $j->getJob()->getName(), 'level' => $j->getLevel()], $jobs);
+            $this->profiles->touch($user);
+            // Même forme que les métiers de GET /me/help-profile : le front remplace la liste telle quelle.
+            $list = array_map(fn ($j) => [
+                'jobId' => $j->getJob()->getId(),
+                'name' => $j->getJob()->getName(),
+                'category' => $j->getJob()->getCategory(),
+                'level' => $j->getLevel(),
+                'icon' => sprintf('/img/metiers/%d.png', $j->getJob()->getId()),
+            ], $jobs);
             usort($list, fn ($a, $b) => [$b['level'], $a['name']] <=> [$a['level'], $b['name']]);
 
             return ['type' => $type, 'id' => $id, 'jobs' => $list];
@@ -81,6 +90,7 @@ class MeController extends AbstractController
     {
         return $this->guard(function () use ($request, $user) {
             $this->profiles->updateDungeons($user, $this->body($request, true));
+            $this->profiles->touch($user);
 
             return ['dungeons' => $this->view->mine($user)['dungeons']];
         });
@@ -91,11 +101,10 @@ class MeController extends AbstractController
     {
         return $this->guard(function () use ($request, $user) {
             $data = $this->body($request);
+            $ids = $this->profiles->replaceAchievementTargets($user, $data);
+            $this->profiles->touch($user);
 
-            return [
-                'dungeonId' => $data['dungeonId'] ?? null,
-                'achievementIds' => $this->profiles->replaceAchievementTargets($user, $data),
-            ];
+            return ['dungeonId' => $data['dungeonId'] ?? null, 'achievementIds' => $ids];
         });
     }
 

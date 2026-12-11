@@ -85,6 +85,7 @@ class HelpProfileView
             'availability' => $availability,
             'tags' => $tags,
             'onboardingCompleted' => $profile?->getOnboardingCompletedAt() !== null,
+            'updatedAt' => $profile?->getUpdatedAt()->format(DATE_ATOM),
         ];
         $view['empty'] = $this->isEmpty($view);
 

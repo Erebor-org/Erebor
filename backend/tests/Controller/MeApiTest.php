@@ -140,6 +140,9 @@ class MeApiTest extends DatabaseTestCase
         $jobs = $this->requestAs($this->member, 'PUT', $uri, [['jobId' => self::ALCHIMISTE, 'level' => 100], ['jobId' => self::BRICOLEUR, 'level' => 200]]);
         $this->assertResponseIsSuccessful();
         $this->assertSame([[self::BRICOLEUR, 200], [self::ALCHIMISTE, 100]], array_map(fn ($j) => [$j['jobId'], $j['level']], $jobs['jobs']));
+        // Même forme que dans GET /me/help-profile : le front remplace la liste telle quelle.
+        $this->assertSame(['jobId', 'name', 'category', 'level', 'icon'], array_keys($jobs['jobs'][0]));
+        $this->assertSame('/img/metiers/' . self::BRICOLEUR . '.png', $jobs['jobs'][0]['icon']);
 
         $jobs = $this->requestAs($this->member, 'PUT', $uri, [['jobId' => self::ALCHIMISTE, 'level' => 120], ['jobId' => self::BUCHERON, 'level' => 5]]);
         $this->assertSame([[self::ALCHIMISTE, 120], [self::BUCHERON, 5]], array_map(fn ($j) => [$j['jobId'], $j['level']], $jobs['jobs']));
@@ -320,6 +323,7 @@ class MeApiTest extends DatabaseTestCase
         $this->assertSame('Bricoleur', $seen['characters'][1]['jobs'][0]['name']);
         $this->assertSame(['username' => 'aragorn', 'globalName' => null], $seen['discord'], 'ni ID ni avatar (son adresse contient l\'ID) pour un membre');
         $this->assertArrayNotHasKey('onboarding', $seen);
+        $this->assertNotNull($seen['updatedAt'], 'métiers et donjons datent aussi le profil');
 
         foreach (['ROLE_ADMIN' => false, 'ROLE_SUPER_ADMIN' => true] as $role => $sensitive) {
             $viewer = $this->makeUser('vue-' . $role, [$role]);

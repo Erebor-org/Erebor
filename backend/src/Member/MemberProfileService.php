@@ -46,6 +46,13 @@ class MemberProfileService
         return $profile;
     }
 
+    /** « Profil d'entraide mis à jour il y a… » sur la fiche : toute modification du profil compte. */
+    public function touch(User $user): void
+    {
+        $this->profile($user)->touch();
+        $this->em->flush();
+    }
+
     public function mainCharacter(User $user): ?Characters
     {
         return $user->getCharacterId() !== null ? $this->em->find(Characters::class, $user->getCharacterId()) : null;
