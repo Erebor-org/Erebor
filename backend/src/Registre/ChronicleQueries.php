@@ -126,6 +126,9 @@ final class ChronicleQueries
             'recruitment_corrected' => self::recruitmentText($d),
             'warning' => sprintf('Avertissement : %s', $d['description'] ?? ''),
             'ghost_vote' => sprintf('Mis sous veille : %s', $d['reason'] ?? ''),
+            'profile.onboarding_completed' => 'Complète son profil d\'entraide.',
+            'discord.linked' => 'Relie son compte Discord.',
+            'discord.unlinked' => 'Délie son compte Discord.',
             default => $type,
         };
     }

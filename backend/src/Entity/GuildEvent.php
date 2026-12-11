@@ -40,6 +40,11 @@ class GuildEvent
     public const CLASS_CHANGED = 'class_changed';
     /** Date d'arrivée ou recruteur corrigés. */
     public const RECRUITMENT_CORRECTED = 'recruitment_corrected';
+    /** Lot 08 : le membre a validé les étapes obligatoires de son profil d'entraide. */
+    public const PROFILE_ONBOARDING_COMPLETED = 'profile.onboarding_completed';
+    /** Lot 08 : compte Discord relié ou délié (étape 3). */
+    public const DISCORD_LINKED = 'discord.linked';
+    public const DISCORD_UNLINKED = 'discord.unlinked';
 
     #[ORM\Id]
     #[ORM\GeneratedValue]
