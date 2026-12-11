@@ -51,7 +51,7 @@ DISCORD_REDIRECT_URI=http://localhost:8000/auth/discord/callback
 SITE_URL=http://localhost:5173
 ```
 
-`SITE_URL` est indispensable en local. Sans lui, le retour de Discord renverrait vers le site de production.
+En dev (`APP_ENV=dev`), `SITE_URL` vaut `http://localhost:5173` par défaut (`config/services.yaml`, bloc `when@dev`) : le retour de Discord, et le message « Discord n'est pas disponible » tant que les identifiants manquent, restent sur le front local. La ligne `SITE_URL` ne sert que si le front tourne ailleurs.
 
 ## Comment ça marche
 

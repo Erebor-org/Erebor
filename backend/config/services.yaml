@@ -56,6 +56,12 @@ services:
   # add more service definitions when explicit configuration is needed
   # please note that last definitions always *replace* previous ones
 
+when@dev:
+  parameters:
+    # En local, les retours de Discord (et ses erreurs) reviennent sur le front de dev,
+    # jamais sur le site de production. SITE_URL dans .env.local l'emporte toujours.
+    env(SITE_URL): "http://localhost:5173"
+
 when@test:
   parameters:
     # Les tests datent leurs recrues librement : le début du suivi est testé à part.
