@@ -23,3 +23,12 @@ framework:
             # (account data and prices ~5 min, static item data for a day)
             gw2.cache:
                 adapter: cache.app
+
+when@test:
+  framework:
+    cache:
+      pools:
+        # Limite de débit Discord (lot 08). Sur fichiers : un cache « array » serait vidé à
+        # chaque requête. Chaque test prend sa propre adresse IP (DiscordAuthTest::setUp).
+        cache.discord_rate_limiter_test:
+          adapter: cache.adapter.filesystem

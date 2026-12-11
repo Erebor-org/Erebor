@@ -19,9 +19,28 @@ framework:
         headers:
           User-Agent: "EreborSite/1.0 (+https://erebor-dofus.fr)"
           Accept: "application/json"
+      # Discord (lot 08) : seulement le contrôle d'appartenance au serveur, au retour d'OAuth.
+      discord.client:
+        base_uri: "https://discord.com/api/v10/"
+        timeout: 10
+        headers:
+          Accept: "application/json"
+
+  # Lot 08 : toutes les routes /auth/discord/* (par adresse IP). Stockage : cache.app (par pod).
+  rate_limiter:
+    discord_auth:
+      policy: sliding_window
+      limit: 30
+      interval: "1 minute"
 
 when@test:
   framework:
     test: true
     session:
       storage_factory_id: session.storage.factory.mock_file
+    rate_limiter:
+      discord_auth:
+        policy: sliding_window
+        limit: 30
+        interval: "1 minute"
+        cache_pool: cache.discord_rate_limiter_test
