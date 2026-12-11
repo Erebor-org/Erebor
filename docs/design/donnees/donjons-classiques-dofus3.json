@@ -1,0 +1,5829 @@
+{
+ "source": "api.dofusdb.fr (dungeons, monsters, achievements, challenges), 11 décembre 2026",
+ "nombre": 132,
+ "donjons": [
+  {
+   "id": 90,
+   "nom": "Crypte de Kardorim",
+   "niveau": 10,
+   "zone": "Incarnam",
+   "aUneExpedition": false,
+   "boss": "Kardorim",
+   "bossGfxId": 1287,
+   "succes": [
+    {
+     "id": 33,
+     "nomCourt": "Victoire",
+     "description": "Vaincre Kardorim dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 571,
+     "nomCourt": "Zombie",
+     "description": "Les combattants alliés doivent utiliser exactement un point de mouvement par tour de jeu.",
+     "points": 10
+    },
+    {
+     "id": 487,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 6148,
+     "nomCourt": "Spécial",
+     "description": "Kardorim ne doit jamais terminer son tour au contact d'un combattant. \nLes Kardoribs ne doivent pas subir de dommages, ni être poussés.",
+     "points": 10
+    },
+    {
+     "id": 574,
+     "nomCourt": "Premier",
+     "description": "{0} doit être achevé en premier.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 19,
+   "nom": "Château Ensablé",
+   "niveau": 20,
+   "zone": "Astrub",
+   "aUneExpedition": true,
+   "boss": "Mob l'Éponge",
+   "bossGfxId": 513,
+   "succes": [
+    {
+     "id": 54,
+     "nomCourt": "Victoire",
+     "description": "Vaincre Mob l'Eponge dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 489,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 578,
+     "nomCourt": "Misanthrope",
+     "description": "Les combattants alliés ne doivent jamais finir leur tour sur une cellule adjacente à celle d'un autre combattant allié.",
+     "points": 10
+    },
+    {
+     "id": 6150,
+     "nomCourt": "Spécial",
+     "description": "À partir du tour 2, Mob l'éponge doit être poussé ou attiré au moins une fois à chaque tour global.",
+     "points": 10
+    },
+    {
+     "id": 657,
+     "nomCourt": "Versatile",
+     "description": "Les combattants alliés ne doivent utiliser qu'une seule fois une même action pendant leurs tours de jeu.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "nom": "Grange du Tournesol Affamé",
+   "niveau": 20,
+   "zone": "Astrub",
+   "aUneExpedition": true,
+   "boss": "Tournesol Affamé",
+   "bossGfxId": 445,
+   "succes": [
+    {
+     "id": 40,
+     "nomCourt": "Victoire",
+     "description": "Vaincre le Tournesol Affamé dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 488,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 6149,
+     "nomCourt": "Spécial",
+     "description": "Les invocations du Tournesol Affamé doivent systématiquement être achevées avant le début de leur deuxième tour de jeu.",
+     "points": 10
+    },
+    {
+     "id": 575,
+     "nomCourt": "Collant",
+     "description": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un autre combattant allié.",
+     "points": 10
+    },
+    {
+     "id": 576,
+     "nomCourt": "Premier",
+     "description": "{0} doit être achevé en premier.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 1,
+   "nom": "Cour du Bouftou Royal",
+   "niveau": 30,
+   "zone": "Astrub",
+   "aUneExpedition": true,
+   "boss": "Bouftou Royal",
+   "bossGfxId": 74,
+   "succes": [
+    {
+     "id": 37,
+     "nomCourt": "Victoire",
+     "description": "Vaincre le Bouftou Royal dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 490,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 658,
+     "nomCourt": "Prudent",
+     "description": "Les combattants alliés ne doivent jamais finir leur tour sur une cellule adjacente à celle d'un ennemi.",
+     "points": 10
+    },
+    {
+     "id": 6151,
+     "nomCourt": "Spécial",
+     "description": "Les ennemis ne doivent pas recevoir de soin.",
+     "points": 10
+    },
+    {
+     "id": 659,
+     "nomCourt": "Blitzkrieg",
+     "description": "Lorsqu'un ennemi est attaqué, il doit être achevé avant le début de son tour de jeu.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 138,
+   "nom": "Akadémie des Gobs",
+   "niveau": 40,
+   "zone": "Amakna",
+   "aUneExpedition": false,
+   "boss": "Directeur Grunob",
+   "bossGfxId": 2279,
+   "succes": [
+    {
+     "id": 5213,
+     "nomCourt": "Victoire",
+     "description": "Vaincre le Directeur Grunob dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 5215,
+     "nomCourt": "Premier",
+     "description": "{0} doit être achevé en premier.",
+     "points": 10
+    },
+    {
+     "id": 5216,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 6157,
+     "nomCourt": "Spécial",
+     "description": "À partir du tour 2, les combattants ennemis doivent commencer leur tour sur une cellule adjacente à celle d'un allié ou d'un ennemi.",
+     "points": 10
+    },
+    {
+     "id": 5214,
+     "nomCourt": "Nomade",
+     "description": "Les combattants alliés doivent utiliser tous leurs points de mouvement à chaque tour pendant toute la durée du combat.\n\nLa fuite partielle fait échouer le challenge.",
+     "points": 10
+    },
+    {
+     "id": 5987,
+     "nomCourt": "Compagnon",
+     "description": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Grüt\n• Gobeuf\n• Turyé\n• Piggy Paupe",
+     "points": 5
+    }
+   ]
+  },
+  {
+   "id": 88,
+   "nom": "Cache de Kankreblath",
+   "niveau": 40,
+   "zone": "Astrub",
+   "aUneExpedition": false,
+   "boss": "Kankreblath",
+   "bossGfxId": 1245,
+   "succes": [
+    {
+     "id": 1184,
+     "nomCourt": "Victoire",
+     "description": "Vaincre Kankreblath dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 6156,
+     "nomCourt": "Spécial",
+     "description": "Les alliés (hors invocations statiques) ne doivent terminer leur tour ni en ligne d'un ennemi, ni en ligne d'un autre allié.",
+     "points": 10
+    },
+    {
+     "id": 1180,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 1181,
+     "nomCourt": "Collant",
+     "description": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un autre combattant allié.",
+     "points": 10
+    },
+    {
+     "id": 1182,
+     "nomCourt": "Dernier",
+     "description": "{0} doit être achevé en dernier.",
+     "points": 10
+    },
+    {
+     "id": 5973,
+     "nomCourt": "Compagnon",
+     "description": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Riktus fine-lame\n• Riktus archer\n• Riktus baroudeur\n• Riktus ensorceleuse",
+     "points": 5
+    }
+   ]
+  },
+  {
+   "id": 45,
+   "nom": "Donjon des Scarafeuilles",
+   "niveau": 40,
+   "zone": "Amakna",
+   "aUneExpedition": true,
+   "boss": "Scarabosse Doré",
+   "bossGfxId": 443,
+   "succes": [
+    {
+     "id": 48,
+     "nomCourt": "Victoire",
+     "description": "Vaincre le Scarabosse Doré dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 491,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 660,
+     "nomCourt": "Zombie",
+     "description": "Les combattants alliés doivent utiliser exactement un point de mouvement par tour de jeu.",
+     "points": 10
+    },
+    {
+     "id": 6153,
+     "nomCourt": "Spécial",
+     "description": "Les invocations ennemies ne doivent subir aucun dommage.",
+     "points": 10
+    },
+    {
+     "id": 661,
+     "nomCourt": "Mains propres",
+     "description": "Les personnages alliés doivent achever les ennemis en utilisant un des éléments suivants :\n• des poisons,\n• des dommages à retardement,\n• des dommages de poussée,\n• des renvois de dommages,\n• des pièges,\n• des glyphes,\n•",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 47,
+   "nom": "Donjon des Squelettes",
+   "niveau": 40,
+   "zone": "Amakna",
+   "aUneExpedition": true,
+   "boss": "Chafer Rōnin",
+   "bossGfxId": 916,
+   "succes": [
+    {
+     "id": 49,
+     "nomCourt": "Victoire",
+     "description": "Vaincre le Chafer Rōnin dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 494,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 6154,
+     "nomCourt": "Spécial",
+     "description": "Aucune illusion du Chafer Rōnin ne doit être présente au début de son tour.",
+     "points": 10
+    },
+    {
+     "id": 667,
+     "nomCourt": "Premier",
+     "description": "{0} doit être achevé en premier.",
+     "points": 10
+    },
+    {
+     "id": 666,
+     "nomCourt": "Nomade",
+     "description": "Les combattants alliés doivent utiliser tous leurs points de mouvement à chaque tour pendant toute la durée du combat.\n\nLa fuite partielle fait échouer le challenge.",
+     "points": 10
+    },
+    {
+     "id": 5994,
+     "nomCourt": "Compagnon",
+     "description": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Kocksis\n• Kubitus\n• Kalkanéus\n• Hectaupe\n• Hichète",
+     "points": 5
+    }
+   ]
+  },
+  {
+   "id": 48,
+   "nom": "Donjon des Tofus",
+   "niveau": 40,
+   "zone": "Amakna",
+   "aUneExpedition": false,
+   "boss": "Batofu",
+   "bossGfxId": 446,
+   "succes": [
+    {
+     "id": 50,
+     "nomCourt": "Victoire",
+     "description": "Vaincre Batofu dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 662,
+     "nomCourt": "Statue",
+     "description": "Les combattants alliés doivent finir leur tour sur la même case que celle où ils l'ont commencé, pendant toute la durée du combat.",
+     "points": 10
+    },
+    {
+     "id": 492,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 663,
+     "nomCourt": "Versatile",
+     "description": "Les combattants alliés ne doivent utiliser qu'une seule fois une même action pendant leurs tours de jeu.",
+     "points": 10
+    },
+    {
+     "id": 6155,
+     "nomCourt": "Spécial",
+     "description": "Lorsque les combattants alliés infligent des dommages aux ennemis, ils doivent être en ligne de ces derniers.",
+     "points": 10
+    },
+    {
+     "id": 5980,
+     "nomCourt": "Compagnon",
+     "description": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Rapiat\n• Rapine\n• Ougicle\n• Hulkrap",
+     "points": 5
+    }
+   ]
+  },
+  {
+   "id": 34,
+   "nom": "Maison Fantôme",
+   "niveau": 40,
+   "zone": "Foire du Trool",
+   "aUneExpedition": false,
+   "boss": "Boostache",
+   "bossGfxId": 846,
+   "succes": [
+    {
+     "id": 66,
+     "nomCourt": "Victoire",
+     "description": "Vaincre Boostache dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 493,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 665,
+     "nomCourt": "Dernier",
+     "description": "{0} doit être achevé en dernier.",
+     "points": 10
+    },
+    {
+     "id": 664,
+     "nomCourt": "Misanthrope",
+     "description": "Les combattants alliés ne doivent jamais finir leur tour sur une cellule adjacente à celle d'un autre combattant allié.",
+     "points": 10
+    },
+    {
+     "id": 6152,
+     "nomCourt": "Spécial",
+     "description": "Aucun Ashi-magari ne doit être achevé pendant toute la durée du combat.",
+     "points": 10
+    },
+    {
+     "id": 5959,
+     "nomCourt": "Compagnon",
+     "description": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Krosmoglob\n• Korbax\n• Masse\n• Chevalier d'Astrub",
+     "points": 5
+    }
+   ]
+  },
+  {
+   "id": 13,
+   "nom": "Donjon des Bworks",
+   "niveau": 50,
+   "zone": "Amakna",
+   "aUneExpedition": true,
+   "boss": "Bworkette",
+   "bossGfxId": 265,
+   "succes": [
+    {
+     "id": 38,
+     "nomCourt": "Victoire",
+     "description": "Vaincre la Bworkette dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 668,
+     "nomCourt": "Misanthrope",
+     "description": "Les combattants alliés ne doivent jamais finir leur tour sur une cellule adjacente à celle d'un autre combattant allié.",
+     "points": 10
+    },
+    {
+     "id": 495,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 6158,
+     "nomCourt": "Spécial",
+     "description": "Les ennemis ne doivent être achevés que par des combattants dans l'état insoignable.",
+     "points": 10
+    },
+    {
+     "id": 669,
+     "nomCourt": "Premier",
+     "description": "{0} doit être achevé en premier.",
+     "points": 10
+    },
+    {
+     "id": 6015,
+     "nomCourt": "Compagnon",
+     "description": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Mirh\n• Rekto Topi\n• Traçon\n• Logram",
+     "points": 5
+    }
+   ]
+  },
+  {
+   "id": 21,
+   "nom": "Donjon des Forgerons",
+   "niveau": 50,
+   "zone": "Amakna",
+   "aUneExpedition": true,
+   "boss": "Coffre des Forgerons",
+   "bossGfxId": 98,
+   "succes": [
+    {
+     "id": 43,
+     "nomCourt": "Victoire",
+     "description": "Vaincre le Coffre des Forgerons dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 496,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 671,
+     "nomCourt": "Premier",
+     "description": "{0} doit être achevé en premier.",
+     "points": 10
+    },
+    {
+     "id": 6159,
+     "nomCourt": "Spécial",
+     "description": "Les ennemis doivent être achevés uniquement lorsque le Coffre des Forgerons possède moins de 50 % de sa vie.\nLe challenge échoue si le Coffre des Forgerons n'est pas achevé en dernier.",
+     "points": 10
+    },
+    {
+     "id": 670,
+     "nomCourt": "Nomade",
+     "description": "Les combattants alliés doivent utiliser tous leurs points de mouvement à chaque tour pendant toute la durée du combat.\n\nLa fuite partielle fait échouer le challenge.",
+     "points": 10
+    },
+    {
+     "id": 6008,
+     "nomCourt": "Compagnon",
+     "description": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Kloug\n• Klüme\n• Grizou\n• Laikteur",
+     "points": 5
+    }
+   ]
+  },
+  {
+   "id": 33,
+   "nom": "Donjon des Larves",
+   "niveau": 50,
+   "zone": "Amakna",
+   "aUneExpedition": false,
+   "boss": "Shin Larve",
+   "bossGfxId": 248,
+   "succes": [
+    {
+     "id": 34,
+     "nomCourt": "Victoire",
+     "description": "Vaincre la Shin Larve dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 497,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 6162,
+     "nomCourt": "Spécial",
+     "description": "Les alliés ne doivent infliger des dégats qu'au Shin Larve lorsqu'ils sont sous l'effet du sort Enlisement.",
+     "points": 10
+    },
+    {
+     "id": 672,
+     "nomCourt": "Prudent",
+     "description": "Les combattants alliés ne doivent jamais finir leur tour sur une cellule adjacente à celle d'un ennemi.",
+     "points": 10
+    },
+    {
+     "id": 673,
+     "nomCourt": "Versatile",
+     "description": "Les combattants alliés ne doivent utiliser qu'une seule fois une même action pendant leurs tours de jeu.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 25,
+   "nom": "Grotte Hesque",
+   "niveau": 50,
+   "zone": "Île d'Otomaï",
+   "aUneExpedition": false,
+   "boss": "Corailleur Magistral",
+   "bossGfxId": 563,
+   "succes": [
+    {
+     "id": 62,
+     "nomCourt": "Victoire",
+     "description": "Vaincre le Corailleur Magistral dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 498,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 674,
+     "nomCourt": "Hardi",
+     "description": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un ennemi.",
+     "points": 10
+    },
+    {
+     "id": 675,
+     "nomCourt": "Blitzkrieg",
+     "description": "Lorsqu'un ennemi est attaqué, il doit être achevé avant le début de son tour de jeu.",
+     "points": 10
+    },
+    {
+     "id": 6160,
+     "nomCourt": "Spécial",
+     "description": "À partir du tour global 2, les combattants alliés doivent commencer leur tour au contact du Corailleur Magistral.\nLe challenge échoue si le Corailleur Magistral n'est pas achevé en dernier.",
+     "points": 10
+    },
+    {
+     "id": 6001,
+     "nomCourt": "Compagnon",
+     "description": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Haku\n• Manitou Zoth\n• Karotz\n• Grouillot\n• Phong Huss",
+     "points": 5
+    }
+   ]
+  },
+  {
+   "id": 32,
+   "nom": "Nid du Kwakwa",
+   "niveau": 50,
+   "zone": "Amakna",
+   "aUneExpedition": false,
+   "boss": "Kwakwa",
+   "bossGfxId": 854,
+   "succes": [
+    {
+     "id": 67,
+     "nomCourt": "Victoire",
+     "description": "Vaincre le Kwakwa dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 676,
+     "nomCourt": "Zombie",
+     "description": "Les combattants alliés doivent utiliser exactement un point de mouvement par tour de jeu.",
+     "points": 10
+    },
+    {
+     "id": 499,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 6161,
+     "nomCourt": "Spécial",
+     "description": "Les ennemis ne doivent pas subir de dommages de poussée.",
+     "points": 10
+    },
+    {
+     "id": 677,
+     "nomCourt": "Mains propres",
+     "description": "Les personnages alliés doivent achever les ennemis en utilisant un des éléments suivants :\n• des poisons,\n• des dommages à retardement,\n• des dommages de poussée,\n• des renvois de dommages,\n• des pièges,\n• des glyphes,\n•",
+     "points": 10
+    },
+    {
+     "id": 5966,
+     "nomCourt": "Compagnon",
+     "description": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Flamme\n• Goutte\n• Nuage\n• Feuille\n• Ténèbre",
+     "points": 5
+    }
+   ]
+  },
+  {
+   "id": 142,
+   "nom": "Refuge sylvestre",
+   "niveau": 50,
+   "zone": "Archipel de Valonia",
+   "aUneExpedition": false,
+   "boss": "Rakoopeur",
+   "bossGfxId": 2319,
+   "succes": [
+    {
+     "id": 5911,
+     "nomCourt": "Victoire",
+     "description": "Vaincre le Rakoopeur dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 6163,
+     "nomCourt": "Spécial",
+     "description": "Les alliés ne doivent pas cumuler plus de deux faiblesses élémentaires différentes au début de leur tour.",
+     "points": 10
+    },
+    {
+     "id": 5912,
+     "nomCourt": "Dernier",
+     "description": "{0} doit être achevé en dernier.",
+     "points": 10
+    },
+    {
+     "id": 5914,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 5913,
+     "nomCourt": "Prudent",
+     "description": "Les combattants alliés ne doivent jamais finir leur tour sur une cellule adjacente à celle d'un ennemi.",
+     "points": 10
+    },
+    {
+     "id": 6022,
+     "nomCourt": "Compagnon",
+     "description": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Inferno\n• Styx\n• Mandrin\n• Will Killson",
+     "points": 5
+    }
+   ]
+  },
+  {
+   "id": 52,
+   "nom": "Château du Wa Wabbit",
+   "niveau": 60,
+   "zone": "Île des Wabbits",
+   "aUneExpedition": false,
+   "boss": "Wa Wabbit",
+   "bossGfxId": 101,
+   "succes": [
+    {
+     "id": 57,
+     "nomCourt": "Victoire",
+     "description": "Vaincre le Wa Wabbit dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 680,
+     "nomCourt": "Hardi",
+     "description": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un ennemi.",
+     "points": 10
+    },
+    {
+     "id": 501,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 6167,
+     "nomCourt": "Spécial",
+     "description": "Lorsqu'une Cawotte Woyale est présente, seul le Wa Wabbit doit recevoir des dommages.",
+     "points": 10
+    },
+    {
+     "id": 681,
+     "nomCourt": "Blitzkrieg",
+     "description": "Lorsqu'un ennemi est attaqué, il doit être achevé avant le début de son tour de jeu.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "nom": "Clos des Blops",
+   "niveau": 60,
+   "zone": "Plaines de Cania",
+   "aUneExpedition": false,
+   "boss": "Blop Coco Royal",
+   "bossGfxId": 645,
+   "succes": [
+    {
+     "id": 36,
+     "nomCourt": "Victoire",
+     "description": "Vaincre les 4 Blops Royaux dans leur donjon.",
+     "points": 10
+    },
+    {
+     "id": 503,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 6164,
+     "nomCourt": "Spécial",
+     "description": "Les invocations ennemies ne doivent subir aucun dommage.",
+     "points": 10
+    },
+    {
+     "id": 685,
+     "nomCourt": "Prudent",
+     "description": "Les combattants alliés ne doivent jamais finir leur tour sur une cellule adjacente à celle d'un ennemi.",
+     "points": 10
+    },
+    {
+     "id": 684,
+     "nomCourt": "Duel",
+     "description": "Lorsqu'un combattant allié attaque un ennemi, aucun autre combattant allié ne doit attaquer cet ennemi pendant toute la durée du combat.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 113,
+   "nom": "Fonderie des Waddicts",
+   "niveau": 60,
+   "zone": "Île de Pwâk",
+   "aUneExpedition": false,
+   "boss": "Mawabouaino",
+   "bossGfxId": 1841,
+   "succes": [
+    {
+     "id": 2072,
+     "nomCourt": "Victoire",
+     "description": "Vaincre le Mawabouaino dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 2068,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 2092,
+     "nomCourt": "Chrono",
+     "description": "Vaincre tous les monstres en moins de {1} tours.",
+     "points": 10
+    },
+    {
+     "id": 2066,
+     "nomCourt": "Collant",
+     "description": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un autre combattant allié.",
+     "points": 10
+    },
+    {
+     "id": 2067,
+     "nomCourt": "Versatile",
+     "description": "Les combattants alliés ne doivent utiliser qu'une seule fois une même action pendant leurs tours de jeu.",
+     "points": 10
+    },
+    {
+     "id": 6280,
+     "nomCourt": "Spécial",
+     "description": "Tous les combattants alliés doivent entrer dans l'état Chocomatose au moins une fois au cours du combat.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 24,
+   "nom": "Gelaxième Dimension",
+   "niveau": 60,
+   "zone": "Gelaxième dimension",
+   "aUneExpedition": false,
+   "boss": "Gelée Royale Bleuet",
+   "bossGfxId": 20,
+   "succes": [
+    {
+     "id": 60,
+     "nomCourt": "Victoire",
+     "description": "Vaincre les Gelées Royales dans leur donjon.",
+     "points": 10
+    },
+    {
+     "id": 507,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 693,
+     "nomCourt": "Collant",
+     "description": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un autre combattant allié.",
+     "points": 10
+    },
+    {
+     "id": 692,
+     "nomCourt": "Duel",
+     "description": "Lorsqu'un combattant allié attaque un ennemi, aucun autre combattant allié ne doit attaquer cet ennemi pendant toute la durée du combat.",
+     "points": 10
+    },
+    {
+     "id": 6166,
+     "nomCourt": "Spécial",
+     "description": "Les invocations ennemies ne doivent subir aucun dommage.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 27,
+   "nom": "Village Kanniboul",
+   "niveau": 60,
+   "zone": "Île de Moon",
+   "aUneExpedition": false,
+   "boss": "Kanniboul Ebil",
+   "bossGfxId": 837,
+   "succes": [
+    {
+     "id": 56,
+     "nomCourt": "Victoire",
+     "description": "Vaincre le Kanniboul Ebil dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 502,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 6165,
+     "nomCourt": "Spécial",
+     "description": "Lorsqu'un combattant ennemi subit des dommages, il doit être sur une cellule adjacente à celle d'au moins une entité, qu'elle soit alliée ou ennemie.",
+     "points": 10
+    },
+    {
+     "id": 683,
+     "nomCourt": "Premier",
+     "description": "{0} doit être achevé en premier.",
+     "points": 10
+    },
+    {
+     "id": 682,
+     "nomCourt": "Zombie",
+     "description": "Les combattants alliés doivent utiliser exactement un point de mouvement par tour de jeu.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 39,
+   "nom": "Cale de l'Arche d'Otomaï",
+   "niveau": 70,
+   "zone": "Île d'Otomaï",
+   "aUneExpedition": false,
+   "boss": "Gourlo le Terrible",
+   "bossGfxId": 575,
+   "succes": [
+    {
+     "id": 26,
+     "nomCourt": "Victoire",
+     "description": "Vaincre Gourlo le Terrible dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 505,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 689,
+     "nomCourt": "Économe",
+     "description": "Les combattants alliés ne doivent utiliser qu'une seule fois la même action durant toute la durée du combat.",
+     "points": 10
+    },
+    {
+     "id": 688,
+     "nomCourt": "Premier",
+     "description": "{0} doit être achevé en premier.",
+     "points": 10
+    },
+    {
+     "id": 6169,
+     "nomCourt": "Spécial",
+     "description": "Tous les combattants ennemis doivent subir au moins une fois les effets d'un tonneau de pirate.",
+     "points": 10
+    },
+    {
+     "id": 5995,
+     "nomCourt": "Compagnon",
+     "description": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Kocksis\n• Kubitus\n• Kalkanéus\n• Hectaupe\n• Hichète",
+     "points": 5
+    }
+   ]
+  },
+  {
+   "id": 35,
+   "nom": "Laboratoire de Brumen Tinctorias",
+   "niveau": 70,
+   "zone": "Landes de Sidimote",
+   "aUneExpedition": false,
+   "boss": "Nelween",
+   "bossGfxId": 856,
+   "succes": [
+    {
+     "id": 64,
+     "nomCourt": "Victoire",
+     "description": "Vaincre Nelween dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 504,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 687,
+     "nomCourt": "Misanthrope",
+     "description": "Les combattants alliés ne doivent jamais finir leur tour sur une cellule adjacente à celle d'un autre combattant allié.",
+     "points": 10
+    },
+    {
+     "id": 686,
+     "nomCourt": "Dernier",
+     "description": "{0} doit être achevé en dernier.",
+     "points": 10
+    },
+    {
+     "id": 6170,
+     "nomCourt": "Spécial",
+     "description": "Les combattants alliés ne doivent avoir aucun allié situé à 3 cases ou moins d'eux lorsqu'ils infligent des dommages à un ennemi.",
+     "points": 10
+    },
+    {
+     "id": 6009,
+     "nomCourt": "Compagnon",
+     "description": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Kloug\n• Klüme\n• Grizou\n• Laikteur",
+     "points": 5
+    }
+   ]
+  },
+  {
+   "id": 18,
+   "nom": "Pitons Rocheux des Craqueleurs",
+   "niveau": 70,
+   "zone": "Amakna",
+   "aUneExpedition": true,
+   "boss": "Craqueleur Légendaire",
+   "bossGfxId": 183,
+   "succes": [
+    {
+     "id": 41,
+     "nomCourt": "Victoire",
+     "description": "Vaincre le Craqueleur Légendaire dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 506,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 690,
+     "nomCourt": "Prudent",
+     "description": "Les combattants alliés ne doivent jamais finir leur tour sur une cellule adjacente à celle d'un ennemi.",
+     "points": 10
+    },
+    {
+     "id": 6168,
+     "nomCourt": "Spécial",
+     "description": "Aucun combattant ennemi ne doit subir de dommages lorsque des invocations ennemies sont en vie.",
+     "points": 10
+    },
+    {
+     "id": 691,
+     "nomCourt": "Premier",
+     "description": "{0} doit être achevé en premier.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 116,
+   "nom": "Épreuve de Draegnerys",
+   "niveau": 70,
+   "zone": "Amakna",
+   "aUneExpedition": false,
+   "boss": "Draegnerys",
+   "bossGfxId": 1915,
+   "succes": [
+    {
+     "id": 2128,
+     "nomCourt": "Victoire",
+     "description": "Vaincre Draegnerys dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 2125,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 2126,
+     "nomCourt": "Hardi",
+     "description": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un ennemi.",
+     "points": 10
+    },
+    {
+     "id": 2127,
+     "nomCourt": "Focus",
+     "description": "Lorsqu'un ennemi est attaqué par un allié, il doit être achevé avant qu'un autre ennemi ne soit attaqué.",
+     "points": 10
+    },
+    {
+     "id": 6171,
+     "nomCourt": "Spécial",
+     "description": "Les ennemis ne doivent être achevés que lorsqu'au moins l'un d'eux se trouve dans l'état Intrépide (évolution maximale).",
+     "points": 10
+    },
+    {
+     "id": 5960,
+     "nomCourt": "Compagnon",
+     "description": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Krosmoglob\n• Korbax\n• Masse\n• Chevalier d'Astrub",
+     "points": 5
+    }
+   ]
+  },
+  {
+   "id": 100,
+   "nom": "Cimetière des Mastodontes",
+   "niveau": 80,
+   "zone": "Saharach",
+   "aUneExpedition": false,
+   "boss": "Mantiscore",
+   "bossGfxId": 1495,
+   "succes": [
+    {
+     "id": 1529,
+     "nomCourt": "Victoire",
+     "description": "Vaincre le Mantiscore dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 1532,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 1531,
+     "nomCourt": "Zombie",
+     "description": "Les combattants alliés doivent utiliser exactement un point de mouvement par tour de jeu.",
+     "points": 10
+    },
+    {
+     "id": 1530,
+     "nomCourt": "Mains Propres",
+     "description": "Les personnages alliés doivent achever les ennemis en utilisant un des éléments suivants :\n• des poisons,\n• des dommages à retardement,\n• des dommages de poussée,\n• des renvois de dommages,\n• des pièges,\n• des glyphes,\n•",
+     "points": 10
+    },
+    {
+     "id": 6172,
+     "nomCourt": "Spécial",
+     "description": "Le Mantiscore ne doit pas recevoir de dommages à distance.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 17,
+   "nom": "Terrier du Wa Wabbit",
+   "niveau": 80,
+   "zone": "Île des Wabbits",
+   "aUneExpedition": false,
+   "boss": "Wa Wobot",
+   "bossGfxId": 1006,
+   "succes": [
+    {
+     "id": 1003,
+     "nomCourt": "Victoire",
+     "description": "Vaincre le Wa Wobot dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 1006,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 1004,
+     "nomCourt": "Mains Propres",
+     "description": "Les personnages alliés doivent achever les ennemis en utilisant un des éléments suivants :\n• des poisons,\n• des dommages à retardement,\n• des dommages de poussée,\n• des renvois de dommages,\n• des pièges,\n• des glyphes,\n•",
+     "points": 10
+    },
+    {
+     "id": 1005,
+     "nomCourt": "Blitzkrieg",
+     "description": "Lorsqu'un ennemi est attaqué, il doit être achevé avant le début de son tour de jeu.",
+     "points": 10
+    },
+    {
+     "id": 6173,
+     "nomCourt": "Spécial",
+     "description": "Les alliés ne doivent pas recevoir de dommages de poussée.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 89,
+   "nom": "Antre de la Reine Nyée",
+   "niveau": 90,
+   "zone": "Forêt des Abraknydes",
+   "aUneExpedition": false,
+   "boss": "Reine Nyée",
+   "bossGfxId": 1267,
+   "succes": [
+    {
+     "id": 1195,
+     "nomCourt": "Victoire",
+     "description": "Vaincre la Reine Nyée dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 1191,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 1193,
+     "nomCourt": "Hardi",
+     "description": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un ennemi.",
+     "points": 10
+    },
+    {
+     "id": 6177,
+     "nomCourt": "Spécial",
+     "description": "Lorsque la Reine Nyée invoque un Oeuf de Trégénaire, celui-ci doit être achevé avant le début de son prochain tour.",
+     "points": 10
+    },
+    {
+     "id": 1192,
+     "nomCourt": "Premier",
+     "description": "{0} doit être achevé en premier.",
+     "points": 10
+    },
+    {
+     "id": 5967,
+     "nomCourt": "Compagnon",
+     "description": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Flamme\n• Goutte\n• Nuage\n• Feuille\n• Ténèbre",
+     "points": 5
+    }
+   ]
+  },
+  {
+   "id": 91,
+   "nom": "Bateau du Chouque",
+   "niveau": 90,
+   "zone": "Île de Moon",
+   "aUneExpedition": false,
+   "boss": "Le Chouque",
+   "bossGfxId": 126,
+   "succes": [
+    {
+     "id": 1398,
+     "nomCourt": "Victoire",
+     "description": "Vaincre le Chouque dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 1399,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 1402,
+     "nomCourt": "Dernier",
+     "description": "{0} doit être achevé en dernier.",
+     "points": 10
+    },
+    {
+     "id": 1403,
+     "nomCourt": "Nomade",
+     "description": "Les combattants alliés doivent utiliser tous leurs points de mouvement à chaque tour pendant toute la durée du combat.\n\nLa fuite partielle fait échouer le challenge.",
+     "points": 10
+    },
+    {
+     "id": 6174,
+     "nomCourt": "Spécial",
+     "description": "Lorsque le Chouque échange de place avec un de ses alliés, ce dernier doit être achevé en moins de deux tours.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 105,
+   "nom": "Chapiteau des Magik Riktus",
+   "niveau": 90,
+   "zone": "Landes de Sidimote",
+   "aUneExpedition": false,
+   "boss": "Choudini",
+   "bossGfxId": 1585,
+   "succes": [
+    {
+     "id": 1593,
+     "nomCourt": "Victoire",
+     "description": "Vaincre Choudini dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 1596,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 1594,
+     "nomCourt": "Collant",
+     "description": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un autre combattant allié.",
+     "points": 10
+    },
+    {
+     "id": 1595,
+     "nomCourt": "Hardi",
+     "description": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un ennemi.",
+     "points": 10
+    },
+    {
+     "id": 6176,
+     "nomCourt": "Spécial",
+     "description": "Lorsqu'un ennemi déplace un allié, cet ennemi doit être lui-même déplacé par un allié avant le début de son prochain tour.",
+     "points": 10
+    },
+    {
+     "id": 5974,
+     "nomCourt": "Compagnon",
+     "description": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Riktus fine-lame\n• Riktus archer\n• Riktus baroudeur\n• Riktus ensorceleuse",
+     "points": 5
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "nom": "Domaine Ancestral",
+   "niveau": 90,
+   "zone": "Forêt des Abraknydes",
+   "aUneExpedition": false,
+   "boss": "Abraknyde Ancestral",
+   "bossGfxId": 97,
+   "succes": [
+    {
+     "id": 35,
+     "nomCourt": "Victoire",
+     "description": "Vaincre l'Abraknyde Ancestral dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 509,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 697,
+     "nomCourt": "Premier",
+     "description": "{0} doit être achevé en premier.",
+     "points": 10
+    },
+    {
+     "id": 696,
+     "nomCourt": "Nomade",
+     "description": "Les combattants alliés doivent utiliser tous leurs points de mouvement à chaque tour pendant toute la durée du combat.\n\nLa fuite partielle fait échouer le challenge.",
+     "points": 10
+    },
+    {
+     "id": 6175,
+     "nomCourt": "Spécial",
+     "description": "Les combattants alliés ne doivent avoir aucun ennemi situé à 3 cases ou moins d'eux lorsqu'ils occasionnent des dommages à un ennemi.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "nom": "Antre du Dragon Cochon",
+   "niveau": 100,
+   "zone": "Labyrinthe du Dragon Cochon",
+   "aUneExpedition": true,
+   "boss": "Dragon Cochon",
+   "bossGfxId": 60,
+   "succes": [
+    {
+     "id": 22,
+     "nomCourt": "Victoire",
+     "description": "Vaincre le Dragon Cochon dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 510,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 698,
+     "nomCourt": "Hardi",
+     "description": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un ennemi.",
+     "points": 10
+    },
+    {
+     "id": 6178,
+     "nomCourt": "Spécial",
+     "description": "Les alliés ne doivent pas recevoir de dommages de poussée.",
+     "points": 10
+    },
+    {
+     "id": 699,
+     "nomCourt": "Versatile",
+     "description": "Les combattants alliés ne doivent utiliser qu'une seule fois une même action pendant leurs tours de jeu.",
+     "points": 10
+    },
+    {
+     "id": 5988,
+     "nomCourt": "Compagnon",
+     "description": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Grüt\n• Gobeuf\n• Turyé\n• Piggy Paupe",
+     "points": 5
+    }
+   ]
+  },
+  {
+   "id": 92,
+   "nom": "Arbre de Moon",
+   "niveau": 100,
+   "zone": "Île de Moon",
+   "aUneExpedition": true,
+   "boss": "Moon",
+   "bossGfxId": 123,
+   "succes": [
+    {
+     "id": 485,
+     "nomCourt": "Victoire",
+     "description": "Vaincre le Moon dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 513,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 6183,
+     "nomCourt": "Spécial",
+     "description": "Les totems de Darkli Moon ne doivent jamais perdre de vie.",
+     "points": 10
+    },
+    {
+     "id": 705,
+     "nomCourt": "Statue",
+     "description": "Les combattants alliés doivent finir leur tour sur la même case que celle où ils l'ont commencé, pendant toute la durée du combat.",
+     "points": 10
+    },
+    {
+     "id": 704,
+     "nomCourt": "Versatile",
+     "description": "Les combattants alliés ne doivent utiliser qu'une seule fois une même action pendant leurs tours de jeu.",
+     "points": 10
+    },
+    {
+     "id": 6016,
+     "nomCourt": "Compagnon",
+     "description": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Mirh\n• Rekto Topi\n• Traçon\n• Logram",
+     "points": 5
+    }
+   ]
+  },
+  {
+   "id": 30,
+   "nom": "Caverne du Koulosse",
+   "niveau": 100,
+   "zone": "Montagne des Koalaks",
+   "aUneExpedition": true,
+   "boss": "Koulosse",
+   "bossGfxId": 358,
+   "succes": [
+    {
+     "id": 29,
+     "nomCourt": "Victoire",
+     "description": "Vaincre le Koulosse dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 511,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 701,
+     "nomCourt": "Mains propres",
+     "description": "Les personnages alliés doivent achever les ennemis en utilisant un des éléments suivants :\n• des poisons,\n• des dommages à retardement,\n• des dommages de poussée,\n• des renvois de dommages,\n• des pièges,\n• des glyphes,\n•",
+     "points": 10
+    },
+    {
+     "id": 700,
+     "nomCourt": "Zombie",
+     "description": "Les combattants alliés doivent utiliser exactement un point de mouvement par tour de jeu.",
+     "points": 10
+    },
+    {
+     "id": 6179,
+     "nomCourt": "Spécial",
+     "description": "Aucun allié ne doit être transformé en Boufcool.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 77,
+   "nom": "Fabrique de Malléfisk",
+   "niveau": 100,
+   "zone": "Enutrosor",
+   "aUneExpedition": false,
+   "boss": "Malléfisk",
+   "bossGfxId": 1109,
+   "succes": [
+    {
+     "id": 1088,
+     "nomCourt": "Victoire",
+     "description": "Vaincre Malléfisk dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 1091,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 6182,
+     "nomCourt": "Spécial",
+     "description": "Tuer {0} en dernier.",
+     "points": 10
+    },
+    {
+     "id": 1089,
+     "nomCourt": "Circulez",
+     "description": "Ne pas tenter de retirer de PM aux adversaires pendant toute la durée du combat.",
+     "points": 10
+    },
+    {
+     "id": 1090,
+     "nomCourt": "Blitzkrieg",
+     "description": "Lorsqu'un ennemi est attaqué, il doit être achevé avant le début de son tour de jeu.",
+     "points": 10
+    },
+    {
+     "id": 5981,
+     "nomCourt": "Compagnon",
+     "description": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Rapiat\n• Rapine\n• Ougicle\n• Hulkrap",
+     "points": 5
+    }
+   ]
+  },
+  {
+   "id": 115,
+   "nom": "Repaire du Kharnozor",
+   "niveau": 100,
+   "zone": "Amakna",
+   "aUneExpedition": false,
+   "boss": "Kharnozor",
+   "bossGfxId": 1911,
+   "succes": [
+    {
+     "id": 2115,
+     "nomCourt": "Victoire",
+     "description": "Vaincre le Kharnozor dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 2118,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 6181,
+     "nomCourt": "Spécial",
+     "description": "À partir du deuxième tour, tous les ennemis doivent avoir au moins un allié en ligne de vue au début de leur tour.",
+     "points": 10
+    },
+    {
+     "id": 2116,
+     "nomCourt": "Dernier",
+     "description": "{0} doit être achevé en dernier.",
+     "points": 10
+    },
+    {
+     "id": 2117,
+     "nomCourt": "Circulez",
+     "description": "Ne pas tenter de retirer de PM aux adversaires pendant toute la durée du combat.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 15,
+   "nom": "Tanière du Meulou",
+   "niveau": 100,
+   "zone": "Landes de Sidimote",
+   "aUneExpedition": true,
+   "boss": "Meulou",
+   "bossGfxId": 128,
+   "succes": [
+    {
+     "id": 39,
+     "nomCourt": "Victoire",
+     "description": "Vaincre le Meulou dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 512,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 703,
+     "nomCourt": "Hardi",
+     "description": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un ennemi.",
+     "points": 10
+    },
+    {
+     "id": 6180,
+     "nomCourt": "Spécial",
+     "description": "Les ennemis ne doivent pas subir plus de trois attaques par tour de la part du même allié.",
+     "points": 10
+    },
+    {
+     "id": 702,
+     "nomCourt": "Premier",
+     "description": "{0} doit être achevé en premier.",
+     "points": 10
+    },
+    {
+     "id": 6023,
+     "nomCourt": "Compagnon",
+     "description": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Inferno\n• Styx\n• Mandrin\n• Will Killson",
+     "points": 5
+    }
+   ]
+  },
+  {
+   "id": 72,
+   "nom": "Théâtre de Dramak",
+   "niveau": 100,
+   "zone": "Îlots de la mer d'Asse",
+   "aUneExpedition": false,
+   "boss": "Maître des Pantins",
+   "bossGfxId": 1019,
+   "succes": [
+    {
+     "id": 1013,
+     "nomCourt": "Victoire",
+     "description": "Vaincre le Maître des Pantins dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 1016,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 1014,
+     "nomCourt": "Statue",
+     "description": "Les combattants alliés doivent finir leur tour sur la même case que celle où ils l'ont commencé, pendant toute la durée du combat.",
+     "points": 10
+    },
+    {
+     "id": 6184,
+     "nomCourt": "Spécial",
+     "description": "Les marionnettes doivent être achevées dans l'ordre dans lequel elles ont été invoquées.",
+     "points": 10
+    },
+    {
+     "id": 1015,
+     "nomCourt": "Mains propres",
+     "description": "Les personnages alliés doivent achever les ennemis en utilisant un des éléments suivants :\n• des poisons,\n• des dommages à retardement,\n• des dommages de poussée,\n• des renvois de dommages,\n• des pièges,\n• des glyphes,\n•",
+     "points": 10
+    },
+    {
+     "id": 6002,
+     "nomCourt": "Compagnon",
+     "description": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Haku\n• Manitou Zoth\n• Karotz\n• Grouillot\n• Phong Huss",
+     "points": 5
+    }
+   ]
+  },
+  {
+   "id": 125,
+   "nom": "Bambusaie de Damadrya",
+   "niveau": 110,
+   "zone": "Île de Pandala",
+   "aUneExpedition": false,
+   "boss": "Damadrya",
+   "bossGfxId": 2088,
+   "succes": [
+    {
+     "id": 3037,
+     "nomCourt": "Victoire",
+     "description": "Vaincre Damadrya dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 3039,
+     "nomCourt": "Hardi",
+     "description": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un ennemi.",
+     "points": 10
+    },
+    {
+     "id": 3040,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 6189,
+     "nomCourt": "Spécial",
+     "description": "Un allié ne doit pas subir plus d'une fois l'explosion d'un Bourgeon de Damadrya.",
+     "points": 10
+    },
+    {
+     "id": 3038,
+     "nomCourt": "Premier",
+     "description": "{0} doit être achevé en premier.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "nom": "Bibliothèque du Maître Corbac",
+   "niveau": 110,
+   "zone": "Plaines de Cania",
+   "aUneExpedition": true,
+   "boss": "Maître Corbac",
+   "bossGfxId": 177,
+   "succes": [
+    {
+     "id": 25,
+     "nomCourt": "Victoire",
+     "description": "Vaincre le Maître Corbac dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 515,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 708,
+     "nomCourt": "Collant",
+     "description": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un autre combattant allié.",
+     "points": 10
+    },
+    {
+     "id": 709,
+     "nomCourt": "Premier",
+     "description": "{0} doit être achevé en premier.",
+     "points": 10
+    },
+    {
+     "id": 6188,
+     "nomCourt": "Spécial",
+     "description": "Les combattants alliés doivent terminer leur tour à 5 cases ou moins d'un ennemi.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 42,
+   "nom": "Garde-manger du Rat Blanc",
+   "niveau": 110,
+   "zone": "Bonta",
+   "aUneExpedition": true,
+   "boss": "Rat Blanc",
+   "bossGfxId": 520,
+   "succes": [
+    {
+     "id": 5188,
+     "nomCourt": "Victoire",
+     "description": "Vaincre le Rat Blanc dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 5191,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 5190,
+     "nomCourt": "Hardi",
+     "description": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un ennemi.",
+     "points": 10
+    },
+    {
+     "id": 6186,
+     "nomCourt": "Spécial",
+     "description": "Chaque ennemi doit subir des dégâts au moins une fois entre chacun de ses tours.",
+     "points": 10
+    },
+    {
+     "id": 5189,
+     "nomCourt": "Premier",
+     "description": "{0} doit être achevé en premier.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 41,
+   "nom": "Goulet du Rasboul",
+   "niveau": 110,
+   "zone": "Île d'Otomaï",
+   "aUneExpedition": false,
+   "boss": "Silf le Rasboul Majeur",
+   "bossGfxId": 595,
+   "succes": [
+    {
+     "id": 61,
+     "nomCourt": "Victoire",
+     "description": "Vaincre Silf le Rasboul Majeur dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 514,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 6185,
+     "nomCourt": "Spécial",
+     "description": "Il ne doit jamais y avoir plus de 2 Rasbouls mineurs sur le terrain au début du tour de Silf le Rasboul Majeur.",
+     "points": 10
+    },
+    {
+     "id": 706,
+     "nomCourt": "Premier",
+     "description": "{0} doit être achevé en premier.",
+     "points": 10
+    },
+    {
+     "id": 707,
+     "nomCourt": "Temps qui court",
+     "description": "Vaincre Silf le Rasboul Majeur dans son donjon. Les personnages ne doivent pas retirer de PA aux adversaires.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 93,
+   "nom": "Miausolée du Pounicheur",
+   "niveau": 110,
+   "zone": "Ecaflipus",
+   "aUneExpedition": false,
+   "boss": "Pounicheur",
+   "bossGfxId": 1351,
+   "succes": [
+    {
+     "id": 1409,
+     "nomCourt": "Victoire",
+     "description": "Vaincre le Pounicheur dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 1410,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 6190,
+     "nomCourt": "Spécial",
+     "description": "Chaque pupuce invoquée par le Pounicheur ne doit pas changer d'état plus d'une fois par tour.\nCette limitation se réinitialise au début du tour du Pounicheur.",
+     "points": 10
+    },
+    {
+     "id": 1413,
+     "nomCourt": "Statue",
+     "description": "Les combattants alliés doivent finir leur tour sur la même case que celle où ils l'ont commencé, pendant toute la durée du combat.",
+     "points": 10
+    },
+    {
+     "id": 1414,
+     "nomCourt": "Blitzkrieg",
+     "description": "Lorsqu'un combattant ennemi est attaqué, il doit être achevé avant le début de son tour de jeu.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 43,
+   "nom": "Sousouricière du Rat Noir",
+   "niveau": 110,
+   "zone": "Brâkmar",
+   "aUneExpedition": true,
+   "boss": "Rat Noir",
+   "bossGfxId": 519,
+   "succes": [
+    {
+     "id": 5194,
+     "nomCourt": "Victoire",
+     "description": "Vaincre le Rat Noir dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 5197,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 5196,
+     "nomCourt": "Hardi",
+     "description": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un ennemi.",
+     "points": 10
+    },
+    {
+     "id": 6187,
+     "nomCourt": "Spécial",
+     "description": "Le Rat Noir ne doit pas subir de dommages avant que tous les autres ennemis soient achevés.",
+     "points": 10
+    },
+    {
+     "id": 5195,
+     "nomCourt": "Blitzkrieg",
+     "description": "Lorsqu'un ennemi est attaqué, il doit être achevé avant le début de son tour de jeu.",
+     "points": 10
+    },
+    {
+     "id": 5982,
+     "nomCourt": "Compagnon",
+     "description": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Rapiat\n• Rapine\n• Ougicle\n• Hulkrap",
+     "points": 5
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "nom": "Antre de Crocabulia",
+   "niveau": 120,
+   "zone": "Amakna",
+   "aUneExpedition": true,
+   "boss": "Crocabulia",
+   "bossGfxId": 479,
+   "succes": [
+    {
+     "id": 51,
+     "nomCourt": "Victoire",
+     "description": "Vaincre Crocabulia dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 526,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 6196,
+     "nomCourt": "Spécial",
+     "description": "Les coquilles invoquées doivent être achevées avant le début de leur troisième tour et aucun allié ne doit subir de dommages causés par leur explosion.",
+     "points": 10
+    },
+    {
+     "id": 724,
+     "nomCourt": "Statue",
+     "description": "Les combattants alliés doivent finir leur tour sur la même case que celle où ils l'ont commencé, pendant toute la durée du combat.",
+     "points": 10
+    },
+    {
+     "id": 725,
+     "nomCourt": "Versatile",
+     "description": "Les combattants alliés ne doivent utiliser qu'une seule fois une même action pendant leurs tours de jeu.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 49,
+   "nom": "Antre du Blop Multicolore Royal",
+   "niveau": 120,
+   "zone": "Plaines de Cania",
+   "aUneExpedition": true,
+   "boss": "Blop Multicolore Royal",
+   "bossGfxId": 649,
+   "succes": [
+    {
+     "id": 21,
+     "nomCourt": "Victoire",
+     "description": "Vaincre le Blop Multicolore Royal dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 520,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 714,
+     "nomCourt": "Hardi",
+     "description": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un ennemi.",
+     "points": 10
+    },
+    {
+     "id": 715,
+     "nomCourt": "Duel",
+     "description": "Lorsqu'un combattant allié attaque un ennemi, aucun autre combattant allié ne doit attaquer cet ennemi pendant toute la durée du combat.",
+     "points": 10
+    },
+    {
+     "id": 6195,
+     "nomCourt": "Spécial",
+     "description": "Toutes les attaques doivent être concentrées sur le Blop Multicolore Royal jusqu'à ce qu'il meure.",
+     "points": 10
+    },
+    {
+     "id": 6003,
+     "nomCourt": "Compagnon",
+     "description": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Haku\n• Manitou Zoth\n• Karotz\n• Grouillot\n• Phong Huss",
+     "points": 5
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "nom": "Centre du Labyrinthe du Minotoror",
+   "niveau": 120,
+   "zone": "Île du Minotoror",
+   "aUneExpedition": true,
+   "boss": "Minotoror",
+   "bossGfxId": 67,
+   "succes": [
+    {
+     "id": 32,
+     "nomCourt": "Victoire",
+     "description": "Vaincre le Minotoror dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 522,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 716,
+     "nomCourt": "Misanthrope",
+     "description": "Les combattants alliés ne doivent jamais finir leur tour sur une cellule adjacente à celle d'un autre combattant allié.",
+     "points": 10
+    },
+    {
+     "id": 717,
+     "nomCourt": "Mains propres",
+     "description": "Les personnages alliés doivent achever les ennemis en utilisant un des éléments suivants :\n• des poisons,\n• des dommages à retardement,\n• des dommages de poussée,\n• des renvois de dommages,\n• des pièges,\n• des glyphes,\n•",
+     "points": 10
+    },
+    {
+     "id": 6193,
+     "nomCourt": "Spécial",
+     "description": "Le Minotoror ne doit pas subir de dommages si au moins un de ses tofus est présent sur le terrain.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 85,
+   "nom": "Mégalithe de Fraktale",
+   "niveau": 120,
+   "zone": "Xélorium",
+   "aUneExpedition": false,
+   "boss": "Fraktale",
+   "bossGfxId": 1224,
+   "succes": [
+    {
+     "id": 1166,
+     "nomCourt": "Victoire",
+     "description": "Vaincre Fraktale dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 1167,
+     "nomCourt": "Misanthrope",
+     "description": "Les combattants alliés ne doivent jamais finir leur tour sur une cellule adjacente à celle d'un autre combattant allié.",
+     "points": 10
+    },
+    {
+     "id": 1169,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 6194,
+     "nomCourt": "Spécial",
+     "description": "Les ennemis ne doivent pas infliger de dommages aux autres ennemis.",
+     "points": 10
+    },
+    {
+     "id": 1168,
+     "nomCourt": "Blitzkrieg",
+     "description": "Lorsqu'un ennemi est attaqué, il doit être achevé avant le début de son tour de jeu.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 46,
+   "nom": "Repaire de Skeunk",
+   "niveau": 120,
+   "zone": "Montagne des Koalaks",
+   "aUneExpedition": false,
+   "boss": "Skeunk",
+   "bossGfxId": 431,
+   "succes": [
+    {
+     "id": 69,
+     "nomCourt": "Victoire",
+     "description": "Vaincre Skeunk dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 527,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 6192,
+     "nomCourt": "Spécial",
+     "description": "Les poupées doivent être achevées dans l'ordre défini. Au début du combat, l'une d'elles est choisie, puis détermine la prochaine à sa mort.\nToutes les poupées doivent être achevées avant que Skeunk ne puisse subir de dé",
+     "points": 10
+    },
+    {
+     "id": 726,
+     "nomCourt": "Statue",
+     "description": "Les combattants alliés doivent finir leur tour sur la même case que celle où ils l'ont commencé, pendant toute la durée du combat.",
+     "points": 10
+    },
+    {
+     "id": 727,
+     "nomCourt": "Blitzkrieg",
+     "description": "Lorsqu'un ennemi est attaqué, il doit être achevé avant le début de son tour de jeu.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 54,
+   "nom": "Serre du Royalmouth",
+   "niveau": 120,
+   "zone": "Île de Frigost",
+   "aUneExpedition": false,
+   "boss": "Royalmouth",
+   "bossGfxId": 775,
+   "succes": [
+    {
+     "id": 72,
+     "nomCourt": "Victoire",
+     "description": "Vaincre le Royalmouth dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 523,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 719,
+     "nomCourt": "Premier",
+     "description": "{0} doit être achevé en premier.",
+     "points": 10
+    },
+    {
+     "id": 6197,
+     "nomCourt": "Spécial",
+     "description": "Durant son tour de jeu, si un allié déplace un ennemi, il ne doit plus occasionner de dommages à cet ennemi pendant le reste de son tour.",
+     "points": 10
+    },
+    {
+     "id": 718,
+     "nomCourt": "Mains propres",
+     "description": "Les personnages alliés doivent achever les ennemis en utilisant un des éléments suivants :\n• des poisons,\n• des dommages à retardement,\n• des dommages de poussée,\n• des renvois de dommages,\n• des pièges,\n• des glyphes,\n•",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 50,
+   "nom": "Tofulailler Royal",
+   "niveau": 120,
+   "zone": "Amakna",
+   "aUneExpedition": true,
+   "boss": "Tofu Royal",
+   "bossGfxId": 204,
+   "succes": [
+    {
+     "id": 73,
+     "nomCourt": "Victoire",
+     "description": "Vaincre le Tofu Royal dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 525,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 6191,
+     "nomCourt": "Spécial",
+     "description": "Chaque combattant ennemi doit jouer au moins un tour de jeu sans utiliser de PM avant d'être achevé.",
+     "points": 10
+    },
+    {
+     "id": 723,
+     "nomCourt": "Statue",
+     "description": "Les combattants alliés doivent finir leur tour sur la même case que celle où ils l'ont commencé, pendant toute la durée du combat.",
+     "points": 10
+    },
+    {
+     "id": 722,
+     "nomCourt": "Dernier",
+     "description": "{0} doit être achevé en dernier.",
+     "points": 10
+    },
+    {
+     "id": 5968,
+     "nomCourt": "Compagnon",
+     "description": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Flamme\n• Goutte\n• Nuage\n• Feuille\n• Ténèbre",
+     "points": 5
+    }
+   ]
+  },
+  {
+   "id": 126,
+   "nom": "Atelier du Tanukouï San",
+   "niveau": 130,
+   "zone": "Île de Pandala",
+   "aUneExpedition": false,
+   "boss": "Tanukouï San",
+   "bossGfxId": 2040,
+   "succes": [
+    {
+     "id": 3004,
+     "nomCourt": "Victoire",
+     "description": "Vaincre le Tanukouï San dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 3007,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 6203,
+     "nomCourt": "Spécial",
+     "description": "Un ennemi ne doit pas être déplacé plus d'une fois entre chacun de ses tours.",
+     "points": 10
+    },
+    {
+     "id": 3005,
+     "nomCourt": "Statue",
+     "description": "Les combattants alliés doivent finir leur tour sur la même case que celle où ils l'ont commencé, pendant toute la durée du combat.",
+     "points": 10
+    },
+    {
+     "id": 3006,
+     "nomCourt": "Versatile",
+     "description": "Les combattants alliés ne doivent utiliser qu'une seule fois une même action pendant leurs tours de jeu.",
+     "points": 10
+    },
+    {
+     "id": 6010,
+     "nomCourt": "Compagnon",
+     "description": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Kloug\n• Klüme\n• Grizou\n• Laikteur",
+     "points": 5
+    }
+   ]
+  },
+  {
+   "id": 101,
+   "nom": "Caverne d'El Piko",
+   "niveau": 130,
+   "zone": "Saharach",
+   "aUneExpedition": false,
+   "boss": "El Piko",
+   "bossGfxId": 1483,
+   "succes": [
+    {
+     "id": 1536,
+     "nomCourt": "Victoire",
+     "description": "Vaincre El Piko dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 1539,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 1538,
+     "nomCourt": "Duel",
+     "description": "Lorsqu'un combattant allié attaque un ennemi, aucun autre combattant allié ne doit attaquer cet ennemi pendant toute la durée du combat.",
+     "points": 10
+    },
+    {
+     "id": 6199,
+     "nomCourt": "Spécial",
+     "description": "Les alliés ne doivent pas infliger de dommages à un autre allié par le biais du sort Guerillero.",
+     "points": 10
+    },
+    {
+     "id": 1537,
+     "nomCourt": "Blitzkrieg",
+     "description": "Lorsqu'un ennemi est attaqué, il doit être achevé avant le début de son tour de jeu.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 112,
+   "nom": "Croquanterie",
+   "niveau": 130,
+   "zone": "Île de Pwâk",
+   "aUneExpedition": false,
+   "boss": "Croqueleur",
+   "bossGfxId": 1844,
+   "succes": [
+    {
+     "id": 2075,
+     "nomCourt": "Victoire",
+     "description": "Vaincre le Croqueleur dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 2093,
+     "nomCourt": "Chrono",
+     "description": "Vaincre tous les monstres en moins de {1} tours.",
+     "points": 10
+    },
+    {
+     "id": 2077,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 2076,
+     "nomCourt": "Circulez",
+     "description": "Ne pas tenter de retirer de PM aux adversaires pendant toute la durée du combat.",
+     "points": 10
+    },
+    {
+     "id": 2081,
+     "nomCourt": "Blitzkrieg",
+     "description": "Lorsqu'un ennemi est attaqué, il doit être achevé avant le début de son tour de jeu.",
+     "points": 10
+    },
+    {
+     "id": 6281,
+     "nomCourt": "Spécial",
+     "description": "Les combattants ennemis ne doivent subir aucune tentative de dommages à distance.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 81,
+   "nom": "Ring du Capitaine Ekarlatte",
+   "niveau": 130,
+   "zone": "Srambad",
+   "aUneExpedition": false,
+   "boss": "Capitaine Ekarlatte",
+   "bossGfxId": 1167,
+   "succes": [
+    {
+     "id": 1123,
+     "nomCourt": "Victoire",
+     "description": "Vaincre le Capitaine Ekarlatte dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 1126,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 6198,
+     "nomCourt": "Spécial",
+     "description": "Les combattants alliés doivent terminer leur tour sur leur cellule de début de combat.",
+     "points": 10
+    },
+    {
+     "id": 1125,
+     "nomCourt": "Statue",
+     "description": "Les combattants alliés doivent finir leur tour sur la même case que celle où ils l'ont commencé, pendant toute la durée du combat.",
+     "points": 10
+    },
+    {
+     "id": 1124,
+     "nomCourt": "Focus",
+     "description": "Lorsqu'un ennemi est attaqué par un allié, il doit être achevé avant qu'un autre ennemi ne soit attaqué.",
+     "points": 10
+    },
+    {
+     "id": 5975,
+     "nomCourt": "Compagnon",
+     "description": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Riktus fine-lame\n• Riktus archer\n• Riktus baroudeur\n• Riktus ensorceleuse",
+     "points": 5
+    }
+   ]
+  },
+  {
+   "id": 123,
+   "nom": "Vallée de la Dame des eaux",
+   "niveau": 130,
+   "zone": "Île de Pandala",
+   "aUneExpedition": false,
+   "boss": "Nagate",
+   "bossGfxId": 2055,
+   "succes": [
+    {
+     "id": 3020,
+     "nomCourt": "Victoire",
+     "description": "Vaincre Nagate la Dame des eaux dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 3023,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 3022,
+     "nomCourt": "Prudent",
+     "description": "Les combattants alliés ne doivent jamais finir leur tour sur une cellule adjacente à celle d'un ennemi.",
+     "points": 10
+    },
+    {
+     "id": 6201,
+     "nomCourt": "Spécial",
+     "description": "Les Bombombres ne doivent subir aucun dommage.",
+     "points": 10
+    },
+    {
+     "id": 3021,
+     "nomCourt": "Nomade",
+     "description": "Les combattants alliés doivent utiliser tous leurs points de mouvement à chaque tour pendant toute la durée du combat.\n\nLa fuite partielle fait échouer le challenge.",
+     "points": 10
+    },
+    {
+     "id": 5989,
+     "nomCourt": "Compagnon",
+     "description": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Grüt\n• Gobeuf\n• Turyé\n• Piggy Paupe",
+     "points": 5
+    }
+   ]
+  },
+  {
+   "id": 80,
+   "nom": "Volière de la Haute Truche",
+   "niveau": 130,
+   "zone": "Plaines de Cania",
+   "aUneExpedition": false,
+   "boss": "Haute Truche",
+   "bossGfxId": 1096,
+   "succes": [
+    {
+     "id": 1061,
+     "nomCourt": "Victoire",
+     "description": "Vaincre la Haute Truche dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 1063,
+     "nomCourt": "Barbare",
+     "description": "Les personnages alliés doivent achever les ennemis avec une arme.",
+     "points": 10
+    },
+    {
+     "id": 1064,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 6200,
+     "nomCourt": "Spécial",
+     "description": "Les ennemis doivent être déplacés avant de subir des dommages. Un ennemi déplacé est considéré comme tel jusqu'au début de son prochain tour.",
+     "points": 10
+    },
+    {
+     "id": 1062,
+     "nomCourt": "Premier",
+     "description": "{0} doit être achevé en premier.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "nom": "Clairière du Chêne Mou",
+   "niveau": 140,
+   "zone": "Forêt des Abraknydes",
+   "aUneExpedition": true,
+   "boss": "Chêne Mou",
+   "bossGfxId": 147,
+   "succes": [
+    {
+     "id": 53,
+     "nomCourt": "Victoire",
+     "description": "Vaincre le Chêne Mou dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 530,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 732,
+     "nomCourt": "Liberté",
+     "description": "Ne pas tenter de retirer de PM ou de PO aux adversaires pendant toute la durée du combat.",
+     "points": 10
+    },
+    {
+     "id": 6202,
+     "nomCourt": "Spécial",
+     "description": "Les alliés (hors invocations statiques) doivent terminer leur tour en ligne d'un ennemi.",
+     "points": 10
+    },
+    {
+     "id": 733,
+     "nomCourt": "Premier",
+     "description": "{0} doit être achevé en premier.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 122,
+   "nom": "Dojo du Vent",
+   "niveau": 140,
+   "zone": "Île de Pandala",
+   "aUneExpedition": false,
+   "boss": "Shihan",
+   "bossGfxId": 2036,
+   "succes": [
+    {
+     "id": 3011,
+     "nomCourt": "Victoire",
+     "description": "Vaincre Hanshi et Shihan ensemble dans leur donjon.",
+     "points": 10
+    },
+    {
+     "id": 6206,
+     "nomCourt": "Spécial",
+     "description": "Les ennemis qui maitrisent le souffle du Wukin ne doivent subir que des dommages en mêlée et les ennemis qui maitrisent le souffle du Wukang ne doivent subir que des dommages à distance.",
+     "points": 10
+    },
+    {
+     "id": 3014,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 3013,
+     "nomCourt": "Dernier",
+     "description": "{0} doit être achevé en dernier.",
+     "points": 10
+    },
+    {
+     "id": 3012,
+     "nomCourt": "Prudent",
+     "description": "Les combattants alliés ne doivent jamais finir leur tour sur une cellule adjacente à celle d'un ennemi.",
+     "points": 10
+    },
+    {
+     "id": 6017,
+     "nomCourt": "Compagnon",
+     "description": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Mirh\n• Rekto Topi\n• Traçon\n• Logram",
+     "points": 5
+    }
+   ]
+  },
+  {
+   "id": 55,
+   "nom": "Excavation du Mansot Royal",
+   "niveau": 140,
+   "zone": "Île de Frigost",
+   "aUneExpedition": false,
+   "boss": "Mansot Royal",
+   "bossGfxId": 769,
+   "succes": [
+    {
+     "id": 59,
+     "nomCourt": "Victoire",
+     "description": "Vaincre le Mansot Royal dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 532,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 737,
+     "nomCourt": "Collant",
+     "description": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un autre combattant allié.",
+     "points": 10
+    },
+    {
+     "id": 6205,
+     "nomCourt": "Spécial",
+     "description": "Chaque début de tour, le Mansot Royal désigne un combattant allié. Seul le combattant désigné peut recevoir des soins.",
+     "points": 10
+    },
+    {
+     "id": 736,
+     "nomCourt": "Dernier",
+     "description": "{0} doit être achevé en dernier.",
+     "points": 10
+    },
+    {
+     "id": 6024,
+     "nomCourt": "Compagnon",
+     "description": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Inferno\n• Styx\n• Mandrin\n• Will Killson",
+     "points": 5
+    }
+   ]
+  },
+  {
+   "id": 124,
+   "nom": "Fabrique de foux d'artifice",
+   "niveau": 140,
+   "zone": "Île de Pandala",
+   "aUneExpedition": false,
+   "boss": "Founoroshi",
+   "bossGfxId": 2052,
+   "succes": [
+    {
+     "id": 3027,
+     "nomCourt": "Victoire",
+     "description": "Vaincre Founoroshi dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 6207,
+     "nomCourt": "Spécial",
+     "description": "Aucun feu ne doit se rallumer, une fois éteint.",
+     "points": 10
+    },
+    {
+     "id": 3029,
+     "nomCourt": "Collant",
+     "description": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un autre combattant allié.",
+     "points": 10
+    },
+    {
+     "id": 3030,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 3028,
+     "nomCourt": "Prudent",
+     "description": "Les combattants alliés ne doivent jamais finir leur tour sur une cellule adjacente à celle d'un ennemi.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 51,
+   "nom": "Laboratoire du Tynril",
+   "niveau": 140,
+   "zone": "Île d'Otomaï",
+   "aUneExpedition": false,
+   "boss": "Tynril Ahuri",
+   "bossGfxId": 596,
+   "succes": [
+    {
+     "id": 531,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 735,
+     "nomCourt": "Zombie",
+     "description": "Les combattants alliés doivent utiliser exactement un point de mouvement par tour de jeu.",
+     "points": 10
+    },
+    {
+     "id": 734,
+     "nomCourt": "Intouchable",
+     "description": "Les combattants alliés ne doivent pas perdre de points de vie.",
+     "points": 10
+    },
+    {
+     "id": 6204,
+     "nomCourt": "Spécial",
+     "description": "Les ennemis ne doivent ni être déplacés, ni subir de tentative de retrait PM par les alliés.",
+     "points": 10
+    },
+    {
+     "id": 65,
+     "nomCourt": "Victoire",
+     "description": "Vaincre les Tynrils dans leur donjon.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 79,
+   "nom": "Galerie du Phossile",
+   "niveau": 150,
+   "zone": "Enutrosor",
+   "aUneExpedition": true,
+   "boss": "Phossile",
+   "bossGfxId": 1108,
+   "succes": [
+    {
+     "id": 1083,
+     "nomCourt": "Victoire",
+     "description": "Vaincre Phossile dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 1086,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 6210,
+     "nomCourt": "Spécial",
+     "description": "Les alliés (hors invocations statiques) ne doivent pas terminer leur tour en étant placés en diagonale d'un ennemi ou d'un allié.",
+     "points": 10
+    },
+    {
+     "id": 1085,
+     "nomCourt": "Liberté",
+     "description": "Ne pas tenter de retirer de PM ou de PO aux adversaires pendant toute la durée du combat.",
+     "points": 10
+    },
+    {
+     "id": 1084,
+     "nomCourt": "Hardi",
+     "description": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un ennemi.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 44,
+   "nom": "Repaire de Sphincter Cell",
+   "niveau": 150,
+   "zone": "Amakna",
+   "aUneExpedition": false,
+   "boss": "Sphincter Cell",
+   "bossGfxId": 523,
+   "succes": [
+    {
+     "id": 47,
+     "nomCourt": "Victoire",
+     "description": "Vaincre Sphincter Cell dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 534,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 6208,
+     "nomCourt": "Spécial",
+     "description": "Aucun allié ne doit subir les effets du sort Kawabunga.",
+     "points": 10
+    },
+    {
+     "id": 740,
+     "nomCourt": "Hardi",
+     "description": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un ennemi.",
+     "points": 10
+    },
+    {
+     "id": 741,
+     "nomCourt": "Dernier",
+     "description": "{0} doit être achevé en dernier.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 139,
+   "nom": "Tertre du long sommeil",
+   "niveau": 150,
+   "zone": "Forêt Maléfique",
+   "aUneExpedition": false,
+   "boss": "Hell Mina",
+   "bossGfxId": 55,
+   "succes": [
+    {
+     "id": 5211,
+     "nomCourt": "Victoire",
+     "description": "Vaincre Hell Mina dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 6211,
+     "nomCourt": "Spécial",
+     "description": "Les alliés doivent obligatoirement occasionner des dommages à Hell Mina correspondant à l'état élémentaire qu'elle attribue à chaque tour.",
+     "points": 10
+    },
+    {
+     "id": 5205,
+     "nomCourt": "Dernier",
+     "description": "{0} doit être achevé en dernier.",
+     "points": 10
+    },
+    {
+     "id": 5206,
+     "nomCourt": "Statue",
+     "description": "Les combattants alliés doivent finir leur tour sur la même case que celle où ils l'ont commencé, pendant toute la durée du combat.",
+     "points": 10
+    },
+    {
+     "id": 5207,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 5961,
+     "nomCourt": "Compagnon",
+     "description": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Krosmoglob\n• Korbax\n• Masse\n• Chevalier d'Astrub",
+     "points": 5
+    }
+   ]
+  },
+  {
+   "id": 56,
+   "nom": "Épave du Grolandais violent",
+   "niveau": 150,
+   "zone": "Île de Frigost",
+   "aUneExpedition": false,
+   "boss": "Ben le Ripate",
+   "bossGfxId": 794,
+   "succes": [
+    {
+     "id": 58,
+     "nomCourt": "Victoire",
+     "description": "Vaincre  Ben le Ripate dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 533,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 6209,
+     "nomCourt": "Spécial",
+     "description": "Les alliés ne doivent pas subir de dommages provenant d'un Hamrack.",
+     "points": 10
+    },
+    {
+     "id": 739,
+     "nomCourt": "Statue",
+     "description": "Les combattants alliés doivent finir leur tour sur la même case que celle où ils l'ont commencé, pendant toute la durée du combat.",
+     "points": 10
+    },
+    {
+     "id": 738,
+     "nomCourt": "Circulez",
+     "description": "Ne pas tenter de retirer de PM aux adversaires pendant toute la durée du combat.",
+     "points": 10
+    },
+    {
+     "id": 5996,
+     "nomCourt": "Compagnon",
+     "description": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Kocksis\n• Kubitus\n• Kalkanéus\n• Hectaupe\n• Hichète",
+     "points": 5
+    }
+   ]
+  },
+  {
+   "id": 28,
+   "nom": "Canopée du Kimbo",
+   "niveau": 160,
+   "zone": "Île d'Otomaï",
+   "aUneExpedition": false,
+   "boss": "Kimbo",
+   "bossGfxId": 569,
+   "succes": [
+    {
+     "id": 27,
+     "nomCourt": "Victoire",
+     "description": "Vaincre le Kimbo dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 535,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 6212,
+     "nomCourt": "Spécial",
+     "description": "Chaque combattant ennemi doit être sous les effets d'un des glyphes du Disciple du Kimbo avant de recevoir des dégâts.",
+     "points": 10
+    },
+    {
+     "id": 743,
+     "nomCourt": "Premier",
+     "description": "{0} doit être achevé en premier.",
+     "points": 10
+    },
+    {
+     "id": 742,
+     "nomCourt": "Statue",
+     "description": "Les combattants alliés doivent finir leur tour sur la même case que celle où ils l'ont commencé, pendant toute la durée du combat.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 75,
+   "nom": "Grotte de Kanigroula",
+   "niveau": 160,
+   "zone": "Plaines de Cania",
+   "aUneExpedition": true,
+   "boss": "Kanigroula",
+   "bossGfxId": 1066,
+   "succes": [
+    {
+     "id": 1055,
+     "nomCourt": "Victoire",
+     "description": "Vaincre Kanigroula dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 6215,
+     "nomCourt": "Spécial",
+     "description": "Les combattants ennemis ne doivent subir aucune tentative de dommages à distance.",
+     "points": 10
+    },
+    {
+     "id": 1058,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 1057,
+     "nomCourt": "Hardi",
+     "description": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un ennemi.",
+     "points": 10
+    },
+    {
+     "id": 1056,
+     "nomCourt": "Premier",
+     "description": "{0} doit être achevé en premier.",
+     "points": 10
+    },
+    {
+     "id": 5976,
+     "nomCourt": "Compagnon",
+     "description": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Riktus fine-lame\n• Riktus archer\n• Riktus baroudeur\n• Riktus ensorceleuse",
+     "points": 5
+    }
+   ]
+  },
+  {
+   "id": 57,
+   "nom": "Hypogée de l'Obsidiantre",
+   "niveau": 160,
+   "zone": "Île de Frigost",
+   "aUneExpedition": false,
+   "boss": "Obsidiantre",
+   "bossGfxId": 825,
+   "succes": [
+    {
+     "id": 63,
+     "nomCourt": "Victoire",
+     "description": "Vaincre l'Obsidiantre dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 537,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 6214,
+     "nomCourt": "Spécial",
+     "description": "Les ennemis ne doivent être ni attirés, ni poussés.",
+     "points": 10
+    },
+    {
+     "id": 746,
+     "nomCourt": "Premier",
+     "description": "{0} doit être achevé en premier.",
+     "points": 10
+    },
+    {
+     "id": 747,
+     "nomCourt": "Statue",
+     "description": "Les combattants alliés doivent finir leur tour sur la même case que celle où ils l'ont commencé, pendant toute la durée du combat.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 94,
+   "nom": "Plateau de Ush",
+   "niveau": 160,
+   "zone": "Ecaflipus",
+   "aUneExpedition": false,
+   "boss": "Ush Galesh",
+   "bossGfxId": 1346,
+   "succes": [
+    {
+     "id": 1416,
+     "nomCourt": "Victoire",
+     "description": "Vaincre Ush Galesh dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 6216,
+     "nomCourt": "Spécial",
+     "description": "Les alliés ne doivent pas attaquer plusieurs fois dans le même tour un même ennemi.",
+     "points": 10
+    },
+    {
+     "id": 1419,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 1420,
+     "nomCourt": "Zombie",
+     "description": "Les combattants alliés doivent utiliser exactement un point de mouvement par tour de jeu.",
+     "points": 10
+    },
+    {
+     "id": 1421,
+     "nomCourt": "Premier",
+     "description": "{0} doit être achevé en premier.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 53,
+   "nom": "Salle du Minotot",
+   "niveau": 160,
+   "zone": "Île du Minotoror",
+   "aUneExpedition": true,
+   "boss": "Minotot",
+   "bossGfxId": 459,
+   "succes": [
+    {
+     "id": 71,
+     "nomCourt": "Victoire",
+     "description": "Vaincre le Minotot dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 744,
+     "nomCourt": "Circulez",
+     "description": "Ne pas tenter de retirer de PM aux adversaires pendant toute la durée du combat.",
+     "points": 10
+    },
+    {
+     "id": 6213,
+     "nomCourt": "Spécial",
+     "description": "Aucun combattant allié ne doit subir l'effet du sort Destinos.",
+     "points": 10
+    },
+    {
+     "id": 536,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 745,
+     "nomCourt": "Premier",
+     "description": "{0} doit être achevé en premier.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 132,
+   "nom": "Tombe du Shogun Tofugawa",
+   "niveau": 160,
+   "zone": "Île de Grobe",
+   "aUneExpedition": false,
+   "boss": "Shogun Tofugawa",
+   "bossGfxId": 2095,
+   "succes": [
+    {
+     "id": 3071,
+     "nomCourt": "Victoire",
+     "description": "Vaincre le Shogun Tofugawa dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 6217,
+     "nomCourt": "Spécial",
+     "description": "Aucun ennemi ne doit subir les effets du sort Lanterne des Spiritueurs à l'exception du Shogun Tofugawa.",
+     "points": 10
+    },
+    {
+     "id": 3073,
+     "nomCourt": "Hardi",
+     "description": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un ennemi.",
+     "points": 10
+    },
+    {
+     "id": 3074,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 3072,
+     "nomCourt": "Premier",
+     "description": "{0} doit être achevé en premier.",
+     "points": 10
+    },
+    {
+     "id": 6018,
+     "nomCourt": "Compagnon",
+     "description": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Mirh\n• Rekto Topi\n• Traçon\n• Logram",
+     "points": 5
+    }
+   ]
+  },
+  {
+   "id": 102,
+   "nom": "Boyau du Père Ver",
+   "niveau": 170,
+   "zone": "Saharach",
+   "aUneExpedition": false,
+   "boss": "Père Ver",
+   "bossGfxId": 1533,
+   "succes": [
+    {
+     "id": 1555,
+     "nomCourt": "Victoire",
+     "description": "Vaincre le Père Ver dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 1558,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 6221,
+     "nomCourt": "Spécial",
+     "description": "Les combattants alliés doivent terminer leur tour en diagonale d'un ennemi.",
+     "points": 10
+    },
+    {
+     "id": 1557,
+     "nomCourt": "Zombie",
+     "description": "Les combattants alliés doivent utiliser exactement un point de mouvement par tour de jeu.",
+     "points": 10
+    },
+    {
+     "id": 1556,
+     "nomCourt": "Premier",
+     "description": "{0} doit être achevé en premier.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 131,
+   "nom": "Demeure des Esprits",
+   "niveau": 170,
+   "zone": "Île de Grobe",
+   "aUneExpedition": false,
+   "boss": "Koumiho",
+   "bossGfxId": 2097,
+   "succes": [
+    {
+     "id": 3062,
+     "nomCourt": "Victoire",
+     "description": "Vaincre Koumiho dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 3065,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 6222,
+     "nomCourt": "Spécial",
+     "description": "Aucun allié ne doit utiliser le sort Lanterne des Spiritueurs.",
+     "points": 10
+    },
+    {
+     "id": 3064,
+     "nomCourt": "Premier",
+     "description": "{0} doit être achevé en premier.",
+     "points": 10
+    },
+    {
+     "id": 3063,
+     "nomCourt": "Focus",
+     "description": "Lorsqu'un ennemi est attaqué par un allié, il doit être achevé avant qu'un autre ennemi ne soit attaqué.",
+     "points": 10
+    },
+    {
+     "id": 5997,
+     "nomCourt": "Compagnon",
+     "description": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Kocksis\n• Kubitus\n• Kalkanéus\n• Hectaupe\n• Hichète",
+     "points": 5
+    }
+   ]
+  },
+  {
+   "id": 86,
+   "nom": "Horologium de XLII",
+   "niveau": 170,
+   "zone": "Xélorium",
+   "aUneExpedition": true,
+   "boss": "XLII",
+   "bossGfxId": 1222,
+   "succes": [
+    {
+     "id": 1161,
+     "nomCourt": "Victoire",
+     "description": "Vaincre XLII dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 1164,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 1163,
+     "nomCourt": "Collant",
+     "description": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un autre combattant allié.",
+     "points": 10
+    },
+    {
+     "id": 1162,
+     "nomCourt": "Barbare",
+     "description": "Les personnages alliés doivent achever les ennemis avec une arme.",
+     "points": 10
+    },
+    {
+     "id": 6220,
+     "nomCourt": "Spécial",
+     "description": "Tous les ennemis d'une vague doivent être achevés avant l'arrivée d'une nouvelle vague.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 163,
+   "nom": "Poste de contrôle du Supervizœuf",
+   "niveau": 170,
+   "zone": "Osavora",
+   "aUneExpedition": false,
+   "boss": "Supervizœuf",
+   "bossGfxId": 2507,
+   "succes": [
+    {
+     "id": 8839,
+     "nomCourt": "Victoire",
+     "description": "Vaincre le Supervizœuf  dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 8840,
+     "nomCourt": "Conquérant",
+     "description": "Lorsqu'un combattant allié tue un ou plusieurs ennemis, il doit finir son tour sur la case qu'occupait l'un de ce ou ces ennemis.",
+     "points": 10
+    },
+    {
+     "id": 8841,
+     "nomCourt": "Collant",
+     "description": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un autre combattant allié.",
+     "points": 10
+    },
+    {
+     "id": 8842,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 8843,
+     "nomCourt": "Spécial",
+     "description": "Le Supervizœuf ne doit plus être invulnérable à l'arrivée de la deuxième vague.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 58,
+   "nom": "Tanière Givrefoux",
+   "niveau": 170,
+   "zone": "Île de Frigost",
+   "aUneExpedition": false,
+   "boss": "Tengu Givrefoux",
+   "bossGfxId": 840,
+   "succes": [
+    {
+     "id": 31,
+     "nomCourt": "Victoire",
+     "description": "Vaincre Tengu Givrefoux dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 748,
+     "nomCourt": "Premier",
+     "description": "{0} doit être achevé en premier.",
+     "points": 10
+    },
+    {
+     "id": 538,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 6218,
+     "nomCourt": "Spécial",
+     "description": "Les alliés (hors invocations statiques) doivent terminer leur tour à plus de 4 cases de tous les autres alliés.",
+     "points": 10
+    },
+    {
+     "id": 749,
+     "nomCourt": "Statue",
+     "description": "Les combattants alliés doivent finir leur tour sur la même case que celle où ils l'ont commencé, pendant toute la durée du combat.",
+     "points": 10
+    },
+    {
+     "id": 134,
+     "nomCourt": "Victoire",
+     "description": "Vaincre la Fuji Givrefoux Nourricière dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 544,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 6219,
+     "nomCourt": "Spécial",
+     "description": "Les combattants alliés ne doivent jamais terminer leur tour en ligne d'un ennemi.",
+     "points": 10
+    },
+    {
+     "id": 761,
+     "nomCourt": "Statue",
+     "description": "Les combattants alliés doivent finir leur tour sur la même case que celle où ils l'ont commencé, pendant toute la durée du combat.",
+     "points": 10
+    },
+    {
+     "id": 760,
+     "nomCourt": "Dernier",
+     "description": "{0} doit être achevé en dernier.",
+     "points": 10
+    },
+    {
+     "id": 5983,
+     "nomCourt": "Compagnon",
+     "description": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Rapiat\n• Rapine\n• Ougicle\n• Hulkrap",
+     "points": 5
+    }
+   ]
+  },
+  {
+   "id": 59,
+   "nom": "Antre du Korriandre",
+   "niveau": 180,
+   "zone": "Île de Frigost",
+   "aUneExpedition": false,
+   "boss": "Korriandre",
+   "bossGfxId": 841,
+   "succes": [
+    {
+     "id": 23,
+     "nomCourt": "Victoire",
+     "description": "Vaincre le Korriandre dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 750,
+     "nomCourt": "Mystique",
+     "description": "Les combattants alliés ne doivent infliger que des dégâts et soins de sorts durant leurs tours de jeu.",
+     "points": 10
+    },
+    {
+     "id": 539,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 6226,
+     "nomCourt": "Spécial",
+     "description": "Les combattants alliés doivent terminer leur tour à plus de 3 cases d'un allié.",
+     "points": 10
+    },
+    {
+     "id": 751,
+     "nomCourt": "Zombie",
+     "description": "Les combattants alliés doivent utiliser exactement un point de mouvement par tour de jeu.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 31,
+   "nom": "Antre du Kralamoure Géant",
+   "niveau": 180,
+   "zone": "Île d'Otomaï",
+   "aUneExpedition": false,
+   "boss": "Kralamoure Géant",
+   "bossGfxId": 227,
+   "succes": [
+    {
+     "id": 24,
+     "nomCourt": "Victoire",
+     "description": "Vaincre le Kralamoure Géant dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 540,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 6225,
+     "nomCourt": "Spécial",
+     "description": "Les combattants ne doivent pas terminer leur tour en ligne d'un allié.",
+     "points": 10
+    },
+    {
+     "id": 752,
+     "nomCourt": "Nomade",
+     "description": "Les combattants alliés doivent utiliser tous leurs points de mouvement à chaque tour pendant toute la durée du combat.\n\nLa fuite partielle fait échouer le challenge.",
+     "points": 10
+    },
+    {
+     "id": 753,
+     "nomCourt": "Blitzkrieg",
+     "description": "Lorsqu'un combattant ennemi est attaqué, il doit être achevé avant le début de son tour de jeu.",
+     "points": 10
+    },
+    {
+     "id": 5962,
+     "nomCourt": "Compagnon",
+     "description": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Krosmoglob\n• Korbax\n• Masse\n• Chevalier d'Astrub",
+     "points": 5
+    }
+   ]
+  },
+  {
+   "id": 82,
+   "nom": "Cave du Toxoliath",
+   "niveau": 180,
+   "zone": "Srambad",
+   "aUneExpedition": true,
+   "boss": "Toxoliath",
+   "bossGfxId": 1166,
+   "succes": [
+    {
+     "id": 1118,
+     "nomCourt": "Victoire",
+     "description": "Vaincre le Toxoliath dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 1120,
+     "nomCourt": "Misanthrope",
+     "description": "Les combattants alliés ne doivent jamais finir leur tour sur une cellule adjacente à celle d'un autre combattant allié.",
+     "points": 10
+    },
+    {
+     "id": 1121,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 1119,
+     "nomCourt": "Circulez",
+     "description": "Ne pas tenter de retirer de PM aux adversaires pendant toute la durée du combat.",
+     "points": 10
+    },
+    {
+     "id": 6227,
+     "nomCourt": "Spécial",
+     "description": "Tuer {0} en dernier.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 14,
+   "nom": "Grotte du Bworker",
+   "niveau": 180,
+   "zone": "Landes de Sidimote",
+   "aUneExpedition": true,
+   "boss": "Bworker",
+   "bossGfxId": 264,
+   "succes": [
+    {
+     "id": 52,
+     "nomCourt": "Victoire",
+     "description": "Vaincre le Bworker dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 541,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 754,
+     "nomCourt": "Hardi",
+     "description": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un ennemi.",
+     "points": 10
+    },
+    {
+     "id": 755,
+     "nomCourt": "Blitzkrieg",
+     "description": "Lorsqu'un ennemi est attaqué, il doit être achevé avant le début de son tour de jeu.",
+     "points": 10
+    },
+    {
+     "id": 6223,
+     "nomCourt": "Spécial",
+     "description": "Les ennemis ne doivent subir ni retrait PM, ni retrait PA, ni retrait PO, ni tentative de déplacement.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 22,
+   "nom": "Temple du Grand Ougah",
+   "niveau": 180,
+   "zone": "Landes de Sidimote",
+   "aUneExpedition": false,
+   "boss": "Ougah",
+   "bossGfxId": 640,
+   "succes": [
+    {
+     "id": 55,
+     "nomCourt": "Victoire",
+     "description": "Vaincre Ougah dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 542,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 756,
+     "nomCourt": "Collant",
+     "description": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un autre combattant allié.",
+     "points": 10
+    },
+    {
+     "id": 6224,
+     "nomCourt": "Spécial",
+     "description": "Les combattants alliés ne doivent pas terminer leur tour en ligne ou en diagonale d'un ennemi.",
+     "points": 10
+    },
+    {
+     "id": 757,
+     "nomCourt": "Dernier",
+     "description": "{0} doit être achevé en dernier.",
+     "points": 10
+    },
+    {
+     "id": 6011,
+     "nomCourt": "Compagnon",
+     "description": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Kloug\n• Klüme\n• Grizou\n• Laikteur",
+     "points": 5
+    }
+   ]
+  },
+  {
+   "id": 96,
+   "nom": "Temple Maudit d'Araknas",
+   "niveau": 186,
+   "zone": "Landes de Sidimote",
+   "aUneExpedition": false,
+   "boss": null,
+   "bossGfxId": null,
+   "succes": []
+  },
+  {
+   "id": 61,
+   "nom": "Antichambre des Gloursons",
+   "niveau": 190,
+   "zone": "Île de Frigost",
+   "aUneExpedition": false,
+   "boss": "Glourséleste",
+   "bossGfxId": 785,
+   "succes": [
+    {
+     "id": 20,
+     "nomCourt": "Victoire",
+     "description": "Vaincre le Glourséleste dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 764,
+     "nomCourt": "Premier",
+     "description": "{0} doit être achevé en premier.",
+     "points": 10
+    },
+    {
+     "id": 546,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 6229,
+     "nomCourt": "Spécial",
+     "description": "Les ennemis ne doivent subir aucune tentative de retrait de PM, de PA, de PO, ou de déplacement par les alliés.",
+     "points": 10
+    },
+    {
+     "id": 765,
+     "nomCourt": "Collant",
+     "description": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un autre combattant allié.",
+     "points": 10
+    },
+    {
+     "id": 6025,
+     "nomCourt": "Compagnon",
+     "description": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Inferno\n• Styx\n• Mandrin\n• Will Killson",
+     "points": 5
+    }
+   ]
+  },
+  {
+   "id": 141,
+   "nom": "Bastion des Marteaux-Aigris",
+   "niveau": 190,
+   "zone": "Archipel de Valonia",
+   "aUneExpedition": false,
+   "boss": "Barbéryl Clochecuivre",
+   "bossGfxId": 2331,
+   "succes": [
+    {
+     "id": 5821,
+     "nomCourt": "Victoire",
+     "description": "Vaincre le Barbéryl Clochecuivre dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 5825,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 5822,
+     "nomCourt": "Dernier",
+     "description": "{0} doit être achevé en dernier.",
+     "points": 10
+    },
+    {
+     "id": 6233,
+     "nomCourt": "Spécial",
+     "description": "Aucun ennemi ne doit entrer dans l'état Nimpatience V.",
+     "points": 10
+    },
+    {
+     "id": 5823,
+     "nomCourt": "Versatile",
+     "description": "Les combattants alliés ne doivent utiliser qu'une seule fois une même action pendant leurs tours de jeu.",
+     "points": 10
+    },
+    {
+     "id": 6004,
+     "nomCourt": "Compagnon",
+     "description": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Haku\n• Manitou Zoth\n• Karotz\n• Grouillot\n• Phong Huss",
+     "points": 5
+    }
+   ]
+  },
+  {
+   "id": 104,
+   "nom": "Camp du Comte Razof",
+   "niveau": 190,
+   "zone": "Nimotopia",
+   "aUneExpedition": false,
+   "boss": "Comte Razof",
+   "bossGfxId": 1565,
+   "succes": [
+    {
+     "id": 1582,
+     "nomCourt": "Victoire",
+     "description": "Vaincre le Comte Razof dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 1583,
+     "nomCourt": "Liberté",
+     "description": "Ne pas tenter de retirer de PM ou de PO aux adversaires pendant toute la durée du combat.",
+     "points": 10
+    },
+    {
+     "id": 1585,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 6232,
+     "nomCourt": "Spécial",
+     "description": "Aucune invocation alliée ne doit être achevée par un ennemi.",
+     "points": 10
+    },
+    {
+     "id": 1584,
+     "nomCourt": "Premier",
+     "description": "{0} doit être achevé en premier.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 60,
+   "nom": "Cavernes du Kolosso",
+   "niveau": 190,
+   "zone": "Île de Frigost",
+   "aUneExpedition": false,
+   "boss": "Kolosso",
+   "bossGfxId": 849,
+   "succes": [
+    {
+     "id": 30,
+     "nomCourt": "Victoire",
+     "description": "Vaincre le Kolosso dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 543,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 6228,
+     "nomCourt": "Spécial",
+     "description": "Les alliés ne doivent pas recevoir de soin.",
+     "points": 10
+    },
+    {
+     "id": 759,
+     "nomCourt": "Premier",
+     "description": "{0} doit être achevé en premier.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 62,
+   "nom": "Donjon de la mine de Sakaï",
+   "niveau": 190,
+   "zone": "Île de Sakaï",
+   "aUneExpedition": true,
+   "boss": "Grolloum",
+   "bossGfxId": 834,
+   "succes": [
+    {
+     "id": 486,
+     "nomCourt": "Victoire",
+     "description": "Vaincre Grolloum dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 545,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 762,
+     "nomCourt": "Versatile",
+     "description": "Les combattants alliés ne doivent utiliser qu'une seule fois une même action pendant leurs tours de jeu.",
+     "points": 10
+    },
+    {
+     "id": 6230,
+     "nomCourt": "Spécial",
+     "description": "Les ennemis dans l'état Zombi ne doivent pas être déplacés par les alliés.",
+     "points": 10
+    },
+    {
+     "id": 763,
+     "nomCourt": "Blitzkrieg",
+     "description": "Lorsqu'un ennemi est attaqué, il doit être achevé avant le début de son tour de jeu.",
+     "points": 10
+    },
+    {
+     "id": 5990,
+     "nomCourt": "Compagnon",
+     "description": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Grüt\n• Gobeuf\n• Turyé\n• Piggy Paupe",
+     "points": 5
+    }
+   ]
+  },
+  {
+   "id": 74,
+   "nom": "Pyramide d'Ombre",
+   "niveau": 190,
+   "zone": "Dimension Obscure",
+   "aUneExpedition": true,
+   "boss": "Ombre",
+   "bossGfxId": 1002,
+   "succes": [
+    {
+     "id": 1040,
+     "nomCourt": "Victoire",
+     "description": "Vaincre Ombre dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 1043,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 1042,
+     "nomCourt": "Collant",
+     "description": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un autre combattant allié.",
+     "points": 10
+    },
+    {
+     "id": 6231,
+     "nomCourt": "Spécial",
+     "description": "Les combattants ennemis ne doivent subir aucune tentative de dommages à distance.",
+     "points": 10
+    },
+    {
+     "id": 1041,
+     "nomCourt": "Premier",
+     "description": "{0} doit être achevé en premier.",
+     "points": 10
+    },
+    {
+     "id": 5969,
+     "nomCourt": "Compagnon",
+     "description": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Flamme\n• Goutte\n• Nuage\n• Feuille\n• Ténèbre",
+     "points": 5
+    }
+   ]
+  },
+  {
+   "id": 73,
+   "nom": "Aquadôme de Merkator",
+   "niveau": 200,
+   "zone": "Baie de Sufokia",
+   "aUneExpedition": true,
+   "boss": "Merkator",
+   "bossGfxId": 1054,
+   "succes": [
+    {
+     "id": 1019,
+     "nomCourt": "Victoire",
+     "description": "Vaincre Merkator dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 1024,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 1023,
+     "nomCourt": "Mystique",
+     "description": "Les combattants alliés ne doivent infliger que des dégâts et soins de sorts durant leurs tours de jeu.",
+     "points": 10
+    },
+    {
+     "id": 6239,
+     "nomCourt": "Spécial",
+     "description": "Chaque combattant allié doit commencer ou terminer son tour en ligne d'un ennemi.",
+     "points": 10
+    },
+    {
+     "id": 1022,
+     "nomCourt": "Dernier",
+     "description": "{0} doit être achevé en dernier.",
+     "points": 10
+    },
+    {
+     "id": 5991,
+     "nomCourt": "Compagnon",
+     "description": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Grüt\n• Gobeuf\n• Turyé\n• Piggy Paupe",
+     "points": 5
+    }
+   ]
+  },
+  {
+   "id": 117,
+   "nom": "Arbre de Mort",
+   "niveau": 200,
+   "zone": "Dimensions des Cavaliers",
+   "aUneExpedition": false,
+   "boss": "Corruption",
+   "bossGfxId": 1996,
+   "succes": [
+    {
+     "id": 2257,
+     "nomCourt": "Victoire",
+     "description": "Vaincre Corruption dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 2260,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 2258,
+     "nomCourt": "Collant",
+     "description": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un autre combattant allié.",
+     "points": 10
+    },
+    {
+     "id": 6255,
+     "nomCourt": "Spécial",
+     "description": "Seuls les alliés sans aucune maladie peuvent occasionner des dommages aux ennemis.",
+     "points": 10
+    },
+    {
+     "id": 2259,
+     "nomCourt": "Mains Propres",
+     "description": "Les personnages alliés doivent achever les ennemis en utilisant un des éléments suivants :\n• des poisons,\n• des dommages à retardement,\n• des dommages de poussée,\n• des renvois de dommages,\n• des pièges,\n• des glyphes,\n•",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 216,
+   "nom": "Archives d'Écorce",
+   "niveau": 200,
+   "zone": "La Source",
+   "aUneExpedition": false,
+   "boss": "Fardeau de l'Historienne",
+   "bossGfxId": 2664,
+   "succes": [
+    {
+     "id": 9078,
+     "nomCourt": "Victoire",
+     "description": "Vaincre le Fardeau de l'Historienne dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 9080,
+     "nomCourt": "Hardi",
+     "description": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un ennemi.",
+     "points": 10
+    },
+    {
+     "id": 9079,
+     "nomCourt": "Premier",
+     "description": "{0} doit être achevé en premier.",
+     "points": 10
+    },
+    {
+     "id": 9081,
+     "nomCourt": "Spécial",
+     "description": "Remporter le combat contre Fardeau de l'Historienne en déclenchant une Syncrise sur 5 monstres ou plus en un déclenchement.",
+     "points": 10
+    },
+    {
+     "id": 9082,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    }
+   ]
+  },
+  {
+   "id": 212,
+   "nom": "Arène Vitrifiée",
+   "niveau": 200,
+   "zone": "La Source",
+   "aUneExpedition": false,
+   "boss": "Colère de la Protectrice",
+   "bossGfxId": 2647,
+   "succes": [
+    {
+     "id": 9084,
+     "nomCourt": "Victoire",
+     "description": "Vaincre la Colère de la Protectrice dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 9088,
+     "nomCourt": "Trio",
+     "description": "Vaincre tous les monstres avec 3 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 9085,
+     "nomCourt": "Premier",
+     "description": "{0} doit être achevé en premier.",
+     "points": 10
+    },
+    {
+     "id": 9086,
+     "nomCourt": "Statue",
+     "description": "Les combattants alliés doivent finir leur tour sur la même case que celle où ils l'ont commencé, pendant toute la durée du combat.",
+     "points": 10
+    },
+    {
+     "id": 9087,
+     "nomCourt": "Spécial",
+     "description": "Aucun combattant ennemi ne doit subir des dégâts en étant en forme éteinte. Achever les monstres ne fait pas échouer le challenge.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 165,
+   "nom": "Autel de la Déchireuse",
+   "niveau": 200,
+   "zone": "Osavora",
+   "aUneExpedition": false,
+   "boss": "Déchireuse",
+   "bossGfxId": 2514,
+   "succes": [
+    {
+     "id": 8833,
+     "nomCourt": "Victoire",
+     "description": "Vaincre La Déchireuse dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 8834,
+     "nomCourt": "Nomade",
+     "description": "Les combattants alliés doivent utiliser tous leurs points de mouvement à chaque tour pendant toute la durée du combat.\n\nLa fuite partielle fait échouer le challenge.",
+     "points": 10
+    },
+    {
+     "id": 8836,
+     "nomCourt": "En ligne de mire",
+     "description": "Les combattants alliés doivent terminer leurs tours en ligne de vue d'au moins un ennemi.\n\nLa condition est vérifiée après exécution de tous les effets de fin de tour.",
+     "points": 10
+    },
+    {
+     "id": 8837,
+     "nomCourt": "Spécial",
+     "description": "Aucun ennemi autre que la Déchireuse ne doit subir les effets de l'Autel de la Chasse",
+     "points": 10
+    },
+    {
+     "id": 8835,
+     "nomCourt": "Trio",
+     "description": "Vaincre tous les monstres avec 3 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    }
+   ]
+  },
+  {
+   "id": 136,
+   "nom": "Bataille de l'Aurore Pourpre",
+   "niveau": 200,
+   "zone": "Cauchemar des Ravageurs",
+   "aUneExpedition": false,
+   "boss": "L'Éternel Conflit",
+   "bossGfxId": 2236,
+   "succes": [
+    {
+     "id": 5166,
+     "nomCourt": "Victoire",
+     "description": "Vaincre L'Éternel Conflit dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 5168,
+     "nomCourt": "Premier",
+     "description": "{0} doit être achevé en premier.",
+     "points": 10
+    },
+    {
+     "id": 5169,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 6262,
+     "nomCourt": "Spécial",
+     "description": "Les alliés ne doivent pas achever le Bonraphin et le Brâklotin.",
+     "points": 10
+    },
+    {
+     "id": 5167,
+     "nomCourt": "Zombie",
+     "description": "Les combattants alliés doivent utiliser exactement un point de mouvement par tour de jeu.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 107,
+   "nom": "Belvédère d'Ilyzaelle",
+   "niveau": 200,
+   "zone": "Île de Frigost",
+   "aUneExpedition": true,
+   "boss": "Ilyzaelle",
+   "bossGfxId": 1628,
+   "succes": [
+    {
+     "id": 1623,
+     "nomCourt": "Victoire",
+     "description": "Vaincre Ilyzaelle dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 1626,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 1625,
+     "nomCourt": "Focus",
+     "description": "Lorsqu'un ennemi est attaqué par un allié, il doit être achevé avant qu'un autre ennemi ne soit attaqué.",
+     "points": 10
+    },
+    {
+     "id": 1624,
+     "nomCourt": "Liberté",
+     "description": "Ne pas tenter de retirer de PM ou de PO aux adversaires pendant toute la durée du combat.",
+     "points": 10
+    },
+    {
+     "id": 6250,
+     "nomCourt": "Spécial",
+     "description": "Ilyzaelle doit être achevée avant l'apparition de la troisième vague de monstres.",
+     "points": 10
+    },
+    {
+     "id": 5978,
+     "nomCourt": "Compagnon",
+     "description": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Riktus fine-lame\n• Riktus archer\n• Riktus baroudeur\n• Riktus ensorceleuse",
+     "points": 5
+    }
+   ]
+  },
+  {
+   "id": 110,
+   "nom": "Brasserie du roi Dazak",
+   "niveau": 200,
+   "zone": "Île de Frigost",
+   "aUneExpedition": true,
+   "boss": "Dazak Martegel",
+   "bossGfxId": 1771,
+   "succes": [
+    {
+     "id": 1695,
+     "nomCourt": "Victoire",
+     "description": "Vaincre Dazak Martegel dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 1697,
+     "nomCourt": "Liberté",
+     "description": "Ne pas tenter de retirer de PM ou de PO aux adversaires pendant toute la durée du combat.",
+     "points": 10
+    },
+    {
+     "id": 1698,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 6253,
+     "nomCourt": "Spécial",
+     "description": "Les ennemis ne doivent être achevés que lorsqu'ils se trouvent dans l'état Nimpatience III.",
+     "points": 10
+    },
+    {
+     "id": 5970,
+     "nomCourt": "Compagnon",
+     "description": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Flamme\n• Goutte\n• Nuage\n• Feuille\n• Ténèbre",
+     "points": 5
+    },
+    {
+     "id": 1696,
+     "nomCourt": "Premier",
+     "description": "{0} doit être achevé en premier.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 164,
+   "nom": "Breuil du Vénérable",
+   "niveau": 200,
+   "zone": "Osavora",
+   "aUneExpedition": false,
+   "boss": "Vénérable Endormi",
+   "bossGfxId": 2488,
+   "succes": [
+    {
+     "id": 8849,
+     "nomCourt": "Victoire",
+     "description": "Vaincre Le Vénérable Endormi dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 8850,
+     "nomCourt": "Premier",
+     "description": "{0} doit être achevé en premier.",
+     "points": 10
+    },
+    {
+     "id": 8851,
+     "nomCourt": "Hardi",
+     "description": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un ennemi.",
+     "points": 10
+    },
+    {
+     "id": 8852,
+     "nomCourt": "Trio",
+     "description": "Vaincre tous les monstres avec 3 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 8853,
+     "nomCourt": "Spécial",
+     "description": "Tuer {0} en dernier.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 214,
+   "nom": "Cachette du Vent Voyageur",
+   "niveau": 200,
+   "zone": "La Source",
+   "aUneExpedition": false,
+   "boss": "Mélancolie de la Vagabonde",
+   "bossGfxId": 2689,
+   "succes": [
+    {
+     "id": 9115,
+     "nomCourt": "Victoire",
+     "description": "Vaincre la Mélancolie de la Vagabonde dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 9117,
+     "nomCourt": "Hardi",
+     "description": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un ennemi.",
+     "points": 10
+    },
+    {
+     "id": 9118,
+     "nomCourt": "Spécial",
+     "description": "Vaincre la Mélancolie de la Vagabonde dans son donjon en validant le challenge [challenge,2155].",
+     "points": 10
+    },
+    {
+     "id": 9119,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 9116,
+     "nomCourt": "Premier",
+     "description": "{0} doit être achevé en premier.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 206,
+   "nom": "Caverne de Cire Momore",
+   "niveau": 200,
+   "zone": "Archipel de Valonia",
+   "aUneExpedition": false,
+   "boss": "Cire Momore",
+   "bossGfxId": 2299,
+   "succes": []
+  },
+  {
+   "id": 103,
+   "nom": "Chambre de Tal Kasha",
+   "niveau": 200,
+   "zone": "Saharach",
+   "aUneExpedition": false,
+   "boss": "Tal Kasha",
+   "bossGfxId": 1547,
+   "succes": [
+    {
+     "id": 1562,
+     "nomCourt": "Victoire",
+     "description": "Vaincre Tal Kasha dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 1565,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 6248,
+     "nomCourt": "Spécial",
+     "description": "Un ennemi ne doit pas être ressuscité plus de deux fois.",
+     "points": 10
+    },
+    {
+     "id": 1564,
+     "nomCourt": "Statue",
+     "description": "Les combattants alliés doivent finir leur tour sur la même case que celle où ils l'ont commencé, pendant toute la durée du combat.",
+     "points": 10
+    },
+    {
+     "id": 1563,
+     "nomCourt": "Focus",
+     "description": "Lorsqu'un ennemi est attaqué par un allié, il doit être achevé avant qu'un autre ennemi ne soit attaqué.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 140,
+   "nom": "Chambre des maléfices",
+   "niveau": 200,
+   "zone": "Archipel de Valonia",
+   "aUneExpedition": false,
+   "boss": "Belladone",
+   "bossGfxId": 2325,
+   "succes": [
+    {
+     "id": 5809,
+     "nomCourt": "Victoire",
+     "description": "Vaincre Belladone dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 5810,
+     "nomCourt": "Collant",
+     "description": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un autre combattant allié.",
+     "points": 10
+    },
+    {
+     "id": 6263,
+     "nomCourt": "Spécial",
+     "description": "À la fin de son tour, Belladone désigne un combattant allié. Ce combattant doit se trouver en ligne de vue de Belladone au début du prochain tour de cette dernière. \nSi l'allié meurt alors qu'il est désigné, le challenge",
+     "points": 10
+    },
+    {
+     "id": 5812,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 5811,
+     "nomCourt": "Mains Propres",
+     "description": "Les personnages alliés doivent achever les ennemis en utilisant un des éléments suivants :\n• des poisons,\n• des dommages à retardement,\n• des dommages de poussée,\n• des renvois de dommages,\n• des pièges,\n• des glyphes,\n•",
+     "points": 10
+    },
+    {
+     "id": 6005,
+     "nomCourt": "Compagnon",
+     "description": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Haku\n• Manitou Zoth\n• Karotz\n• Grouillot\n• Phong Huss",
+     "points": 5
+    }
+   ]
+  },
+  {
+   "id": 71,
+   "nom": "Donjon du Comte Harebourg",
+   "niveau": 200,
+   "zone": "Île de Frigost",
+   "aUneExpedition": true,
+   "boss": "Comte Harebourg",
+   "bossGfxId": 993,
+   "succes": [
+    {
+     "id": 892,
+     "nomCourt": "Victoire",
+     "description": "Vaincre le Comte Harebourg dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 6027,
+     "nomCourt": "Compagnon",
+     "description": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Inferno\n• Styx\n• Mandrin\n• Will Killson",
+     "points": 5
+    },
+    {
+     "id": 895,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 6238,
+     "nomCourt": "Spécial",
+     "description": "Les ennemis ne doivent pas subir de dommages de mêlée.",
+     "points": 10
+    },
+    {
+     "id": 894,
+     "nomCourt": "Statue",
+     "description": "Les combattants alliés doivent finir leur tour sur la même case que celle où ils l'ont commencé, pendant toute la durée du combat.",
+     "points": 10
+    },
+    {
+     "id": 893,
+     "nomCourt": "Versatile",
+     "description": "Les combattants alliés ne doivent utiliser qu'une seule fois une même action pendant leurs tours de jeu.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 95,
+   "nom": "Défi du Chalœil",
+   "niveau": 200,
+   "zone": "Ecaflipus",
+   "aUneExpedition": false,
+   "boss": "Chalœil",
+   "bossGfxId": 1345,
+   "succes": [
+    {
+     "id": 1437,
+     "nomCourt": "Victoire",
+     "description": "Vaincre le Chalœil dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 1438,
+     "nomCourt": "Liberté",
+     "description": "Ne pas tenter de retirer de PM ou de PO aux adversaires pendant toute la durée du combat.",
+     "points": 10
+    },
+    {
+     "id": 1439,
+     "nomCourt": "Prudent",
+     "description": "Les combattants alliés ne doivent jamais finir leur tour sur une cellule adjacente à celle d'un ennemi.",
+     "points": 10
+    },
+    {
+     "id": 1440,
+     "nomCourt": "Trio",
+     "description": "Vaincre tous les monstres avec 3 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 6244,
+     "nomCourt": "Spécial",
+     "description": "Les combattants alliés doivent toujours terminer leur tour sur une cellule correspondant au numéro de leur cellule de début de combat.",
+     "points": 10
+    },
+    {
+     "id": 6013,
+     "nomCourt": "Compagnon",
+     "description": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Kloug\n• Klüme\n• Grizou\n• Laikteur",
+     "points": 5
+    }
+   ]
+  },
+  {
+   "id": 118,
+   "nom": "Fers de la Tyrannie",
+   "niveau": 200,
+   "zone": "Dimensions des Cavaliers",
+   "aUneExpedition": false,
+   "boss": "Servitude",
+   "bossGfxId": 1958,
+   "succes": [
+    {
+     "id": 2271,
+     "nomCourt": "Victoire",
+     "description": "Vaincre Servitude dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 2274,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 6256,
+     "nomCourt": "Spécial",
+     "description": "Les alliés ne doivent pas achever les Armécréantes invoquées.",
+     "points": 10
+    },
+    {
+     "id": 2273,
+     "nomCourt": "Versatile",
+     "description": "Les combattants alliés ne doivent utiliser qu'une seule fois une même action pendant leurs tours de jeu.",
+     "points": 10
+    },
+    {
+     "id": 2272,
+     "nomCourt": "Focus",
+     "description": "Lorsqu'un ennemi est attaqué par un allié, il doit être achevé avant qu'un autre ennemi ne soit attaqué.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 69,
+   "nom": "Forgefroide de Missiz Frizz",
+   "niveau": 200,
+   "zone": "Île de Frigost",
+   "aUneExpedition": true,
+   "boss": "Missiz Frizz",
+   "bossGfxId": 970,
+   "succes": [
+    {
+     "id": 872,
+     "nomCourt": "Victoire",
+     "description": "Vaincre Missiz Frizz dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 875,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 874,
+     "nomCourt": "Collant",
+     "description": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un autre combattant allié.",
+     "points": 10
+    },
+    {
+     "id": 6236,
+     "nomCourt": "Spécial",
+     "description": "Aucun allié ne doit subir de dommages de poussée.",
+     "points": 10
+    },
+    {
+     "id": 873,
+     "nomCourt": "Nomade",
+     "description": "Les combattants alliés doivent utiliser tous leurs points de mouvement à chaque tour pendant toute la durée du combat.\n\nLa fuite partielle fait échouer le challenge.",
+     "points": 10
+    },
+    {
+     "id": 5985,
+     "nomCourt": "Compagnon",
+     "description": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Rapiat\n• Rapine\n• Ougicle\n• Hulkrap",
+     "points": 5
+    }
+   ]
+  },
+  {
+   "id": 70,
+   "nom": "Laboratoire de Nileza",
+   "niveau": 200,
+   "zone": "Île de Frigost",
+   "aUneExpedition": false,
+   "boss": "Nileza",
+   "bossGfxId": 976,
+   "succes": [
+    {
+     "id": 887,
+     "nomCourt": "Victoire",
+     "description": "Vaincre Nileza dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 888,
+     "nomCourt": "Prudent",
+     "description": "Les combattants alliés ne doivent jamais finir leur tour sur une cellule adjacente à celle d'un ennemi.",
+     "points": 10
+    },
+    {
+     "id": 891,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 6237,
+     "nomCourt": "Spécial",
+     "description": "Aucun allié ne doit entrer dans l'état Pacifiste.",
+     "points": 10
+    },
+    {
+     "id": 889,
+     "nomCourt": "Dernier",
+     "description": "{0} doit être achevé en dernier.",
+     "points": 10
+    },
+    {
+     "id": 6019,
+     "nomCourt": "Compagnon",
+     "description": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Mirh\n• Rekto Topi\n• Traçon\n• Logram",
+     "points": 5
+    }
+   ]
+  },
+  {
+   "id": 106,
+   "nom": "Manoir des Katrepat",
+   "niveau": 200,
+   "zone": "Landes de Sidimote",
+   "aUneExpedition": false,
+   "boss": "Anerice la Shushess",
+   "bossGfxId": 1600,
+   "succes": [
+    {
+     "id": 1605,
+     "nomCourt": "Victoire",
+     "description": "Vaincre Anerice la Shushess dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 1608,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 1606,
+     "nomCourt": "Prudent",
+     "description": "Les combattants alliés ne doivent jamais finir leur tour sur une cellule adjacente à celle d'un ennemi.",
+     "points": 10
+    },
+    {
+     "id": 6249,
+     "nomCourt": "Spécial",
+     "description": "Chaque combattant allié doit être goulifié au moins une fois au cours du combat.",
+     "points": 10
+    },
+    {
+     "id": 1607,
+     "nomCourt": "Premier",
+     "description": "{0} doit être achevé en premier.",
+     "points": 10
+    },
+    {
+     "id": 5963,
+     "nomCourt": "Compagnon",
+     "description": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Krosmoglob\n• Korbax\n• Masse\n• Chevalier d'Astrub",
+     "points": 5
+    }
+   ]
+  },
+  {
+   "id": 133,
+   "nom": "Mémoire d'Orukam",
+   "niveau": 200,
+   "zone": "Wukin et Wukang",
+   "aUneExpedition": false,
+   "boss": "Roi Imagami",
+   "bossGfxId": 2121,
+   "succes": [
+    {
+     "id": 3083,
+     "nomCourt": "Victoire",
+     "description": "Vaincre le Roi Imagami dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 3084,
+     "nomCourt": "Hardi",
+     "description": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un ennemi.",
+     "points": 10
+    },
+    {
+     "id": 6259,
+     "nomCourt": "Spécial",
+     "description": "L'invocation \"Reine Amirukam\" doit être achevée par un allié avant que le Roi Imagami ne sorte de sa phase Lotus.",
+     "points": 10
+    },
+    {
+     "id": 3086,
+     "nomCourt": "Trio",
+     "description": "Vaincre tous les monstres avec 3 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 3085,
+     "nomCourt": "Mains propres",
+     "description": "Les personnages alliés doivent achever les ennemis en utilisant un des éléments suivants :\n• des poisons,\n• des dommages à retardement,\n• des dommages de poussée,\n• des renvois de dommages,\n• des pièges,\n• des glyphes,\n•",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 218,
+   "nom": "Ordalie des Justes",
+   "niveau": 200,
+   "zone": "La Source",
+   "aUneExpedition": false,
+   "boss": "Déni de la Juge",
+   "bossGfxId": 2669,
+   "succes": [
+    {
+     "id": 9121,
+     "nomCourt": "Victoire",
+     "description": "Vaincre le Déni de la Juge dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 9122,
+     "nomCourt": "Hardi",
+     "description": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un ennemi.",
+     "points": 10
+    },
+    {
+     "id": 9125,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 9124,
+     "nomCourt": "Spécial",
+     "description": "Vaincre le Déni de la Juge dans son donjon en validant le challenge [challenge,2160].",
+     "points": 10
+    },
+    {
+     "id": 9123,
+     "nomCourt": "Dernier",
+     "description": "{0} doit être achevé en dernier.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 99,
+   "nom": "Palais de Dantinéa",
+   "niveau": 200,
+   "zone": "Profondeurs de Sufokia",
+   "aUneExpedition": true,
+   "boss": "Dantinéa",
+   "bossGfxId": 1321,
+   "succes": [
+    {
+     "id": 1478,
+     "nomCourt": "Victoire",
+     "description": "Vaincre Dantinéa dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 1480,
+     "nomCourt": "Statue",
+     "description": "Les combattants alliés doivent finir leur tour sur la même case que celle où ils l'ont commencé, pendant toute la durée du combat.",
+     "points": 10
+    },
+    {
+     "id": 1481,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 6247,
+     "nomCourt": "Spécial",
+     "description": "Un Grokillage ne doit subir des dommages que de la part du combattant auquel il est lié.",
+     "points": 10
+    },
+    {
+     "id": 1479,
+     "nomCourt": "Dernier",
+     "description": "{0} doit être achevé en dernier.",
+     "points": 10
+    },
+    {
+     "id": 5964,
+     "nomCourt": "Compagnon",
+     "description": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Krosmoglob\n• Korbax\n• Masse\n• Chevalier d'Astrub",
+     "points": 5
+    }
+   ]
+  },
+  {
+   "id": 76,
+   "nom": "Palais du roi Nidas",
+   "niveau": 200,
+   "zone": "Enutrosor",
+   "aUneExpedition": false,
+   "boss": "Roi Nidas",
+   "bossGfxId": 1106,
+   "succes": [
+    {
+     "id": 1078,
+     "nomCourt": "Victoire",
+     "description": "Vaincre le roi Nidas dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 1081,
+     "nomCourt": "Trio",
+     "description": "Vaincre tous les monstres avec 3 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 6240,
+     "nomCourt": "Spécial",
+     "description": "Lorsqu'un allié occasionne des dommages, il doit se situer en ligne ou en diagonale de sa cible.",
+     "points": 10
+    },
+    {
+     "id": 1080,
+     "nomCourt": "Statue",
+     "description": "Les combattants alliés doivent finir leur tour sur la même case que celle où ils l'ont commencé, pendant toute la durée du combat.",
+     "points": 10
+    },
+    {
+     "id": 1079,
+     "nomCourt": "Premier",
+     "description": "{0} doit être achevé en premier.",
+     "points": 10
+    },
+    {
+     "id": 5984,
+     "nomCourt": "Compagnon",
+     "description": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Rapiat\n• Rapine\n• Ougicle\n• Hulkrap",
+     "points": 5
+    }
+   ]
+  },
+  {
+   "id": 208,
+   "nom": "Pinacle du Temple",
+   "niveau": 200,
+   "zone": "La Source",
+   "aUneExpedition": false,
+   "boss": "Zuhul le Gardien",
+   "bossGfxId": 2694,
+   "succes": [
+    {
+     "id": 9156,
+     "nomCourt": "forme ultime",
+     "description": "Vaincre Zuhul, Gardien de la Source, dans sa forme ultime.",
+     "points": 0
+    },
+    {
+     "id": 9155,
+     "nomCourt": "5 améliorations",
+     "description": "Vaincre Zuhul, Gardien de la Source, avec au moins 5 améliorations.",
+     "points": 0
+    },
+    {
+     "id": 9154,
+     "nomCourt": "4 améliorations",
+     "description": "Vaincre Zuhul, Gardien de la Source, avec au moins 4 améliorations.",
+     "points": 0
+    },
+    {
+     "id": 9153,
+     "nomCourt": "3 améliorations",
+     "description": "Vaincre Zuhul, Gardien de la Source, avec au moins 3 améliorations.",
+     "points": 0
+    },
+    {
+     "id": 9152,
+     "nomCourt": "2 améliorations",
+     "description": "Vaincre Zuhul, Gardien de la Source, avec au moins 2 améliorations.",
+     "points": 0
+    },
+    {
+     "id": 9151,
+     "nomCourt": "1 amélioration",
+     "description": "Vaincre Zuhul, Gardien de la Source, avec au moins 1 amélioration.",
+     "points": 10
+    },
+    {
+     "id": 9150,
+     "nomCourt": "Victoire",
+     "description": "Vaincre Zuhul, Gardien de la Source, dans son donjon.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 210,
+   "nom": "Puits des Ombrâmes",
+   "niveau": 200,
+   "zone": "La Source",
+   "aUneExpedition": false,
+   "boss": "Amertume de la Psychopompe",
+   "bossGfxId": 2673,
+   "succes": [
+    {
+     "id": 9071,
+     "nomCourt": "Victoire",
+     "description": "Vaincre l'Amertume de la Psychopompe dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 9072,
+     "nomCourt": "Blitzkrieg",
+     "description": "Lorsqu'un ennemi est attaqué, il doit être achevé avant le début de son tour de jeu.",
+     "points": 10
+    },
+    {
+     "id": 9073,
+     "nomCourt": "Hardi",
+     "description": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un ennemi.",
+     "points": 10
+    },
+    {
+     "id": 9074,
+     "nomCourt": "Trio",
+     "description": "Vaincre tous les monstres avec 3 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 9075,
+     "nomCourt": "Spécial",
+     "description": "Aucun allié ne doit recevoir l'Amalgâme d'une Ombrâme.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 135,
+   "nom": "Rituel de Kabahal",
+   "niveau": 200,
+   "zone": "Atoll des Possédés",
+   "aUneExpedition": false,
+   "boss": "Kabahal",
+   "bossGfxId": 2192,
+   "succes": [
+    {
+     "id": 5069,
+     "nomCourt": "Victoire",
+     "description": "Vaincre Kabahal dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 5070,
+     "nomCourt": "Hardi",
+     "description": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un ennemi.",
+     "points": 10
+    },
+    {
+     "id": 6261,
+     "nomCourt": "Spécial",
+     "description": "Les ennemis doivent être achevés uniquement à l'aide des bras démoniaques.",
+     "points": 10
+    },
+    {
+     "id": 5072,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 5071,
+     "nomCourt": "Mains Propres",
+     "description": "Les personnages alliés doivent achever les ennemis en utilisant un des éléments suivants :\n• des poisons,\n• des dommages à retardement,\n• des dommages de poussée,\n• des renvois de dommages,\n• des pièges,\n• des glyphes,\n•",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 68,
+   "nom": "Salons privés de Klime",
+   "niveau": 200,
+   "zone": "Île de Frigost",
+   "aUneExpedition": true,
+   "boss": "Klime",
+   "bossGfxId": 964,
+   "succes": [
+    {
+     "id": 882,
+     "nomCourt": "Victoire",
+     "description": "Vaincre Klime dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 6012,
+     "nomCourt": "Compagnon",
+     "description": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Kloug\n• Klüme\n• Grizou\n• Laikteur",
+     "points": 5
+    },
+    {
+     "id": 885,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 883,
+     "nomCourt": "Prudent",
+     "description": "Les combattants alliés ne doivent jamais finir leur tour sur une cellule adjacente à celle d'un ennemi.",
+     "points": 10
+    },
+    {
+     "id": 6235,
+     "nomCourt": "Spécial",
+     "description": "Aucun allié ne doit entrer dans l'état Pacifiste.",
+     "points": 10
+    },
+    {
+     "id": 884,
+     "nomCourt": "Nomade",
+     "description": "Les combattants alliés doivent utiliser tous leurs points de mouvement à chaque tour pendant toute la durée du combat.\n\nLa fuite partielle fait échouer le challenge.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 114,
+   "nom": "Sanctuaire de Torkélonia",
+   "niveau": 200,
+   "zone": "Archipel des Écailles",
+   "aUneExpedition": false,
+   "boss": "Torkélonia",
+   "bossGfxId": 1903,
+   "succes": [
+    {
+     "id": 2106,
+     "nomCourt": "Victoire",
+     "description": "Vaincre Torkélonia dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 2109,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 2108,
+     "nomCourt": "Statue",
+     "description": "Les combattants alliés doivent finir leur tour sur la même case que celle où ils l'ont commencé, pendant toute la durée du combat.",
+     "points": 10
+    },
+    {
+     "id": 6254,
+     "nomCourt": "Spécial",
+     "description": "Chaque ennemi doit être achevé soit durant la phase de Nouvelle Lune, soit durant la phase de Pleine Lune. \nLa Lunorbe ne doit jamais être utilisée pour accélérer le rythme du cycle lunaire.",
+     "points": 10
+    },
+    {
+     "id": 2107,
+     "nomCourt": "Dernier",
+     "description": "{0} doit être achevé en dernier.",
+     "points": 10
+    },
+    {
+     "id": 5971,
+     "nomCourt": "Compagnon",
+     "description": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Flamme\n• Goutte\n• Nuage\n• Feuille\n• Ténèbre",
+     "points": 5
+    }
+   ]
+  },
+  {
+   "id": 119,
+   "nom": "Sentence de la Balance",
+   "niveau": 200,
+   "zone": "Dimensions des Cavaliers",
+   "aUneExpedition": false,
+   "boss": "Misère",
+   "bossGfxId": 1966,
+   "succes": [
+    {
+     "id": 2278,
+     "nomCourt": "Victoire",
+     "description": "Vaincre Misère dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 2279,
+     "nomCourt": "Hardi",
+     "description": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un ennemi.",
+     "points": 10
+    },
+    {
+     "id": 2281,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 6257,
+     "nomCourt": "Spécial",
+     "description": "Misère doit être achevée en premier, elle doit également rentrer dans l'état Collecte au moins une fois par tour.",
+     "points": 10
+    },
+    {
+     "id": 2280,
+     "nomCourt": "Mains Propres",
+     "description": "Les personnages alliés doivent achever les ennemis en utilisant un des éléments suivants :\n• des poisons,\n• des dommages à retardement,\n• des dommages de poussée,\n• des renvois de dommages,\n• des pièges,\n• des glyphes,\n•",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 134,
+   "nom": "Souvenir d'Imagiro",
+   "niveau": 200,
+   "zone": "Wukin et Wukang",
+   "aUneExpedition": false,
+   "boss": "Reine Amirukam",
+   "bossGfxId": 2127,
+   "succes": [
+    {
+     "id": 3090,
+     "nomCourt": "Victoire",
+     "description": "Vaincre la Reine Amirukam dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 3091,
+     "nomCourt": "Prudent",
+     "description": "Les combattants alliés ne doivent jamais finir leur tour sur une cellule adjacente à celle d'un ennemi.",
+     "points": 10
+    },
+    {
+     "id": 6260,
+     "nomCourt": "Spécial",
+     "description": "L'invocation \"Roi Imagami\" doit être achevée par un allié avant que la Reine Amirukam ne sorte de sa phase Lotus.",
+     "points": 10
+    },
+    {
+     "id": 3093,
+     "nomCourt": "Trio",
+     "description": "Vaincre tous les monstres avec 3 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 3092,
+     "nomCourt": "Mains propres",
+     "description": "Les personnages alliés doivent achever les ennemis en utilisant un des éléments suivants :\n• des poisons,\n• des dommages à retardement,\n• des dommages de poussée,\n• des renvois de dommages,\n• des pièges,\n• des glyphes,\n•",
+     "points": 10
+    },
+    {
+     "id": 6020,
+     "nomCourt": "Compagnon",
+     "description": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Mirh\n• Rekto Topi\n• Traçon\n• Logram",
+     "points": 5
+    }
+   ]
+  },
+  {
+   "id": 207,
+   "nom": "Temple de Gargandyas",
+   "niveau": 200,
+   "zone": "Osavora",
+   "aUneExpedition": false,
+   "boss": "Gargandyas",
+   "bossGfxId": 2513,
+   "succes": []
+  },
+  {
+   "id": 98,
+   "nom": "Temple de Koutoulou",
+   "niveau": 200,
+   "zone": "Profondeurs de Sufokia",
+   "aUneExpedition": true,
+   "boss": "Larve de Koutoulou",
+   "bossGfxId": 1423,
+   "succes": [
+    {
+     "id": 1471,
+     "nomCourt": "Victoire",
+     "description": "Vaincre la Larve de Koutoulou dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 6026,
+     "nomCourt": "Compagnon",
+     "description": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Inferno\n• Styx\n• Mandrin\n• Will Killson",
+     "points": 5
+    },
+    {
+     "id": 1472,
+     "nomCourt": "Prudent",
+     "description": "Les combattants alliés ne doivent jamais finir leur tour sur une cellule adjacente à celle d'un ennemi.",
+     "points": 10
+    },
+    {
+     "id": 1474,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 1473,
+     "nomCourt": "Hardi",
+     "description": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un ennemi.",
+     "points": 10
+    },
+    {
+     "id": 6246,
+     "nomCourt": "Spécial",
+     "description": "Après son premier tour, un ennemi doit échanger de place avec un allié au moins une fois entre chacun de ses tours.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 111,
+   "nom": "Temple du dieu Kao",
+   "niveau": 200,
+   "zone": "Île de Pwâk",
+   "aUneExpedition": false,
+   "boss": "Prêtresse de Kao",
+   "bossGfxId": 1846,
+   "succes": [
+    {
+     "id": 2082,
+     "nomCourt": "Victoire",
+     "description": "Vaincre la Prêtresse de Kao dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 2084,
+     "nomCourt": "Liberté",
+     "description": "Ne pas tenter de retirer de PM ou de PO aux adversaires pendant toute la durée du combat.",
+     "points": 10
+    },
+    {
+     "id": 2094,
+     "nomCourt": "Chrono",
+     "description": "Vaincre tous les monstres en moins de {1} tours.",
+     "points": 10
+    },
+    {
+     "id": 2085,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 2083,
+     "nomCourt": "Premier",
+     "description": "{0} doit être achevé en premier.",
+     "points": 10
+    },
+    {
+     "id": 6282,
+     "nomCourt": "Spécial",
+     "description": "Aucun Éclats du Kao ne doit être sur le terrain lorsqu'un combattant ennemi est achevé.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 121,
+   "nom": "Tempête de l'Eliocalypse",
+   "niveau": 200,
+   "zone": "Eliocalypse",
+   "aUneExpedition": false,
+   "boss": "Guerre",
+   "bossGfxId": 1985,
+   "succes": [
+    {
+     "id": 2264,
+     "nomCourt": "Victoire",
+     "description": "Vaincre Guerre dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 2267,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 2265,
+     "nomCourt": "Zombie",
+     "description": "Les combattants alliés doivent utiliser exactement un point de mouvement par tour de jeu.",
+     "points": 10
+    },
+    {
+     "id": 2266,
+     "nomCourt": "Misanthrope",
+     "description": "Les combattants alliés ne doivent jamais finir leur tour sur une cellule adjacente à celle d'un autre combattant allié.",
+     "points": 10
+    },
+    {
+     "id": 6258,
+     "nomCourt": "Spécial",
+     "description": "Aucune arme de Guerre ne doit être achevée ou déplacée par un allié.",
+     "points": 10
+    },
+    {
+     "id": 2271,
+     "nomCourt": "Victoire",
+     "description": "Vaincre Servitude dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 2274,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 6256,
+     "nomCourt": "Spécial",
+     "description": "Les alliés ne doivent pas achever les Armécréantes invoquées.",
+     "points": 10
+    },
+    {
+     "id": 2273,
+     "nomCourt": "Versatile",
+     "description": "Les combattants alliés ne doivent utiliser qu'une seule fois une même action pendant leurs tours de jeu.",
+     "points": 10
+    },
+    {
+     "id": 2272,
+     "nomCourt": "Focus",
+     "description": "Lorsqu'un ennemi est attaqué par un allié, il doit être achevé avant qu'un autre ennemi ne soit attaqué.",
+     "points": 10
+    },
+    {
+     "id": 2278,
+     "nomCourt": "Victoire",
+     "description": "Vaincre Misère dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 2279,
+     "nomCourt": "Hardi",
+     "description": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un ennemi.",
+     "points": 10
+    },
+    {
+     "id": 2281,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 6257,
+     "nomCourt": "Spécial",
+     "description": "Misère doit être achevée en premier, elle doit également rentrer dans l'état Collecte au moins une fois par tour.",
+     "points": 10
+    },
+    {
+     "id": 2280,
+     "nomCourt": "Mains Propres",
+     "description": "Les personnages alliés doivent achever les ennemis en utilisant un des éléments suivants :\n• des poisons,\n• des dommages à retardement,\n• des dommages de poussée,\n• des renvois de dommages,\n• des pièges,\n• des glyphes,\n•",
+     "points": 10
+    },
+    {
+     "id": 2257,
+     "nomCourt": "Victoire",
+     "description": "Vaincre Corruption dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 2260,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 2258,
+     "nomCourt": "Collant",
+     "description": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un autre combattant allié.",
+     "points": 10
+    },
+    {
+     "id": 6255,
+     "nomCourt": "Spécial",
+     "description": "Seuls les alliés sans aucune maladie peuvent occasionner des dommages aux ennemis.",
+     "points": 10
+    },
+    {
+     "id": 2259,
+     "nomCourt": "Mains Propres",
+     "description": "Les personnages alliés doivent achever les ennemis en utilisant un des éléments suivants :\n• des poisons,\n• des dommages à retardement,\n• des dommages de poussée,\n• des renvois de dommages,\n• des pièges,\n• des glyphes,\n•",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 108,
+   "nom": "Tour de Bethel",
+   "niveau": 200,
+   "zone": "Île de Frigost",
+   "aUneExpedition": false,
+   "boss": "Bethel Akarna",
+   "bossGfxId": 1670,
+   "succes": [
+    {
+     "id": 1641,
+     "nomCourt": "Victoire",
+     "description": "Vaincre Bethel Akarna dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 1644,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 1643,
+     "nomCourt": "Zombie",
+     "description": "Les combattants alliés doivent utiliser exactement un point de mouvement par tour de jeu.",
+     "points": 10
+    },
+    {
+     "id": 6251,
+     "nomCourt": "Spécial",
+     "description": "Aucun ennemi ne doit entrer dans l'état Nécronyx avant la mort de Bethel.",
+     "points": 10
+    },
+    {
+     "id": 1642,
+     "nomCourt": "Mystique",
+     "description": "Les combattants alliés ne doivent infliger que des dégâts et soins de sorts durant leurs tours de jeu.",
+     "points": 10
+    },
+    {
+     "id": 5998,
+     "nomCourt": "Compagnon",
+     "description": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Kocksis\n• Kubitus\n• Kalkanéus\n• Hectaupe\n• Hichète",
+     "points": 5
+    }
+   ]
+  },
+  {
+   "id": 109,
+   "nom": "Tour de Solar",
+   "niveau": 200,
+   "zone": "Landes de Sidimote",
+   "aUneExpedition": true,
+   "boss": "Solar",
+   "bossGfxId": 1661,
+   "succes": [
+    {
+     "id": 1634,
+     "nomCourt": "Victoire",
+     "description": "Vaincre Solar dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 1635,
+     "nomCourt": "Versatile",
+     "description": "Les combattants alliés ne doivent utiliser qu'une seule fois une même action pendant leurs tours de jeu.",
+     "points": 10
+    },
+    {
+     "id": 1637,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 6252,
+     "nomCourt": "Spécial",
+     "description": "Aucun ennemi (à l'exception de Solar) ne doit entrer dans l'état Necronyx avant la mort de Solar.",
+     "points": 10
+    },
+    {
+     "id": 1636,
+     "nomCourt": "Focus",
+     "description": "Lorsqu'un ennemi est attaqué par un allié, il doit être achevé avant qu'un autre ennemi ne soit attaqué.",
+     "points": 10
+    },
+    {
+     "id": 5999,
+     "nomCourt": "Compagnon",
+     "description": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Kocksis\n• Kubitus\n• Kalkanéus\n• Hectaupe\n• Hichète",
+     "points": 5
+    }
+   ]
+  },
+  {
+   "id": 67,
+   "nom": "Transporteur de Sylargh",
+   "niveau": 200,
+   "zone": "Île de Frigost",
+   "aUneExpedition": false,
+   "boss": "Sylargh",
+   "bossGfxId": 986,
+   "succes": [
+    {
+     "id": 877,
+     "nomCourt": "Victoire",
+     "description": "Vaincre Sylargh dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 880,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 878,
+     "nomCourt": "Misanthrope",
+     "description": "Les combattants alliés ne doivent jamais finir leur tour sur une cellule adjacente à celle d'un autre combattant allié.",
+     "points": 10
+    },
+    {
+     "id": 6006,
+     "nomCourt": "Compagnon",
+     "description": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Haku\n• Manitou Zoth\n• Karotz\n• Grouillot\n• Phong Huss",
+     "points": 5
+    },
+    {
+     "id": 6234,
+     "nomCourt": "Spécial",
+     "description": "Les ennemis dans l'état Zombi ne doivent pas être achevés à 5 cases ou moins d'un allié ou d'un autre ennemi.",
+     "points": 10
+    },
+    {
+     "id": 879,
+     "nomCourt": "Barbare",
+     "description": "Les personnages alliés doivent achever les ennemis avec une arme.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 120,
+   "nom": "Trône de Sang",
+   "niveau": 200,
+   "zone": "Dimensions des Cavaliers",
+   "aUneExpedition": true,
+   "boss": "Guerre",
+   "bossGfxId": 1985,
+   "succes": [
+    {
+     "id": 2264,
+     "nomCourt": "Victoire",
+     "description": "Vaincre Guerre dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 2267,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 2265,
+     "nomCourt": "Zombie",
+     "description": "Les combattants alliés doivent utiliser exactement un point de mouvement par tour de jeu.",
+     "points": 10
+    },
+    {
+     "id": 2266,
+     "nomCourt": "Misanthrope",
+     "description": "Les combattants alliés ne doivent jamais finir leur tour sur une cellule adjacente à celle d'un autre combattant allié.",
+     "points": 10
+    },
+    {
+     "id": 6258,
+     "nomCourt": "Spécial",
+     "description": "Aucune arme de Guerre ne doit être achevée ou déplacée par un allié.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 83,
+   "nom": "Trône de la Cour Sombre",
+   "niveau": 200,
+   "zone": "Srambad",
+   "aUneExpedition": false,
+   "boss": "Reine des Voleurs",
+   "bossGfxId": 1141,
+   "succes": [
+    {
+     "id": 1108,
+     "nomCourt": "Victoire",
+     "description": "Vaincre la Reine des Voleurs dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 1116,
+     "nomCourt": "Trio",
+     "description": "Vaincre tous les monstres avec 3 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 6241,
+     "nomCourt": "Spécial",
+     "description": "Les alliés ne doivent pas être soignés par le biais des Bonbombes bleues.",
+     "points": 10
+    },
+    {
+     "id": 1115,
+     "nomCourt": "Collant",
+     "description": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un autre combattant allié.",
+     "points": 10
+    },
+    {
+     "id": 1114,
+     "nomCourt": "Premier",
+     "description": "{0} doit être achevé en premier.",
+     "points": 10
+    },
+    {
+     "id": 5992,
+     "nomCourt": "Compagnon",
+     "description": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Grüt\n• Gobeuf\n• Turyé\n• Piggy Paupe",
+     "points": 5
+    }
+   ]
+  },
+  {
+   "id": 97,
+   "nom": "Vaisseau du Capitaine Meno",
+   "niveau": 200,
+   "zone": "Profondeurs de Sufokia",
+   "aUneExpedition": true,
+   "boss": "Capitaine Meno",
+   "bossGfxId": 1430,
+   "succes": [
+    {
+     "id": 1464,
+     "nomCourt": "Victoire",
+     "description": "Vaincre le Capitaine Meno dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 5977,
+     "nomCourt": "Compagnon",
+     "description": "Vaincre tous les monstres avec 4 personnages minimum, dont au moins un des compagnons éligibles à la réalisation de ce succès :\n• Riktus fine-lame\n• Riktus archer\n• Riktus baroudeur\n• Riktus ensorceleuse",
+     "points": 5
+    },
+    {
+     "id": 1465,
+     "nomCourt": "Blitzkrieg",
+     "description": "Lorsqu'un ennemi est attaqué, il doit être achevé avant le début de son tour de jeu.",
+     "points": 10
+    },
+    {
+     "id": 1466,
+     "nomCourt": "Prudent",
+     "description": "Les combattants alliés ne doivent jamais finir leur tour sur une cellule adjacente à celle d'un ennemi.",
+     "points": 10
+    },
+    {
+     "id": 1467,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 6245,
+     "nomCourt": "Spécial",
+     "description": "Les combattants alliés doivent terminer leur tour en ligne d'un combattant allié.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 84,
+   "nom": "Ventre de la Baleine",
+   "niveau": 200,
+   "zone": "Île de Frigost",
+   "aUneExpedition": true,
+   "boss": "Protozorreur",
+   "bossGfxId": 1204,
+   "succes": [
+    {
+     "id": 1136,
+     "nomCourt": "Victoire",
+     "description": "Vaincre le Protozorreur dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 1137,
+     "nomCourt": "Barbare",
+     "description": "Les personnages alliés doivent achever les ennemis avec une arme.",
+     "points": 10
+    },
+    {
+     "id": 1139,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 6242,
+     "nomCourt": "Spécial",
+     "description": "La Malamibe doit toujours être achevée avant le début de son prochain tour.",
+     "points": 10
+    },
+    {
+     "id": 1138,
+     "nomCourt": "Statue",
+     "description": "Les combattants alliés doivent finir leur tour sur la même case que celle où ils l'ont commencé, pendant toute la durée du combat.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 220,
+   "nom": "Échos Hiératiques",
+   "niveau": 200,
+   "zone": "La Source",
+   "aUneExpedition": false,
+   "boss": "Tiama",
+   "bossGfxId": 2678,
+   "succes": [
+    {
+     "id": 9090,
+     "nomCourt": "Victoire",
+     "description": "Vaincre Tiama dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 9094,
+     "nomCourt": "Duo",
+     "description": "Vaincre tous les monstres avec 2 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 9091,
+     "nomCourt": "Premier",
+     "description": "{0} doit être achevé en premier.",
+     "points": 10
+    },
+    {
+     "id": 9092,
+     "nomCourt": "Statue",
+     "description": "Les combattants alliés doivent finir leur tour sur la même case que celle où ils l'ont commencé, pendant toute la durée du combat.",
+     "points": 10
+    },
+    {
+     "id": 9093,
+     "nomCourt": "Spécial",
+     "description": "Aucun personnage allié ne doit subir des dommages provenant des Echos.",
+     "points": 10
+    }
+   ]
+  },
+  {
+   "id": 87,
+   "nom": "Œil de Vortex",
+   "niveau": 200,
+   "zone": "Xélorium",
+   "aUneExpedition": false,
+   "boss": "Vortex",
+   "bossGfxId": 1208,
+   "succes": [
+    {
+     "id": 1156,
+     "nomCourt": "Victoire",
+     "description": "Vaincre Vortex dans son donjon.",
+     "points": 10
+    },
+    {
+     "id": 1159,
+     "nomCourt": "Trio",
+     "description": "Vaincre tous les monstres avec 3 personnages maximum et en moins de {1} tours.",
+     "points": 20
+    },
+    {
+     "id": 1158,
+     "nomCourt": "Hardi",
+     "description": "Les combattants alliés doivent finir leur tour sur une cellule adjacente à celle d'un ennemi.",
+     "points": 10
+    },
+    {
+     "id": 6243,
+     "nomCourt": "Spécial",
+     "description": "Tous les ennemis doivent être achevés à la même heure.",
+     "points": 10
+    },
+    {
+     "id": 1157,
+     "nomCourt": "Focus",
+     "description": "Lorsqu'un ennemi est attaqué par un allié, il doit être achevé avant qu'un autre ennemi ne soit attaqué.",
+     "points": 10
+    }
+   ]
+  }
+ ]
+}
