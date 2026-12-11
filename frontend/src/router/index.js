@@ -63,6 +63,8 @@ const routes = [
   { path: '/utilisateurs', name: 'ManageUsers', component: ManageUsers, meta: { requiresAuth: true, requiresRoles: ['ROLE_OWNERS'] } },
   { path: '/rangs-fonction', name: 'ManageSpecialRanks', component: ManageSpecialRanks, meta: { requiresAuth: true, requiresRoles: ['ROLE_OWNERS'] } },
   { path: '/profil', name: 'Profile', component: ProfileView, meta: { requiresAuth: true } },
+  // Lot 08 : le parcours guidé du profil d'entraide (?etape=metiers…).
+  { path: '/profil/parcours', name: 'ProfileJourney', component: () => import('../views/ProfileJourneyView.vue'), meta: { requiresAuth: true } },
   // Private Guild Wars 2 section: ROLE_DAMS only (no other role inherits it, not even OWNERS)
   { path: '/gw2', redirect: '/gw2/personnages' },
   { path: '/gw2/personnages', name: 'Gw2Characters', component: Gw2Characters, meta: { requiresAuth: true, requiresRoles: ['ROLE_DAMS'] } },
