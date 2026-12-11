@@ -148,6 +148,12 @@ La contrainte (étape 2) ne sera posée que si les doublons et les orphelins son
 9. **dofusdb peut changer** (succès ajoutés, donjons renommés) : les tests tournent sur des captures figées ; la commande en direct affiche un résumé à relire.
 10. **Les nouveaux types de `guild_event`** ne doivent pas apparaître sans libellé dans le fil de l'accueil ni dans la chronique.
 
-## 5. Les questions
+## 5. Les décisions (Damien, 11 décembre 2026)
 
-Voir le message de l'étape 0 : où vivent les tickets et les codes, où vont les images, comment se lance la synchronisation en production, et le parcours des comptes sans personnage.
+1. **Tickets Discord, codes d'échange et `state`** : dans une table `discord_auth_ticket`, pas dans le cache. Codes valables 60 s, tickets et `state` 10 minutes, à usage unique. Les lignes expirées sont purgées à chaque écriture.
+2. **Images de métiers et de boss** : commitées dans `frontend/public/img/metiers/` et `frontend/public/img/donjons/`. La commande les télécharge en local. Une image absente affiche un pictogramme neutre.
+3. **Synchronisation** : un CronJob mensuel dans le chart Helm, sans les images, qui remplit aussi la base au premier déploiement ; et un lancement à la main en local, après chaque mise à jour de Dofus, pour les images.
+4. **Comptes sans personnage** : on leur propose le parcours réduit (Contact, Envies, Entraide). Il est terminé dès que l'étape Contact est validée.
+5. **`{0}` et `{1}`** : remplis depuis le challenge (`targetMonsterId` et `completionCriterion`), avec « … » en repli.
+
+Le contrôle de `user.character_id` (§ 2) reste à lancer avant l'étape 2.
