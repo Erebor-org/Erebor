@@ -54,6 +54,9 @@ security:
     # The full list GET /characters/ requires an account (rule ^/characters/ below).
     - { path: ^/register, roles: IS_AUTHENTICATED_ANONYMOUSLY }
     - { path: ^/login, roles: IS_AUTHENTICATED_ANONYMOUSLY }
+    # Lot 08 : connexion Discord (start, callback, exchange, ticket) : publique, avec une limite
+    # de débit. /auth/discord/ticket/link exige un compte (#[IsGranted] dans DiscordController).
+    - { path: ^/auth/discord(/|$), roles: PUBLIC_ACCESS }
 
     # Liste des leads : sert uniquement aux écrans d'avertissements (SUPER_ADMIN+)
     - { path: ^/characters/lead, roles: ROLE_SUPER_ADMIN }

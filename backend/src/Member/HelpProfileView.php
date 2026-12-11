@@ -2,6 +2,7 @@
 
 namespace App\Member;
 
+use App\Discord\DiscordIdentity;
 use App\Entity\Characters;
 use App\Entity\Member\CharacterJob;
 use App\Entity\Member\MemberAchievementTarget;
@@ -35,7 +36,8 @@ class HelpProfileView
     public function mine(User $user): array
     {
         $main = $this->profiles->mainCharacter($user);
-        $view = $this->build($user, $main, true, false);
+        // Son propre profil : on voit aussi son ID Discord.
+        $view = $this->build($user, $main, true, true);
         $view['onboarding'] = $this->profiles->onboarding($user);
         $view['noJobs'] = ($view['onboarding']['steps']['jobs'] ?? null) !== null && $this->countJobs($view) === 0;
         $view['account'] = [
@@ -97,9 +99,10 @@ class HelpProfileView
         $discord = [
             'username' => $user->getDiscordUsername(),
             'globalName' => $user->getDiscordGlobalName(),
-            'avatar' => $user->getDiscordAvatar(),
         ];
+        // L'adresse de l'avatar contient l'ID : table ronde (et soi-même) seulement.
         if ($sensitive) {
+            $discord['avatarUrl'] = DiscordIdentity::avatarUrl($user->getDiscordId(), $user->getDiscordAvatar());
             $discord['id'] = $user->getDiscordId();
             $discord['inGuild'] = $user->isDiscordInGuild();
             $discord['checkedAt'] = $user->getDiscordCheckedAt()?->format(DATE_ATOM);

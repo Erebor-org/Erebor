@@ -318,7 +318,7 @@ class MeApiTest extends DatabaseTestCase
         $this->assertResponseIsSuccessful();
         $this->assertFalse($seen['empty']);
         $this->assertSame('Bricoleur', $seen['characters'][1]['jobs'][0]['name']);
-        $this->assertSame(['username' => 'aragorn', 'globalName' => null, 'avatar' => null], $seen['discord'], 'pas d\'ID Discord pour un membre');
+        $this->assertSame(['username' => 'aragorn', 'globalName' => null], $seen['discord'], 'ni ID ni avatar (son adresse contient l\'ID) pour un membre');
         $this->assertArrayNotHasKey('onboarding', $seen);
 
         foreach (['ROLE_ADMIN' => false, 'ROLE_SUPER_ADMIN' => true] as $role => $sensitive) {

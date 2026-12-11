@@ -5,7 +5,13 @@ use App\Entity\User;
 use App\Notification\AccountNotifier;
 use App\Repository\UserRepository;
 use App\Repository\CharactersRepository;
+use App\Discord\DiscordAccounts;
+use App\Discord\DiscordConflict;
+use App\Discord\DiscordIdentity;
+use App\Discord\DiscordTickets;
+use App\Entity\DiscordAuthTicket;
 use App\Security\EffectiveRoles;
+use App\Security\UserPayload;
 use Doctrine\ORM\EntityManagerInterface;
 use Lexik\Bundle\JWTAuthenticationBundle\Services\JWTTokenManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -26,7 +32,10 @@ class AuthController extends AbstractController
         UserPasswordHasherInterface $passwordHasher,
         CharactersRepository $charactersRepository,
         private EffectiveRoles $effectiveRoles,
-        private AccountNotifier $accountNotifier
+        private AccountNotifier $accountNotifier,
+        private UserPayload $userPayload,
+        private DiscordTickets $discordTickets,
+        private DiscordAccounts $discordAccounts,
     ) {
         $this->entityManager = $entityManager;
         $this->passwordHasher = $passwordHasher;
@@ -66,7 +75,17 @@ class AuthController extends AbstractController
         // Support both 'username' and 'pseudo' for backward compatibility
         $username = $data['username'] ?? $data['pseudo'] ?? null;
 
-        if (!$username || !isset($data['password'])) {
+        // Lot 08 : « Je suis nouveau » après « Se connecter avec Discord » : un ticket Discord
+        // (10 min, usage unique) remplace le mot de passe. Le compte est créé sans mot de passe.
+        $discordTicket = null;
+        if (isset($data['discordTicket'])) {
+            $discordTicket = $this->discordTickets->peek(DiscordAuthTicket::TICKET, $data['discordTicket']);
+            if ($discordTicket === null) {
+                return new JsonResponse(['error' => 'Le lien avec Discord a expiré : reconnecte-toi avec Discord.', 'code' => 'discord_ticket'], 400);
+            }
+        }
+
+        if (!$username || (!isset($data['password']) && $discordTicket === null)) {
             return new JsonResponse(['error' => 'Missing required fields (username and password)'], 400);
         }
 
@@ -82,13 +101,22 @@ class AuthController extends AbstractController
         }
 
         // Validate password length
-        if (strlen($data['password']) < 6) {
+        if ($discordTicket === null && strlen($data['password']) < 6) {
             return new JsonResponse(['error' => 'Password must be at least 6 characters long'], 400);
         }
 
         $user = new User();
         $user->setUsername($username);
-        $user->setPassword($this->passwordHasher->hashPassword($user, $data['password']));
+        if ($discordTicket === null) {
+            $user->setPassword($this->passwordHasher->hashPassword($user, $data['password']));
+        } else {
+            $identity = DiscordIdentity::fromArray($discordTicket->getPayload());
+            if ($this->discordAccounts->findLinked($identity) !== null) {
+                return new JsonResponse(['error' => DiscordConflict::TAKEN, 'code' => 'discord_taken'], 409);
+            }
+            $user->setDiscordId($identity->id)->setDiscordLinkedAt(new \DateTimeImmutable());
+            $this->discordAccounts->refresh($user, $identity);
+        }
 
         // Set characterId if provided
         if (isset($data['characterId']) && $data['characterId'] !== null) {
@@ -117,42 +145,19 @@ class AuthController extends AbstractController
 
         $this->entityManager->persist($user);
         $this->entityManager->flush();
+        if ($discordTicket !== null) {
+            $this->discordTickets->discard($discordTicket);
+        }
 
         // Generate JWT token for the new user
         $token = $jwtManager->create($user);
 
-        // Get character if linked
-        $character = null;
-        if ($user->getCharacterId()) {
-            $character = $this->charactersRepository->find($user->getCharacterId());
-        }
+        $character = $user->getCharacterId() ? $this->charactersRepository->find($user->getCharacterId()) : null;
 
         // Salon « site-web » : un lead peut vérifier qui s'inscrit et à quel personnage.
         $this->accountNotifier->created($user, $character);
 
-        // Get user data
-        $userData = [
-            'id' => $user->getId(),
-            'username' => $user->getUsername(),
-            'roles' => $this->effectiveRoles->of($user),
-            'characterId' => $user->getCharacterId(),
-            'character' => $character ? [
-                'id' => $character->getId(),
-                'pseudo' => $character->getPseudo(),
-                'ankamaPseudo' => $character->getAnkamaPseudo(),
-                'class' => $character->getClass(),
-                'recruitedAt' => $character->getRecruitedAt()->format('Y-m-d'),
-                'rank' => [
-                    'id' => $character->getRank()->getId(),
-                    'name' => $character->getRank()->getName(),
-                    'description' => $character->getRank()->getDescription(),
-                    'requiredDays' => $character->getRank()->getRequiredDays(),
-                    'lead' => $character->getRank()->getLead(),
-                    'recruiter' => $character->getRank()->getRecruiter(),
-                    'needUpdate' => $character->getRank()->getNeedUpdate(),
-                ]
-            ] : null
-        ];
+        $userData = $this->userPayload->of($user);
 
         return new JsonResponse([
             'message' => 'User created successfully',
@@ -173,6 +178,11 @@ class AuthController extends AbstractController
         // Find user by username
         $user = $userRepository->findOneBy(['username' => $data['username']]);
         
+        // Lot 08 : un compte créé par Discord n'a pas de mot de passe.
+        if ($user && !$user->hasPassword()) {
+            return new JsonResponse(['error' => 'Ce compte se connecte avec Discord. Utilise « Se connecter avec Discord ».', 'code' => 'discord_only'], 401);
+        }
+
         if (!$user || !$this->passwordHasher->isPasswordValid($user, $data['password'])) {
             return new JsonResponse(['error' => 'Invalid credentials'], 401);
         }
@@ -183,35 +193,8 @@ class AuthController extends AbstractController
 
         $token = $jwtManager->create($user);
 
-        // Get character if linked
-        $character = null;
-        if ($user->getCharacterId()) {
-            $character = $this->charactersRepository->find($user->getCharacterId());
-        }
 
-        // Get user data
-        $userData = [
-            'id' => $user->getId(),
-            'username' => $user->getUsername(),
-            'roles' => $this->effectiveRoles->of($user),
-            'characterId' => $user->getCharacterId(),
-            'character' => $character ? [
-                'id' => $character->getId(),
-                'pseudo' => $character->getPseudo(),
-                'ankamaPseudo' => $character->getAnkamaPseudo(),
-                'class' => $character->getClass(),
-                'recruitedAt' => $character->getRecruitedAt()->format('Y-m-d'),
-                'rank' => [
-                    'id' => $character->getRank()->getId(),
-                    'name' => $character->getRank()->getName(),
-                    'description' => $character->getRank()->getDescription(),
-                    'requiredDays' => $character->getRank()->getRequiredDays(),
-                    'lead' => $character->getRank()->getLead(),
-                    'recruiter' => $character->getRank()->getRecruiter(),
-                    'needUpdate' => $character->getRank()->getNeedUpdate(),
-                ]
-            ] : null
-        ];
+        $userData = $this->userPayload->of($user);
         
         // Return both token and user data
         return new JsonResponse([

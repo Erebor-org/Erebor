@@ -119,7 +119,17 @@ class UserController extends AbstractController
                     'ankamaPseudo' => $character->getAnkamaPseudo(),
                     'class' => $character->getClass(),
                 ] : null,
-                'forceDisconnectAt' => $user->getForceDisconnectAt()?->format('Y-m-d H:i:s')
+                'forceDisconnectAt' => $user->getForceDisconnectAt()?->format('Y-m-d H:i:s'),
+                // Lot 08 : badge « Discord relié » et bouton « Délier » de la page Utilisateurs.
+                'hasPassword' => $user->hasPassword(),
+                'discord' => $user->getDiscordId() === null ? null : [
+                    'id' => $user->getDiscordId(),
+                    'username' => $user->getDiscordUsername(),
+                    'globalName' => $user->getDiscordGlobalName(),
+                    'inGuild' => $user->isDiscordInGuild(),
+                    'checkedAt' => $user->getDiscordCheckedAt()?->format(DATE_ATOM),
+                    'linkedAt' => $user->getDiscordLinkedAt()?->format(DATE_ATOM),
+                ],
             ];
         }
         
