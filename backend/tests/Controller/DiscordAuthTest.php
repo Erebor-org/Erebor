@@ -94,6 +94,7 @@ class DiscordAuthTest extends DatabaseTestCase
         $who = json_decode($this->client->getResponse()->getContent(), true);
         $this->assertSame('gimli', $who['username']);
         $this->assertArrayNotHasKey('id', $who);
+        $this->assertFalse($who['inGuild'], 'la page « Discord non relié » montre la présence sur le serveur');
 
         $this->client->request('POST', '/register', [], [], ['CONTENT_TYPE' => 'application/json'], json_encode([
             'username' => 'gimli', 'discordTicket' => $ticket, 'characterId' => $free->getId(),

@@ -177,6 +177,8 @@ class DiscordController extends AbstractController
             'username' => $identity->username,
             'globalName' => $identity->globalName,
             'avatarUrl' => DiscordIdentity::avatarUrl($identity->id, $identity->avatar),
+            // Présence sur le serveur de la guilde (null si le contrôle n'a pas pu se faire).
+            'inGuild' => $identity->inGuild,
             'expiresAt' => $ticket->getExpiresAt()->format(DATE_ATOM),
         ]);
     }
