@@ -19,6 +19,7 @@
 - [x] 0.2 Maquettes de l'accueil (v1 et v2) et du registre
 - [ ] 0.3 Design system complet (complété au fil des lots)
 - [ ] 0.4 Modèle de données des nouveautés (événements, entraide, titres, journal)
+  - [x] **Entraide** (lot 08) : référentiels Dofus 3 copiés de dofusdb (métiers, donjons, succès), profil d'entraide (personnages joués, métiers, donjons, succès visés, disponibilités, puces, notes) et état du parcours, en migrations Doctrine. Spec `docs/specs/08-profil-onboarding.md` (11 décembre 2026)
 
 ## Phase 1 : socle visuel
 
@@ -34,7 +35,7 @@
 - [x] 2.1 **Accueil avec la montagne 3D** : spec `docs/specs/01-accueil.md` (7 décembre 2026)
 - [x] 2.1b **Accueil v2** : montagne sur toute la largeur avec porte et autel, logos de rang, logo dans le menu, table ronde, fond pierre. Spec `docs/specs/02-accueil-v2.md` (8 décembre 2026)
 - [x] 2.2 **Le registre (Membres)** : salle de l'armée en 3D, cartes, fiches parchemin (spec `docs/specs/03-registre.md`), et toute la gestion (spec `docs/specs/04-registre-gestion.md`) (8 décembre 2026). L'ancienne page `/membres/gestion` est supprimée avec ses composants : l'adresse redirige vers `/membres`.
-- [ ] 2.3 Fiche publique du membre et Chemin des rangs
+- [x] 2.3 **Fiche publique du membre** (lot 08) : la fiche parchemin du registre devient la fiche publique, avec les onglets Entraide (par défaut) et Registre, la pastille Discord, et pour la table ronde l'ID Discord et la présence sur le serveur. Spec `docs/specs/08-profil-onboarding.md` (11 décembre 2026)
 - [ ] 2.4 La table ronde
 - [x] 2.5 **Les outils du registre** : les 7 pages d'administration au style outil, gabarit commun avec compteurs, avertissements en une vue (spec `docs/specs/05-outils-registre.md`, PR `docs/audits/outils-registre-pr.md`) (9 décembre 2026)
 - [ ] 2.6 Tableau de bord de la direction et dashboard recruteur
@@ -46,6 +47,7 @@
 - [ ] 3.1 Événements et inscriptions (remplace la carte « bientôt » de l'accueil). ⚠️ Des tables non mappées `events` et `event_participants` contiennent des données : les étudier avant de concevoir le modèle.
 - [ ] 3.2 Annuaire d'entraide (remplace la carte « bientôt » de l'accueil)
 - [ ] 3.3 Parcours du nouveau membre
+  - [x] **Base** (lot 08) : parcours guidé `/profil/parcours`, Mon profil au style Royaume, connexion et création de compte avec Discord, proposition à la connexion et carte « Complète ton profil » sur l'accueil (11 décembre 2026)
 
 ## Phase 4 : gamification
 
