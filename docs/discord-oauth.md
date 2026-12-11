@@ -1,0 +1,109 @@
+# Connexion et liaison Discord
+
+Le lot 08 ajoute « Se connecter avec Discord » et « Lier mon Discord » (spec : `docs/specs/08-profil-onboarding.md`, § 5). La connexion par identifiant et mot de passe ne change pas.
+
+Tant que l'application Discord n'est pas configurée, le site fonctionne normalement. Les boutons Discord affichent alors « pas encore configuré ».
+
+## Ce que le site demande à Discord
+
+- Deux autorisations : **`identify`** (identifiant, pseudo, nom affiché, avatar) et **`guilds.members.read`** (pour savoir si le compte est sur le serveur de la guilde).
+- **Jamais l'e-mail.**
+- Le jeton d'accès Discord sert uniquement au retour de Discord. Il n'est ni gardé ni journalisé.
+- La présence sur le serveur est **affichée seulement**, sur la fiche pour la table ronde et dans la page Utilisateurs. **Elle ne bloque rien.**
+
+## 1. Créer l'application Discord (Damien)
+
+1. Ouvrir <https://discord.com/developers/applications> avec le compte qui administrera l'application, puis **New Application**. Nom : « Erebor », par exemple, car c'est ce nom que les membres verront sur l'écran d'autorisation. On peut ajouter l'icône de la guilde.
+2. Onglet **OAuth2** :
+   - noter le **Client ID** ;
+   - **Reset Secret**, puis noter le **Client Secret**. Il ne s'affiche qu'une fois ; c'est un secret ;
+   - dans **Redirects**, ajouter les deux adresses de retour, à l'identique :
+     - `https://api.erebor-dofus.fr/auth/discord/callback`
+     - `http://localhost:8000/auth/discord/callback` (pour tester en local)
+   - laisser **Public Client** désactivé.
+3. **Aucun bot n'est nécessaire** : `guilds.members.read` se lit avec le jeton du membre.
+4. L'identifiant du serveur (**Guild ID**) : dans Discord, Paramètres → Avancés → activer le **mode développeur**. Ensuite, clic droit sur le serveur de la guilde → **Copier l'identifiant du serveur**.
+
+## 2. Configurer la production
+
+Dans le dépôt GitHub, **Settings → Secrets and variables → Actions** :
+
+| Nom | Type | Valeur |
+|---|---|---|
+| `DISCORD_CLIENT_ID` | variable | le Client ID |
+| `DISCORD_GUILD_ID` | variable | l'identifiant du serveur |
+| `DISCORD_CLIENT_SECRET` | **secret** | le Client Secret |
+
+- Le déploiement (`.github/workflows/deploy.yml`) les passe à Helm avec `--set-string`. Avec `--set`, Helm transformerait les identifiants de 18 chiffres en nombres à virgule.
+- L'adresse de retour est déjà fixée dans `ops/helm/values.prod.yaml` (`DISCORD_REDIRECT_URI`).
+- Le site renvoie ensuite vers `SITE_URL` (par défaut `https://erebor-dofus.fr`).
+- Rien d'autre à faire : la table `discord_auth_ticket` est créée par la migration `Version20261211140000`, au déploiement.
+
+## 3. Tester en local
+
+Dans `backend/.env.local` (ce fichier n'est pas commité) :
+
+```
+DISCORD_CLIENT_ID=…
+DISCORD_CLIENT_SECRET=…
+DISCORD_GUILD_ID=…
+DISCORD_REDIRECT_URI=http://localhost:8000/auth/discord/callback
+SITE_URL=http://localhost:5173
+```
+
+`SITE_URL` est indispensable en local. Sans lui, le retour de Discord renverrait vers le site de production.
+
+## Comment ça marche
+
+### Se connecter avec Discord
+
+1. Le bouton ouvre `GET /auth/discord/start?mode=login` sur l'API.
+   - Le serveur crée un `state` à usage unique (10 minutes), enregistré en base (empreinte SHA-256 seulement).
+   - Il le pose aussi dans un cookie `HttpOnly` (`SameSite=Lax`, chemin `/auth/discord`), qui le lie à ce navigateur.
+   - Puis il renvoie vers Discord.
+2. Discord revient sur `GET /auth/discord/callback`. Le `state` doit être à la fois celui du cookie et celui de la base, sinon : `/connexion/discord?erreur=etat`.
+3. Ensuite, deux cas :
+   - **le Discord est déjà relié à un compte** : le pseudo et la présence sur le serveur sont mis à jour. Le front reçoit `/connexion/discord?code=…`, un code valable 60 secondes, à usage unique. Il l'échange contre le JWT avec `POST /auth/discord/exchange` (même réponse que `/login`). **Le JWT ne passe jamais dans l'URL** ;
+   - **le Discord n'est relié à aucun compte** : le front reçoit `/connexion/discord?ticket=…` (10 minutes). `POST /auth/discord/ticket` dit qui est ce Discord. Puis le membre choisit :
+     - « **J'ai déjà un compte** » : il se connecte par identifiant, puis le front envoie `POST /auth/discord/ticket/link` ;
+     - « **Je suis nouveau** » : `POST /register` avec `discordTicket` à la place du mot de passe. Le compte est créé sans mot de passe.
+4. Les autres retours d'erreur :
+   - `?erreur=annule` : refus sur Discord ;
+   - `?erreur=discord` : Discord a refusé le code ;
+   - `?erreur=indisponible` : pas configuré.
+
+### Lier mon Discord (profil, parcours)
+
+1. `POST /me/discord/link/start` renvoie une adresse `…/auth/discord/start?mode=link&intent=…`, valable 60 secondes et à usage unique. Le front l'ouvre.
+2. Au retour, le serveur renvoie vers `/profil?discord=…` :
+   - `relie` : le Discord est relié ;
+   - `pris` : ce Discord est relié à un autre compte ;
+   - `autre` : ce compte est déjà relié à un autre Discord ;
+   - `annule`, `expire` ou `discord` : la liaison n'a pas abouti.
+
+### Délier et mot de passe
+
+- `DELETE /me/discord` délie le Discord. C'est **refusé (409)** si le compte n'a pas de mot de passe : sans Discord, il ne pourrait plus se connecter.
+- Le front propose alors `POST /me/password`, pour **définir** un mot de passe. Pour le **changer**, le mot de passe actuel est exigé.
+- Un compte sans mot de passe qui tente `/login` reçoit un 401 avec `code: discord_only`.
+- Page Utilisateurs (`ROLE_OWNERS`) : badge « Discord relié », présence sur le serveur au survol, et « Délier » (`DELETE /admin/users/{id}/discord`). Le même refus s'applique aux comptes sans mot de passe.
+
+### Journal
+
+`discord.linked` et `discord.unlinked` s'inscrivent dans la chronique du membre, quand le compte a un personnage.
+
+## Sécurité, en bref
+
+- Limite de débit sur toutes les routes `/auth/discord/*` : 30 requêtes par minute et par adresse IP. Elle est comptée **par pod**, car le cache est un dossier par pod.
+- `state`, intentions, codes et tickets :
+  - en table, jamais en clair (empreinte SHA-256) ;
+  - à usage unique ;
+  - les jetons expirés sont purgés à chaque nouvelle écriture.
+- Un Discord ne peut être relié qu'à un seul compte (index unique sur `user.discord_id`).
+- L'ID Discord n'est renvoyé qu'à la table ronde (`ROLE_SUPER_ADMIN` et plus) et au membre lui-même. L'adresse de l'avatar contient l'ID, elle suit donc la même règle.
+- Limite connue : quelqu'un qui obtiendrait l'adresse « Lier mon Discord » d'un autre membre, dans les 60 secondes où elle est valable, pourrait y relier son propre Discord. Discord montre l'écran d'autorisation, et le membre peut délier depuis son profil.
+
+## À vérifier au premier essai réel
+
+- Le site demande `prompt=none` : Discord ne doit pas redemander l'autorisation à chaque connexion. Si Discord renvoie une erreur au tout premier passage, retirer ce paramètre dans `App\Discord\KnpuDiscordGateway::authorizationUrl()`.
+- Les écrans du front (`/connexion/discord`, et les retours sur `/profil`) arrivent à l'étape 4 du lot. D'ici là, le retour de Discord tombe sur une page inconnue du front.

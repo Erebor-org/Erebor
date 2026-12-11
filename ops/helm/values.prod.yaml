@@ -51,6 +51,12 @@ deployments:
           JWT_TOKEN_TTL:
           FRONTEND_URL:
           GW2_API_KEY:
+          # Lot 08 : connexion Discord (docs/discord-oauth.md). Vides : les boutons Discord
+          # répondent « pas encore configuré », le reste du site marche.
+          DISCORD_CLIENT_ID:
+          DISCORD_CLIENT_SECRET:
+          DISCORD_GUILD_ID:
+          DISCORD_REDIRECT_URI: "https://api.erebor-dofus.fr/auth/discord/callback"
         jwt_keys:
           JWT_PUBLIC_KEY_BASE64: 
           JWT_SECRET_KEY_BASE64: 
