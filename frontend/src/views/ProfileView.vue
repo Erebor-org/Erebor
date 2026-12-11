@@ -1,567 +1,664 @@
 <template>
-  <div class="min-h-screen">
-    <div class="container mx-auto px-4 py-8">
-      <!-- Page Header -->
-      <div class="text-center mb-10">
-        <h1 class="text-4xl md:text-5xl font-serif font-bold brand-gradient-text mb-4">Mon Profil</h1>
-        <div class="w-24 h-1 rounded-full mx-auto" style="background-image: linear-gradient(90deg, var(--primary), var(--accent));"></div>
-        <p class="text-theme-text-muted mt-4">Gérez votre personnage et vos mules</p>
+  <div class="mp">
+    <header class="mp-hero">
+      <div class="mp-hero-text">
+        <Kicker size="lg">Mon profil</Kicker>
+        <h1 class="mp-title er-carved">{{ character?.pseudo || user?.username }}</h1>
+        <p class="mp-intro">
+          Ta fiche du registre et ton profil d'entraide. Chaque modification est enregistrée aussitôt et visible des membres, sauf mention contraire.
+        </p>
       </div>
+      <div class="mp-hero-actions">
+        <RouterLink v-if="character" :to="{ path: '/membres', query: { fiche: character.id } }" class="pf-btn mp-public">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2.5 12C4.5 7.5 8 5 12 5s7.5 2.5 9.5 7c-2 4.5-5.5 7-9.5 7s-7.5-2.5-9.5-7z" /><circle cx="12" cy="12" r="3" /></svg>
+          Voir ma fiche publique
+        </RouterLink>
+        <ButtonRoyal to="/profil/parcours">{{ journeyStarted ? 'Reprendre le parcours' : 'Compléter mon profil' }}</ButtonRoyal>
+      </div>
+    </header>
 
-      <div class="max-w-2xl mx-auto">
-        <!-- Character Card -->
-        <div v-if="user?.character" class="glass-card rounded-2xl p-8">
-          <div class="flex flex-col items-center text-center">
-            <div class="profile-portrait-wrap">
-              <ClassDropdown
-                :class-name="user.character.class"
-                :classes="classes"
-                :entity-id="user.character.id"
-                :entity-type="'character'"
-                size="lg"
-                @update-class="updateCharacterClass"
-              />
-              <span class="profile-rank-pill"><RankBadge :rank="user.character.rank" size="sm" /></span>
-            </div>
-
-            <div
-              v-if="!isEditing('character', user.character.id)"
-              class="profile-name-row"
-              @click="startEditing('character', user.character.id, user.character.pseudo)"
-              title="Modifier le pseudo"
-            >
-              <h2 class="profile-name">{{ user.character.pseudo }}</h2>
-              <svg class="profile-name-edit-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-              </svg>
-            </div>
-            <input
-              v-else
-              :ref="setPseudoInputEl"
-              v-model="pseudoDraft"
-              class="profile-name-input"
-              placeholder="Nouveau pseudo"
-              @keydown.enter.prevent="savePseudoEdit"
-              @keydown.esc="cancelPseudoEdit"
-              @blur="savePseudoEdit"
-            />
-            <button
-              @click="ankamaVisible = !ankamaVisible"
-              class="profile-ankama"
-              :title="ankamaVisible ? 'Masquer Ankama ID' : 'Afficher Ankama ID'"
-            >
-              <span>{{ ankamaVisible ? user.character.ankamaPseudo : '••••••••' }}</span>
-              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-              </svg>
-            </button>
-            <p class="text-xs text-theme-text-muted mt-1">Le pseudo Ankama ne peut pas être modifié</p>
-
-            <!-- Détails -->
-            <div class="grid grid-cols-2 gap-3 w-full mt-6">
-              <div class="profile-tile">
-                <span class="l">Classe</span>
-                <span class="v capitalize">{{ user.character.class }}</span>
-              </div>
-              <div class="profile-tile">
-                <span class="l">Rang</span>
-                <span class="v">{{ user.character.rank?.name || 'Aucun' }}</span>
-              </div>
+    <div class="mp-layout">
+      <!-- Colonne de gauche : le personnage, l'avancement, le compte -->
+      <div class="mp-side">
+        <FramePanel v-if="character" as="section" variant="pierre" still class="mp-card" aria-labelledby="mp-perso">
+          <h2 id="mp-perso" class="mp-h2">Mon personnage</h2>
+          <div class="mp-perso">
+            <span class="pf-portrait mp-portrait"><img :src="classIcon(character.class)" alt="" /></span>
+            <p class="mp-perso-name">{{ character.pseudo }}</p>
+            <p class="mp-perso-meta">
+              {{ classLabel(character.class) }}<template v-if="character.rank"> · <span class="mp-rank"><RankBadge :rank="character.rank" size="sm" /></span></template>
+            </p>
+            <div class="mp-perso-actions">
+              <button type="button" class="pf-btn pf-btn--sm" @click="openRename('character', character)">Renommer</button>
+              <button type="button" class="pf-btn pf-btn--sm" @click="openClass('character', character)">Changer de classe</button>
             </div>
           </div>
+          <dl class="mp-facts">
+            <div>
+              <dt>Compte Ankama</dt>
+              <dd>
+                <span class="mp-mono">{{ ankamaVisible ? character.ankamaPseudo : '•••••••#••••' }}</span>
+                <button type="button" class="pf-link" :aria-label="ankamaVisible ? 'Masquer le compte Ankama' : 'Afficher le compte Ankama'" @click="ankamaVisible = !ankamaVisible">
+                  {{ ankamaVisible ? 'Masquer' : 'Afficher' }}
+                </button>
+              </dd>
+            </div>
+            <div v-if="seniority !== null">
+              <dt>Ancienneté</dt>
+              <dd>{{ formatDuration(seniority) }}<template v-if="character.rank"> · <strong>{{ character.rank.name }}</strong></template></dd>
+            </div>
+          </dl>
+          <p class="pf-note mp-ankama-note">Le pseudo Ankama ne peut pas être modifié.</p>
 
-          <!-- New Rank Unlocked Banner -->
-          <div v-if="nextRankProgress?.justUnlockedRank" class="profile-unlock-banner mt-6">
-            <div class="text-3xl mb-2">🎉</div>
-            <h3 class="text-xl font-serif font-bold brand-gradient-text mb-1">Nouveau rang débloqué !</h3>
-            <p class="text-lg font-bold text-theme-primary mb-1">{{ nextRankProgress.achievedRankName }}</p>
-            <p class="text-sm text-theme-text-muted">
-              Félicitations, vous avez atteint ce rang après {{ nextRankProgress.achievedRankRequiredDays }} jour{{ nextRankProgress.achievedRankRequiredDays !== 1 ? 's' : '' }} dans la guilde !
+          <div v-if="nextRankProgress?.justUnlockedRank" class="mp-unlock" role="status">
+            <p class="mp-unlock-title">Nouveau rang débloqué !</p>
+            <p><strong>{{ nextRankProgress.achievedRankName }}</strong></p>
+            <p class="pf-note">
+              Félicitations, tu as atteint ce rang après {{ nextRankProgress.achievedRankRequiredDays }} jour{{ nextRankProgress.achievedRankRequiredDays !== 1 ? 's' : '' }} dans la guilde !
             </p>
           </div>
-
-          <!-- Next Rank Countdown -->
-          <div v-if="nextRankProgress" class="profile-progress mt-6">
-            <div class="flex items-center justify-between mb-3">
-              <div class="flex items-center gap-3">
-                <div class="stat-icon-chip">
-                  <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                </div>
-                <div>
-                  <p class="text-xs font-bold uppercase tracking-wide text-theme-text-muted">Prochain rang</p>
-                  <p class="font-serif font-bold text-theme-primary">{{ nextRankProgress.nextRankName }}</p>
-                </div>
-              </div>
-              <div class="text-right">
-                <div v-if="nextRankProgress.daysRemaining > 0" class="text-2xl font-bold text-theme-primary">
-                  {{ nextRankProgress.daysRemaining }}
-                </div>
-                <div v-else class="text-lg font-bold text-theme-success">✓ Dispo</div>
-                <p class="text-xs text-theme-text-muted">jour<span v-if="nextRankProgress.daysRemaining !== 1">s</span></p>
-              </div>
+          <div v-if="nextRankProgress" class="mp-next">
+            <div class="mp-next-head">
+              <span><span class="pf-label">Prochain rang</span> {{ nextRankProgress.nextRankName }}</span>
+              <strong v-if="nextRankProgress.daysRemaining > 0">{{ nextRankProgress.daysRemaining }} jour{{ nextRankProgress.daysRemaining !== 1 ? 's' : '' }}</strong>
+              <strong v-else>✓ Dispo</strong>
             </div>
-
-            <div v-if="nextRankProgress.daysRemaining > 0" class="stat-bar stat-bar--wide">
-              <div class="stat-bar-fill" :style="{ width: `${nextRankProgress.progressPercentage}%` }"></div>
+            <div
+              v-if="nextRankProgress.daysRemaining > 0"
+              class="mp-bar"
+              role="progressbar"
+              :aria-valuenow="Math.round(nextRankProgress.progressPercentage)"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              :aria-label="`Progression vers ${nextRankProgress.nextRankName}`"
+            >
+              <span :style="{ width: `${nextRankProgress.progressPercentage}%` }"></span>
             </div>
+            <p v-if="nextRankProgress.daysRemaining > 0" class="pf-note">
+              {{ nextRankProgress.totalDays }} jour{{ nextRankProgress.totalDays !== 1 ? 's' : '' }} dans la guilde · {{ nextRankProgress.requiredDays }} jour{{ nextRankProgress.requiredDays !== 1 ? 's' : '' }} requis
+            </p>
+          </div>
+          <p v-else-if="atSummit" class="pf-note">Sommet de l'ascension atteint.</p>
+        </FramePanel>
 
-            <div v-if="nextRankProgress.daysRemaining > 0" class="mt-3 flex items-center justify-center gap-4 text-xs text-theme-text-muted">
-              <div class="flex items-center gap-1">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                <span>{{ nextRankProgress.totalDays }} jour{{ nextRankProgress.totalDays !== 1 ? 's' : '' }} dans la guilde</span>
-              </div>
-              <span>•</span>
-              <div class="flex items-center gap-1">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" /></svg>
-                <span>{{ nextRankProgress.requiredDays }} jour{{ nextRankProgress.requiredDays !== 1 ? 's' : '' }} requis</span>
-              </div>
+        <FramePanel v-else as="section" variant="pierre" still class="mp-card" aria-labelledby="mp-perso">
+          <h2 id="mp-perso" class="mp-h2">Mon personnage</h2>
+          <p class="mp-empty">Aucun personnage principal n'est associé à ton compte.</p>
+          <p class="pf-note">Un enrôleur doit d'abord t'inscrire au registre : demande-le dans le salon recrutement.</p>
+        </FramePanel>
+
+        <FramePanel v-if="profile" as="section" variant="pierre" still class="mp-card" aria-labelledby="mp-avance">
+          <div class="mp-card-head">
+            <h2 id="mp-avance" class="mp-h2">Profil d'entraide</h2>
+            <span class="mp-percent">{{ profile.onboarding.percent }} %</span>
+          </div>
+          <ul class="mp-steps">
+            <li v-for="s in steps" :key="s.key" :class="{ 'is-done': s.done }">
+              <span class="mp-step-mark" aria-hidden="true">{{ s.done ? '✓' : '' }}</span>
+              <span class="mp-step-text">
+                {{ s.label }} <small>{{ s.required ? 'obligatoire' : 'facultative' }}</small>
+                <span class="pf-sr-only">{{ s.done ? ' : faite' : ' : à faire' }}</span>
+              </span>
+              <RouterLink v-if="!s.done" class="pf-link" :to="{ path: '/profil/parcours', query: { etape: s.slug } }">
+                Compléter<span class="pf-sr-only"> {{ s.label }}</span>
+              </RouterLink>
+            </li>
+          </ul>
+          <p class="pf-note">
+            <template v-if="missing.length">Encore {{ missing.length }} étape{{ missing.length > 1 ? 's' : '' }} obligatoire{{ missing.length > 1 ? 's' : '' }} pour terminer le parcours.</template>
+            <template v-else>Parcours terminé : les étapes obligatoires sont faites.<template v-if="steps.some((s) => !s.done)"> Le reste attend quand tu veux.</template></template>
+          </p>
+        </FramePanel>
+
+        <FramePanel v-if="profile" as="section" variant="pierre" still class="mp-card" aria-labelledby="mp-compte">
+          <h2 id="mp-compte" class="mp-h2">Compte et connexion</h2>
+          <template v-if="profile.discord">
+            <DiscordIdentity :discord="profile.discord" />
+            <p class="pf-note mp-lock">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="1" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+              Ton identifiant Discord n'est visible que de la table ronde.
+            </p>
+          </template>
+          <template v-else>
+            <p class="mp-text">Relie Discord pour être mentionné par la guilde et te connecter en un clic.</p>
+            <DiscordLinkButton />
+          </template>
+          <dl class="mp-facts">
+            <div><dt>Identifiant du site</dt><dd>{{ user?.username }}</dd></div>
+            <div><dt>Mot de passe</dt><dd>{{ account.hasPassword ? 'défini' : 'aucun' }}</dd></div>
+            <div><dt>Connexion</dt><dd>{{ loginMode }}</dd></div>
+          </dl>
+          <div class="mp-perso-actions mp-account-actions">
+            <button type="button" class="pf-btn pf-btn--sm" @click="openPassword">
+              {{ account.hasPassword ? 'Changer le mot de passe' : 'Définir un mot de passe' }}
+            </button>
+            <button
+              v-if="profile.discord"
+              type="button"
+              class="pf-btn pf-btn--sm"
+              :disabled="!account.hasPassword"
+              :aria-describedby="account.hasPassword ? undefined : 'mp-unlink-hint'"
+              @click="confirmUnlink = true"
+            >
+              Délier Discord
+            </button>
+          </div>
+          <p v-if="profile.discord && !account.hasPassword" id="mp-unlink-hint" class="pf-note mp-warn">
+            Définis d'abord un mot de passe : sans lui, tu ne pourrais plus te connecter une fois Discord délié.
+          </p>
+        </FramePanel>
+      </div>
+
+      <!-- Colonne de droite : le profil d'entraide, modifiable section par section -->
+      <div class="mp-main">
+        <p v-if="loadError" class="pf-callout pf-callout--error" role="alert">{{ loadError }}</p>
+        <p v-else-if="!profile" class="pf-note">Chargement de ton profil d'entraide…</p>
+
+        <template v-else>
+          <FramePanel v-if="profile.characters.length && jobLists" as="section" variant="pierre" still class="mp-card" aria-labelledby="mp-persos">
+            <div class="mp-card-head">
+              <h2 id="mp-persos" class="mp-h2">Mes personnages et leurs métiers</h2>
+              <span class="mp-visible">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2.5 12C4.5 7.5 8 5 12 5s7.5 2.5 9.5 7c-2 4.5-5.5 7-9.5 7s-7.5-2.5-9.5-7z" /><circle cx="12" cy="12" r="3" /></svg>
+                Visible des membres
+                <SaveStatus :status="savers.chars.status.value" :error="savers.chars.error.value" />
+              </span>
             </div>
+            <div class="mp-chars">
+              <CharacterJobsRow
+                v-for="c in profile.characters"
+                :key="jobKey(c)"
+                :character="c"
+                :list="jobLists.lists[jobKey(c)]"
+                :jobs="jobs"
+                :saver="savers.chars"
+                :open="openRow === jobKey(c)"
+                @toggle="toggleRow(c)"
+                @update-jobs="(v) => jobLists.update(c, v)"
+                @rename="openRename('mule', muleOf(c))"
+                @change-class="openClass('mule', muleOf(c))"
+              />
+            </div>
+            <p class="pf-note">
+              Renommer une mule ou changer sa classe se fait toujours ici, avec « Modifier ». Une mule à ajouter ou à archiver : un enrôleur s'en charge depuis ta fiche.
+            </p>
+          </FramePanel>
+
+          <div class="mp-pair">
+            <FramePanel as="section" variant="pierre" still class="mp-card" aria-labelledby="mp-contact">
+              <div class="mp-card-head">
+                <h2 id="mp-contact" class="mp-h2">Contact et disponibilités</h2>
+                <SaveStatus :status="savers.contact.status.value" :error="savers.contact.error.value" />
+              </div>
+              <ContactFields :saver="savers.contact" :well="false" stack />
+            </FramePanel>
+            <FramePanel as="section" variant="pierre" still class="mp-card" aria-labelledby="mp-envies">
+              <div class="mp-card-head">
+                <h2 id="mp-envies" class="mp-h2">Envies et rôle</h2>
+                <SaveStatus :status="savers.ints.status.value" :error="savers.ints.error.value" />
+              </div>
+              <InterestFields :saver="savers.ints" :hint="false" />
+            </FramePanel>
           </div>
 
-          <!-- Mules Section -->
-          <div v-if="user.character.mules && user.character.mules.length > 0" class="mt-8 pt-6 border-t border-theme-border">
-            <span class="text-xs font-bold uppercase tracking-wide text-theme-text-muted mb-3 block">Mes mules ({{ user.character.mules.length }})</span>
-            <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
-              <div v-for="mule in user.character.mules" :key="mule.id" class="profile-mule-tile">
-                <ClassDropdown
-                  :class-name="mule.class"
-                  :classes="classes"
-                  :entity-id="mule.id"
-                  :entity-type="'mule'"
-                  size="sm"
-                  @update-class="updateMuleClass"
-                />
-                <div
-                  v-if="!isEditing('mule', mule.id)"
-                  class="profile-mule-name-row"
-                  @click="startEditing('mule', mule.id, mule.pseudo)"
-                  title="Modifier le pseudo"
-                >
-                  <p class="text-sm font-semibold text-theme-text">{{ mule.pseudo }}</p>
-                  <svg class="profile-mule-edit-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-                  </svg>
-                </div>
-                <input
-                  v-else
-                  :ref="setPseudoInputEl"
-                  v-model="pseudoDraft"
-                  class="profile-mule-name-input"
-                  placeholder="Nouveau pseudo"
-                  @keydown.enter.prevent="savePseudoEdit"
-                  @keydown.esc="cancelPseudoEdit"
-                  @blur="savePseudoEdit"
-                />
-                <p class="text-xs text-theme-text-muted font-mono mt-1">{{ mule.ankamaPseudo }}</p>
+          <FramePanel v-if="profile.onboarding.hasCharacter" as="section" variant="pierre" still class="mp-card" aria-labelledby="mp-donjons">
+            <div class="mp-card-head">
+              <h2 id="mp-donjons" class="mp-h2">Mes donjons</h2>
+              <RouterLink class="pf-btn pf-btn--sm" :to="{ path: '/profil/parcours', query: { etape: 'donjons' } }">Modifier mes donjons</RouterLink>
+            </div>
+            <div class="mp-counters">
+              <div v-for="s in dungeonCounters" :key="s.code" class="mp-counter" :style="{ '--state': s.color }">
+                <span class="mp-counter-label"><StateIcon :icon="s.icon" /> {{ s.title }}</span>
+                <strong>{{ s.count }}</strong>
+                <span class="pf-note">{{ s.text }}</span>
               </div>
             </div>
-          </div>
-        </div>
+          </FramePanel>
 
-        <!-- No Character Message -->
-        <div v-else class="glass-card rounded-2xl text-center py-16 text-theme-text-muted">
-          <svg class="w-16 h-16 mx-auto mb-4 text-theme-text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
-          <p class="text-lg font-medium mb-1">Aucun personnage</p>
-          <p class="text-sm">Aucun personnage principal n'est associé à votre compte</p>
-        </div>
+          <FramePanel as="section" variant="pierre" still class="mp-card" aria-labelledby="mp-entraide">
+            <div class="mp-card-head">
+              <h2 id="mp-entraide" class="mp-h2">Entraide</h2>
+              <SaveStatus :status="savers.help.status.value" :error="savers.help.error.value" />
+            </div>
+            <HelpFields :saver="savers.help" :well="false" />
+          </FramePanel>
+        </template>
       </div>
     </div>
+
+    <!-- Renommer (personnage principal ou mule) -->
+    <RegistreDialog :open="Boolean(renameTarget)" labelledby="mp-rename-title" variant="pierre" @close="renameTarget = null">
+      <form v-if="renameTarget" class="mp-dialog" @submit.prevent="saveRename">
+        <h2 id="mp-rename-title" class="mp-dialog-title">Renommer {{ renameTarget.pseudo }}</h2>
+        <label class="pf-label" for="mp-rename-input">Nouveau pseudo</label>
+        <input id="mp-rename-input" v-model="renameDraft" class="pf-input" maxlength="50" autocomplete="off" />
+        <p v-if="dialogError" class="pf-callout pf-callout--error" role="alert">{{ dialogError }}</p>
+        <div class="mp-dialog-foot">
+          <button type="button" class="pf-btn" @click="renameTarget = null">Annuler</button>
+          <ButtonRoyal type="submit" size="sm" :disabled="dialogBusy || !renameDraft.trim()">{{ dialogBusy ? 'Enregistrement…' : 'Renommer' }}</ButtonRoyal>
+        </div>
+      </form>
+    </RegistreDialog>
+
+    <!-- Changer de classe -->
+    <RegistreDialog :open="Boolean(classTarget)" labelledby="mp-class-title" variant="pierre" wide @close="classTarget = null">
+      <div v-if="classTarget" class="mp-dialog">
+        <h2 id="mp-class-title" class="mp-dialog-title">Classe de {{ classTarget.pseudo }}</h2>
+        <ClassPicker :model-value="classTarget.class" :disabled="dialogBusy" :label="`Classe de ${classTarget.pseudo}`" @update:model-value="saveClass" />
+        <p v-if="dialogError" class="pf-callout pf-callout--error" role="alert">{{ dialogError }}</p>
+      </div>
+    </RegistreDialog>
+
+    <!-- Mot de passe -->
+    <RegistreDialog :open="passwordOpen" labelledby="mp-pw-title" variant="pierre" @close="passwordOpen = false">
+      <form class="mp-dialog" @submit.prevent="savePassword">
+        <h2 id="mp-pw-title" class="mp-dialog-title">{{ account.hasPassword ? 'Changer le mot de passe' : 'Définir un mot de passe' }}</h2>
+        <p v-if="!account.hasPassword" class="pf-note">Avec un mot de passe, tu pourras aussi te connecter avec ton identifiant « {{ user?.username }} ».</p>
+        <template v-if="account.hasPassword">
+          <label class="pf-label" for="mp-pw-current">Mot de passe actuel</label>
+          <input id="mp-pw-current" v-model="pw.current" class="pf-input" type="password" autocomplete="current-password" />
+        </template>
+        <label class="pf-label" for="mp-pw-new">Nouveau mot de passe</label>
+        <input id="mp-pw-new" v-model="pw.next" class="pf-input" type="password" autocomplete="new-password" aria-describedby="mp-pw-rule" />
+        <p id="mp-pw-rule" class="pf-note">Au moins 6 caractères.</p>
+        <label class="pf-label" for="mp-pw-confirm">Confirme le mot de passe</label>
+        <input id="mp-pw-confirm" v-model="pw.confirm" class="pf-input" type="password" autocomplete="new-password" />
+        <p v-if="dialogError" class="pf-callout pf-callout--error" role="alert">{{ dialogError }}</p>
+        <div class="mp-dialog-foot">
+          <button type="button" class="pf-btn" @click="passwordOpen = false">Annuler</button>
+          <ButtonRoyal type="submit" size="sm" :disabled="dialogBusy">{{ dialogBusy ? 'Enregistrement…' : 'Enregistrer' }}</ButtonRoyal>
+        </div>
+      </form>
+    </RegistreDialog>
+
+    <ToolConfirm
+      :open="confirmUnlink"
+      title="Délier Discord ?"
+      confirm-label="Délier"
+      busy-label="Déliaison…"
+      :busy="dialogBusy"
+      @cancel="confirmUnlink = false"
+      @confirm="unlinkDiscord"
+    >
+      <p>Tu te connecteras avec ton identifiant et ton mot de passe. La guilde ne pourra plus te mentionner depuis le site.</p>
+    </ToolConfirm>
+
+    <RegistreToasts />
   </div>
 </template>
 
 <script setup>
-import { computed, onMounted, nextTick, ref } from 'vue';
-import { useAuthStore } from '@/stores/authStore';
+import { computed, onMounted, reactive, ref, shallowRef } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import axios from '@/config/axios';
-import ClassDropdown from '@/components/ClassDropdown.vue';
+import Kicker from '@/components/royaume/Kicker.vue';
+import FramePanel from '@/components/royaume/FramePanel.vue';
+import ButtonRoyal from '@/components/royaume/ButtonRoyal.vue';
 import RankBadge from '@/components/RankBadge.vue';
+import RegistreDialog from '@/components/registre/RegistreDialog.vue';
+import RegistreToasts from '@/components/registre/RegistreToasts.vue';
+import ClassPicker from '@/components/registre/ClassPicker.vue';
+import ToolConfirm from '@/components/registre/tools/ToolConfirm.vue';
+import SaveStatus from '@/components/profil/SaveStatus.vue';
+import StateIcon from '@/components/profil/StateIcon.vue';
+import DiscordIdentity from '@/components/profil/DiscordIdentity.vue';
+import DiscordLinkButton from '@/components/profil/DiscordLinkButton.vue';
+import CharacterJobsRow from '@/components/profil/CharacterJobsRow.vue';
+import ContactFields from '@/components/profil/ContactFields.vue';
+import InterestFields from '@/components/profil/InterestFields.vue';
+import HelpFields from '@/components/profil/HelpFields.vue';
+import '@/components/profil/profil.css';
+import { useAuthStore } from '@/stores/authStore';
+import { useToasts } from '@/composables/useToasts';
+import { useSaver } from '@/composables/useSaver';
+import { provideProfileEditor } from '@/composables/useProfileEditor';
+import { jobKey, useJobLists } from '@/composables/useJobLists';
+import { me, referentials, errorMessage, errorCode } from '@/services/profileApi';
+import { DUNGEON_STATES, EMPTY_TAGS, journeySteps, missingRequired } from '@/utils/helpVocabulary';
+import { classIcon, classLabel } from '@/utils/classes';
+import { formatDuration, seniorityDays } from '@/utils/seniority';
+
+// Mon profil (lot 08, maquette L2). À gauche : le personnage (renommage, classe, compte Ankama
+// masqué, ancienneté et prochain rang, comme avant la refonte), l'avancement du parcours et le
+// compte (Discord, mot de passe). À droite : le profil d'entraide, enregistré section par section.
 
 const API_URL = import.meta.env.VITE_API_URL;
-
-// Portraits de toutes les classes (Bellaphone comprise) pour le sélecteur de classe
-import { classIcons as classes } from '@/config/classIcons';
-
+const route = useRoute();
+const router = useRouter();
 const authStore = useAuthStore();
+const { toast, toastError } = useToasts();
+
 const user = computed(() => authStore.user);
+const character = computed(() => user.value?.character ?? null);
 const allRanks = ref([]);
 const ankamaVisible = ref(false);
-// Édition de pseudo (personnage principal ou mule) : un seul champ actif à
-// la fois, identifié par { type, id }.
-const editingTarget = ref(null);
-const pseudoDraft = ref('');
-// Ref "fonction" plutôt que ref nommée : la même chaîne "ref" utilisée à la
-// fois hors v-for (pseudo du personnage) et dans un v-for (pseudo des mules)
-// pousse Vue à transformer la valeur en tableau pour l'usage en v-for, ce qui
-// casse .focus()/.select() pour l'un des deux cas selon lequel est monté.
-let pseudoInputEl = null;
-function setPseudoInputEl(el) {
-  pseudoInputEl = el;
-}
 
-function isEditing(type, id) {
-  return editingTarget.value?.type === type && editingTarget.value?.id === id;
-}
+const profile = ref(null);
+const jobs = ref([]);
+const loadError = ref('');
+const savers = { chars: useSaver(), contact: useSaver(), ints: useSaver(), help: useSaver() };
+provideProfileEditor(profile, savers.chars);
+const jobLists = shallowRef(null);
 
-function startEditing(type, id, currentPseudo) {
-  editingTarget.value = { type, id };
-  pseudoDraft.value = currentPseudo || '';
-  nextTick(() => {
-    pseudoInputEl?.focus();
-    pseudoInputEl?.select();
-  });
-}
+const account = computed(() => profile.value?.account ?? { hasPassword: Boolean(user.value?.hasPassword), discordLinked: Boolean(user.value?.discordLinked) });
+const steps = computed(() => journeySteps(profile.value?.onboarding));
+const missing = computed(() => missingRequired(profile.value?.onboarding));
+const journeyStarted = computed(() => steps.value.some((s) => s.done));
+const loginMode = computed(() => {
+  if (!account.value.hasPassword) return 'Discord uniquement';
+  return profile.value?.discord ? 'Identifiant ou Discord' : 'Identifiant';
+});
 
-function cancelPseudoEdit() {
-  editingTarget.value = null;
-}
+// ── Ancienneté et prochain rang (règles d'avant la refonte, inchangées) ──
+const seniority = computed(() => seniorityDays(character.value?.recruitedAt));
 
-async function savePseudoEdit() {
-  if (!editingTarget.value) return;
-  const { type, id } = editingTarget.value;
-  editingTarget.value = null;
-
-  const newPseudo = pseudoDraft.value.trim();
-  if (!newPseudo) return;
-
-  try {
-    if (type === 'character') {
-      const character = user.value?.character;
-      if (!character || newPseudo === character.pseudo) return;
-      await axios.put(`${API_URL}/characters/${id}/update-pseudo`, { pseudo: newPseudo });
-      character.pseudo = newPseudo;
-    } else if (type === 'mule') {
-      const mule = user.value?.character?.mules?.find(m => m.id === id);
-      if (!mule || newPseudo === mule.pseudo) return;
-      await axios.put(`${API_URL}/mules/${id}/update-pseudo`, { pseudo: newPseudo });
-      mule.pseudo = newPseudo;
-    }
-  } catch (error) {
-    console.error('Erreur lors de la mise à jour du pseudo:', error.response?.data || error.message);
-  }
-}
-
-// Compute next rank progress
 const nextRankProgress = computed(() => {
-  if (!user.value?.character || !allRanks.value.length) return null;
-
-  const character = user.value.character;
-  const currentRank = character.rank;
-
-  if (!currentRank || !character.recruitedAt) return null;
-
-  // Only show countdown for ranks that need updates
+  if (!character.value || !allRanks.value.length) return null;
+  const currentRank = character.value.rank;
+  if (!currentRank || !character.value.recruitedAt) return null;
+  // Le décompte ne concerne que les rangs d'ancienneté (mis à jour selon les jours).
   if (!currentRank.needUpdate) return null;
 
-  // Calculate days in guild
-  const recruitedDate = new Date(character.recruitedAt);
-  const today = new Date();
-  const totalDays = Math.floor((today - recruitedDate) / (1000 * 60 * 60 * 24));
-
-  // Sort ranks by requiredDays in ascending order (lower ranks to higher ranks)
-  const sortedRanks = [...allRanks.value].sort((a, b) => (a.requiredDays || 0) - (b.requiredDays || 0));
-
-  // Find the highest rank the user has achieved based on their total days
-  const ranksWithDays = sortedRanks.filter(r => r.requiredDays !== null);
-  let achievedRank = ranksWithDays[0]; // Start with the lowest rank
+  const totalDays = Math.floor((new Date() - new Date(character.value.recruitedAt)) / (1000 * 60 * 60 * 24));
+  const ranksWithDays = [...allRanks.value]
+    .sort((a, b) => (a.requiredDays || 0) - (b.requiredDays || 0))
+    .filter((r) => r.requiredDays !== null);
+  let achievedRank = ranksWithDays[0];
   for (const rank of ranksWithDays) {
-    if (totalDays >= rank.requiredDays && rank.requiredDays > achievedRank.requiredDays) {
-      achievedRank = rank;
-    }
+    if (totalDays >= rank.requiredDays && rank.requiredDays > achievedRank.requiredDays) achievedRank = rank;
   }
-
-  // Find next rank (one with higher requiredDays than achieved rank)
-  const nextRank = ranksWithDays.find(rank => rank.requiredDays > achievedRank.requiredDays);
-
+  const nextRank = ranksWithDays.find((rank) => rank.requiredDays > achievedRank.requiredDays);
   if (!nextRank || !nextRank.requiredDays) return null;
 
   const requiredDays = nextRank.requiredDays;
-  const daysRemaining = Math.max(0, requiredDays - totalDays);
-  const progressPercentage = Math.min(100, (totalDays / requiredDays) * 100);
-
-  // Show the banner for a week after the rank is reached, then stop.
-  // The starting rank (everyone's default on joining) is never a real promotion, so it never gets a banner.
+  // Le bandeau reste une semaine après le passage de rang ; le rang de départ n'en a jamais.
   const daysInCurrentRank = totalDays - achievedRank.requiredDays;
   const isStartingRank = achievedRank === ranksWithDays[0];
-  const justUnlockedRank = !isStartingRank && daysInCurrentRank >= 0 && daysInCurrentRank < 7;
-
   return {
     nextRankName: nextRank.name,
     achievedRankName: achievedRank.name,
     achievedRankRequiredDays: achievedRank.requiredDays,
     totalDays,
     requiredDays,
-    daysRemaining,
-    progressPercentage,
-    justUnlockedRank
+    daysRemaining: Math.max(0, requiredDays - totalDays),
+    progressPercentage: Math.min(100, (totalDays / requiredDays) * 100),
+    justUnlockedRank: !isStartingRank && daysInCurrentRank >= 0 && daysInCurrentRank < 7,
   };
 });
+const atSummit = computed(() => Boolean(character.value?.rank?.needUpdate && allRanks.value.length && !nextRankProgress.value));
 
-// Fetch all ranks
-const fetchAllRanks = async () => {
-  try {
-    const { data } = await axios.get(`${API_URL}/ranks`);
-    allRanks.value = data;
-  } catch (error) {
-    console.error('Error fetching ranks:', error);
+// ── Donjons : les trois états gardent leurs couleurs et leurs icônes ──
+const dungeonCounters = computed(() => {
+  const d = profile.value?.dungeons ?? {};
+  const done = Boolean(profile.value?.onboarding?.steps?.dungeons);
+  const texts = {
+    PARTANT: done ? 'Ceux où tu veux bien venir en groupe.' : 'L\'étape Donjons n\'est pas encore faite.',
+    CARRY: 'Tes donjons « carry » aideront les plus jeunes.',
+    CHERCHE: 'Ceux pour lesquels tu cherches un groupe.',
+  };
+  const titles = { PARTANT: 'Partant', CARRY: 'Je fais passer', CHERCHE: 'Je cherche' };
+  return [
+    ...DUNGEON_STATES.map((s) => ({ code: s.code, icon: s.icon, color: s.color, title: titles[s.code], count: (d[s.code] || []).length, text: texts[s.code] })),
+    {
+      code: 'SUCCES',
+      icon: 'trophy',
+      color: 'var(--er-gold-light)',
+      title: 'Succès visés',
+      count: (profile.value?.achievementTargets || []).reduce((n, g) => n + g.achievements.length, 0),
+      text: 'Un ou plusieurs succès d\'un donjon, à faire en groupe.',
+    },
+  ];
+});
+
+// ── Personnages : une ligne ouverte à la fois ──
+const openRow = ref(null);
+async function toggleRow(c) {
+  const key = jobKey(c);
+  if (openRow.value === key) await savers.chars.flush();
+  openRow.value = openRow.value === key ? null : key;
+}
+const muleOf = (c) => character.value?.mules?.find((m) => m.id === c.id) ?? { id: c.id, pseudo: c.pseudo, class: c.class };
+
+// ── Renommer et changer de classe (mêmes routes qu'avant la refonte) ──
+const renameTarget = ref(null);
+const classTarget = ref(null);
+const renameDraft = ref('');
+const dialogBusy = ref(false);
+const dialogError = ref('');
+
+function openRename(type, entity) {
+  dialogError.value = '';
+  renameDraft.value = entity.pseudo || '';
+  renameTarget.value = { type, id: entity.id, pseudo: entity.pseudo };
+}
+function openClass(type, entity) {
+  dialogError.value = '';
+  classTarget.value = { type, id: entity.id, pseudo: entity.pseudo, class: entity.class };
+}
+
+// Reporte un changement sur le compte (registre) et sur le profil d'entraide.
+function applyToCharacter(type, id, fields) {
+  const owner = character.value;
+  if (owner) {
+    const target = type === 'character' ? owner : owner.mules?.find((m) => m.id === id);
+    if (target) Object.assign(target, fields);
+    authStore.patchUser({ character: { ...owner } });
   }
-};
+  const played = profile.value?.characters.find((c) => c.type === type && c.id === id);
+  if (played) Object.assign(played, fields);
+}
 
-// Update character class
-const updateCharacterClass = async (characterId, newClass) => {
+async function saveRename() {
+  const t = renameTarget.value;
+  const pseudo = renameDraft.value.trim();
+  if (!t || !pseudo) return;
+  if (pseudo === t.pseudo) { renameTarget.value = null; return; }
+  dialogBusy.value = true;
+  dialogError.value = '';
   try {
-    await axios.put(`${API_URL}/characters/${characterId}/update-class`, {
-      class: newClass,
-    });
-
-    // Update the character's class locally
-    if (user.value?.character) {
-      user.value.character.class = newClass;
-    }
-
-    // Show success notification
-    console.log('Classe mise à jour avec succès !');
-  } catch (error) {
-    console.error('Erreur lors de la mise à jour de la classe:', error.message);
+    await axios.put(`${API_URL}/${t.type === 'character' ? 'characters' : 'mules'}/${t.id}/update-pseudo`, { pseudo });
+    applyToCharacter(t.type, t.id, { pseudo });
+    toast(`${t.pseudo} s'appelle maintenant ${pseudo}.`);
+    renameTarget.value = null;
+  } catch (e) {
+    dialogError.value = errorMessage(e, 'Le pseudo n\'a pas pu être modifié.');
+  } finally {
+    dialogBusy.value = false;
   }
-};
+}
 
-// Update mule class
-const updateMuleClass = async (muleId, newClass) => {
+async function saveClass(cls) {
+  const t = classTarget.value;
+  if (!t || cls === t.class) { classTarget.value = null; return; }
+  dialogBusy.value = true;
+  dialogError.value = '';
   try {
-    await axios.put(`${API_URL}/mules/${muleId}/update-class`, {
-      class: newClass,
-    });
-
-    // Update the mule's class locally for instant feedback
-    if (user.value?.character?.mules) {
-      const mule = user.value.character.mules.find(m => m.id === muleId);
-      if (mule) {
-        mule.class = newClass;
-      }
-    }
-
-    console.log('Mule class updated successfully!');
-  } catch (error) {
-    console.error('Error updating mule class:', error.message);
+    await axios.put(`${API_URL}/${t.type === 'character' ? 'characters' : 'mules'}/${t.id}/update-class`, { class: cls });
+    applyToCharacter(t.type, t.id, { class: cls });
+    toast(`Classe de ${t.pseudo} : ${classLabel(cls)}.`);
+    classTarget.value = null;
+  } catch (e) {
+    dialogError.value = errorMessage(e, 'La classe n\'a pas pu être modifiée.');
+  } finally {
+    dialogBusy.value = false;
   }
-};
+}
 
-// Fetch user profile on mount to ensure we have the latest rank data
+// ── Compte : mot de passe et Discord ──
+const passwordOpen = ref(false);
+const pw = reactive({ current: '', next: '', confirm: '' });
+const confirmUnlink = ref(false);
+
+function openPassword() {
+  Object.assign(pw, { current: '', next: '', confirm: '' });
+  dialogError.value = '';
+  passwordOpen.value = true;
+}
+
+async function savePassword() {
+  dialogError.value = '';
+  if (pw.next.length < 6) { dialogError.value = 'Le mot de passe doit faire au moins 6 caractères.'; return; }
+  if (pw.next !== pw.confirm) { dialogError.value = 'Les deux mots de passe ne sont pas identiques.'; return; }
+  dialogBusy.value = true;
+  try {
+    await me.setPassword(pw.next, account.value.hasPassword ? pw.current : undefined);
+    const had = account.value.hasPassword;
+    profile.value.account = { ...profile.value.account, hasPassword: true };
+    authStore.patchUser({ hasPassword: true });
+    passwordOpen.value = false;
+    toast(had ? 'Mot de passe changé.' : 'Mot de passe défini : tu peux aussi te connecter avec ton identifiant.');
+  } catch (e) {
+    dialogError.value = errorCode(e) === 'current_password'
+      ? 'Le mot de passe actuel n\'est pas le bon.'
+      : errorMessage(e, 'Le mot de passe n\'a pas pu être enregistré.');
+  } finally {
+    dialogBusy.value = false;
+  }
+}
+
+async function unlinkDiscord() {
+  dialogBusy.value = true;
+  try {
+    const result = await me.discordUnlink();
+    profile.value.discord = null;
+    profile.value.account = { ...profile.value.account, hasPassword: result.hasPassword, discordLinked: false };
+    authStore.patchUser({ discordLinked: false });
+    confirmUnlink.value = false;
+    toast('Discord délié de ton compte.');
+  } catch (e) {
+    confirmUnlink.value = false;
+    toastError(errorMessage(e, 'Discord n\'a pas pu être délié.'));
+  } finally {
+    dialogBusy.value = false;
+  }
+}
+
+// ── Retour de Discord (/profil?discord=… ou ?erreur=indisponible) ──
+const DISCORD_RETURNS = {
+  relie: ['ok', 'Discord est relié à ton compte. Tu peux maintenant te connecter avec Discord.'],
+  pris: ['error', 'Ce Discord est déjà relié à un autre compte. Contacte la table ronde sur Discord : le Meneur peut délier l\'ancien compte.'],
+  autre: ['error', 'Ton compte est déjà relié à un autre Discord. Délie-le d\'abord pour en relier un nouveau.'],
+  expire: ['error', 'La demande a expiré. Clique de nouveau sur « Lier mon Discord ».'],
+  annule: ['ok', 'Liaison annulée : rien n\'a changé.'],
+  discord: ['error', 'Discord n\'a pas répondu. Réessaie dans un instant.'],
+};
+function readDiscordReturn() {
+  const { discord, erreur, ...rest } = route.query;
+  if (!discord && !erreur) return;
+  const [tone, text] = erreur === 'indisponible'
+    ? ['error', 'La connexion Discord n\'est pas disponible pour le moment.']
+    : DISCORD_RETURNS[discord] ?? ['error', 'La liaison Discord n\'a pas abouti.'];
+  (tone === 'ok' ? toast : toastError)(text);
+  router.replace({ query: rest });
+}
+
 onMounted(async () => {
-  await Promise.all([
-    authStore.fetchUserProfile(),
-    fetchAllRanks()
-  ]);
+  readDiscordReturn();
+  const ranks = axios.get(`${API_URL}/ranks`).then(({ data }) => { allRanks.value = data; }).catch(() => {});
+  const fresh = authStore.fetchUserProfile().catch(() => {});
+  try {
+    // Les métiers arrivent à part : un référentiel lent ne retient pas le profil.
+    referentials.jobs().then((list) => { jobs.value = list; }).catch(() => {});
+    const data = await me.profile();
+    data.tags = { ...EMPTY_TAGS(), ...data.tags };
+    profile.value = data;
+    // Les listes suivent les personnages du profil partagé (réactifs), pas l'objet reçu.
+    jobLists.value = useJobLists(profile.value.characters, savers.chars);
+  } catch (e) {
+    loadError.value = errorMessage(e, 'Impossible de charger ton profil d\'entraide. Recharge la page.');
+  }
+  await Promise.all([ranks, fresh]);
 });
 </script>
 
 <style scoped>
-.stat-icon-chip {
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: 0.65rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  background-image: linear-gradient(140deg, var(--accent), var(--primary));
-}
+.mp { max-width: 1340px; margin: 0 auto; padding: 32px 40px 48px; }
+.mp-hero { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px 40px; margin-bottom: 26px; }
+.mp-hero-text { flex: 1 1 520px; max-width: 820px; }
+.mp-title { margin: 8px 0 10px; font-family: var(--er-font-display); font-size: clamp(36px, 4.6vw, 60px); font-weight: 600; line-height: 1.05; overflow-wrap: anywhere; }
+.mp-intro { margin: 0; font-size: 18px; line-height: 1.55; color: var(--er-text-soft); }
+.mp-hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.mp-public { gap: 8px; min-height: 46px; text-decoration: none; }
 
-.stat-bar {
-  width: 8rem;
-  height: 0.4rem;
-  border-radius: 9999px;
-  background-color: var(--bg-muted);
-  overflow: hidden;
-}
-.stat-bar--wide {
-  width: 100%;
-}
-.stat-bar-fill {
-  height: 100%;
-  border-radius: 9999px;
-  background-image: linear-gradient(90deg, var(--primary), var(--accent));
-  transition: width 0.3s ease;
-}
+.mp-layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 22px; align-items: start; }
+.mp-side, .mp-main { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.mp-card { padding: 22px 24px; }
+.mp-card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; margin-bottom: 16px; }
+.mp-card-head .mp-h2 { margin: 0; }
+.mp-h2 { margin: 0 0 16px; font-family: var(--er-font-display); font-size: 22px; font-weight: 600; color: var(--er-gold-pale); }
+.mp-text { margin: 0 0 12px; font-size: 16px; line-height: 1.5; color: var(--er-text-soft); }
+.mp-empty { margin: 0 0 8px; font-size: 16px; color: var(--er-text); }
 
-.profile-portrait-wrap {
-  position: relative;
-  margin-bottom: 0.75rem;
-}
+.mp-perso { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.mp-portrait { width: 112px; height: 112px; border-width: 2px; }
+.mp-perso-name { margin: 12px 0 2px; font-family: var(--er-font-display); font-size: 28px; font-weight: 600; color: var(--er-gold-pale); overflow-wrap: anywhere; }
+.mp-perso-meta { margin: 0; font-size: 16px; color: var(--er-text-soft); }
+.mp-rank { display: inline-flex; align-items: center; gap: 6px; color: var(--er-gold-light); }
+.mp-perso-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; }
+.mp-account-actions { justify-content: flex-start; }
 
-.profile-rank-pill {
-  position: absolute;
-  bottom: -0.5rem;
-  left: 50%;
-  transform: translateX(-50%);
-  background-color: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 9999px;
-  padding: 0.2rem 0.65rem;
-  white-space: nowrap;
-}
+.mp-facts { margin: 18px 0 0; padding-top: 12px; border-top: 1px solid var(--er-line-soft); }
+.mp-facts > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 6px 0; }
+.mp-facts dt { font-size: 15px; color: var(--er-text-soft); }
+.mp-facts dd { display: flex; align-items: baseline; gap: 10px; margin: 0; font-size: 15px; color: var(--er-text); text-align: right; }
+.mp-facts strong { color: var(--er-gold-light); }
+.mp-mono { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 14px; }
+.mp-ankama-note { margin: 4px 0 0; }
 
-.profile-name {
-  font-family: ui-serif, Georgia, Cambria, "Times New Roman", serif;
-  font-weight: 700;
-  font-size: 1.6rem;
-  color: var(--primary);
-  margin: 0.7rem 0 0.35rem;
-}
+.mp-unlock { margin-top: 16px; padding: 14px; text-align: center; background: color-mix(in srgb, var(--er-gold) 12%, transparent); border: 1px solid color-mix(in srgb, var(--er-gold) 50%, transparent); }
+.mp-unlock p { margin: 0 0 4px; }
+.mp-unlock-title { font-family: var(--er-font-display); font-size: 20px; color: var(--er-gold-pale); }
+.mp-unlock strong { color: var(--er-gold-light); }
+.mp-next { margin-top: 16px; }
+.mp-next-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 16px; color: var(--er-text); }
+.mp-next-head .pf-label { display: block; margin-bottom: 2px; }
+.mp-next-head strong { font-family: var(--er-font-display); font-size: 20px; color: var(--er-gold-light); white-space: nowrap; }
+.mp-bar { height: 8px; margin: 10px 0 6px; background: color-mix(in srgb, var(--er-bg) 70%, transparent); border: 1px solid var(--er-line-soft); }
+.mp-bar span { display: block; height: 100%; background: var(--er-gold); }
 
-.profile-name-row {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  cursor: pointer;
-  border-radius: 0.6rem;
-  padding: 0.15rem 0.5rem;
-  margin: 0.55rem -0.5rem 0.2rem;
-  transition: background-color 0.2s;
-}
-.profile-name-row:hover {
-  background-color: rgba(var(--primary-rgb), 0.08);
-}
-.profile-name-edit-icon {
-  width: 1rem;
-  height: 1rem;
-  color: var(--text-muted);
-  opacity: 0;
-  transition: opacity 0.2s;
-  flex-shrink: 0;
-}
-.profile-name-row:hover .profile-name-edit-icon {
-  opacity: 1;
-}
+.mp-percent { font-family: var(--er-font-display); font-size: 24px; color: var(--er-gold-light); }
+.mp-steps { margin: 0 0 14px; padding: 0; list-style: none; }
+.mp-steps li { display: flex; align-items: center; gap: 12px; min-height: 40px; }
+.mp-step-mark { flex: none; display: grid; place-items: center; width: 26px; height: 26px; font-size: 14px; color: var(--er-on-gold); border: 1px solid var(--er-line); border-radius: 50%; }
+.mp-steps .is-done .mp-step-mark { background: var(--er-gold); border-color: var(--er-gold); }
+.mp-step-text { flex: 1; font-size: 15px; color: var(--er-text); }
+.mp-step-text small { font-size: 12px; color: var(--er-faint); }
+.mp-steps .pf-link { font-size: 15px; }
 
-.profile-name-input {
-  font-family: ui-serif, Georgia, Cambria, "Times New Roman", serif;
-  font-weight: 700;
-  font-size: 1.6rem;
-  color: var(--primary);
-  background-color: var(--bg-muted);
-  border: 2px solid var(--primary);
-  border-radius: 0.6rem;
-  padding: 0.2rem 0.75rem;
-  margin: 0.55rem 0 0.2rem;
-  text-align: center;
-  width: 100%;
-  max-width: 16rem;
-}
-.profile-name-input:focus {
-  outline: none;
-}
+.mp-lock { display: flex; gap: 8px; align-items: flex-start; margin: 10px 0 0; }
+.mp-lock svg { flex: none; margin-top: 3px; }
+.mp-warn { margin-top: 10px; color: var(--er-gold-pale); }
 
-.profile-ankama {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-family: ui-monospace, "SF Mono", Menlo, monospace;
-  font-size: 0.78rem;
-  color: var(--text-muted);
-  transition: color 0.2s;
-}
-.profile-ankama:hover {
-  color: var(--primary);
-}
+.mp-visible { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--er-text-soft); }
+.mp-chars { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
 
-.profile-tile {
-  background-color: rgba(255, 255, 255, 0.02);
-  border: 1px solid var(--border);
-  border-radius: 0.85rem;
-  padding: 0.75rem;
-  text-align: center;
-  transition: border-color 0.2s, background-color 0.2s;
-}
-.profile-tile:hover {
-  border-color: var(--primary);
-  background-color: rgba(var(--primary-rgb), 0.05);
-}
-.profile-tile .l {
-  display: block;
-  font-size: 0.65rem;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-}
-.profile-tile .v {
-  display: block;
-  font-size: 0.9rem;
-  font-weight: 700;
-  color: var(--text);
-  margin-top: 0.2rem;
-}
+.mp-pair { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
 
-.profile-unlock-banner {
-  text-align: center;
-  padding: 1.75rem;
-  border-radius: 1rem;
-  background-color: rgba(var(--accent-rgb), 0.08);
-  border: 1px solid rgba(var(--accent-rgb), 0.35);
-}
+.mp-counters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.mp-counter { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; background: color-mix(in srgb, var(--er-bg) 62%, transparent); border: 1px solid var(--er-line-soft); border-top: 3px solid var(--state); }
+.mp-counter-label { display: inline-flex; align-items: center; gap: 6px; font-family: var(--er-font-display); font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--state); }
+.mp-counter strong { font-family: var(--er-font-display); font-size: 34px; line-height: 1.1; color: var(--er-text); }
+.mp-counter .pf-note { margin: 0; }
 
-.profile-progress {
-  padding: 1.25rem;
-  border-radius: 1rem;
-  background-color: rgba(255, 255, 255, 0.02);
-  border: 1px solid var(--border);
-}
+.mp-dialog { display: flex; flex-direction: column; gap: 10px; }
+.mp-dialog-title { margin: 0 40px 6px 0; font-family: var(--er-font-display); font-size: 22px; font-weight: 600; color: var(--er-gold-pale); }
+.mp-dialog-foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
 
-.profile-mule-tile {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  background-color: rgba(255, 255, 255, 0.02);
-  border: 1px solid var(--border);
-  border-radius: 0.85rem;
-  padding: 0.9rem;
-  transition: border-color 0.2s, background-color 0.2s;
+@media (max-width: 1180px) {
+  .mp-pair { grid-template-columns: minmax(0, 1fr); }
+  .mp-counters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-.profile-mule-tile:hover {
-  border-color: var(--primary);
-  background-color: rgba(var(--primary-rgb), 0.05);
+@media (max-width: 1000px) {
+  .mp { padding: 24px 20px 40px; }
+  .mp-layout { grid-template-columns: minmax(0, 1fr); }
 }
-
-.profile-mule-name-row {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  cursor: pointer;
-  border-radius: 0.5rem;
-  padding: 0.1rem 0.4rem;
-  margin: 0.5rem -0.4rem 0;
-  transition: background-color 0.2s;
-}
-.profile-mule-name-row:hover {
-  background-color: rgba(var(--primary-rgb), 0.08);
-}
-.profile-mule-edit-icon {
-  width: 0.8rem;
-  height: 0.8rem;
-  color: var(--text-muted);
-  opacity: 0;
-  transition: opacity 0.2s;
-  flex-shrink: 0;
-}
-.profile-mule-name-row:hover .profile-mule-edit-icon {
-  opacity: 1;
-}
-
-.profile-mule-name-input {
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--text);
-  background-color: var(--bg-muted);
-  border: 1.5px solid var(--primary);
-  border-radius: 0.5rem;
-  padding: 0.15rem 0.5rem;
-  margin-top: 0.5rem;
-  text-align: center;
-  width: 100%;
-}
-.profile-mule-name-input:focus {
-  outline: none;
+@media (max-width: 640px) {
+  .mp { padding: 16px 12px 32px; }
+  .mp-intro { font-size: 16px; }
+  .mp-hero-actions { width: 100%; }
+  .mp-hero-actions > * { flex: 1; justify-content: center; }
+  .mp-card { padding: 18px 14px; }
+  .mp-h2 { font-size: 20px; }
+  .mp-dialog-foot > * { flex: 1; }
 }
 </style>
