@@ -68,6 +68,12 @@ security:
     - { path: ^/hello, roles: ROLE_USER }
     # Référentiels Dofus 3 copiés depuis dofusdb (métiers, donjons, succès) : lecture seule
     - { path: ^/referentials, roles: ROLE_USER }
+    # Profil d'entraide (lot 08) : chacun n'écrit que le sien (vérifié dans MeController et
+    # MemberProfileService). ^/me(/|$) et non ^/me, qui attraperait /members.
+    - { path: ^/me(/|$), roles: ROLE_USER }
+    # Onglet Entraide de la fiche : lisible par tout membre connecté ; l'ID Discord n'est ajouté
+    # que pour la table ronde (ROLE_SUPER_ADMIN, vérifié dans MeController).
+    - { path: ^/members/\d+/help-profile$, roles: ROLE_USER }
 
     # Character routes under /characters/ (accessible to all authenticated users).
     # access_control is first-match and ignores the HTTP method: the write actions behind this

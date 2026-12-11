@@ -28,6 +28,7 @@ class UserController extends AbstractController
     public function getProfile(
         CharactersRepository $charactersRepository,
         EffectiveRoles $effectiveRoles,
+        \App\Member\MemberProfileService $memberProfiles,
         #[CurrentUser] \App\Entity\User $user
     ): JsonResponse {
         $character = null;
@@ -80,7 +81,11 @@ class UserController extends AbstractController
                     'recruiter' => $character->getRank()->getRecruiter(),
                     'needUpdate' => $character->getRank()->getNeedUpdate(),
                 ]
-            ] : null
+            ] : null,
+            // Lot 08 : état du parcours guidé (une requête), pour la modale et la carte d'accueil.
+            'onboarding' => $memberProfiles->onboarding($user),
+            'hasPassword' => $user->hasPassword(),
+            'discordLinked' => $user->getDiscordId() !== null,
         ];
 
         return new JsonResponse($userData);
