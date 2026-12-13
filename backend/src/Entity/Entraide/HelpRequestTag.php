@@ -11,7 +11,7 @@ class HelpRequestTag
 {
     #[ORM\Id]
     #[ORM\ManyToOne(targetEntity: HelpRequest::class, inversedBy: 'tags')]
-    #[ORM\JoinColumn(name: 'request_id', referencedColumnName: 'id', nullable: false, onDelete: 'CASCADE')]
+    #[ORM\JoinColumn(name: 'request_id', referencedColumnName: 'id', onDelete: 'CASCADE')]
     private HelpRequest $request;
 
     #[ORM\Id]

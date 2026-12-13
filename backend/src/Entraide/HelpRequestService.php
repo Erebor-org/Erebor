@@ -45,6 +45,7 @@ final class HelpRequestService
         private readonly HelpRequestMemberRepository $members,
         private readonly MemberProfileService $profiles,
         private readonly SiteNotifications $notify,
+        private readonly MatchNotifications $matches,
         private readonly ClockInterface $clock,
         private readonly RoleHierarchyInterface $roleHierarchy,
         #[Autowire('%app.entraide.conflict_window%')] private readonly int $conflictWindow,
@@ -55,6 +56,73 @@ final class HelpRequestService
 
     /** Crée une demande (spec § 3, Création). */
     public function create(User $author, array $data): HelpRequest
+    {
+        $request = $this->draft($author, $data);
+
+        $this->transactional(function () use ($author, $request) {
+            // La limite est relue dans la transaction : deux créations simultanées ne la passent pas.
+            $this->em->getConnection()->executeStatement('SELECT pg_advisory_xact_lock(:key, :author)', ['key' => 9001, 'author' => $author->getId()]);
+            if ($this->requests->countActiveByAuthor($author) >= V::MAX_ACTIVE_PER_AUTHOR) {
+                throw EntraideError::limitReached();
+            }
+            $this->em->persist($request);
+        });
+        // Après la création : « Nouvelle demande qui te correspond », une seule fois.
+        $this->matches->send($request);
+
+        return $request;
+    }
+
+    /**
+     * « Proposer un passage » (M5) : une demande DONJON à mon nom (étiquette PASSAGE, dès que
+     * possible, une place par invité, acceptation manuelle) et une invitation par membre. Tout ou
+     * rien, soumis à la limite de 5.
+     *
+     * @param int[] $userIds
+     */
+    public function offerPassage(User $author, int $dungeonId, mixed $userIds): HelpRequest
+    {
+        if (!is_array($userIds) || !array_is_list($userIds) || $userIds === [] || count(array_unique($userIds, SORT_REGULAR)) > V::SLOTS_MAX) {
+            throw EntraideError::invalid(sprintf('Choisis de 1 à %d membres à inviter.', V::SLOTS_MAX));
+        }
+        $ids = array_values(array_unique($userIds, SORT_REGULAR));
+        foreach ($ids as $id) {
+            if (!is_int($id)) {
+                throw EntraideError::invalid('Membre inconnu.');
+            }
+        }
+
+        $connection = $this->em->getConnection();
+        $connection->beginTransaction();
+        try {
+            $request = $this->create($author, [
+                'type' => V::DONJON,
+                'dungeonId' => $dungeonId,
+                'tags' => [V::TAG_PASSAGE],
+                'slots' => count($ids),
+                'minLevel' => 0,
+                'acceptance' => V::ACCEPTANCE_MANUAL,
+                'when' => V::WHEN_ASAP,
+            ]);
+            foreach ($ids as $id) {
+                $this->invite($request->getId(), $author, $id, null);
+            }
+            $connection->commit();
+        } catch (\Throwable $e) {
+            if ($connection->isTransactionActive()) {
+                $connection->rollBack();
+            }
+            throw $e;
+        }
+
+        return $request;
+    }
+
+    /**
+     * Une demande contrôlée mais pas enregistrée : la création, et l'aperçu « n membres
+     * correspondent » de l'assistant (M2).
+     */
+    public function draft(User $author, array $data): HelpRequest
     {
         $main = $this->activeMain($author);
         $now = $this->now();
@@ -68,17 +136,7 @@ final class HelpRequestService
         $this->applyObjective($request, $data);
         $this->apply($request, $this->editable($request, $data, true, $now));
 
-        return $this->transactional(function () use ($author, $request) {
-            // La limite est relue dans la transaction : deux créations simultanées ne la passent pas.
-            $this->em->getConnection()->executeStatement('SELECT pg_advisory_xact_lock(:key, :author)', ['key' => 9001, 'author' => $author->getId()]);
-            if ($this->requests->countActiveByAuthor($author) >= V::MAX_ACTIVE_PER_AUTHOR) {
-                throw EntraideError::limitReached();
-            }
-            $this->em->persist($request);
-            $this->em->flush();
-
-            return $request;
-        });
+        return $request;
     }
 
     /**
@@ -147,8 +205,12 @@ final class HelpRequestService
             }
             $now = $this->now();
             $request->close($actor, V::STATUS_CLOSED, $now)->touch($now);
+            // Comme à l'échéance, les acceptés restent ACCEPTE : la sortie reste dans leurs
+            // « Terminées » 30 jours (spec § 3). Les invités et les inscrits en attente sont retirés.
             foreach ($this->members->findByRequest($request, V::MEMBER_ACTIVE_STATUSES) as $participation) {
-                $participation->moveTo(V::MEMBER_WITHDRAWN, $now, V::WITHDRAWN_CLOSURE);
+                if ($participation->getStatus() !== V::MEMBER_ACCEPTED) {
+                    $participation->moveTo(V::MEMBER_WITHDRAWN, $now, V::WITHDRAWN_CLOSURE);
+                }
                 $this->notify->closed($request, $participation->getUser(), $actor);
             }
             if (!$isAuthor) {

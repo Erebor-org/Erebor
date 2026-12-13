@@ -151,8 +151,8 @@ class HelpRequestMembershipTest extends EntraideTestCase
 
         $this->assertSame('CLOSE', $request->getStatus());
         $this->assertSame($lead->getId(), $request->getClosedBy()?->getId());
-        $rows = $this->em->getConnection()->fetchAllAssociative('SELECT status, withdrawn_reason FROM help_request_member WHERE request_id = ?', [$request->getId()]);
-        $this->assertSame([['status' => 'RETIRE', 'withdrawn_reason' => 'CLOTURE'], ['status' => 'RETIRE', 'withdrawn_reason' => 'CLOTURE']], $rows);
+        $rows = $this->em->getConnection()->fetchAllKeyValue('SELECT user_id, status || \'/\' || COALESCE(withdrawn_reason, \'-\') FROM help_request_member WHERE request_id = ?', [$request->getId()]);
+        $this->assertSame([$a->getId() => 'ACCEPTE/-', $b->getId() => 'RETIRE/CLOTURE'], $rows, 'les acceptés gardent leur trace, les autres sont retirés');
         $this->assertContains('CLOSED', $this->notificationTypes($a));
         $this->assertContains('CLOSED', $this->notificationTypes($b));
 
