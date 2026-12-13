@@ -85,3 +85,6 @@ when@test:
     App\Entraide\HelpRequestService:
       autowire: true
       public: true
+    App\Entraide\EntraideDeadlines:
+      autowire: true
+      public: true
