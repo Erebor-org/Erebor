@@ -138,7 +138,7 @@ class MeController extends AbstractController
 
     /**
      * L'onglet Entraide de la fiche d'un membre. Visible de tout membre connecté, archivé compris
-     * (sans ses personnages). L'ID Discord et l'appartenance au serveur : table ronde seulement.
+     * (sans ses personnages). ID et avatar Discord pour tous ; l'appartenance au serveur : table ronde seulement.
      */
     #[Route('/members/{characterId}/help-profile', name: 'member_help_profile', requirements: ['characterId' => '\d+'], methods: ['GET'])]
     public function memberHelpProfile(int $characterId, UserRepository $users): JsonResponse

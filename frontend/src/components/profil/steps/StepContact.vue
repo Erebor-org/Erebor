@@ -5,7 +5,7 @@
         <span class="pf-label">Discord</span>
         <template v-if="profile.discord">
           <DiscordIdentity :discord="profile.discord" />
-          <p class="pf-note sct-lock">Ton identifiant Discord n'est visible que de la table ronde.</p>
+          <p class="pf-note sct-lock">Ton pseudo et ton identifiant Discord sont visibles des membres de la guilde.</p>
         </template>
         <template v-else>
           <p class="sct-text">Relie ton compte pour que les membres puissent te mentionner. Tu pourras aussi te connecter au site avec Discord.</p>

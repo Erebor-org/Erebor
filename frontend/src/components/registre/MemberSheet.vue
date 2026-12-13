@@ -49,17 +49,24 @@
               </p>
               <div v-if="help && (help.discord || voiceText)" class="sh-contact">
                 <span v-if="help.discord" class="sh-discord">
-                  <DiscordMark :size="14" />
+                  <img v-if="help.discord.avatarUrl" :src="help.discord.avatarUrl" alt="" width="18" height="18" class="sh-discord-avatar" referrerpolicy="no-referrer" />
+                  <DiscordMark v-else :size="14" />
                   <span>{{ help.discord.username || help.discord.globalName }}</span>
                 </span>
-                <button v-if="help.discord?.username" type="button" class="sh-btn sh-btn--xs" @click="copyDiscord">
-                  {{ copied ? 'Copié ✓' : 'Copier le pseudo' }}
+                <button v-if="help.discord?.username" type="button" class="sh-btn sh-btn--xs" @click="copyDiscord('pseudo')">
+                  {{ copied === 'pseudo' ? 'Copié ✓' : 'Copier le pseudo' }}
                 </button>
                 <span v-if="voiceText" class="sh-voice">{{ voiceText }}</span>
-                <span class="sr-only" aria-live="polite">{{ copied ? 'Pseudo Discord copié.' : '' }}</span>
               </div>
-              <p v-if="help?.discord?.id" class="sh-tr">
-                Table ronde · ID Discord {{ help.discord.id }}<template v-if="help.discord.inGuild === true"> · membre du serveur ✓</template><template v-else-if="help.discord.inGuild === false"> · hors du serveur de la guilde</template>
+              <p v-if="help?.discord?.id" class="sh-discord-id">
+                <span>ID Discord <span class="sh-mono">{{ help.discord.id }}</span></span>
+                <button type="button" class="sh-btn sh-btn--xs" @click="copyDiscord('id')">
+                  {{ copied === 'id' ? 'Copié ✓' : 'Copier l’ID' }}
+                </button>
+              </p>
+              <span class="sr-only" aria-live="polite">{{ copiedMessage }}</span>
+              <p v-if="help?.discord && typeof help.discord.inGuild === 'boolean'" class="sh-tr">
+                Table ronde · {{ help.discord.inGuild ? 'membre du serveur ✓' : 'hors du serveur de la guilde' }}
               </p>
               <p v-if="member.isArchived" class="sh-badge">Archivé</p>
               <p v-else-if="member.title" class="sh-badge">{{ member.title }}</p>
@@ -353,16 +360,21 @@ const helpMeta = computed(() => {
   const days = Math.round((new Date(help.value.updatedAt).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 86400000);
   return `Profil d’entraide mis à jour ${relative.format(days, 'day')}`;
 });
-const copied = ref(false);
+// Copie du pseudo ou de l'ID Discord : `copied` vaut 'pseudo', 'id' ou ''.
+const copied = ref('');
+const copiedMessage = computed(() => ({ pseudo: 'Pseudo Discord copié.', id: 'ID Discord copié.' })[copied.value] || '');
 let copiedTimer = null;
-async function copyDiscord() {
+async function copyDiscord(what) {
+  const discord = help.value?.discord;
+  const text = what === 'id' ? discord?.id : discord?.username;
+  if (!text) return;
   try {
-    await navigator.clipboard.writeText(help.value.discord.username);
-    copied.value = true;
+    await navigator.clipboard.writeText(text);
+    copied.value = what;
     clearTimeout(copiedTimer);
-    copiedTimer = setTimeout(() => { copied.value = false; }, 2000);
+    copiedTimer = setTimeout(() => { copied.value = ''; }, 2000);
   } catch {
-    copied.value = false;
+    copied.value = '';
   }
 }
 
@@ -406,7 +418,7 @@ watch(() => props.member?.id, (id) => {
   renaming.value = false;
   classing.value = false;
   confirm.value = null;
-  copied.value = false;
+  copied.value = '';
   if (id) loadHelp();
   else { helpCache.clear(); tab.value = 'help'; }
 }, { immediate: true });
@@ -572,7 +584,10 @@ function onKeydown(e) {
 }
 .sh-contact { margin: 10px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 15px; color: var(--er-ink-soft); }
 .sh-discord { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; background: var(--er-discord); color: var(--er-on-discord); font-size: 14px; font-weight: 700; }
+.sh-discord-avatar { width: 18px; height: 18px; border-radius: 50%; object-fit: cover; }
 .sh-btn--xs { min-height: 30px; padding: 3px 10px; font-size: 13px; }
+.sh-discord-id { margin: 8px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 14px; color: var(--er-ink-soft); }
+.sh-mono { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; color: var(--er-ink); }
 .sh-tr { margin: 6px 0 0; font-size: 14px; color: var(--er-ink-red); overflow-wrap: anywhere; }
 .sh-tabbar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 6px 16px; border-bottom: 1px solid var(--er-parchment-line); }
 .sh-tabs { display: flex; gap: 6px; }

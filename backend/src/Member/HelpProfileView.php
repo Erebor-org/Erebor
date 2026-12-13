@@ -22,8 +22,9 @@ use Doctrine\ORM\EntityManagerInterface;
  * - `public()` pour l'onglet Entraide de la fiche (GET /members/{characterId}/help-profile).
  *
  * Même forme dans les deux cas. Les personnages et mules archivés ne sont pas montrés (leurs
- * métiers restent en base). L'ID Discord et l'appartenance au serveur ne sont ajoutés que si
- * `$sensitive` (ROLE_SUPER_ADMIN et plus, décidé par le contrôleur).
+ * métiers restent en base). L'ID et l'avatar Discord sont visibles de tout membre connecté ;
+ * l'appartenance au serveur n'est ajoutée que si `$sensitive` (ROLE_SUPER_ADMIN et plus, décidé
+ * par le contrôleur).
  */
 class HelpProfileView
 {
@@ -36,7 +37,7 @@ class HelpProfileView
     public function mine(User $user): array
     {
         $main = $this->profiles->mainCharacter($user);
-        // Son propre profil : on voit aussi son ID Discord.
+        // Son propre profil : on voit aussi sa présence sur le serveur.
         $view = $this->build($user, $main, true, true);
         $view['onboarding'] = $this->profiles->onboarding($user);
         $view['noJobs'] = ($view['onboarding']['steps']['jobs'] ?? null) !== null && $this->countJobs($view) === 0;
@@ -97,14 +98,15 @@ class HelpProfileView
         if ($user === null || $user->getDiscordId() === null) {
             return null;
         }
+        // ID et avatar : visibles de tous les membres (décision du 13 décembre 2026).
         $discord = [
             'username' => $user->getDiscordUsername(),
             'globalName' => $user->getDiscordGlobalName(),
+            'id' => $user->getDiscordId(),
+            'avatarUrl' => DiscordIdentity::avatarUrl($user->getDiscordId(), $user->getDiscordAvatar()),
         ];
-        // L'adresse de l'avatar contient l'ID : table ronde (et soi-même) seulement.
+        // La présence sur le serveur : table ronde (et soi-même) seulement.
         if ($sensitive) {
-            $discord['avatarUrl'] = DiscordIdentity::avatarUrl($user->getDiscordId(), $user->getDiscordAvatar());
-            $discord['id'] = $user->getDiscordId();
             $discord['inGuild'] = $user->isDiscordInGuild();
             $discord['checkedAt'] = $user->getDiscordCheckedAt()?->format(DATE_ATOM);
         }

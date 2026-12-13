@@ -115,8 +115,8 @@
           <template v-if="profile.discord">
             <DiscordIdentity :discord="profile.discord" />
             <p class="pf-note mp-lock">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="1" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
-              Ton identifiant Discord n'est visible que de la table ronde.
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="3" /><path d="M3 20a6 6 0 0 1 12 0" /><circle cx="17" cy="9" r="2.5" /><path d="M16 14a5 5 0 0 1 5 6" /></svg>
+              Ton pseudo et ton identifiant Discord sont visibles des membres de la guilde.
             </p>
           </template>
           <template v-else>

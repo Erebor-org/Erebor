@@ -64,7 +64,7 @@
             </div>
             <div class="pf-well">
               <span class="pf-label">Qui le voit</span>
-              <p>Les membres de la guilde connectés au site. Ton identifiant Discord n'est visible que de la table ronde.</p>
+              <p>Les membres de la guilde connectés au site, ton pseudo et ton identifiant Discord compris.</p>
             </div>
             <div class="pf-well">
               <span class="pf-label">Combien de temps</span>
