@@ -8,6 +8,8 @@ use App\Member\HelpProfileError;
 use App\Member\HelpProfileView;
 use App\Member\MemberProfileService;
 use App\Member\ProfileEditJournal;
+use App\Notification\DisplayNames;
+use App\Notification\RecruitmentNotifier;
 use App\Repository\UserRepository;
 use App\Security\Voter\ProfileEditVoter;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -36,6 +38,8 @@ class MeController extends AbstractController
         private HelpProfileView $view,
         private UserRepository $users,
         private ProfileEditJournal $journal,
+        private RecruitmentNotifier $recruitment,
+        private DisplayNames $names,
     ) {
     }
 
@@ -146,11 +150,31 @@ class MeController extends AbstractController
     {
         return $this->guard(function () use ($step, $request, $current, $characterId) {
             $user = $this->target($current, $characterId);
-            $this->profiles->validateStep($user, $step, $request->getContent() !== '' ? $this->body($request) : []);
+            $wasCompleted = $this->profiles->profile($user)->getOnboardingCompletedAt() !== null;
+            $profile = $this->profiles->validateStep($user, $step, $request->getContent() !== '' ? $this->body($request) : []);
             $this->journal->record($user, $current, 'parcours');
+            if (!$wasCompleted && $profile->getOnboardingCompletedAt() !== null) {
+                $this->announceCompleted($user, $current);
+            }
 
             return $this->profiles->onboarding($user);
         });
+    }
+
+    /**
+     * Salon recrutement (lot 08, étape 7) : « Profil complété », une seule fois, et seulement pour
+     * un compte créé après la mise en ligne (user.created_at renseigné) : les anciens membres qui
+     * remplissent leur profil n'inondent pas le salon.
+     */
+    private function announceCompleted(User $user, User $current): void
+    {
+        if ($user->getCreatedAt() === null) {
+            return;
+        }
+        $main = $this->profiles->mainCharacter($user);
+        // Sans personnage lié, la vue du compte lui-même (le notifieur n'en lit que le résumé).
+        $view = $main !== null ? $this->view->public($main, $user, false) : $this->view->mine($user);
+        $this->recruitment->profileCompleted($user, $view, $current !== $user ? $this->names->of($current) : null);
     }
 
     /** La modale de bienvenue a été montrée : elle ne revient plus d'elle-même. */

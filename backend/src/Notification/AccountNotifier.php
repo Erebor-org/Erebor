@@ -2,10 +2,12 @@
 
 namespace App\Notification;
 
-use App\Entity\Characters;
 use App\Entity\User;
 
-/** Salon « site-web » : comptes du site (création, changement de rôle, suppression). */
+/**
+ * Salon « site-web » : comptes du site (changement de rôle, suppression). La création d'un compte
+ * est annoncée dans le salon recrutement depuis le 13 décembre 2026 (RecruitmentNotifier).
+ */
 final class AccountNotifier
 {
     public const CHANNEL = 'site_web';
@@ -14,38 +16,6 @@ final class AccountNotifier
 
     public function __construct(private readonly DiscordPublisher $discord)
     {
-    }
-
-    public function created(User $user, ?Characters $character): void
-    {
-        $roles = $user->getRoles();
-        $elevated = DisplayNames::isAboveUser($roles);
-
-        $fields = [
-            ['name' => 'Personnage lié', 'value' => $character ? sprintf('%s (%s)', $character->getPseudo(), $character->getClass()) : 'Aucun', 'inline' => true],
-            ['name' => 'Rôle', 'value' => DisplayNames::role($roles), 'inline' => true],
-        ];
-        if ($elevated) {
-            $fields[] = [
-                'name' => '⚠️ À vérifier',
-                'value' => "Ce compte a été créé directement avec un rôle supérieur à Utilisateur. Vérifiez-le dans la gestion des comptes.",
-                'inline' => false,
-            ];
-        }
-
-        $this->discord->publish(self::CHANNEL, 'account_created', [
-            'title' => '🆕 Nouveau compte sur le site',
-            'description' => sprintf('**%s** vient de créer un compte.', $user->getUsername()),
-            'color' => $elevated ? DiscordPublisher::RED : DiscordPublisher::BLUE,
-            'fields' => $fields,
-        ], [
-            'userId' => $user->getId(),
-            'username' => $user->getUsername(),
-            'character' => $character?->getPseudo(),
-            'role' => DisplayNames::role($roles),
-            'roles' => $roles,
-            'elevated' => $elevated,
-        ], self::PAGE, self::FOOTER);
     }
 
     public function rolesChanged(User $user, array $before, array $after, string $changedBy): void

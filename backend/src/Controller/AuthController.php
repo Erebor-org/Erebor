@@ -2,7 +2,7 @@
 namespace App\Controller;
 
 use App\Entity\User;
-use App\Notification\AccountNotifier;
+use App\Notification\RecruitmentNotifier;
 use App\Repository\UserRepository;
 use App\Repository\CharactersRepository;
 use App\Discord\DiscordAccounts;
@@ -32,7 +32,7 @@ class AuthController extends AbstractController
         UserPasswordHasherInterface $passwordHasher,
         CharactersRepository $charactersRepository,
         private EffectiveRoles $effectiveRoles,
-        private AccountNotifier $accountNotifier,
+        private RecruitmentNotifier $recruitmentNotifier,
         private UserPayload $userPayload,
         private DiscordTickets $discordTickets,
         private DiscordAccounts $discordAccounts,
@@ -107,6 +107,7 @@ class AuthController extends AbstractController
 
         $user = new User();
         $user->setUsername($username);
+        $user->setCreatedAt(new \DateTimeImmutable());
         if ($discordTicket === null) {
             $user->setPassword($this->passwordHasher->hashPassword($user, $data['password']));
         } else {
@@ -154,8 +155,8 @@ class AuthController extends AbstractController
 
         $character = $user->getCharacterId() ? $this->charactersRepository->find($user->getCharacterId()) : null;
 
-        // Salon « site-web » : un lead peut vérifier qui s'inscrit et à quel personnage.
-        $this->accountNotifier->created($user, $character);
+        // Salon « recrutement » (lot 08, étape 7) : qui s'inscrit, à quel personnage, avec ou sans Discord.
+        $this->recruitmentNotifier->accountCreated($user, $character);
 
         $userData = $this->userPayload->of($user);
 

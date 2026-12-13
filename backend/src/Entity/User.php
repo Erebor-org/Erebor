@@ -58,6 +58,13 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(type: 'datetime_immutable', nullable: true)]
     private ?\DateTimeImmutable $discordCheckedAt = null;
 
+    /**
+     * Création du compte (lot 08, étape 7). Vide pour les comptes antérieurs : seuls les comptes
+     * créés après la mise en ligne annoncent « Profil complété » dans le salon recrutement.
+     */
+    #[ORM\Column(type: 'datetime_immutable', nullable: true)]
+    private ?\DateTimeImmutable $createdAt = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -162,6 +169,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function getDiscordCheckedAt(): ?\DateTimeImmutable { return $this->discordCheckedAt; }
     public function setDiscordCheckedAt(?\DateTimeImmutable $discordCheckedAt): self { $this->discordCheckedAt = $discordCheckedAt; return $this; }
+    public function getCreatedAt(): ?\DateTimeImmutable { return $this->createdAt; }
+    public function setCreatedAt(?\DateTimeImmutable $createdAt): self { $this->createdAt = $createdAt; return $this; }
 
     public function getUserIdentifier(): string
     {
