@@ -51,17 +51,32 @@ class MyEntraideController extends AbstractController
         );
         $inviters = $this->members->cards(array_filter(array_map(fn (HelpRequestMember $p) => $p->getInvitedBy()?->getId(), $invitations)));
 
-        $mineCards = $this->view->cards($mine, $user);
+        // Une seule passe sur les quatre listes : le contexte (membres, profil du lecteur) n'est
+        // chargé qu'une fois au lieu de quatre.
+        $done = $this->queries->done($user);
+        $joinedRequests = array_map(fn (HelpRequestMember $p) => $p->getRequest(), $joined);
+        $invitedRequests = array_map(fn (HelpRequestMember $p) => $p->getRequest(), $invitations);
+        $all = $this->view->cards([...$mine, ...$joinedRequests, ...$invitedRequests, ...$done], $user);
+        $offset = 0;
+        $take = function (int $n) use ($all, &$offset): array {
+            $slice = array_slice($all, $offset, $n);
+            $offset += $n;
+
+            return $slice;
+        };
+        $mineCards = $take(count($mine));
+        $joinedCards = $take(count($joined));
+        $invitationCards = $take(count($invitations));
+        $doneCards = $take(count($done));
+
         foreach ($mineCards as $i => $card) {
             $mineCards[$i]['pendingCount'] = $pending[$card['id']] ?? 0;
         }
-        $joinedCards = $this->view->cards(array_map(fn (HelpRequestMember $p) => $p->getRequest(), $joined), $user);
         foreach ($joined as $i => $p) {
             $key = $p->getCharacter() !== null ? 'character:' . $p->getCharacter()->getId() : ($p->getMule() !== null ? 'mule:' . $p->getMule()->getId() : '-');
             $joinedCards[$i]['myStatus'] = $p->getStatus();
             $joinedCards[$i]['myCharacter'] = $characters[$key] ?? null;
         }
-        $invitationCards = $this->view->cards(array_map(fn (HelpRequestMember $p) => $p->getRequest(), $invitations), $user);
         foreach ($invitations as $i => $p) {
             $inviter = $p->getInvitedBy() !== null ? ($inviters[$p->getInvitedBy()->getId()] ?? null) : null;
             $invitationCards[$i]['invitedBy'] = $inviter !== null ? ['userId' => $inviter['userId'], 'pseudo' => $inviter['pseudo'], 'class' => $inviter['class']] : null;
@@ -72,7 +87,7 @@ class MyEntraideController extends AbstractController
             'mine' => $mineCards,
             'joined' => $joinedCards,
             'invitations' => $invitationCards,
-            'done' => $this->view->cards($this->queries->done($user), $user),
+            'done' => $doneCards,
         ]);
     }
 

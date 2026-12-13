@@ -168,17 +168,26 @@ class HelpRequestApiTest extends EntraideApiTestCase
         $this->dungeonRequest($this->carol, ['dungeonId' => self::BOUFTOU]);
         $invitation = $this->dungeonRequest($this->carol, ['acceptance' => 'MANUELLE']);
         $this->service->invite($invitation->getId(), $this->carol, $this->author->getId(), null);
+        $joined = $this->dungeonRequest($this->bob, ['acceptance' => 'MANUELLE', 'dungeonId' => self::VORTEX]);
+        $this->service->join($joined->getId(), $this->author, []);
+        $old = $this->dungeonRequest($this->author, ['dungeonId' => self::VORTEX]);
 
+        // Les quatre listes à la fois : elles sont calculées en une seule passe puis découpées.
+        $this->requestAs($this->author, 'POST', '/help-requests/' . $old->getId() . '/close');
         $lists = $this->requestAs($this->author, 'GET', '/me/help-requests');
         $this->assertSame([$mine->getId()], array_column($lists['mine'], 'id'));
         $this->assertSame(1, $lists['mine'][0]['pendingCount']);
+        $this->assertSame([$joined->getId()], array_column($lists['joined'], 'id'));
+        $this->assertSame('EN_ATTENTE', $lists['joined'][0]['myStatus']);
         $this->assertSame([$invitation->getId()], array_column($lists['invitations'], 'id'));
+        $this->assertSame('Carol', $lists['invitations'][0]['invitedBy']['pseudo']);
+        $this->assertSame([$old->getId()], array_column($lists['done'], 'id'));
 
         $summary = $this->requestAs($this->author, 'GET', '/me/help-summary');
         $this->assertSame(['matching' => 1, 'toValidate' => 1, 'invitations' => 1, 'openRequests' => 1], $summary);
 
         $this->requestAs($this->author, 'POST', '/help-requests/' . $mine->getId() . '/close');
-        $this->assertSame([$mine->getId()], array_column($this->requestAs($this->author, 'GET', '/me/help-requests')['done'], 'id'));
+        $this->assertEqualsCanonicalizing([$old->getId(), $mine->getId()], array_column($this->requestAs($this->author, 'GET', '/me/help-requests')['done'], 'id'));
     }
 
     public function testNotificationsBelongToTheirRecipientOnly(): void
