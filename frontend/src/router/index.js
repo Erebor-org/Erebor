@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import { useAuthStore } from '@/stores/authStore';
+import { setProfileTarget } from '@/services/profileApi';
 import HomeView from '../views/HomeView.vue';
 import RegistreView from '../views/RegistreView.vue';
 import Blacklist from '../views/CreateBlacklist.vue';
@@ -95,6 +96,7 @@ const router = createRouter({
 // ✅ Redirect users who are not logged in
 router.beforeEach(async (to, from, next) => {
   const authStore = useAuthStore();
+
   
   // If the route requires auth and there's no token, redirect to register
   if (to.meta.requiresAuth && !authStore.token) {
@@ -115,6 +117,15 @@ router.beforeEach(async (to, from, next) => {
   else {
     next();
   }
+});
+
+// Étape 6 : /profil?membre={id} et /profil/parcours?membre={id} ouvrent le profil d'un membre
+// pour la table ronde ; partout ailleurs, l'API du profil revient au compte connecté. Réglé une
+// fois la navigation acceptée, avant l'affichage de la page.
+router.beforeResolve((to) => {
+  const membre = Number(to.query.membre);
+  const onProfile = to.name === 'Profile' || to.name === 'ProfileJourney';
+  setProfileTarget(onProfile && membre > 0 && membre !== useAuthStore().user?.characterId ? membre : null);
 });
 
 export default router;

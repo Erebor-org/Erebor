@@ -26,9 +26,15 @@
       Pour terminer le parcours, il reste : {{ missing.map((s) => s.label.toLowerCase()).join(', ') }}.
     </p>
     <div class="sd-links">
-      <ButtonRoyal v-if="profile.characterId" :to="`/membres?fiche=${profile.characterId}`">Voir ma fiche publique</ButtonRoyal>
-      <RouterLink class="pf-btn" to="/profil">Aller à mon profil</RouterLink>
-      <RouterLink class="pf-btn" to="/accueil">Retour à l'accueil</RouterLink>
+      <template v-if="memberMode">
+        <ButtonRoyal :to="`/membres?fiche=${profile.characterId}`">Voir sa fiche</ButtonRoyal>
+        <RouterLink class="pf-btn" :to="{ path: '/profil', query: { membre: profile.characterId } }">Retour à son profil</RouterLink>
+      </template>
+      <template v-else>
+        <ButtonRoyal v-if="profile.characterId" :to="`/membres?fiche=${profile.characterId}`">Voir ma fiche publique</ButtonRoyal>
+        <RouterLink class="pf-btn" to="/profil">Aller à mon profil</RouterLink>
+        <RouterLink class="pf-btn" to="/accueil">Retour à l'accueil</RouterLink>
+      </template>
     </div>
   </div>
 </template>
@@ -38,6 +44,10 @@ import { computed } from 'vue';
 import ButtonRoyal from '@/components/royaume/ButtonRoyal.vue';
 import { missingRequired } from '@/utils/helpVocabulary';
 import { useProfileEditor } from '@/composables/useProfileEditor';
+import { profileTarget } from '@/services/profileApi';
+
+// Étape 6 : la table ronde termine le parcours d'un autre membre (le profil vient du serveur).
+const memberMode = profileTarget() !== null;
 
 // Écran « Terminé » : quatre compteurs, ce qui manque encore, et les liens utiles.
 const { profile } = useProfileEditor();

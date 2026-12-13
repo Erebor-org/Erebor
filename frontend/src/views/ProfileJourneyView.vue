@@ -2,9 +2,13 @@
   <div class="pj">
     <header class="pj-hero">
       <div class="pj-hero-text">
-        <Kicker size="lg">Mon profil · parcours guidé</Kicker>
-        <h1 class="pj-title er-carved">Complète ton profil d'entraide</h1>
-        <p class="pj-intro">
+        <Kicker size="lg">{{ memberMode ? 'Profil d’un membre · parcours guidé' : 'Mon profil · parcours guidé' }}</Kicker>
+        <h1 v-if="memberMode" class="pj-title er-carved">Le profil d'entraide de {{ profile?.pseudo || '…' }}</h1>
+        <h1 v-else class="pj-title er-carved">Complète ton profil d'entraide</h1>
+        <p v-if="memberMode" class="pj-intro">
+          Les mêmes étapes que lui, enregistrées à son nom. Les textes s'adressent au membre.
+        </p>
+        <p v-else class="pj-intro">
           Environ trois minutes. Chaque étape est enregistrée dès que tu passes à la suivante : tu peux t'arrêter et reprendre plus tard.
         </p>
       </div>
@@ -14,10 +18,12 @@
           <span>{{ doneCount }} étape{{ doneCount > 1 ? 's' : '' }} sur {{ steps.length }} complétée{{ doneCount > 1 ? 's' : '' }}</span>
           <span v-if="missing.length" class="pj-progress-left">Encore {{ missing.length }} étape{{ missing.length > 1 ? 's' : '' }} obligatoire{{ missing.length > 1 ? 's' : '' }}</span>
           <span v-else class="pj-progress-left">Les étapes obligatoires sont faites.</span>
-          <button type="button" class="pf-link" @click="later">Plus tard : revenir à l'accueil</button>
+          <button type="button" class="pf-link" @click="later">{{ memberMode ? 'Revenir à son profil' : 'Plus tard : revenir à l\'accueil' }}</button>
         </div>
       </div>
     </header>
+
+    <MemberEditBanner v-if="memberMode" :pseudo="profile?.pseudo" :character-id="memberId" />
 
     <p v-if="loadError" class="pf-callout pf-callout--error pj-load" role="alert">{{ loadError }}</p>
     <p v-else-if="!profile" class="pf-note pj-load">Chargement de ton profil…</p>
@@ -123,6 +129,7 @@ import '@/components/profil/profil.css';
 import { useSaver } from '@/composables/useSaver';
 import { provideProfileEditor } from '@/composables/useProfileEditor';
 import { me, referentials, errorMessage } from '@/services/profileApi';
+import MemberEditBanner from '@/components/profil/MemberEditBanner.vue';
 import { journeySteps, missingRequired, EMPTY_TAGS } from '@/utils/helpVocabulary';
 import { useAuthStore } from '@/stores/authStore';
 
@@ -134,6 +141,13 @@ import { useAuthStore } from '@/stores/authStore';
 const route = useRoute();
 const router = useRouter();
 const authStore = useAuthStore();
+// Étape 6 : ?membre={id}, la table ronde remplit le parcours d'un autre membre (le routeur règle
+// l'API sur ce membre ; le serveur vérifie le droit).
+const memberId = computed(() => {
+  const id = Number(route.query.membre);
+  return id > 0 && id !== authStore.user?.characterId ? id : null;
+});
+const memberMode = computed(() => memberId.value !== null);
 const saver = useSaver();
 const profile = ref(null);
 provideProfileEditor(profile, saver);
@@ -239,7 +253,7 @@ async function next() {
     const key = screen.value.key;
     const onboarding = await me.validateStep(key, key === 'jobs' ? { noJobs: noJobs.value && !hasJobs.value } : undefined);
     profile.value.onboarding = onboarding;
-    authStore.patchUser({ onboarding });
+    if (!memberMode.value) authStore.patchUser({ onboarding });
     await go(screens.value[index.value + 1].slug);
   } catch (e) {
     saver.fail(errorMessage(e, 'Cette étape n\'a pas pu être validée.'));
@@ -252,7 +266,7 @@ const skip = () => go(screens.value[index.value + 1].slug);
 
 async function later() {
   await saver.flush();
-  router.push('/accueil');
+  router.push(memberMode.value ? { path: '/profil', query: { membre: memberId.value } } : '/accueil');
 }
 </script>
 

@@ -412,11 +412,17 @@ class MeApiTest extends DatabaseTestCase
         $this->assertNotContains(GuildEvent::PROFILE_EDITED_BY_LEAD, $types($this->member));
         $this->assertNotContains(GuildEvent::PROFILE_EDITED_BY_LEAD, $types($this->other));
 
+        // La fiche dit à qui afficher « Modifier son profil ».
+        $this->assertTrue($this->requestAs($lead, 'GET', "/members/$id/help-profile")['canEdit']);
+        $this->assertFalse($this->requestAs($this->other, 'GET', "/members/$id/help-profile")['canEdit']);
+        $this->assertFalse($this->requestAs($this->member, 'GET', "/members/$id/help-profile")['canEdit'], 'sa propre fiche a déjà « Modifier mon profil »');
+
         // Un personnage sans compte : pas de profil à modifier.
         $nobody = $this->makeCharacter('SansCompte', $this->makeRank('Vétéran', 400));
         $this->em->flush();
         $this->requestAs($lead, 'GET', '/members/' . $nobody->getId() . '/profile');
         $this->assertResponseStatusCodeSame(404);
+        $this->assertFalse($this->requestAs($lead, 'GET', '/members/' . $nobody->getId() . '/help-profile')['canEdit']);
     }
 
     public function testDeletingTheAccountDeletesItsHelpProfile(): void

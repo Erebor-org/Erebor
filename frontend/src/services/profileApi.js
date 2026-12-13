@@ -30,17 +30,43 @@ export const referentials = {
   achievements: (dungeonId) => cached(`achievements:${dungeonId}`, () => get(`/referentials/dungeons/${dungeonId}/achievements`)),
 };
 
+// Le profil visé : null pour le sien (/me/*), ou le personnage principal d'un membre dont la
+// table ronde modifie le profil (/members/{id}/profile/*, étape 6). Le routeur le règle d'après
+// ?membre= sur /profil et /profil/parcours, et le remet à null partout ailleurs. Le serveur
+// vérifie le droit (Voter PROFILE_EDIT) : ce réglage ne fait que choisir l'adresse.
+let target = null;
+export function setProfileTarget(characterId) {
+  target = Number(characterId) > 0 ? Number(characterId) : null;
+}
+export const profileTarget = () => target;
+/**
+ * Lance `fn` avec le profil visé `t` (l'adresse de l'appel est calculée au départ, avant tout
+ * await). Sert aux enregistrements différés : ils partent vers le profil où la saisie a été
+ * faite, même si l'on a changé de page entre-temps.
+ */
+export function withProfileTarget(t, fn) {
+  const previous = target;
+  target = t;
+  try {
+    return fn();
+  } finally {
+    target = previous;
+  }
+}
+const base = () => (target ? `/members/${target}/profile` : '/me');
+
 export const me = {
-  profile: () => get('/me/help-profile'),
+  profile: () => get(target ? base() : '/me/help-profile'),
   /** Contact, disponibilités, puces et notes : seuls les champs envoyés changent. */
-  update: (body) => put('/me/help-profile', body),
-  updatePlayed: (type, id, body) => put(`/me/played/${type}/${id}`, body),
+  update: (body) => put(target ? base() : '/me/help-profile', body),
+  updatePlayed: (type, id, body) => put(`${base()}/played/${type}/${id}`, body),
   /** La liste complète des métiers d'un personnage : [{jobId, level}]. */
-  replaceJobs: (type, id, jobs) => put(`/me/played/${type}/${id}/jobs`, jobs),
+  replaceJobs: (type, id, jobs) => put(`${base()}/played/${type}/${id}/jobs`, jobs),
   /** [{dungeonId, status|null, withExpedition}] ; null retire l'état. */
-  updateDungeons: (rows) => put('/me/dungeons', rows),
-  replaceTargets: (dungeonId, achievementIds) => put('/me/achievement-targets', { dungeonId, achievementIds }),
-  validateStep: (step, body) => post(`/me/onboarding/steps/${step}`, body),
+  updateDungeons: (rows) => put(`${base()}/dungeons`, rows),
+  replaceTargets: (dungeonId, achievementIds) => put(`${base()}/achievement-targets`, { dungeonId, achievementIds }),
+  validateStep: (step, body) => post(`${base()}/onboarding/steps/${step}`, body),
+  // Toujours le compte connecté, jamais celui d'un autre.
   markPrompted: () => post('/me/onboarding/prompted'),
   dismissCard: () => post('/me/onboarding/dismiss-card'),
   discordLinkStart: () => post('/me/discord/link/start'),

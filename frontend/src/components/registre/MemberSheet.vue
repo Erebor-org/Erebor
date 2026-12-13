@@ -102,6 +102,8 @@
             </div>
             <p class="sh-tabmeta">
               <RouterLink v-if="mine" to="/profil" class="sh-link sh-link--plain">Modifier mon profil</RouterLink>
+              <!-- Étape 6 : la table ronde modifie le profil d'un membre (canEdit vient du serveur). -->
+              <RouterLink v-else-if="help?.canEdit" :to="{ path: '/profil', query: { membre: member.id } }" class="sh-link sh-link--plain">Modifier son profil</RouterLink>
               <span v-if="helpMeta">{{ helpMeta }}</span>
             </p>
           </div>

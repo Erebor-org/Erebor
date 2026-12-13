@@ -39,7 +39,7 @@
           <option v-for="j in free" :key="j.id" :value="j.id">{{ j.name }}</option>
         </select>
       </div>
-      <div v-if="character.type === 'mule'" class="cjr-mule">
+      <div v-if="character.type === 'mule' && manage" class="cjr-mule">
         <button type="button" class="pf-btn pf-btn--sm" @click="$emit('rename')">Renommer</button>
         <button type="button" class="pf-btn pf-btn--sm" @click="$emit('change-class')">Changer de classe</button>
       </div>
@@ -63,6 +63,8 @@ const props = defineProps({
   jobs: { type: Array, default: () => [] },
   saver: { type: Object, required: true },
   open: { type: Boolean, default: false },
+  // Renommer et changer de classe : pas quand la table ronde modifie le profil d'un autre.
+  manage: { type: Boolean, default: true },
 });
 const emit = defineEmits(['toggle', 'update-jobs', 'rename', 'change-class']);
 

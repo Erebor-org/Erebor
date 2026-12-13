@@ -15,6 +15,7 @@
       <template v-else>
         <p class="hp-empty-title">{{ pseudo }} n'a pas encore complété son profil d'entraide.</p>
         <p>Ses personnages et son rang restent visibles dans l'onglet Registre. Les métiers, les donjons et les disponibilités apparaîtront ici une fois le parcours fait.</p>
+        <RouterLink v-if="profile.canEdit && profile.characterId" class="hp-btn" :to="{ path: '/profil/parcours', query: { membre: profile.characterId } }">Remplir son parcours (table ronde) →</RouterLink>
       </template>
     </div>
 

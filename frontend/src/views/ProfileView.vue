@@ -2,13 +2,19 @@
   <div class="mp">
     <header class="mp-hero">
       <div class="mp-hero-text">
-        <Kicker size="lg">Mon profil</Kicker>
-        <h1 class="mp-title er-carved">{{ character?.pseudo || user?.username }}</h1>
-        <p class="mp-intro">
+        <Kicker size="lg">{{ memberMode ? 'Profil d’un membre' : 'Mon profil' }}</Kicker>
+        <h1 class="mp-title er-carved">{{ memberMode ? (profile?.pseudo || '…') : (character?.pseudo || user?.username) }}</h1>
+        <p v-if="memberMode" class="mp-intro">
+          Son profil d'entraide, tel qu'il le remplit lui-même. Chaque modification est enregistrée aussitôt et visible des membres.
+        </p>
+        <p v-else class="mp-intro">
           Ta fiche du registre et ton profil d'entraide. Chaque modification est enregistrée aussitôt et visible des membres, sauf mention contraire.
         </p>
       </div>
-      <div class="mp-hero-actions">
+      <div v-if="memberMode" class="mp-hero-actions">
+        <ButtonRoyal :to="journeyLink()">Ouvrir son parcours</ButtonRoyal>
+      </div>
+      <div v-else class="mp-hero-actions">
         <RouterLink v-if="character" :to="{ path: '/membres', query: { fiche: character.id } }" class="pf-btn mp-public">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2.5 12C4.5 7.5 8 5 12 5s7.5 2.5 9.5 7c-2 4.5-5.5 7-9.5 7s-7.5-2.5-9.5-7z" /><circle cx="12" cy="12" r="3" /></svg>
           Voir ma fiche publique
@@ -17,10 +23,13 @@
       </div>
     </header>
 
+    <MemberEditBanner v-if="memberMode" :pseudo="profile?.pseudo" :character-id="memberId" />
+
     <div class="mp-layout">
-      <!-- Colonne de gauche : le personnage, l'avancement, le compte -->
+      <!-- Colonne de gauche : le personnage, l'avancement, le compte (sans le personnage ni le
+           compte quand la table ronde modifie le profil d'un autre) -->
       <div class="mp-side">
-        <FramePanel v-if="character" as="section" variant="pierre" still class="mp-card" aria-labelledby="mp-perso">
+        <FramePanel v-if="character && !memberMode" as="section" variant="pierre" still class="mp-card" aria-labelledby="mp-perso">
           <h2 id="mp-perso" class="mp-h2">Mon personnage</h2>
           <div class="mp-perso">
             <span class="pf-portrait mp-portrait"><img :src="classIcon(character.class)" alt="" /></span>
@@ -81,7 +90,7 @@
           <p v-else-if="atSummit" class="pf-note">Sommet de l'ascension atteint.</p>
         </FramePanel>
 
-        <FramePanel v-else as="section" variant="pierre" still class="mp-card" aria-labelledby="mp-perso">
+        <FramePanel v-else-if="!memberMode" as="section" variant="pierre" still class="mp-card" aria-labelledby="mp-perso">
           <h2 id="mp-perso" class="mp-h2">Mon personnage</h2>
           <p class="mp-empty">Aucun personnage principal n'est associé à ton compte.</p>
           <p class="pf-note">Un enrôleur doit d'abord t'inscrire au registre : demande-le dans le salon recrutement.</p>
@@ -99,7 +108,7 @@
                 {{ s.label }} <small>{{ s.required ? 'obligatoire' : 'facultative' }}</small>
                 <span class="pf-sr-only">{{ s.done ? ' : faite' : ' : à faire' }}</span>
               </span>
-              <RouterLink v-if="!s.done" class="pf-link" :to="{ path: '/profil/parcours', query: { etape: s.slug } }">
+              <RouterLink v-if="!s.done" class="pf-link" :to="journeyLink(s.slug)">
                 Compléter<span class="pf-sr-only"> {{ s.label }}</span>
               </RouterLink>
             </li>
@@ -110,7 +119,7 @@
           </p>
         </FramePanel>
 
-        <FramePanel v-if="profile" as="section" variant="pierre" still class="mp-card" aria-labelledby="mp-compte">
+        <FramePanel v-if="profile && !memberMode" as="section" variant="pierre" still class="mp-card" aria-labelledby="mp-compte">
           <h2 id="mp-compte" class="mp-h2">Compte et connexion</h2>
           <template v-if="profile.discord">
             <DiscordIdentity :discord="profile.discord" />
@@ -157,7 +166,7 @@
         <template v-else>
           <FramePanel v-if="profile.characters.length && jobLists" as="section" variant="pierre" still class="mp-card" aria-labelledby="mp-persos">
             <div class="mp-card-head">
-              <h2 id="mp-persos" class="mp-h2">Mes personnages et leurs métiers</h2>
+              <h2 id="mp-persos" class="mp-h2">{{ memberMode ? 'Ses' : 'Mes' }} personnages et leurs métiers</h2>
               <span class="mp-visible">
                 <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2.5 12C4.5 7.5 8 5 12 5s7.5 2.5 9.5 7c-2 4.5-5.5 7-9.5 7s-7.5-2.5-9.5-7z" /><circle cx="12" cy="12" r="3" /></svg>
                 Visible des membres
@@ -173,13 +182,14 @@
                 :jobs="jobs"
                 :saver="savers.chars"
                 :open="openRow === jobKey(c)"
+                :manage="!memberMode"
                 @toggle="toggleRow(c)"
                 @update-jobs="(v) => jobLists.update(c, v)"
                 @rename="openRename('mule', muleOf(c))"
                 @change-class="openClass('mule', muleOf(c))"
               />
             </div>
-            <p class="pf-note">
+            <p v-if="!memberMode" class="pf-note">
               Renommer une mule ou changer sa classe se fait toujours ici, avec « Modifier ». Une mule à ajouter ou à archiver : un enrôleur s'en charge depuis ta fiche.
             </p>
           </FramePanel>
@@ -203,8 +213,8 @@
 
           <FramePanel v-if="profile.onboarding.hasCharacter" as="section" variant="pierre" still class="mp-card" aria-labelledby="mp-donjons">
             <div class="mp-card-head">
-              <h2 id="mp-donjons" class="mp-h2">Mes donjons</h2>
-              <RouterLink class="pf-btn pf-btn--sm" :to="{ path: '/profil/parcours', query: { etape: 'donjons' } }">Modifier mes donjons</RouterLink>
+              <h2 id="mp-donjons" class="mp-h2">{{ memberMode ? 'Ses' : 'Mes' }} donjons</h2>
+              <RouterLink class="pf-btn pf-btn--sm" :to="journeyLink('donjons')">Modifier {{ memberMode ? 'ses' : 'mes' }} donjons</RouterLink>
             </div>
             <div class="mp-counters">
               <div v-for="s in dungeonCounters" :key="s.code" class="mp-counter" :style="{ '--state': s.color }">
@@ -288,7 +298,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref, shallowRef } from 'vue';
+import { computed, onMounted, reactive, ref, shallowRef, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import axios from '@/config/axios';
 import Kicker from '@/components/royaume/Kicker.vue';
@@ -307,6 +317,7 @@ import CharacterJobsRow from '@/components/profil/CharacterJobsRow.vue';
 import ContactFields from '@/components/profil/ContactFields.vue';
 import InterestFields from '@/components/profil/InterestFields.vue';
 import HelpFields from '@/components/profil/HelpFields.vue';
+import MemberEditBanner from '@/components/profil/MemberEditBanner.vue';
 import '@/components/profil/profil.css';
 import { useAuthStore } from '@/stores/authStore';
 import { useToasts } from '@/composables/useToasts';
@@ -330,6 +341,17 @@ const { toast, toastError } = useToasts();
 
 const user = computed(() => authStore.user);
 const character = computed(() => user.value?.character ?? null);
+// Étape 6 : /profil?membre={id} ouvre le profil d'un autre membre pour la table ronde (le
+// routeur règle l'API sur ce membre ; le serveur vérifie le droit).
+const memberId = computed(() => {
+  const id = Number(route.query.membre);
+  return id > 0 && id !== user.value?.characterId ? id : null;
+});
+const memberMode = computed(() => memberId.value !== null);
+const journeyLink = (etape) => ({
+  path: '/profil/parcours',
+  query: { ...(etape ? { etape } : {}), ...(memberId.value ? { membre: memberId.value } : {}) },
+});
 const allRanks = ref([]);
 const ankamaVisible = ref(false);
 
@@ -556,18 +578,33 @@ onMounted(async () => {
   readDiscordReturn();
   const ranks = axios.get(`${API_URL}/ranks`).then(({ data }) => { allRanks.value = data; }).catch(() => {});
   const fresh = authStore.fetchUserProfile().catch(() => {});
+  // Les métiers arrivent à part : un référentiel lent ne retient pas le profil.
+  referentials.jobs().then((list) => { jobs.value = list; }).catch(() => {});
+  await loadProfile();
+  await Promise.all([ranks, fresh]);
+});
+
+async function loadProfile() {
+  profile.value = null;
+  jobLists.value = null;
+  loadError.value = '';
+  openRow.value = null;
   try {
-    // Les métiers arrivent à part : un référentiel lent ne retient pas le profil.
-    referentials.jobs().then((list) => { jobs.value = list; }).catch(() => {});
     const data = await me.profile();
     data.tags = { ...EMPTY_TAGS(), ...data.tags };
     profile.value = data;
     // Les listes suivent les personnages du profil partagé (réactifs), pas l'objet reçu.
     jobLists.value = useJobLists(profile.value.characters, savers.chars);
   } catch (e) {
-    loadError.value = errorMessage(e, 'Impossible de charger ton profil d\'entraide. Recharge la page.');
+    loadError.value = errorMessage(e, memberMode.value
+      ? 'Impossible de charger le profil de ce membre.'
+      : 'Impossible de charger ton profil d\'entraide. Recharge la page.');
   }
-  await Promise.all([ranks, fresh]);
+}
+// D'un profil à l'autre (fiche d'un membre, puis « Revenir à mon profil ») : la page reste, on relit.
+watch(memberId, async () => {
+  await Promise.all(Object.values(savers).map((s) => s.flush()));
+  await loadProfile();
 });
 </script>
 

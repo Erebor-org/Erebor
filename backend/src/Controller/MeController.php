@@ -183,8 +183,11 @@ class MeController extends AbstractController
             return $this->json(['error' => 'Membre introuvable.'], 404);
         }
         $owner = $this->users->findOneBy(['characterId' => $characterId]);
+        $view = $this->view->public($character, $owner, $this->isGranted('ROLE_SUPER_ADMIN'));
+        // « Modifier son profil » sur la fiche : un autre compte, que le Voter permet de modifier.
+        $view['canEdit'] = $owner instanceof User && $owner !== $this->getUser() && $this->isGranted(ProfileEditVoter::EDIT, $owner);
 
-        return $this->json($this->view->public($character, $owner, $this->isGranted('ROLE_SUPER_ADMIN')));
+        return $this->json($view);
     }
 
     /**
