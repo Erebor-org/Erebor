@@ -123,6 +123,12 @@ dofusdbSync:
   # default schedule is 0 4 1 * * (1st of the month at 4AM)
   schedule:
 
+# Lot 09 : échéances de l'entraide (clôture, rappels, purge), toutes les 5 minutes.
+entraideEcheances:
+  enabled: yes
+  # default schedule is */5 * * * * (every 5 minutes)
+  schedule:
+
 # optional cronjob to backup
 # vars are all set in github repo vars/secrets
 pgbackup:
