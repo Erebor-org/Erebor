@@ -161,7 +161,7 @@
       <!-- Colonne de droite : le profil d'entraide, modifiable section par section -->
       <div class="mp-main">
         <p v-if="loadError" class="pf-callout pf-callout--error" role="alert">{{ loadError }}</p>
-        <p v-else-if="!profile" class="pf-note">Chargement de ton profil d'entraide…</p>
+        <p v-else-if="!profile" class="pf-note">{{ memberMode ? 'Chargement de son profil d\'entraide…' : 'Chargement de ton profil d\'entraide…' }}</p>
 
         <template v-else>
           <FramePanel v-if="profile.characters.length && jobLists" as="section" variant="pierre" still class="mp-card" aria-labelledby="mp-persos">

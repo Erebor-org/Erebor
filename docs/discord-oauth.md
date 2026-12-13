@@ -84,13 +84,19 @@ En dev (`APP_ENV=dev`), `SITE_URL` vaut `http://localhost:5173` par défaut (`co
 ### Délier et mot de passe
 
 - `DELETE /me/discord` délie le Discord. C'est **refusé (409)** si le compte n'a pas de mot de passe : sans Discord, il ne pourrait plus se connecter.
-- Le front propose alors `POST /me/password`, pour **définir** un mot de passe. Pour le **changer**, le mot de passe actuel est exigé.
+- Le front propose alors `POST /me/password`, pour **définir** un mot de passe. Pour le **changer**, le mot de passe actuel est exigé, **sauf dans les 15 minutes qui suivent une connexion par Discord** (voir « Mot de passe oublié »).
 - Un compte sans mot de passe qui tente `/login` reçoit un 401 avec `code: discord_only`.
 - Page Utilisateurs (`ROLE_OWNERS`) : badge « Discord relié », présence sur le serveur au survol, et « Délier » (`DELETE /admin/users/{id}/discord`). Le même refus s'applique aux comptes sans mot de passe.
 
+### Mot de passe oublié (étape 6)
+
+Le site ne connaît aucune adresse e-mail. Deux voies, expliquées sur `/mot-de-passe-oublie` (lien « Mot de passe oublié ? » de la page de connexion) :
+- **Le compte est relié à Discord** : on se connecte avec Discord. Le jeton émis par `/auth/discord/exchange` porte `amr: discord` ; pendant 15 minutes, `POST /me/password` n'exige pas l'ancien mot de passe. Depuis `/mot-de-passe-oublie`, Discord ramène sur `/profil` et ouvre directement la fenêtre du mot de passe.
+- **Sinon** : un Owner ouvre la page Utilisateurs, bouton « Mot de passe », « Générer le lien », et l'envoie au membre en message privé Discord. Le lien `/mot-de-passe/{jeton}` vaut 24 heures et sert une seule fois ; en générer un nouveau annule l'ancien. À l'usage, les sessions ouvertes du compte sont coupées. Un compte `ROLE_DAMS` ne reçoit un lien que d'un `ROLE_DAMS`.
+
 ### Journal
 
-`discord.linked` et `discord.unlinked` s'inscrivent dans la chronique du membre, quand le compte a un personnage.
+`discord.linked` et `discord.unlinked` s'inscrivent dans la chronique du membre, quand le compte a un personnage. La génération et l'usage d'un lien de mot de passe (`account.password_reset_link`, `account.password_reset`) y figurent aussi, **visibles de la table ronde seulement**.
 
 ## Sécurité, en bref
 
@@ -100,6 +106,7 @@ En dev (`APP_ENV=dev`), `SITE_URL` vaut `http://localhost:5173` par défaut (`co
   - à usage unique ;
   - les jetons expirés sont purgés à chaque nouvelle écriture.
 - Un Discord ne peut être relié qu'à un seul compte (index unique sur `user.discord_id`).
+- Liens de mot de passe : en table (`password_reset_ticket`), empreinte SHA-256 seulement, 24 h, usage unique ; pages publiques limitées à 10 requêtes par minute et par adresse IP (par pod, comme Discord).
 - Le pseudo et l'avatar Discord sont visibles de tous les membres connectés (décision du 13 décembre 2026 ; l'adresse de l'avatar contient l'ID). L'ID et la présence sur le serveur ne sont renvoyés qu'à la table ronde (`ROLE_SUPER_ADMIN` et plus) et au membre lui-même.
 - Limite connue : quelqu'un qui obtiendrait l'adresse « Lier mon Discord » d'un autre membre, dans les 60 secondes où elle est valable, pourrait y relier son propre Discord. Discord montre l'écran d'autorisation, et le membre peut délier depuis son profil.
 

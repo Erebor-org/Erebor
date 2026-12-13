@@ -26,7 +26,7 @@
     <MemberEditBanner v-if="memberMode" :pseudo="profile?.pseudo" :character-id="memberId" />
 
     <p v-if="loadError" class="pf-callout pf-callout--error pj-load" role="alert">{{ loadError }}</p>
-    <p v-else-if="!profile" class="pf-note pj-load">Chargement de ton profil…</p>
+    <p v-else-if="!profile" class="pf-note pj-load">{{ memberMode ? 'Chargement de son profil…' : 'Chargement de ton profil…' }}</p>
 
     <div v-else class="pj-layout">
       <FramePanel as="nav" variant="pierre" still class="pj-nav" aria-label="Étapes du parcours">

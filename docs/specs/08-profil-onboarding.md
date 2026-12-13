@@ -215,7 +215,9 @@
 | Lire les référentiels | `ROLE_USER` |
 | Lire le profil d'entraide d'un membre | `ROLE_USER`. `discordId` et `discordInGuild` ne sont renvoyés qu'à `ROLE_SUPER_ADMIN` et plus |
 | Modifier son propre profil, ses métiers, ses donjons et ses succès visés | le propriétaire du compte, **vérifié côté serveur**. Le personnage ou la mule doit être rattaché à son `user.character_id` |
+| Modifier le profil d'entraide d'un autre membre (§ 9) | la table ronde : `ROLE_SUPER_ADMIN` et plus (`ProfileEditVoter`) |
 | Délier le Discord d'un autre compte | `ROLE_OWNERS`, depuis la page Utilisateurs |
+| Générer un lien de réinitialisation du mot de passe (§ 9) | `ROLE_OWNERS` ; pour un compte `ROLE_DAMS`, un `ROLE_DAMS` seulement |
 | Lancer la synchronisation dofusdb | la console seulement (commande Symfony) |
 
 **Les règles `access_control`**, à ajouter à `security.yaml` :
@@ -259,7 +261,7 @@
   - `onboarding_completed_at` se renseigne **côté serveur** dès que `characters`, `jobs` et `contact` sont validées ;
   - l'étape `jobs` est valable avec au moins un métier sur un des personnages, ou avec le choix explicite « aucun métier » (`{"noJobs": true}`).
 - `GET /user/profile` gagne un champ `onboarding` : `{steps, percent, completed, prompted, cardDismissed}`. L'accueil et le routeur s'en servent.
-- **Journal** (`guild_event`) : on n'y enregistre que `profile.onboarding_completed`, `discord.linked` et `discord.unlinked`. **Pas de notification n8n dans ce lot.**
+- **Journal** (`guild_event`) : on n'y enregistre que `profile.onboarding_completed`, `discord.linked` et `discord.unlinked`, puis, avec l'étape 6 (§ 9), `profile.edited_by_lead`, `account.password_reset_link` et `account.password_reset`, visibles de la table ronde seulement. **Pas de notification n8n dans ce lot.**
 
 ## 5. Discord : connexion et liaison
 
@@ -440,3 +442,36 @@
   - la page de recherche ;
   - les notifications Discord ;
   - les titres de guilde.
+
+## 9. Étape 6 : la table ronde modifie un profil, et le mot de passe oublié (13 décembre 2026)
+
+**Les décisions de Damien**
+- **Édition ciblée**, pas d'usurpation de session : la table ronde (`ROLE_SUPER_ADMIN`, `ROLE_OWNERS`, `ROLE_DAMS`) modifie le **profil d'entraide** d'un membre, rien d'autre (ni mot de passe, ni Discord, ni carte de l'accueil).
+- **Trace : le journal seulement.** Une ligne dans la chronique du personnage, visible de la table ronde ; rien n'est montré au membre.
+- **Mot de passe oublié : Discord et lien.** Le site ne connaît aucune adresse e-mail. Le lien est généré par les **Owners seulement**, depuis la page Utilisateurs, et envoyé au membre en message privé Discord.
+
+### Modifier le profil d'un membre
+- **Serveur** : chaque route `/me/…` du profil a une jumelle `/members/{characterId}/profile[…]` (GET, PUT, `played/{type}/{id}[/jobs]`, `dungeons`, `achievement-targets`, `onboarding/steps/{step}`). Le compte visé est celui dont `character_id` vaut `{characterId}` (404 sinon) ; `ProfileEditVoter` (`PROFILE_EDIT`) autorise le propriétaire et `ROLE_SUPER_ADMIN` et plus (403 sinon). Le bloc `account` n'est pas renvoyé pour un autre compte.
+- **Journal** : `profile.edited_by_lead`, avec les sections touchées (profil, personnages, métiers, donjons, succès, parcours), regroupées par heure, par lead et par membre.
+- **`GET /members/{characterId}/help-profile`** renvoie `canEdit` : vrai pour la table ronde sur le profil d'un autre membre qui a un compte.
+- **Front** : sur la fiche, « Modifier son profil » (et, sur un profil vide, « Remplir son parcours (table ronde) ») ouvre `/profil?membre={characterId}` ou `/profil/parcours?membre=…`. Un bandeau doré rappelle qu'on modifie le profil d'un autre, avec « Voir sa fiche » et « Revenir à mon profil ». « Mon personnage » et « Compte et connexion » sont masqués. Les enregistrements différés gardent le membre visé au moment de la modification, même si l'on change de page aussitôt.
+
+### Mot de passe oublié
+- **Par Discord** : `/auth/discord/exchange` émet un JWT marqué `amr: discord`. Pendant 15 minutes, `POST /me/password` accepte un nouveau mot de passe **sans l'ancien**. Le front le sait par une marque en `sessionStorage` (14 minutes) ; si le serveur réclame l'ancien malgré tout, le champ revient.
+- **Par lien** :
+  - `POST /admin/users/{id}/password-reset` (`ROLE_OWNERS`) renvoie `{url, expiresAt, username}` ; l'adresse est `SITE_URL/mot-de-passe/{jeton}`, montrée une seule fois ;
+  - table `password_reset_ticket` (migration `Version20261213120000`) : empreinte SHA-256 du jeton, compte, auteur, échéance (24 h) ; un nouveau lien annule le précédent ;
+  - `GET` et `POST /password-reset/{jeton}` sont **publics** (`access_control`), limités à 10 requêtes par minute et par adresse IP (`password_reset`) ;
+  - à l'usage : nouveau mot de passe, `forceDisconnectAt` (les sessions ouvertes sont coupées), liens du compte supprimés ;
+  - journal : `account.password_reset_link` et `account.password_reset`, table ronde seulement.
+- **Écrans** :
+  - connexion : « Mot de passe oublié ? » sous le formulaire ;
+  - `/mot-de-passe-oublie` : les deux voies ; « Se connecter avec Discord » ramène sur `/profil` et ouvre directement la fenêtre du mot de passe ;
+  - `/mot-de-passe/{jeton}` : compte, échéance, nouveau mot de passe et confirmation ; message clair si le lien a servi ou expiré ;
+  - Utilisateurs : bouton « Mot de passe » (masqué sur un compte Dams pour qui n'est pas Dams), fenêtre « Générer le lien », puis le lien, « Copier le lien » et son échéance.
+
+### Tests
+- `MeApiTest` : la table ronde modifie le profil d'un membre (et le journal), un membre ne le peut pas, `canEdit`.
+- `PasswordResetTest` : usage unique, annulation par un nouveau lien, expiration, droits (membre, enrôleur, table ronde refusés ; Dams protégé), limite de débit, connexion Discord récente ou ancienne.
+- Front : `profileTarget.test.js` (le membre visé suit les enregistrements différés), `discordLogin.test.js`.
+- Captures : `docs/design/captures/profil-etape6/`.

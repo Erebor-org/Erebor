@@ -36,6 +36,7 @@
 - [x] 2.1b **Accueil v2** : montagne sur toute la largeur avec porte et autel, logos de rang, logo dans le menu, table ronde, fond pierre. Spec `docs/specs/02-accueil-v2.md` (8 décembre 2026)
 - [x] 2.2 **Le registre (Membres)** : salle de l'armée en 3D, cartes, fiches parchemin (spec `docs/specs/03-registre.md`), et toute la gestion (spec `docs/specs/04-registre-gestion.md`) (8 décembre 2026). L'ancienne page `/membres/gestion` est supprimée avec ses composants : l'adresse redirige vers `/membres`.
 - [x] 2.3 **Fiche publique du membre** (lot 08) : la fiche parchemin du registre devient la fiche publique, avec les onglets Entraide (par défaut) et Registre, la pastille Discord, et pour la table ronde l'ID Discord et la présence sur le serveur. Spec `docs/specs/08-profil-onboarding.md` (11 décembre 2026)
+  - [x] **La table ronde modifie un profil** (lot 08, étape 6) : « Modifier son profil » sur la fiche, profil et parcours d'un membre (`?membre=`), noté dans la chronique de la table ronde. Spec § 9 (13 décembre 2026)
 - [ ] 2.4 La table ronde
 - [x] 2.5 **Les outils du registre** : les 7 pages d'administration au style outil, gabarit commun avec compteurs, avertissements en une vue (spec `docs/specs/05-outils-registre.md`, PR `docs/audits/outils-registre-pr.md`) (9 décembre 2026)
 - [ ] 2.6 Tableau de bord de la direction et dashboard recruteur
@@ -48,6 +49,7 @@
 - [ ] 3.2 Annuaire d'entraide (remplace la carte « bientôt » de l'accueil)
 - [ ] 3.3 Parcours du nouveau membre
   - [x] **Base** (lot 08) : parcours guidé `/profil/parcours`, Mon profil au style Royaume, connexion et création de compte avec Discord, proposition à la connexion et carte « Complète ton profil » sur l'accueil (11 décembre 2026)
+  - [x] **Mot de passe oublié** (lot 08, étape 6) : par Discord (sans l'ancien mot de passe dans les 15 minutes) ou par un lien à usage unique de 24 h généré par un Owner dans Utilisateurs. Spec § 9 (13 décembre 2026)
 
 ## Phase 4 : gamification
 
