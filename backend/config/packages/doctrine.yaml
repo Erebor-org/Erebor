@@ -54,3 +54,10 @@ when@prod:
                     adapter: cache.app
                 doctrine.system_cache_pool:
                     adapter: cache.system
+
+when@dev:
+    doctrine:
+        dbal:
+            # La base de dev est distante : ouvrir une connexion coûte ~400 ms. Chaque processus
+            # PHP-FPM garde la sienne d'un appel à l'autre.
+            persistent: true
