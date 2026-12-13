@@ -28,6 +28,7 @@ class UserController extends AbstractController
     public function getProfile(
         CharactersRepository $charactersRepository,
         EffectiveRoles $effectiveRoles,
+        \App\Member\MemberProfileService $memberProfiles,
         #[CurrentUser] \App\Entity\User $user
     ): JsonResponse {
         $character = null;
@@ -80,7 +81,11 @@ class UserController extends AbstractController
                     'recruiter' => $character->getRank()->getRecruiter(),
                     'needUpdate' => $character->getRank()->getNeedUpdate(),
                 ]
-            ] : null
+            ] : null,
+            // Lot 08 : état du parcours guidé (une requête), pour la modale et la carte d'accueil.
+            'onboarding' => $memberProfiles->onboarding($user),
+            'hasPassword' => $user->hasPassword(),
+            'discordLinked' => $user->getDiscordId() !== null,
         ];
 
         return new JsonResponse($userData);
@@ -114,7 +119,17 @@ class UserController extends AbstractController
                     'ankamaPseudo' => $character->getAnkamaPseudo(),
                     'class' => $character->getClass(),
                 ] : null,
-                'forceDisconnectAt' => $user->getForceDisconnectAt()?->format('Y-m-d H:i:s')
+                'forceDisconnectAt' => $user->getForceDisconnectAt()?->format('Y-m-d H:i:s'),
+                // Lot 08 : badge « Discord relié » et bouton « Délier » de la page Utilisateurs.
+                'hasPassword' => $user->hasPassword(),
+                'discord' => $user->getDiscordId() === null ? null : [
+                    'id' => $user->getDiscordId(),
+                    'username' => $user->getDiscordUsername(),
+                    'globalName' => $user->getDiscordGlobalName(),
+                    'inGuild' => $user->isDiscordInGuild(),
+                    'checkedAt' => $user->getDiscordCheckedAt()?->format(DATE_ATOM),
+                    'linkedAt' => $user->getDiscordLinkedAt()?->format(DATE_ATOM),
+                ],
             ];
         }
         

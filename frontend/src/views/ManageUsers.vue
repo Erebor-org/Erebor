@@ -45,7 +45,16 @@
         @retry="load"
       >
         <template #cell-account="{ row }">
-          <strong class="us-name">{{ row.username }}</strong>
+          <span class="us-account">
+            <strong class="us-name">{{ row.username }}</strong>
+            <span v-if="row.discord" class="us-discord-line" :title="discordTitle(row)">
+              <span class="us-discord">
+                <svg class="us-discord-icon" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20.3 4.4A19.6 19.6 0 0 0 15.4 3l-.6 1.3a18.2 18.2 0 0 0-5.6 0L8.6 3a19.5 19.5 0 0 0-4.9 1.4C.6 9 -.2 13.6.2 18.1a19.8 19.8 0 0 0 6 3l1.3-2.1a12.8 12.8 0 0 1-2-1l.5-.4a14 14 0 0 0 12 0l.5.4c-.6.4-1.3.7-2 1l1.3 2.1a19.7 19.7 0 0 0 6-3c.5-5.2-.8-9.7-3.5-13.7ZM8.3 15.3c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Zm7.4 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Z"/></svg>
+                Discord relié
+              </span>
+              <span class="us-discord-name">{{ row.discord.username }}<template v-if="row.discord.inGuild === false"> · hors du serveur</template></span>
+            </span>
+          </span>
         </template>
         <template #cell-role="{ row }">
           <span class="us-role">
@@ -81,6 +90,22 @@
         </template>
         <template #cell-actions="{ row }">
           <span class="us-actions">
+            <button
+              v-if="row.discord"
+              type="button"
+              class="tool-btn tool-btn--sm"
+              :disabled="!row.hasPassword"
+              :title="row.hasPassword ? '' : 'Compte créé par Discord, sans mot de passe : sans Discord, il ne pourrait plus se connecter.'"
+              :aria-label="`Délier le Discord de ${row.username}`"
+              @click="userToUnlink = row"
+            >Délier</button>
+            <button
+              v-if="row.role !== 'ROLE_DAMS' || isDams"
+              type="button"
+              class="tool-btn tool-btn--sm"
+              :aria-label="`Lien de réinitialisation du mot de passe de ${row.username}`"
+              @click="openReset(row)"
+            >Mot de passe</button>
             <button type="button" class="tool-btn tool-btn--sm" :aria-label="`Déconnecter ${row.username}`" @click="forceDisconnect(row)">Déconnecter</button>
             <button type="button" class="tool-btn tool-btn--sm tool-btn--danger" :aria-label="`Supprimer le compte ${row.username}`" @click="userToDelete = row">Supprimer</button>
           </span>
@@ -114,6 +139,44 @@
       <p>Cette action est irréversible et supprime toutes les données du compte.</p>
       <p>Le compte ne pourra plus se connecter. Son personnage reste dans le registre.</p>
     </ToolConfirm>
+
+    <ToolConfirm
+      :open="!!userToUnlink"
+      :title="userToUnlink ? `Délier le Discord de ${userToUnlink.username} ?` : ''"
+      confirm-label="Délier"
+      :busy="unlinking"
+      @cancel="userToUnlink = null"
+      @confirm="unlinkDiscord"
+    >
+      <p>Le compte ne pourra plus se connecter avec Discord ({{ userToUnlink?.discord?.username }}). Il garde son identifiant et son mot de passe.</p>
+      <p>Le membre pourra relier un Discord de nouveau depuis son profil.</p>
+    </ToolConfirm>
+
+    <!-- Mot de passe oublié (étape 6d) : le lien n'est montré qu'une fois. -->
+    <RegistreDialog :open="!!resetUser" labelledby="us-reset-title" variant="pierre" @close="closeReset">
+      <div class="us-reset-box">
+        <h2 id="us-reset-title" class="us-reset-title">Mot de passe de {{ resetUser?.username }}</h2>
+        <template v-if="!resetLink">
+          <p>Un lien permet au membre de choisir un nouveau mot de passe sans l'ancien. Il sert une seule fois et vaut 24 heures ; en générer un nouveau annule le précédent.</p>
+          <p v-if="resetUser?.discord">Ce compte est relié à Discord : le membre peut aussi se connecter avec Discord et changer son mot de passe depuis son profil, sans lien.</p>
+          <p class="tool-note">La génération du lien est notée dans la chronique de son personnage, visible de la table ronde.</p>
+          <div class="us-reset-foot">
+            <button type="button" class="tool-btn" @click="closeReset">Annuler</button>
+            <ButtonRoyal size="sm" :disabled="resetBusy" @click="issueReset">{{ resetBusy ? 'Génération…' : 'Générer le lien' }}</ButtonRoyal>
+          </div>
+        </template>
+        <template v-else>
+          <p>Envoie ce lien à <strong>{{ resetUser?.username }}</strong> en message privé sur Discord. Il ne sera plus affiché une fois cette fenêtre fermée.</p>
+          <label class="tool-note" for="us-reset-link">Lien, valable jusqu'au {{ resetExpires }}</label>
+          <input id="us-reset-link" class="er-stone-in tool-input us-reset-link" type="text" readonly :value="resetLink" @focus="$event.target.select()" />
+          <p class="sr-only" aria-live="polite">{{ resetCopied ? 'Lien copié.' : '' }}</p>
+          <div class="us-reset-foot">
+            <button type="button" class="tool-btn" @click="copyReset">{{ resetCopied ? 'Copié ✓' : 'Copier le lien' }}</button>
+            <ButtonRoyal size="sm" @click="closeReset">Fermer</ButtonRoyal>
+          </div>
+        </template>
+      </div>
+    </RegistreDialog>
   </RegistreToolsLayout>
 </template>
 
@@ -124,12 +187,19 @@ import RegistreToolsLayout from '@/components/registre/tools/RegistreToolsLayout
 import ToolTable from '@/components/registre/tools/ToolTable.vue';
 import ToolConfirm from '@/components/registre/tools/ToolConfirm.vue';
 import FramePanel from '@/components/royaume/FramePanel.vue';
+import ButtonRoyal from '@/components/royaume/ButtonRoyal.vue';
+import RegistreDialog from '@/components/registre/RegistreDialog.vue';
+import { useAuthStore } from '@/stores/authStore';
+import { passwordReset } from '@/services/profileApi';
 import { getClassIcon } from '@/config/classIcons';
 import { useToasts } from '@/composables/useToasts';
 import { apiError } from '@/services/registreApi';
 
-// Utilisateurs (Meneurs) : rôle sur le site, personnage lié, déconnexion forcée, suppression.
+// Utilisateurs (Meneurs) : rôle sur le site, personnage lié, Discord relié (lot 08 : badge et
+// « Délier »), déconnexion forcée, suppression.
 // ROLE_DAMS n'est pas proposé ; un compte Dams l'affiche tel quel. Endpoints inchangés.
+// Lot 08, étape 6d : « Lien mot de passe » (mot de passe oublié). Le serveur réserve la
+// génération aux Owners, et celle d'un compte Dams à un Dams.
 const API_URL = import.meta.env.VITE_API_URL;
 
 const roleOptions = [
@@ -151,12 +221,57 @@ const selectedRole = ref(null);
 const savingId = ref(null);
 const userToDelete = ref(null);
 const deleting = ref(false);
+const userToUnlink = ref(null);
+const unlinking = ref(false);
+const isDams = computed(() => useAuthStore().roles.includes('ROLE_DAMS'));
+
+// ── Lien de réinitialisation du mot de passe ──
+const resetUser = ref(null);
+const resetLink = ref('');
+const resetExpiresAt = ref(null);
+const resetBusy = ref(false);
+const resetCopied = ref(false);
+const resetExpires = computed(() => (resetExpiresAt.value
+  ? new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(new Date(resetExpiresAt.value))
+  : ''));
+
+function openReset(user) {
+  resetLink.value = '';
+  resetCopied.value = false;
+  resetUser.value = user;
+}
+function closeReset() {
+  if (resetBusy.value) return;
+  resetUser.value = null;
+  resetLink.value = '';
+}
+async function issueReset() {
+  if (!resetUser.value || resetBusy.value) return;
+  resetBusy.value = true;
+  try {
+    const { url, expiresAt } = await passwordReset.issue(resetUser.value.id);
+    resetLink.value = url;
+    resetExpiresAt.value = expiresAt;
+  } catch (error) {
+    toastError(apiError(error, 'Le lien n’a pas pu être généré.'));
+  } finally {
+    resetBusy.value = false;
+  }
+}
+async function copyReset() {
+  try {
+    await navigator.clipboard.writeText(resetLink.value);
+    resetCopied.value = true;
+  } catch {
+    toastError('La copie a échoué : sélectionne le lien et copie-le à la main.');
+  }
+}
 
 const columns = [
   { key: 'account', label: 'Compte', width: 'minmax(140px, 1fr)' },
   { key: 'role', label: 'Rôle sur le site', width: 'minmax(220px, 1.1fr)' },
   { key: 'character', label: 'Personnage lié', width: 'minmax(240px, 1.3fr)' },
-  { key: 'actions', label: '', width: '220px', align: 'right' },
+  { key: 'actions', label: '', width: '300px', align: 'right' },
 ];
 
 const activeIds = computed(() => new Set(characters.value.map((c) => c.id)));
@@ -176,6 +291,31 @@ const displayUsers = computed(() => {
 const countLabel = computed(() => (displayUsers.value.length === users.value.length
   ? `${users.value.length} compte${users.value.length > 1 ? 's' : ''}`
   : `${displayUsers.value.length} sur ${users.value.length}`));
+
+function discordTitle(user) {
+  const d = user.discord;
+  const where = d.inGuild === true ? 'sur le serveur Discord de la guilde'
+    : d.inGuild === false ? 'pas sur le serveur Discord de la guilde'
+      : 'présence sur le serveur non vérifiée';
+  const when = d.checkedAt ? ` (vérifié le ${new Date(d.checkedAt).toLocaleDateString('fr-FR')})` : '';
+  return `${d.globalName || d.username} · ID ${d.id} · ${where}${when}`;
+}
+
+async function unlinkDiscord() {
+  const target = userToUnlink.value;
+  if (!target || unlinking.value) return;
+  unlinking.value = true;
+  try {
+    await axios.delete(`${API_URL}/admin/users/${target.id}/discord`);
+    target.discord = null;
+    toast(`Le Discord de ${target.username} est délié.`);
+  } catch (error) {
+    toastError(apiError(error, 'Le Discord n’a pas pu être délié.'));
+  } finally {
+    unlinking.value = false;
+    userToUnlink.value = null;
+  }
+}
 
 function resetFilters() {
   searchQuery.value = '';
@@ -274,7 +414,12 @@ onMounted(() => Promise.all([load(), loadCharacters()]));
 .us-chip[aria-pressed='true'] { border-color: var(--er-gold); color: var(--er-gold-pale); background: rgba(212, 175, 55, .12); }
 .us-chip:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .us-dot { display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 50%; }
+.us-account { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .us-name { font-weight: 600; overflow-wrap: anywhere; }
+.us-discord-line { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
+.us-discord { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; padding: 1px 7px; border: 1px solid var(--er-line); font-size: 12px; color: var(--er-gold-pale); background: rgba(0, 0, 0, .25); }
+.us-discord-icon { flex: none; }
+.us-discord-name { font-size: 12px; color: var(--er-faint); overflow-wrap: anywhere; }
 .us-role, .us-char { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .us-select { min-height: 36px; padding-top: 4px; padding-bottom: 4px; font-size: 14px; flex: 1; min-width: 0; }
 .us-portrait { flex: none; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--er-line); object-fit: cover; }
@@ -282,6 +427,11 @@ onMounted(() => Promise.all([load(), loadCharacters()]));
 .us-char.is-none .us-select { color: var(--er-red-bright); border-color: color-mix(in srgb, var(--er-red-bright) 55%, transparent); }
 .us-actions { display: inline-flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 .us-reset { margin: 0; text-align: center; }
+.us-reset-box { display: flex; flex-direction: column; gap: 12px; font-size: 16px; color: var(--er-text-soft); }
+.us-reset-box p { margin: 0; }
+.us-reset-title { margin: 0 40px 4px 0; font-family: var(--er-font-display); font-size: 22px; font-weight: 600; color: var(--er-gold-pale); }
+.us-reset-link { width: 100%; font-size: 14px; }
+.us-reset-foot { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
 .us-legend { display: flex; flex-direction: column; gap: 10px; padding: 18px 20px; }
 .us-h2 { margin: 0; font-family: var(--er-font-display); font-size: 18px; font-weight: 600; color: var(--er-gold-pale); }
 .us-legend dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px 20px; margin: 0; }

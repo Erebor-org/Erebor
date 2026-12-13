@@ -1,0 +1,102 @@
+<template>
+  <div class="pfd" :class="{ 'pfd--inline': inline }">
+    <label v-if="!hideLevel" class="pfd-level">
+      <span class="pfd-level-label">Niveau</span>
+      <input
+        class="pf-input pf-level"
+        type="text"
+        inputmode="numeric"
+        maxlength="3"
+        :value="levelDraft"
+        :aria-invalid="levelInvalid"
+        :aria-label="`Niveau de ${character.pseudo}, de 1 à 200`"
+        @input="onLevel($event.target.value)"
+      />
+    </label>
+    <ElementPicker v-if="!hideElements" :model-value="character.elements" :label="`Éléments de ${character.pseudo}`" @update:model-value="onElements" />
+    <label v-if="!hideDofusbook" class="pfd-book">
+      <span class="pfd-book-label">Dofusbook <span class="pf-muted">(facultatif)</span></span>
+      <input
+        class="pf-input"
+        type="url"
+        :value="bookDraft"
+        :aria-invalid="bookInvalid"
+        placeholder="https://www.dofusbook.net/fr/equipement/…"
+        @input="onBook($event.target.value)"
+      />
+    </label>
+    <p v-if="levelInvalid && !hideLevel" class="pf-note pfd-error">Le niveau va de 1 à 200.</p>
+    <p v-if="bookInvalid" class="pf-note pfd-error">Le lien doit commencer par https://www.dofusbook.net/</p>
+  </div>
+</template>
+
+<script setup>
+import { computed, ref } from 'vue';
+import ElementPicker from './ElementPicker.vue';
+import { me } from '@/services/profileApi';
+import { isDofusbookUrl, parseLevel } from '@/utils/helpVocabulary';
+import { useProfileEditor } from '@/composables/useProfileEditor';
+
+// Niveau, éléments et lien Dofusbook d'un personnage joué (principal ou mule).
+// Enregistré à la modification ; une saisie invalide reste affichée et ne part pas.
+const props = defineProps({
+  // Un personnage de profile.characters : on le retrouve dans le profil partagé pour le modifier.
+  character: { type: Object, required: true },
+  saver: { type: Object, default: null },
+  hideLevel: { type: Boolean, default: false },
+  hideElements: { type: Boolean, default: false },
+  hideDofusbook: { type: Boolean, default: false },
+  inline: { type: Boolean, default: false },
+});
+
+const editor = useProfileEditor();
+const saver = props.saver ?? editor.saver;
+const target = () => editor.profile.value.characters.find((c) => c.type === props.character.type && c.id === props.character.id);
+
+const levelDraft = ref(props.character.level ?? '');
+const bookDraft = ref(props.character.dofusbookUrl ?? '');
+const levelInvalid = computed(() => String(levelDraft.value).trim() !== '' && parseLevel(levelDraft.value) === null);
+const bookInvalid = computed(() => !isDofusbookUrl(bookDraft.value));
+
+// Les valeurs valides vont aussitôt dans le profil partagé : deux champs du même personnage
+// (le niveau dans la ligne, les éléments dans le panneau « Modifier ») envoient le même état.
+function save(delay) {
+  const c = target();
+  saver.queue(`played:${c.type}:${c.id}`, async () => {
+    const result = await me.updatePlayed(c.type, c.id, { level: c.level, elements: c.elements, dofusbookUrl: c.dofusbookUrl });
+    c.level = result.level;
+    c.elements = result.elements ?? c.elements;
+    c.dofusbookUrl = result.dofusbookUrl;
+  }, delay);
+}
+
+function onLevel(value) {
+  levelDraft.value = value;
+  if (levelInvalid.value) return;
+  target().level = parseLevel(value);
+  save(600);
+}
+function onElements(elements) {
+  target().elements = elements;
+  save(300);
+}
+function onBook(value) {
+  bookDraft.value = value;
+  if (bookInvalid.value) return;
+  target().dofusbookUrl = value.trim() || null;
+  save(600);
+}
+</script>
+
+<style scoped>
+.pfd { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 12px 16px; }
+.pfd-level { display: inline-flex; align-items: center; gap: 10px; }
+.pfd-level-label { font-family: var(--er-font-display); font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--er-gold-light); }
+.pfd-book { grid-column: 1 / -1; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 12px; }
+.pfd-book-label { font-size: 14px; color: var(--er-text-soft); white-space: nowrap; }
+.pfd-error { grid-column: 1 / -1; color: var(--er-gold-pale); }
+@media (max-width: 640px) {
+  .pfd { grid-template-columns: 1fr; }
+  .pfd-book { grid-template-columns: 1fr; gap: 6px; }
+}
+</style>

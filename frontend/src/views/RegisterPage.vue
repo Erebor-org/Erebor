@@ -1,443 +1,299 @@
+<template>
+  <div class="rp">
+    <FramePanel as="section" variant="pierre" still class="rp-card" aria-labelledby="rp-title">
+      <Kicker size="sm">{{ activeTab === 'login' ? 'Connexion' : 'Inscription' }}</Kicker>
+      <h1 id="rp-title" class="rp-title er-carved">{{ activeTab === 'login' ? 'Entrer dans Erebor' : 'Rejoindre le registre' }}</h1>
+
+      <div class="rp-tabs" role="tablist" aria-label="Connexion ou inscription">
+        <button
+          id="rp-tab-login"
+          type="button"
+          role="tab"
+          :aria-selected="activeTab === 'login'"
+          aria-controls="rp-panel"
+          @click="setTab('login')"
+        >
+          Connexion
+        </button>
+        <button
+          id="rp-tab-register"
+          type="button"
+          role="tab"
+          :aria-selected="activeTab === 'register'"
+          aria-controls="rp-panel"
+          @click="setTab('register')"
+        >
+          S'inscrire
+        </button>
+      </div>
+
+      <div id="rp-panel" role="tabpanel" :aria-labelledby="activeTab === 'login' ? 'rp-tab-login' : 'rp-tab-register'">
+        <a :href="discordUrl" class="pf-discord rp-discord">
+          <DiscordMark :size="22" />
+          {{ activeTab === 'login' ? 'Se connecter avec Discord' : 'Créer mon compte avec Discord' }}
+        </a>
+        <p class="rp-sep"><span>ou avec ton identifiant</span></p>
+
+        <!-- Connexion -->
+        <form v-if="activeTab === 'login'" class="rp-form" novalidate @submit.prevent="login">
+          <p v-if="loginError" class="pf-callout pf-callout--error" role="alert">{{ loginError }}</p>
+          <div>
+            <label class="pf-label" for="rp-login-user">Identifiant</label>
+            <input id="rp-login-user" v-model="loginForm.pseudo" class="pf-input" type="text" autocomplete="username" required />
+          </div>
+          <div>
+            <label class="pf-label" for="rp-login-pw">Mot de passe</label>
+            <div class="rp-pw">
+              <input id="rp-login-pw" v-model="loginForm.password" class="pf-input" :type="showPassword ? 'text' : 'password'" autocomplete="current-password" required />
+              <button type="button" class="rp-eye" :aria-pressed="showPassword ? 'true' : 'false'" aria-label="Afficher le mot de passe" @click="showPassword = !showPassword">
+                <EyeIcon :open="showPassword" />
+              </button>
+            </div>
+          </div>
+          <p class="rp-forgot"><RouterLink class="pf-link" to="/mot-de-passe-oublie">Mot de passe oublié ?</RouterLink></p>
+          <ButtonRoyal type="submit" class="rp-submit" :disabled="authStore.isLoading">
+            {{ authStore.isLoading ? 'Connexion en cours…' : 'Se connecter' }}
+          </ButtonRoyal>
+          <p class="rp-foot">
+            Pas encore de compte ? <button type="button" class="pf-link" @click="setTab('register')">S'inscrire</button> · ou passe par Discord.
+          </p>
+        </form>
+
+        <!-- Inscription par identifiant et mot de passe -->
+        <form v-else class="rp-form" novalidate @submit.prevent="register">
+          <p v-if="errorMessage" class="pf-callout pf-callout--error" role="alert">{{ errorMessage }}</p>
+          <p v-if="successMessage" class="pf-callout" role="status">{{ successMessage }}</p>
+          <div>
+            <span id="rp-char-label" class="pf-label">Ton personnage principal</span>
+            <div v-if="selectedCharacter && !showCharacterList" class="rp-chosen">
+              <span class="pf-portrait pf-portrait--sm"><img :src="classIcon(selectedCharacter.class)" alt="" /></span>
+              <span class="rp-chosen-name">{{ selectedCharacter.pseudo }} <small>{{ classLabel(selectedCharacter.class) }}</small></span>
+              <button type="button" class="pf-btn pf-btn--sm" @click="showCharacterList = true">Modifier</button>
+            </div>
+            <CharacterChoice
+              v-else
+              :characters="characters"
+              :loading="charactersLoading"
+              :model-value="form.characterId"
+              @update:model-value="selectCharacter"
+            />
+          </div>
+          <div>
+            <label class="pf-label" for="rp-reg-user">Identifiant du site</label>
+            <input id="rp-reg-user" v-model="form.pseudo" class="pf-input" type="text" autocomplete="username" aria-describedby="rp-reg-user-note" />
+            <p id="rp-reg-user-note" class="pf-note">Au moins 3 caractères. C'est lui que tu taperas pour te connecter.</p>
+          </div>
+          <div>
+            <label class="pf-label" for="rp-reg-pw">Mot de passe</label>
+            <div class="rp-pw">
+              <input id="rp-reg-pw" v-model="form.password" class="pf-input" :type="showPassword ? 'text' : 'password'" autocomplete="new-password" />
+              <button type="button" class="rp-eye" :aria-pressed="showPassword ? 'true' : 'false'" aria-label="Afficher le mot de passe" @click="showPassword = !showPassword">
+                <EyeIcon :open="showPassword" />
+              </button>
+            </div>
+          </div>
+          <div>
+            <label class="pf-label" for="rp-reg-confirm">Confirme le mot de passe</label>
+            <input
+              id="rp-reg-confirm"
+              v-model="form.confirmPassword"
+              class="pf-input"
+              :type="showPassword ? 'text' : 'password'"
+              autocomplete="new-password"
+              :aria-invalid="form.confirmPassword !== '' && !passwordsMatch ? 'true' : 'false'"
+            />
+            <p v-if="form.confirmPassword !== ''" class="pf-note" :class="passwordsMatch ? 'rp-ok' : 'rp-ko'" aria-live="polite">
+              {{ passwordsMatch ? '✓ Les mots de passe correspondent.' : 'Les mots de passe ne correspondent pas.' }}
+            </p>
+          </div>
+          <ButtonRoyal type="submit" class="rp-submit" :disabled="registering">{{ registering ? 'Inscription…' : 'Créer mon compte' }}</ButtonRoyal>
+          <p class="rp-foot">
+            Ton personnage n'apparaît pas ? Un enrôleur doit d'abord t'inscrire au registre : demande-le dans le salon recrutement.
+          </p>
+        </form>
+
+        <p class="pf-note rp-privacy">
+          Avec Discord, le site lit seulement ton pseudo, ton identifiant et ta présence sur le serveur de la guilde. Jamais ton e-mail ni tes messages.
+        </p>
+      </div>
+    </FramePanel>
+  </div>
+</template>
+
 <script setup>
+import { computed, h, onMounted, ref } from 'vue';
 import { useAuthStore } from '@/stores/authStore';
-import { ref, computed, onMounted } from 'vue';
-import erebor_logo from '@/assets/logo/logo-erebor-192.png';
-import { useRouter } from 'vue-router';
 import axios from '@/config/axios';
-import { classIcon } from '@/utils/classes';
+import Kicker from '@/components/royaume/Kicker.vue';
+import FramePanel from '@/components/royaume/FramePanel.vue';
+import ButtonRoyal from '@/components/royaume/ButtonRoyal.vue';
+import DiscordMark from '@/components/profil/DiscordMark.vue';
+import CharacterChoice from '@/components/profil/CharacterChoice.vue';
+import '@/components/profil/profil.css';
+import { discordAuth, errorCode } from '@/services/profileApi';
+import { classIcon, classLabel } from '@/utils/classes';
+
+// Connexion et inscription (lot 08, maquette L5) : Discord en premier, l'identifiant et le mot
+// de passe juste dessous. L'inscription classique reste possible, avec les mêmes contrôles.
 
 const API_URL = import.meta.env.VITE_API_URL;
-
 const authStore = useAuthStore();
-const router = useRouter();
+const discordUrl = discordAuth.loginUrl();
+
+const EyeIcon = (props) => h('svg', { viewBox: '0 0 24 24', width: 20, height: 20, fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8, 'aria-hidden': 'true' },
+  props.open
+    ? [h('path', { d: 'M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.4 5.2A9.6 9.6 0 0 1 12 5c4 0 7.5 2.5 9.5 7a13 13 0 0 1-2.6 3.8M6.1 6.1A13 13 0 0 0 2.5 12c2 4.5 5.5 7 9.5 7a9.6 9.6 0 0 0 4.3-1' })]
+    : [h('path', { d: 'M2.5 12C4.5 7.5 8 5 12 5s7.5 2.5 9.5 7c-2 4.5-5.5 7-9.5 7s-7.5-2.5-9.5-7z' }), h('circle', { cx: 12, cy: 12, r: 3 })]);
+EyeIcon.props = ['open'];
+
 const activeTab = ref('login');
 const showPassword = ref(false);
+function setTab(tab) {
+  activeTab.value = tab;
+  errorMessage.value = '';
+  loginError.value = '';
+}
 
-const form = ref({
-  pseudo: '',
-  password: '',
-  confirmPassword: '',
-  characterId: null,
-});
-
-const characters = ref([]);
-const showCharacterList = ref(false);
-const characterSearchQuery = ref('');
-
-
-const selectedCharacter = computed(() => {
-  return characters.value.find(c => c.id === form.value.characterId);
-});
-
-const getClassIcon = (className) => classIcon(className);
-
-const filteredCharacters = computed(() => {
-  if (!characterSearchQuery.value) {
-    return characters.value;
+// ── Connexion ──
+const loginForm = ref({ pseudo: '', password: '' });
+const loginError = ref('');
+async function login() {
+  loginError.value = '';
+  if (!loginForm.value.pseudo.trim() || !loginForm.value.password) {
+    loginError.value = 'Entre ton identifiant et ton mot de passe.';
+    return;
   }
-  const query = characterSearchQuery.value.toLowerCase();
-  return characters.value.filter(char => char.pseudo.toLowerCase().includes(query));
-});
+  try {
+    await authStore.login(loginForm.value.pseudo.trim(), loginForm.value.password);
+  } catch (error) {
+    if (!error.response) loginError.value = 'Le serveur ne répond pas. Vérifie ta connexion et réessaie.';
+    else if (errorCode(error) === 'discord_only') loginError.value = 'Ce compte se connecte avec Discord : utilise « Se connecter avec Discord ». Tu pourras définir un mot de passe depuis ton profil.';
+    else if (error.response.status === 401) loginError.value = 'Identifiant ou mot de passe incorrect.';
+    else loginError.value = 'La connexion a échoué. Réessaie dans un instant.';
+  }
+}
 
-const fetchCharacters = async () => {
+// ── Inscription ──
+const form = ref({ pseudo: '', password: '', confirmPassword: '', characterId: null });
+const characters = ref([]);
+const charactersLoading = ref(true);
+const showCharacterList = ref(true);
+const selectedCharacter = computed(() => characters.value.find((c) => c.id === form.value.characterId));
+const passwordsMatch = computed(() => form.value.password === form.value.confirmPassword);
+const errorMessage = ref('');
+const successMessage = ref('');
+const registering = ref(false);
+
+function selectCharacter(id) {
+  form.value.characterId = id;
+  showCharacterList.value = false;
+}
+
+async function fetchCharacters() {
   try {
     // Liste publique dédiée à l'inscription : membres actifs pas encore liés à un compte.
     const response = await axios.get(`${API_URL}/register/characters`);
     characters.value = response.data;
   } catch (error) {
     console.error('Error fetching characters:', error);
+  } finally {
+    charactersLoading.value = false;
   }
-};
-
-const selectCharacter = (character) => {
-  form.value.characterId = character.id;
-  showCharacterList.value = false;
-  characterSearchQuery.value = '';
-};
-
-const loginForm = ref({
-  pseudo: '',
-  password: '',
-});
-
-const passwordsMatch = computed(() => form.value.password === form.value.confirmPassword);
-const errorMessage = ref('');
-const successMessage = ref('');
-
-const register = async () => {
-  // Reset messages
-  errorMessage.value = '';
-  successMessage.value = '';
-
-  // Validation
-  if (!form.value.pseudo || form.value.pseudo.trim() === '') {
-    errorMessage.value = 'Veuillez entrer un pseudo de connexion';
-    return;
-  }
-
-  if (form.value.pseudo.length < 3) {
-    errorMessage.value = 'Le pseudo doit contenir au moins 3 caractères';
-    return;
-  }
-
-  if (!form.value.password || form.value.password.length < 6) {
-    errorMessage.value = 'Le mot de passe doit contenir au moins 6 caractères';
-    return;
-  }
-
-  if (!passwordsMatch.value) {
-    errorMessage.value = 'Les mots de passe ne correspondent pas !';
-    return;
-  }
-
-  if (!form.value.characterId) {
-    errorMessage.value = 'Veuillez sélectionner un personnage !';
-    return;
-  }
-
-  try {
-    await authStore.register(form.value.pseudo, form.value.password, form.value.characterId);
-    successMessage.value = 'Inscription réussie ! Redirection...';
-  } catch (error) {
-    const errorData = error.response?.data || {};
-    if (errorData.error) {
-      const errorText = errorData.error.toLowerCase();
-      if (errorText.includes('already exists') || errorText.includes('username already')) {
-        errorMessage.value = 'Ce pseudo est déjà utilisé. Veuillez en choisir un autre.';
-      } else if (errorText.includes('character not found')) {
-        errorMessage.value = 'Le personnage sélectionné n\'existe pas.';
-      } else if (errorText.includes('archived character')) {
-        errorMessage.value = 'Impossible de lier le compte à un personnage archivé.';
-      } else if (errorText.includes('already linked')) {
-        errorMessage.value = 'Ce personnage est déjà lié à un autre compte.';
-      } else if (errorText.includes('must be at least')) {
-        errorMessage.value = errorData.error;
-      } else if (errorText.includes('missing')) {
-        errorMessage.value = 'Informations manquantes. Veuillez remplir tous les champs requis.';
-      } else {
-        errorMessage.value = errorData.error || 'Erreur lors de l\'inscription. Veuillez réessayer.';
-      }
-    } else {
-      errorMessage.value = 'Erreur lors de l\'inscription. Veuillez réessayer.';
-    }
-    console.error("Erreur d'inscription:", error);
-  }
-};
-
-onMounted(() => {
-  fetchCharacters();
-});
-
-const login = async () => {
-  await authStore.login(loginForm.value.pseudo, loginForm.value.password);
-  // Redirect is handled by authStore
-};
-
-const togglePassword = () => {
-  showPassword.value = !showPassword.value;
-};
-</script>
-
-<template>
-  <div class="min-h-screen bg-theme-bg text-theme-text">
-    <!-- Loading Spinner -->
-    <div v-if="authStore.isLoading" class="loading-spinner">
-      <div class="bg-theme-card p-6 rounded-xl shadow-lg border border-theme-border">
-        <div class="flex items-center space-x-3">
-          <div class="animate-spin rounded-full h-6 w-6 border-b-2 border-theme-primary"></div>
-          <span class="text-theme-text font-medium">Connexion en cours...</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Main Container -->
-    <div class="container mx-auto px-4 py-8">
-      <!-- Page Header -->
-      <div class="text-center mb-12">
-        <div class="flex justify-center mb-6">
-          <img :src="erebor_logo" alt="Logo Erebor" class="w-24 h-24 transition-transform duration-300 hover:scale-110" />
-        </div>
-        <h1 class="text-6xl font-bold text-theme-primary mb-6">
-          Bienvenue sur <span class="text-theme-text">Erebor</span>
-        </h1>
-        <div class="w-32 h-1 bg-gradient-to-r from-theme-primary via-theme-primary-hover to-theme-primary mx-auto rounded-full shadow-lg shadow-theme-primary/50"></div>
-        <p class="text-theme-text-muted mt-6 text-lg">Rejoignez l'univers enchanteur de votre guilde !</p>
-      </div>
-
-      <!-- Form Container -->
-      <div class="max-w-md mx-auto">
-        <!-- Tabs -->
-        <div class="flex justify-center mb-8">
-          <div class="bg-theme-card rounded-lg p-1 shadow-lg border border-theme-border">
-            <button
-              class="px-6 py-3 text-theme-text font-semibold rounded-lg transition-all duration-300"
-              :class="{
-                'bg-theme-primary text-white shadow-lg': activeTab === 'register',
-                'bg-transparent text-theme-text-muted hover:text-theme-text': activeTab !== 'register',
-              }"
-              @click="activeTab = 'register'"
-            >
-              S'enregistrer
-            </button>
-            <button
-              class="px-6 py-3 text-theme-text font-semibold rounded-lg transition-all duration-300"
-              :class="{
-                'bg-theme-primary text-white shadow-lg': activeTab === 'login',
-                'bg-transparent text-theme-text-muted hover:text-theme-text': activeTab !== 'login',
-              }"
-              @click="activeTab = 'login'"
-            >
-              Connexion
-            </button>
-          </div>
-        </div>
-
-        <!-- Forms -->
-        <div class="bg-theme-card rounded-xl shadow-lg border border-theme-border p-8">
-          <div v-if="activeTab === 'register'">
-            <!-- Registration Form -->
-            <form @submit.prevent="register" class="space-y-6">
-              <!-- Error Message -->
-              <div v-if="errorMessage" class="p-4 bg-theme-error/10 border-2 border-theme-error text-theme-error rounded-lg">
-                <div class="flex items-center">
-                  <svg class="w-5 h-5 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
-                  </svg>
-                  <span class="font-medium">{{ errorMessage }}</span>
-                </div>
-              </div>
-
-              <!-- Success Message -->
-              <div v-if="successMessage" class="p-4 bg-theme-success/10 border-2 border-theme-success text-theme-success rounded-lg">
-                <div class="flex items-center">
-                  <svg class="w-5 h-5 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
-                  </svg>
-                  <span class="font-medium">{{ successMessage }}</span>
-                </div>
-              </div>
-
-              <!-- Character Selection -->
-              <div>
-                <label for="character" class="block text-theme-text font-semibold mb-2">
-                  Personnage <span class="text-theme-error">*</span>
-                </label>
-                
-                <!-- If character is selected, show it -->
-                <div v-if="selectedCharacter && !showCharacterList" class="mb-3">
-                  <div class="flex items-center space-x-4 p-4 bg-theme-bg-muted rounded-lg border-2 border-theme-primary">
-                    <img 
-                      :src="getClassIcon(selectedCharacter.class)" 
-                      :alt="`Classe ${selectedCharacter.class}`" 
-                      class="w-12 h-12 rounded-lg border-2 border-theme-primary" 
-                    />
-                    <div class="flex-1">
-                      <p class="text-lg font-semibold text-theme-text">{{ selectedCharacter.pseudo }}</p>
-                    </div>
-                    <button
-                      type="button"
-                      @click="showCharacterList = true"
-                      class="px-4 py-2 bg-theme-primary hover:bg-theme-primary/80 text-white font-medium rounded-lg transition-all duration-200"
-                    >
-                      Modifier
-                    </button>
-                  </div>
-                </div>
-
-                <!-- Character selection interface -->
-                <div v-else>
-                  <!-- Search bar -->
-                  <input
-                    v-model="characterSearchQuery"
-                    type="text"
-                    placeholder="Rechercher un personnage..."
-                    class="w-full px-4 py-3 bg-theme-bg border border-theme-border rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-theme-ring focus:border-theme-primary transition-all duration-300 mb-3"
-                  />
-
-                  <!-- Character list -->
-                  <div class="max-h-64 overflow-y-auto border border-theme-border rounded-lg p-2 bg-theme-bg">
-                    <div
-                      v-for="character in filteredCharacters"
-                      :key="character.id"
-                      @click="selectCharacter(character)"
-                      class="flex items-center space-x-3 p-3 rounded-lg hover:bg-theme-bg-muted cursor-pointer transition-all duration-200 mb-2"
-                      :class="{ 'bg-theme-primary/10 border border-theme-primary': form.characterId === character.id }"
-                    >
-                      <img 
-                        :src="getClassIcon(character.class)" 
-                        :alt="`Classe ${character.class}`" 
-                        class="w-10 h-10 rounded-lg border-2 border-theme-border"
-                      />
-                      <div class="flex-1">
-                        <p class="text-base font-medium text-theme-text">{{ character.pseudo }}</p>
-                      </div>
-                      <div v-if="form.characterId === character.id" class="w-6 h-6 bg-theme-primary rounded-full flex items-center justify-center">
-                        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-                        </svg>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Pseudo -->
-              <div>
-                <label for="pseudo" class="block text-theme-text font-semibold mb-2">Pseudo de connexion</label>
-                <input
-                  v-model="form.pseudo"
-                  type="text"
-                  id="pseudo"
-                  placeholder="Entrez votre pseudo de connexion"
-                  class="w-full px-4 py-3 bg-theme-bg border border-theme-border rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-theme-ring focus:border-theme-primary transition-all duration-300"
-                />
-              </div>
-
-              <!-- Mot de Passe -->
-              <div class="relative">
-                <label for="password" class="block text-theme-text font-semibold mb-2">Mot de Passe</label>
-                <input
-                  v-model="form.password"
-                  :type="showPassword ? 'text' : 'password'"
-                  id="password"
-                  placeholder="Entrez votre mot de passe"
-                  class="w-full px-4 py-3 bg-theme-bg border border-theme-border rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-theme-ring focus:border-theme-primary transition-all duration-300"
-                />
-                <button
-                  type="button"
-                  class="absolute top-11 right-3 text-theme-text-muted hover:text-theme-primary transition-colors"
-                  @click="togglePassword"
-                >
-                  <svg v-if="showPassword" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L3 3m6.878 6.878L21 21" />
-                  </svg>
-                  <svg v-else class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                  </svg>
-                </button>
-              </div>
-
-              <!-- Confirmation du Mot de Passe -->
-              <div class="relative">
-                <label for="confirm-password" class="block text-theme-text font-semibold mb-2">Confirmer le Mot de Passe</label>
-                <input
-                  v-model="form.confirmPassword"
-                  :type="showPassword ? 'text' : 'password'"
-                  id="confirm-password"
-                  placeholder="Confirmez votre mot de passe"
-                  :class="[
-                    'w-full px-4 py-3 border rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-theme-ring focus:border-theme-primary transition-all duration-300',
-                    form.confirmPassword === form.password && form.confirmPassword !== ''
-                      ? 'bg-theme-success/20 border-theme-success'
-                      : 'bg-theme-bg border-theme-border'
-                  ]"
-                />
-                <div
-                  v-if="form.confirmPassword && form.confirmPassword !== ''"
-                  class="absolute top-11 right-3"
-                >
-                  <svg v-if="passwordsMatch" class="w-5 h-5 text-theme-success" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
-                  </svg>
-                  <svg v-else class="w-5 h-5 text-theme-error" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
-                  </svg>
-                </div>
-                <p
-                  v-if="form.confirmPassword && form.confirmPassword !== '' && !passwordsMatch"
-                  class="text-theme-error text-sm mt-2 flex items-center"
-                >
-                  <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
-                  </svg>
-                  Les mots de passe ne correspondent pas !
-                </p>
-              </div>
-
-              <!-- Submit Button -->
-              <div class="pt-4">
-                <button
-                  type="submit"
-                  class="w-full px-6 py-3 bg-theme-primary hover:bg-theme-primary-hover text-white font-semibold rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-theme-ring focus:ring-opacity-30"
-                >
-                  S'enregistrer
-                </button>
-              </div>
-            </form>
-          </div>
-
-          <div v-else-if="activeTab === 'login'">
-            <!-- Login Form -->
-            <form @submit.prevent="login" class="space-y-6">
-              <!-- Pseudo -->
-              <div>
-                <label for="login-pseudo" class="block text-theme-text font-semibold mb-2">Pseudo</label>
-                <input
-                  v-model="loginForm.pseudo"
-                  type="text"
-                  id="login-pseudo"
-                  placeholder="Entrez votre pseudo"
-                  class="w-full px-4 py-3 bg-theme-bg border border-theme-border rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-theme-ring focus:border-theme-primary transition-all duration-300"
-                />
-              </div>
-
-              <!-- Mot de Passe -->
-              <div class="relative">
-                <label for="login-password" class="block text-theme-text font-semibold mb-2">Mot de Passe</label>
-                <input
-                  v-model="loginForm.password"
-                  :type="showPassword ? 'text' : 'password'"
-                  id="login-password"
-                  placeholder="Entrez votre mot de passe"
-                  class="w-full px-4 py-3 bg-theme-bg border border-theme-border rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-theme-ring focus:border-theme-primary transition-all duration-300"
-                />
-                <button
-                  type="button"
-                  class="absolute top-11 right-3 text-theme-text-muted hover:text-theme-primary transition-colors"
-                  @click="togglePassword"
-                >
-                  <svg v-if="showPassword" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L3 3m6.878 6.878L21 21" />
-                  </svg>
-                  <svg v-else class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                  </svg>
-                </button>
-              </div>
-
-              <!-- Submit Button -->
-              <div class="pt-4">
-                <button
-                  type="submit"
-                  class="w-full px-6 py-3 bg-theme-primary hover:bg-theme-primary-hover text-white font-semibold rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-theme-ring focus:ring-opacity-30"
-                >
-                  Connexion
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</template>
-
-<style scoped>
-/* Custom styles for the register page */
-.loading-spinner {
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 50;
 }
 
-/* Smooth transitions */
-* {
-  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;
-  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-  transition-duration: 300ms;
+async function register() {
+  errorMessage.value = '';
+  successMessage.value = '';
+  if (!form.value.characterId) { errorMessage.value = 'Choisis ton personnage principal.'; return; }
+  if (!form.value.pseudo || form.value.pseudo.trim() === '') { errorMessage.value = 'Choisis un identifiant de connexion.'; return; }
+  if (form.value.pseudo.length < 3) { errorMessage.value = 'L\'identifiant doit contenir au moins 3 caractères.'; return; }
+  if (!form.value.password || form.value.password.length < 6) { errorMessage.value = 'Le mot de passe doit contenir au moins 6 caractères.'; return; }
+  if (!passwordsMatch.value) { errorMessage.value = 'Les mots de passe ne correspondent pas.'; return; }
+
+  registering.value = true;
+  try {
+    await authStore.register(form.value.pseudo, form.value.password, form.value.characterId);
+    successMessage.value = 'Inscription réussie ! Redirection…';
+  } catch (error) {
+    const errorData = error.response?.data || {};
+    const errorText = (errorData.error || '').toLowerCase();
+    if (errorText.includes('already exists') || errorText.includes('username already')) {
+      errorMessage.value = 'Cet identifiant est déjà utilisé. Choisis-en un autre.';
+    } else if (errorText.includes('character not found')) {
+      errorMessage.value = 'Le personnage choisi n\'existe pas.';
+    } else if (errorText.includes('archived character')) {
+      errorMessage.value = 'Impossible de relier le compte à un personnage archivé.';
+    } else if (errorText.includes('already linked')) {
+      errorMessage.value = 'Ce personnage est déjà relié à un autre compte.';
+    } else if (errorText.includes('must be at least')) {
+      errorMessage.value = errorData.error;
+    } else if (errorText.includes('missing')) {
+      errorMessage.value = 'Informations manquantes : remplis tous les champs.';
+    } else {
+      errorMessage.value = errorData.error || 'L\'inscription a échoué. Réessaie dans un instant.';
+    }
+  } finally {
+    registering.value = false;
+  }
+}
+
+onMounted(fetchCharacters);
+</script>
+
+<style scoped>
+.rp { display: flex; align-items: flex-start; justify-content: center; padding: 48px 20px 64px; }
+.rp-card { width: 100%; max-width: 640px; padding: 34px 38px; }
+.rp-title { margin: 10px 0 18px; font-family: var(--er-font-display); font-size: clamp(32px, 4vw, 44px); font-weight: 600; line-height: 1.08; }
+.rp-tabs { display: flex; margin-bottom: 20px; border-bottom: 1px solid var(--er-line); }
+.rp-tabs button {
+  min-height: 46px;
+  padding: 0 18px;
+  font: inherit;
+  font-size: 16px;
+  color: var(--er-text-soft);
+  background: transparent;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+  cursor: pointer;
+}
+.rp-tabs button:hover { color: var(--er-text); }
+.rp-tabs button:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+.rp-tabs button[aria-selected='true'] { color: var(--er-gold-pale); border-bottom-color: var(--er-gold); }
+.rp-discord { width: 100%; }
+.rp-sep { display: flex; align-items: center; gap: 14px; margin: 20px 0; font-size: 15px; color: var(--er-text-soft); }
+.rp-sep::before, .rp-sep::after { content: ''; flex: 1; height: 1px; background: var(--er-line); }
+.rp-form { display: flex; flex-direction: column; gap: 16px; }
+.rp-form .pf-label { display: block; margin-bottom: 6px; }
+.rp-forgot { margin: -6px 0 0; font-size: 15px; text-align: right; }
+.rp-pw { position: relative; }
+.rp-pw .pf-input { padding-right: 52px; }
+.rp-eye {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--er-text-soft);
+  background: transparent;
+  border: 0;
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+.rp-eye:hover, .rp-eye[aria-pressed='true'] { color: var(--er-gold-light); }
+.rp-eye:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+.rp-submit { width: 100%; }
+.rp-foot { margin: 0; font-size: 15px; line-height: 1.5; color: var(--er-text-soft); }
+.rp-privacy { margin: 18px 0 0; }
+.rp-chosen { display: flex; align-items: center; gap: 12px; padding: 8px 10px; background: color-mix(in srgb, var(--er-gold) 12%, transparent); border: 1px solid var(--er-gold); }
+.rp-chosen-name { flex: 1; font-size: 16px; color: var(--er-text); }
+.rp-chosen-name small { display: block; font-size: 14px; color: var(--er-text-soft); }
+.rp-ok { color: var(--er-gold-light); }
+.rp-ko { color: var(--er-gold-pale); }
+@media (max-width: 640px) {
+  .rp { padding: 20px 12px 40px; }
+  .rp-card { padding: 24px 16px; }
 }
 </style>

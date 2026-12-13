@@ -58,6 +58,11 @@
   --er-line: rgba(138, 98, 32, .45);
   --er-line-soft: rgba(138, 98, 32, .25);
   --er-on-gold: #ffffff;
+  /* États des donjons (lot 08) : teinte, clarté et icône différentes (bleu ✓ clair, or ★, rose loupe sombre) */
+  --er-state-partant: #3679bd;
+  --er-state-carry: #7a5418;
+  --er-state-cherche: #8c2440;
+  --er-on-state: #ffffff;
 }
 
 /* Sombre - "Noir & Or" */
@@ -105,6 +110,11 @@
   --er-line: rgba(227, 178, 60, .35);
   --er-line-soft: rgba(227, 178, 60, .2);
   --er-on-gold: #1a0e0a;
+  /* États des donjons (lot 08) : teinte, clarté et icône différentes (bleu ✓ clair, or ★, rose loupe sombre) */
+  --er-state-partant: #c3dcf3;
+  --er-state-carry: var(--er-gold);
+  --er-state-cherche: #c8697a;
+  --er-on-state: #1a0e0a;
 }
 
 /* Royaume - noir bordeaux, rouge et or (thème par défaut) */
@@ -153,6 +163,11 @@
   --er-line: rgba(212, 166, 72, .35);
   --er-line-soft: rgba(212, 166, 72, .2);
   --er-on-gold: #1a0e0a;
+  /* États des donjons (lot 08) : teinte, clarté et icône différentes (bleu ✓ clair, or ★, rose loupe sombre) */
+  --er-state-partant: #a9cdee;
+  --er-state-carry: var(--er-gold);
+  --er-state-cherche: #c8697a;
+  --er-on-state: #1a0e0a;
 }
 
 /* Communs à tous les thèmes */
@@ -191,6 +206,21 @@
   --er-wax: radial-gradient(circle at 35% 30%, #c2384a, #8e1b2a 55%, #5c0f1a);
   --er-wax-text: #f3c7b0;
   --er-overlay: rgba(8, 4, 5, .72);
+
+  /* Discord (lot 08) : bleu de la marque, assombri pour un texte blanc à 5:1 au moins */
+  --er-discord: #4f5bd5;
+  --er-discord-hover: #4752c4;
+  --er-on-discord: #ffffff;
+  /* Éléments de Dofus (pastilles, toujours accompagnées du nom) */
+  --er-el-terre: #9a6b3a;
+  --er-el-feu: #d0533a;
+  --er-el-eau: #3f86d1;
+  --er-el-air: #4fae6a;
+  --er-el-neutre: #9a9a9a;
+  /* États des donjons sur le parchemin de la fiche : mêmes teintes, clartés et icônes que le thème clair */
+  --er-ink-partant: #3679bd;
+  --er-ink-carry: #7a5418;
+  --er-ink-cherche: #8c2440;
 }
 
 /* Royaume : textures de pierre (spec 02 § 6). Seul ce thème les utilise ;

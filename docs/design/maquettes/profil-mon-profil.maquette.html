@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Erebor · Mon profil</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&amp;family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&amp;display=swap">
+<style>
+body{margin:0;background:#0e0809}
+a{color:#e8c46a}a:hover{color:#f6dc97}
+button,input,select{font:inherit}
+input::placeholder{color:#a8987f}
+select option{background:#1c1012;color:#f1e6d2}
+:focus-visible{outline:2px solid #f6dc97;outline-offset:2px}
+.lift{transition:transform .25s,box-shadow .25s,border-color .25s}
+.lift:hover{transform:perspective(900px) rotateX(5deg) translateY(-5px);box-shadow:0 22px 36px rgba(0,0,0,.55),0 0 0 1px #d4a648}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.bob{animation:bob 2.6s ease-in-out infinite}
+@keyframes unroll{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes drop{from{transform:translateY(-40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes unfold{0%{transform:perspective(1400px) rotateX(-75deg) scaleY(.4);opacity:0}60%{opacity:1}100%{transform:none;opacity:1}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.unroll{animation:unroll .7s cubic-bezier(.2,.7,.2,1) both}
+.drop{animation:drop .35s ease-out both}
+.unfold{animation:unfold .6s cubic-bezier(.2,.8,.25,1) both;transform-origin:top center}
+.fade{animation:fade .25s ease-out both}
+.roller{position:relative;height:28px;margin:0 -22px;border-radius:14px;background:linear-gradient(180deg,#3a200e 0%,#8a5626 22%,#e0b070 46%,#b07a3c 62%,#5a3418 86%,#2a1608 100%);box-shadow:0 8px 16px rgba(0,0,0,.55)}
+.roller::before,.roller::after{content:"";position:absolute;top:-5px;width:22px;height:38px;border-radius:8px;background:linear-gradient(180deg,#f6dc97,#b8862f 55%,#6b4614)}
+.roller::before{left:-14px}.roller::after{right:-14px}
+.paper{position:relative;color:#3a2414;background:radial-gradient(ellipse 70% 45% at 28% 18%,rgba(255,250,232,.6),transparent 65%),radial-gradient(ellipse 60% 40% at 82% 88%,rgba(122,74,30,.28),transparent 60%),radial-gradient(circle at 12% 70%,rgba(122,74,30,.14),transparent 30%),linear-gradient(90deg,#c4a271 0%,#e6d1a6 7%,#f0e0bb 50%,#e6d1a6 93%,#c4a271 100%)}
+.letter{position:relative;color:#3a2414;background:linear-gradient(180deg,transparent 0,transparent 33.2%,rgba(90,55,25,.18) 33.3%,rgba(255,250,235,.35) 33.6%,transparent 34%,transparent 66.4%,rgba(90,55,25,.18) 66.5%,rgba(255,250,235,.35) 66.8%,transparent 67.2%),radial-gradient(ellipse 70% 50% at 30% 20%,rgba(255,250,232,.55),transparent 65%),radial-gradient(ellipse 60% 40% at 80% 85%,rgba(122,74,30,.3),transparent 60%),#ead8b0;clip-path:polygon(0 1%,3% 0,9% .6%,16% 0,24% .8%,33% .2%,41% .9%,50% .1%,58% .7%,67% 0,75% .8%,83% .2%,91% .9%,97% 0,100% 1.2%,99.4% 12%,100% 25%,99.3% 40%,100% 55%,99.5% 70%,100% 85%,99.4% 99%,94% 100%,86% 99.3%,77% 100%,68% 99.2%,59% 100%,50% 99.4%,41% 100%,32% 99.2%,23% 100%,14% 99.3%,6% 100%,0 99%,.6% 85%,0 70%,.7% 55%,0 40%,.6% 25%,0 12%)}
+.grain{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;opacity:.35}
+.ink{font-family:Cinzel,Georgia,serif;color:#3a2414}
+.pbtn{height:40px;padding:0 14px;background:transparent;border:1px solid rgba(90,55,25,.55);color:#3a2414;cursor:pointer}
+.pbtn:hover{background:rgba(90,55,25,.1)}
+.seal{display:grid;place-items:center;width:78px;height:78px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#c2384a,#8e1b2a 55%,#5c0f1a);box-shadow:0 4px 10px rgba(40,10,10,.45),inset 0 0 0 5px rgba(0,0,0,.12),inset 0 0 0 9px rgba(255,255,255,.06);font-family:Cinzel,serif;font-weight:700;font-size:28px;color:#f3c7b0}
+.row:hover{background:rgba(212,166,72,.08)}
+.realm{background:url(/_blob/ef6d9f3aa63562741044fd173992444b) center 40px/2400px auto no-repeat,radial-gradient(ellipse 80% 40% at 60% 12%,rgba(90,24,32,.55) 0%,rgba(23,11,13,.2) 50%,transparent 75%),url(/_blob/5e5e97fa3d15020f71aa38030eedbc8f) 0 0/512px repeat,#0e0809}
+.peaks-bottom{position:absolute;left:0;right:0;bottom:0;height:640px;background:url(/_blob/ef6d9f3aa63562741044fd173992444b) center bottom/2000px auto no-repeat;opacity:.55;pointer-events:none}
+.slab{position:relative;background:linear-gradient(165deg,rgba(84,34,38,.62),rgba(18,9,11,.92) 72%),url(/_blob/1a747e071c606fc52b8ae42dcfc2afd9) 0 0/380px;border:1px solid rgba(212,166,72,.3);box-shadow:inset 0 1px 0 rgba(255,214,150,.18),inset 0 -4px 8px rgba(0,0,0,.6),inset 0 0 0 4px rgba(0,0,0,.18),0 14px 24px rgba(0,0,0,.55)}
+.slab::before{content:"";position:absolute;inset:4px;pointer-events:none;opacity:.85;background:linear-gradient(#d4a648,#d4a648) 0 0/16px 2px no-repeat,linear-gradient(#d4a648,#d4a648) 0 0/2px 16px no-repeat,linear-gradient(#d4a648,#d4a648) 100% 0/16px 2px no-repeat,linear-gradient(#d4a648,#d4a648) 100% 0/2px 16px no-repeat,linear-gradient(#d4a648,#d4a648) 0 100%/16px 2px no-repeat,linear-gradient(#d4a648,#d4a648) 0 100%/2px 16px no-repeat,linear-gradient(#d4a648,#d4a648) 100% 100%/16px 2px no-repeat,linear-gradient(#d4a648,#d4a648) 100% 100%/2px 16px no-repeat,linear-gradient(#d4a648,#d4a648) 5px 5px/7px 2px no-repeat,linear-gradient(#d4a648,#d4a648) 5px 5px/2px 7px no-repeat,linear-gradient(#d4a648,#d4a648) calc(100% - 5px) 5px/7px 2px no-repeat,linear-gradient(#d4a648,#d4a648) calc(100% - 5px) 5px/2px 7px no-repeat,linear-gradient(#d4a648,#d4a648) 5px calc(100% - 5px)/7px 2px no-repeat,linear-gradient(#d4a648,#d4a648) 5px calc(100% - 5px)/2px 7px no-repeat,linear-gradient(#d4a648,#d4a648) calc(100% - 5px) calc(100% - 5px)/7px 2px no-repeat,linear-gradient(#d4a648,#d4a648) calc(100% - 5px) calc(100% - 5px)/2px 7px no-repeat}
+.slab:hover{border-color:rgba(212,166,72,.7);box-shadow:inset 0 1px 0 rgba(255,214,150,.25),inset 0 -4px 8px rgba(0,0,0,.6),0 0 0 1px #d4a648,0 0 28px rgba(212,166,72,.22),0 22px 36px rgba(0,0,0,.6)}
+.carved{background:linear-gradient(180deg,#fbe7b0 0%,#e2b65a 45%,#a8772a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 rgba(0,0,0,.85)) drop-shadow(0 0 22px rgba(212,166,72,.2))}
+.stone-in{background:url(/_blob/5e5e97fa3d15020f71aa38030eedbc8f) 0 0/300px,#160b0d;box-shadow:inset 0 2px 7px rgba(0,0,0,.75),0 1px 0 rgba(255,214,150,.08)}
+.socket{display:grid;place-items:center;padding:4px;border-radius:50%;background:url(/_blob/1a747e071c606fc52b8ae42dcfc2afd9) center/140px;box-shadow:inset 0 2px 2px rgba(255,214,150,.22),inset 0 -3px 5px rgba(0,0,0,.75),0 8px 16px rgba(0,0,0,.55)}
+.halo{position:absolute;left:50%;top:44%;width:240px;height:300px;margin:-150px 0 0 -120px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,214,130,.55),rgba(212,166,72,.18) 55%,transparent);animation:halo 4s ease-in-out infinite}
+@keyframes halo{0%,100%{opacity:.75;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}
+.fig{transform-origin:50% 92%;animation:figin .9s .5s both cubic-bezier(.2,.8,.2,1),breathe 3.4s 1.4s ease-in-out infinite}
+@keyframes figin{from{opacity:0;transform:translateY(26px) scale(.92);filter:blur(5px) brightness(1.8)}to{opacity:1;transform:none;filter:none}}
+@keyframes breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.012,1.026) translateY(-2px)}}
+.plinth{position:relative;z-index:0;width:170px;height:34px;margin-top:-34px;border-radius:50%;background:radial-gradient(closest-side,rgba(60,32,14,.45),rgba(60,32,14,.15) 70%,transparent);box-shadow:0 0 0 2px rgba(168,122,44,.55) inset}
+.spark{position:absolute;bottom:60px;width:4px;height:4px;border-radius:50%;background:#e8b04a;box-shadow:0 0 6px #e8b04a;animation:spark 4.2s linear infinite;opacity:0}
+@keyframes spark{0%{transform:translateY(0);opacity:0}20%{opacity:.9}100%{transform:translateY(-300px);opacity:0}}
+.flab{font-family:Cinzel,serif;font-size:12px;letter-spacing:.14em;color:#7a5a34}
+.fin{height:40px;padding:0 10px;background:rgba(255,250,235,.55);border:1px solid rgba(90,55,25,.55);color:#3a2414;font:inherit;font-size:16px}
+.fin:focus{outline:2px solid #7a1422;outline-offset:1px}
+.fwarn{margin:0;padding:8px 12px;font-size:15px;border-left:4px solid}
+.fwarn.red{background:rgba(142,27,42,.1);border-color:#7a1422;color:#5c0f1a}
+.fwarn.gold{background:rgba(212,166,72,.18);border-color:#a87a2c;color:#3a2414}
+@keyframes stamp{0%{transform:scale(2.4) rotate(-14deg);opacity:0}60%{transform:scale(.92) rotate(-8deg);opacity:1}100%{transform:scale(1) rotate(-8deg);opacity:1}}
+.stamp{animation:stamp .55s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes toastIn{from{transform:translateY(-14px);opacity:0}to{transform:none;opacity:1}}
+.toast{animation:toastIn .3s ease-out both}
+.slate{background:linear-gradient(180deg,rgba(26,12,14,.85),rgba(14,8,9,.92)),url(/_blob/5e5e97fa3d15020f71aa38030eedbc8f) 0 0/400px}
+
+.frame::before,.frame::after{content:"";position:absolute;z-index:2;width:26px;height:26px;border:2px solid #d4a648;pointer-events:none}
+.frame::before{left:-7px;top:-7px;border-right:0;border-bottom:0}.frame::after{right:-7px;bottom:-7px;border-left:0;border-top:0}
+@keyframes rise{0%{transform:translateY(0);opacity:0}15%{opacity:.9}100%{transform:translateY(-420px);opacity:0}}
+.ember{animation:rise linear infinite}
+@keyframes sway{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}
+@media (prefers-reduced-motion:reduce){.unroll,.drop,.unfold,.fade,.bob,.ember,.sway,.fig,.halo,.spark,.stamp,.toast{animation:none!important}.lift:hover{transform:none}}
+.still:hover{border-color:rgba(212,166,72,.3);box-shadow:inset 0 1px 0 rgba(255,214,150,.18),inset 0 -4px 8px rgba(0,0,0,.6),inset 0 0 0 4px rgba(0,0,0,.18),0 14px 24px rgba(0,0,0,.55)}
+.tbtn{height:40px;padding:0 14px;background:rgba(20,10,12,.55);border:1px solid rgba(212,166,72,.45);color:#f1e6d2;cursor:pointer;font-size:15px;white-space:nowrap}
+.tbtn:hover{border-color:#d4a648;background:rgba(212,166,72,.12)}
+.gbtn{height:44px;padding:0 18px;background:linear-gradient(180deg,#f6dc97,#d4a648 55%,#a87a2c);border:1px solid #6b4614;color:#1a0e0a;font-weight:700;cursor:pointer;white-space:nowrap}
+.rbtn{height:44px;padding:0 18px;background:linear-gradient(180deg,#a82a3a,#7a1422);border:1px solid #d4a648;color:#fbefd6;font-weight:500;cursor:pointer;white-space:nowrap}
+.sm{height:34px;padding:0 10px;font-size:14px}
+.fld{height:44px;padding:0 12px;border:1px solid rgba(212,166,72,.4);color:#f1e6d2;font-size:16px}
+.lab{display:flex;flex-direction:column;gap:6px;font-family:Cinzel,serif;font-size:12px;letter-spacing:.16em;color:#e8c46a}
+.lab .fld,.lab select,.lab textarea{font-family:'Alegreya Sans',sans-serif;letter-spacing:0}
+.note{margin:0;font-size:14px;color:#a8987f}
+.chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;background:rgba(20,10,12,.6);border:1px solid rgba(212,166,72,.35);color:#f1e6d2;font-size:14px}
+.x{width:22px;height:22px;padding:0;background:transparent;border:0;color:#e8c46a;font-size:18px;line-height:1;cursor:pointer}
+.x.big{width:32px;height:32px;font-size:22px}
+.cnt{padding:1px 8px;background:rgba(212,166,72,.18);border:1px solid rgba(212,166,72,.4);color:#f6dc97;font-size:13px;white-space:nowrap}
+.badge{padding:1px 8px;font-size:13px}
+.badge.red{background:rgba(194,56,74,.25);border:1px solid rgba(194,56,74,.7);color:#f6c1c8}
+.badge.gold{background:rgba(212,166,72,.2);border:1px solid rgba(212,166,72,.6);color:#f6dc97}
+.thead{display:grid;gap:14px;padding:12px 18px;font-family:Cinzel,serif;font-size:12px;letter-spacing:.16em;color:#e8c46a;border-bottom:1px solid rgba(212,166,72,.3);text-transform:uppercase}
+.trow{display:grid;gap:14px;align-items:center;padding:10px 18px;border-bottom:1px solid rgba(212,166,72,.12)}
+.trow:hover{background:rgba(212,166,72,.06)}
+.clip{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e9dcc4}
+.railbtn{display:flex;align-items:center;gap:12px;width:100%;padding:10px 10px 10px 9px;border-top:0;border-right:0;border-bottom:0;color:#e9dcc4;cursor:pointer}
+.railbtn:hover{background:rgba(212,166,72,.08)}
+.subnav{display:flex;border:1px solid rgba(212,166,72,.45);background:rgba(20,10,12,.5)}
+.subnav a{display:flex;align-items:center;height:42px;padding:0 18px;color:#e9dcc4;text-decoration:none;font-family:Cinzel,serif;font-size:14px;letter-spacing:.06em}
+.subnav a.cur{background:rgba(212,166,72,.25);color:#f6dc97;box-shadow:inset 0 -2px 0 #d4a648}
+.tile{padding:18px 20px;display:flex;flex-direction:column;gap:4px}
+.tk{font-family:Cinzel,serif;font-size:12px;letter-spacing:.2em;color:#e8c46a}
+.big{font-family:Cinzel,Georgia,serif;font-weight:700;font-size:46px;line-height:1.05}
+.panel{padding:20px 22px;display:flex;flex-direction:column;gap:14px}
+.ph{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}
+.ph h2{margin:0;font-family:Cinzel,serif;font-weight:600;font-size:24px}
+.crow{display:flex;align-items:center;gap:12px;padding:4px 6px}
+.track{flex:1;height:14px;background:rgba(0,0,0,.35);border-radius:0 4px 4px 0;overflow:hidden}
+.fill{display:block;height:100%;background:#b98b2e;border-radius:0 4px 4px 0}
+.val{width:80px;text-align:right;font-variant-numeric:tabular-nums}
+.noimg{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;border:2px dashed rgba(212,166,72,.5);color:#c2b39b;font-family:Cinzel,serif;flex:none}
+.noimg.sm{width:34px;height:34px}
+
+.ptab{height:44px;padding:0 18px;background:transparent;border:1px solid rgba(90,55,25,.45);border-bottom:0;color:#6a4c30;font-family:Cinzel,serif;font-size:14px;letter-spacing:.06em;cursor:pointer}
+.ptab[aria-selected="true"]{background:rgba(255,250,235,.55);color:#3a2414;box-shadow:inset 0 3px 0 #7a1422}
+.plab{font-family:Cinzel,serif;font-size:12px;letter-spacing:.14em;color:#7a5a34}
+.pchip{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:2px 10px;border:1px solid rgba(90,55,25,.45);background:rgba(255,250,235,.4);color:#3a2414;font-size:15px}
+.jchip{display:inline-flex;align-items:center;gap:8px;padding:3px 10px 3px 3px;border:1px solid rgba(90,55,25,.4);background:rgba(255,250,235,.45);font-size:15px;color:#3a2414}
+.jchip img{width:30px;height:30px}
+.jchip strong{font-family:Cinzel,serif;font-size:15px}
+.el{display:inline-block;width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+.avg{display:grid;grid-template-columns:44px repeat(7,minmax(0,1fr));gap:3px;font-size:12px}
+.avg .h{text-align:center;font-family:Cinzel,serif;letter-spacing:.06em}
+.avg .r{display:flex;align-items:center}
+.cell{height:22px;border:1px solid rgba(90,55,25,.3)}
+.dcell{height:34px;border:1px solid rgba(212,166,72,.3);background:rgba(20,10,12,.5);cursor:pointer;padding:0;color:#f6dc97;font-size:13px}
+.dcell[aria-pressed="true"]{background:linear-gradient(180deg,#d4a648,#a87a2c);border-color:#f6dc97;color:#1a0e0a}
+.tog{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;background:rgba(20,10,12,.55);border:1px solid rgba(212,166,72,.4);color:#e9dcc4;cursor:pointer;font-size:15px}
+.tog:hover{border-color:#d4a648}
+.tog[aria-pressed="true"]{background:rgba(212,166,72,.24);border-color:#f6dc97;color:#fbefd6;box-shadow:inset 0 0 0 1px #d4a648}
+.seg{display:inline-flex;border:1px solid rgba(212,166,72,.45)}
+.seg button{height:36px;padding:0 10px;background:rgba(20,10,12,.5);border:0;border-right:1px solid rgba(212,166,72,.25);color:#e9dcc4;cursor:pointer;font-size:14px;white-space:nowrap}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{color:#1a0e0a;font-weight:700}
+.seg .s-p[aria-pressed="true"]{background:#8fb6d8}
+.seg .ico{display:inline-flex;align-items:center;gap:5px}
+.seg .s-c[aria-pressed="true"]{background:#e8c46a}
+.seg .s-w[aria-pressed="true"]{background:#e0909a}
+.step{display:flex;align-items:center;gap:10px;padding:8px 10px;border:0;background:transparent;color:#c2b39b;cursor:pointer;text-align:left;font-size:15px;width:100%}
+.step:hover{background:rgba(212,166,72,.08)}
+.step[aria-current="step"]{background:rgba(212,166,72,.16);color:#fbefd6;box-shadow:inset 3px 0 0 #d4a648}
+.dot{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:1px solid rgba(212,166,72,.55);font-family:Cinzel,serif;font-size:13px;color:#e8c46a}
+.dot.ok{background:linear-gradient(180deg,#f6dc97,#d4a648 55%,#a87a2c);color:#1a0e0a;border-color:#6b4614}
+.req{font-size:12px;color:#e8c46a;letter-spacing:.04em}
+.opt{font-size:12px;color:#a8987f}
+.dbtn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:48px;padding:0 20px;background:#5865f2;border:1px solid #8891f6;color:#fff;font-weight:700;font-size:16px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.dbtn:hover{background:#4752c4}
+.lvl{width:72px;height:40px;padding:0 8px;text-align:center;border:1px solid rgba(212,166,72,.45);color:#fbefd6;font-family:Cinzel,serif;font-size:18px}
+.jtile{display:flex;flex-direction:column;align-items:center;gap:4px;width:84px;padding:6px 2px;background:rgba(20,10,12,.45);border:1px solid rgba(212,166,72,.25);color:#e9dcc4;cursor:pointer;font-size:12px;line-height:1.15;text-align:center}
+.jtile:hover{border-color:#d4a648}
+.jtile[aria-pressed="true"]{background:rgba(212,166,72,.2);border-color:#f6dc97;color:#fbefd6;box-shadow:inset 0 0 0 1px #d4a648}
+.jtile img{width:44px;height:44px}
+.drow{display:grid;grid-template-columns:48px 46px minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:7px 12px;border-bottom:1px solid rgba(212,166,72,.12)}
+.drow:hover{background:rgba(212,166,72,.05)}
+.achrow{display:grid;grid-template-columns:24px 220px minmax(0,1fr);gap:10px;align-items:center;padding:4px 8px;cursor:pointer;font-size:14px}
+.achrow:hover{background:rgba(212,166,72,.06)}
+.achrow input{width:18px;height:18px;accent-color:#e0909a}
+.abtn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 10px;background:rgba(20,10,12,.5);border:1px solid rgba(224,144,154,.55);color:#f1d3d7;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
+.abtn:hover{border-color:#e0909a}
+.abtn[aria-expanded="true"]{background:rgba(224,144,154,.18);border-color:#e0909a;color:#fff}
+.abtn .n{padding:0 6px;background:#e0909a;color:#1a0e0a;font-weight:700;font-size:12px}
+.lnk{padding:0;background:transparent;border:0;color:#e8c46a;font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
+.boss{width:44px;height:44px;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+.check{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:#d9cbb2;cursor:pointer}
+.check input{width:18px;height:18px;accent-color:#d4a648}
+.ring{transform:rotate(-90deg)}
+.toastok{position:absolute;right:28px;top:22px;display:flex;align-items:center;gap:8px;padding:8px 14px;background:#1c1012;border:1px solid #d4a648;color:#f6dc97;font-size:14px}
+.vis{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#a8987f}
+.vis.tr{color:#e3a0a8}
+.phone{position:relative;width:390px;height:844px;border-radius:44px;padding:12px;background:#050304;box-shadow:0 0 0 2px #3a2a1a,0 30px 60px rgba(0,0,0,.6);box-sizing:border-box}
+.screen{position:relative;width:100%;height:100%;border-radius:34px;overflow:hidden}
+.foot{position:relative;margin:0;padding:18px 0 28px;text-align:center;font-size:13px;color:#8f806a}
+</style>
+</helmet>
+
+<div class="realm" style="position: relative; min-height: 2000px; color: #f1e6d2; font-family: 'Alegreya Sans', 'Trebuchet MS', sans-serif; font-size: 17px; line-height: 1.5; overflow: hidden">
+<div class="peaks-bottom" aria-hidden="true"></div>
+<header style="position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 24px; padding: 18px 48px; border-bottom: 1px solid rgba(212,166,72,.22)">
+<a href="#" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #f1e6d2"><img src="/_blob/ad756951796f14877244b90e50099d59" alt="" width="46" height="46" style="width: 46px; height: 46px; filter: drop-shadow(0 3px 8px rgba(0,0,0,.6))"><span style="font-family: Cinzel, Georgia, serif; font-weight: 700; font-size: 22px; letter-spacing: .18em">EREBOR</span></a>
+<nav aria-label="Navigation principale" style="display: flex; flex-wrap: wrap; gap: 26px; flex: 1; justify-content: center; font-family: Cinzel, Georgia, serif; font-size: 14px; letter-spacing: .08em"><a href="#" style="color: #e9dcc4; text-decoration: none">Accueil</a><a href="#" style="color: #e9dcc4; text-decoration: none">Membres</a><a href="#" style="color: #e9dcc4; text-decoration: none">Outils ▾</a><a href="#" style="color: #e9dcc4; text-decoration: none">Statistiques ▾</a><a href="#" style="color: #e9dcc4; text-decoration: none">Roues ▾</a></nav>
+<a href="#" aria-label="Mon profil" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #f1e6d2; padding: 4px 10px 4px 4px; border: 1px solid #d4a648; background: rgba(212,166,72,.14)"><img src="/_blob/9f68ab56eccc07aadd00cc797d598a5b" alt="" width="40" height="40" style="width: 40px; height: 40px; border-radius: 50%; border: 2px solid #d4a648; background: #e6e6d9"><span style="display: flex; flex-direction: column; line-height: 1.15"><strong>Siisko</strong><span style="font-size: 13px; color: #e8c46a">Main du roi</span></span></a>
+</header>
+<div style="position: relative; display: flex; justify-content: flex-end; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 48px 0; font-size: 14px; color: #a8987f">
+<span>Maquette · compte</span>
+<div role="group" aria-label="État du compte" style="display: flex; border: 1px solid rgba(212,166,72,.5)"><sc-for list="{{accBtns}}" as="r" hint-placeholder-count="3"><button type="button" onClick="{{r.go}}" aria-pressed="{{r.on}}" style="height: 32px; padding: 0 12px; background: {{r.bg}}; color: {{r.c}}; border: 0; cursor: pointer">{{r.n}}</button></sc-for></div>
+</div>
+
+<main style="position: relative; max-width: 1320px; margin: 0 auto; padding: 14px 40px 40px; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap">
+<div style="display: flex; flex-direction: column; gap: 8px; max-width: 760px">
+<span style="font-family: Cinzel, serif; font-size: 13px; letter-spacing: .28em; color: #e8c46a">MON PROFIL</span>
+<h1 class="carved" style="margin: 0; font-family: Cinzel, Georgia, serif; font-weight: 700; font-size: 52px; line-height: 1.05">Siisko</h1>
+<p style="margin: 0; font-size: 19px; color: #d9cbb2">Ta fiche du registre et ton profil d'entraide. Chaque modification est enregistrée aussitôt et visible des membres, sauf mention contraire.</p>
+</div>
+<div style="display: flex; gap: 10px; flex-wrap: wrap"><a href="L1-Fiche-Entraide.dc.html" class="tbtn" style="display: inline-flex; align-items: center; gap: 8px; text-decoration: none"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"></path><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"></circle></svg> Voir ma fiche publique</a><a href="L3-Parcours.dc.html" class="gbtn" style="display: inline-flex; align-items: center; text-decoration: none">Reprendre le parcours</a></div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 22px; align-items: flex-start">
+
+<div style="flex: 1 1 340px; max-width: 400px; display: flex; flex-direction: column; gap: 20px">
+
+<section class="slab still panel" aria-labelledby="h-perso" style="align-items: center; text-align: center">
+<h2 id="h-perso" style="margin: 0; align-self: stretch; text-align: left; font-family: Cinzel, serif; font-weight: 600; font-size: 20px">Mon personnage</h2>
+<span class="socket"><img src="/_blob/9f68ab56eccc07aadd00cc797d598a5b" alt="Portrait de classe : Pandawa" width="104" height="104" style="width: 104px; height: 104px; border-radius: 50%; border: 2px solid #d4a648; background: #e6e6d9"></span>
+<div style="display: flex; flex-direction: column; gap: 2px"><strong style="font-family: Cinzel, serif; font-size: 28px">Siisko</strong><span style="color: #c2b39b">Pandawa · <span style="color: #e8c46a">Main du roi</span></span></div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap; justify-content: center"><button type="button" class="tbtn sm">Renommer</button><button type="button" class="tbtn sm">Changer de classe</button></div>
+<div style="align-self: stretch; display: flex; justify-content: space-between; gap: 10px; padding-top: 10px; border-top: 1px solid rgba(212,166,72,.2); font-size: 15px"><span style="color: #a8987f">Compte Ankama</span><span>{{ank}} <button type="button" class="x" onClick="{{toggleAnk}}" aria-label="{{ankLab}}" style="width: auto; font-size: 13px; text-decoration: underline">{{ankBtn}}</button></span></div>
+<div style="align-self: stretch; display: flex; flex-direction: column; gap: 6px; text-align: left"><div style="display: flex; justify-content: space-between; font-size: 15px"><span style="color: #a8987f">Ancienneté</span><span>3 ans et 6 mois · <strong style="color: #f6dc97">Légende</strong></span></div><div class="track" style="height: 10px; border-radius: 4px"><span class="fill" style="width: 100%"></span></div><span class="note">Sommet de l'ascension atteint.</span></div>
+</section>
+
+<section class="slab still panel" aria-labelledby="h-prog">
+<div class="ph"><h2 id="h-prog" style="font-size: 20px">Profil d'entraide</h2><span style="font-family: Cinzel, serif; font-weight: 700; font-size: 22px; color: #f6dc97">{{pct}} %</span></div>
+<div class="track" style="height: 10px; border-radius: 4px"><span class="fill" style="width: {{pctW}}"></span></div>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px">
+<sc-for list="{{prog}}" as="p" hint-placeholder-count="6"><li style="display: flex; align-items: center; gap: 10px; font-size: 15px"><span class="dot {{p.cls}}" style="width: 24px; height: 24px; font-size: 12px">{{p.mark}}</span><span style="flex: 1">{{p.n}} <span class="{{p.tagCls}}">{{p.tag}}</span></span><sc-if value="{{p.todo}}" hint-placeholder-val="{{ false }}"><a href="L3-Parcours.dc.html" style="font-size: 14px">Compléter</a></sc-if></li></sc-for>
+</ul>
+<p class="note">Parcours terminé : les étapes obligatoires sont faites. Les donjons attendent quand tu veux.</p>
+</section>
+
+<section class="slab still panel" aria-labelledby="h-acc">
+<div class="ph"><h2 id="h-acc" style="font-size: 20px">Compte et connexion</h2></div>
+<sc-if value="{{dOn}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; align-items: center; gap: 12px"><span style="display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #5865f2"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"></path><circle cx="9.5" cy="10.5" r="1.4" fill="#fff"></circle><circle cx="14.5" cy="10.5" r="1.4" fill="#fff"></circle></svg></span><span style="flex: 1; display: flex; flex-direction: column; line-height: 1.25"><strong>siisko</strong><span style="font-size: 14px; color: #9fd3a8">Discord relié · membre du serveur ♛ EREBOR ♛</span></span></div>
+<span class="vis tr"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" fill="none" stroke="currentColor" stroke-width="2"></rect><path d="M8 11V7a4 4 0 018 0v4" fill="none" stroke="currentColor" stroke-width="2"></path></svg> Ton identifiant Discord n'est visible que de la table ronde.</span>
+</sc-if>
+<sc-if value="{{dOff}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; font-size: 15px; color: #d9cbb2">Relie Discord pour être mentionné par la guilde et te connecter en un clic.</p>
+<button type="button" class="dbtn" onClick="{{link}}" style="align-self: flex-start"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"></path><circle cx="9.5" cy="10.5" r="1.4" fill="#fff"></circle><circle cx="14.5" cy="10.5" r="1.4" fill="#fff"></circle></svg> Lier mon Discord</button>
+</sc-if>
+<dl style="margin: 0; display: flex; flex-direction: column; gap: 6px; padding-top: 10px; border-top: 1px solid rgba(212,166,72,.2); font-size: 15px">
+<div style="display: flex; justify-content: space-between; gap: 10px"><dt style="color: #a8987f">Identifiant du site</dt><dd style="margin: 0">Siisko</dd></div>
+<div style="display: flex; justify-content: space-between; gap: 10px"><dt style="color: #a8987f">Mot de passe</dt><dd style="margin: 0">{{pwTxt}}</dd></div>
+<div style="display: flex; justify-content: space-between; gap: 10px"><dt style="color: #a8987f">Connexion</dt><dd style="margin: 0; text-align: right">{{loginTxt}}</dd></div>
+</dl>
+<div style="display: flex; gap: 8px; flex-wrap: wrap"><button type="button" class="tbtn sm" onClick="{{setPw}}">{{pwBtn}}</button><sc-if value="{{dOn}}" hint-placeholder-val="{{ true }}"><button type="button" class="tbtn sm" onClick="{{askUnlink}}" disabled="{{noUnlink}}" style="opacity: {{unlinkOp}}">Délier Discord</button></sc-if></div>
+<sc-if value="{{unlinkHint}}" hint-placeholder-val="{{ false }}"><p class="note" style="margin: 0; color: #e3a0a8">Définis d'abord un mot de passe : sans lui, tu ne pourrais plus te connecter une fois Discord délié.</p></sc-if>
+<sc-if value="{{confirm}}" hint-placeholder-val="{{ false }}"><div role="alertdialog" aria-label="Délier Discord" style="display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid #d4a648; background: rgba(20,10,12,.7)"><p style="margin: 0; font-size: 15px">Délier Discord ? Tu te connecteras avec ton identifiant et ton mot de passe. La guilde ne pourra plus te mentionner depuis le site.</p><div style="display: flex; gap: 8px"><button type="button" class="rbtn sm" onClick="{{unlink}}" style="height: 36px">Délier</button><button type="button" class="tbtn sm" onClick="{{cancel}}">Annuler</button></div></div></sc-if>
+</section>
+</div>
+
+<div style="flex: 999 1 600px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+
+<section class="slab still panel" aria-labelledby="h-chars">
+<div class="ph"><h2 id="h-chars">Mes personnages et leurs métiers</h2><span class="vis"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"></path><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"></circle></svg> Visible des membres {{savedChars}}</span></div>
+<sc-for list="{{chars}}" as="c" hint-placeholder-count="4"><div class="stone-in" style="display: flex; flex-direction: column; gap: 10px; padding: 12px 16px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px">
+<img src="{{c.img}}" alt="" width="48" height="48" style="width: 48px; height: 48px; border-radius: 50%; border: 2px solid #d4a648">
+<span style="flex: 1 1 150px; display: flex; flex-direction: column; line-height: 1.2"><strong style="font-size: 18px">{{c.pseudo}}</strong><span style="font-size: 14px; color: #c2b39b">{{c.clsN}} · {{c.role}}</span></span>
+<label style="display: flex; align-items: center; gap: 8px; font-family: Cinzel, serif; font-size: 12px; letter-spacing: .14em; color: #e8c46a">NIV.<input type="number" min="1" max="200" value="{{c.lvl}}" onInput="{{c.setLvl}}" class="lvl stone-in" style="height: 36px; width: 64px; font-size: 16px"></label>
+<span style="display: flex; gap: 4px; align-items: center"><sc-for list="{{c.els}}" as="e" hint-placeholder-count="2"><span class="el" style="background: {{e.col}}" title="{{e.n}}"></span></sc-for><span style="font-size: 14px; color: #c2b39b">{{c.elsTxt}}</span></span>
+<button type="button" class="tbtn sm" onClick="{{c.toggle}}" aria-expanded="{{c.open}}">{{c.editTxt}}</button>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center">
+<sc-for list="{{c.jobs}}" as="j" hint-placeholder-count="3"><span class="chip" style="height: 40px; padding: 0 8px 0 3px"><img src="{{j.icon}}" alt="" width="32" height="32" style="width: 32px; height: 32px">{{j.n}}<sc-if value="{{j.view}}" hint-placeholder-val="{{ true }}"><strong style="color: #f6dc97; font-family: Cinzel, serif">{{j.lvl}}</strong></sc-if><sc-if value="{{j.edit}}" hint-placeholder-val="{{ false }}"><input type="number" min="1" max="200" value="{{j.lvl}}" onInput="{{j.set}}" aria-label="Niveau de {{j.n}}" style="width: 56px; height: 30px; background: rgba(20,10,12,.7); border: 1px solid rgba(212,166,72,.5); color: #fbefd6; text-align: center; font-size: 15px"><button type="button" class="x" onClick="{{j.rm}}" aria-label="Retirer {{j.n}}">×</button></sc-if></span></sc-for>
+<sc-if value="{{c.none}}" hint-placeholder-val="{{ false }}"><span class="note">Aucun métier.</span></sc-if>
+<sc-if value="{{c.isOpen}}" hint-placeholder-val="{{ false }}"><select class="stone-in fld" value="" onChange="{{c.add}}" aria-label="Ajouter un métier à {{c.pseudo}}" style="height: 40px; font-size: 15px"><option value="">+ Ajouter un métier…</option><sc-for list="{{c.free}}" as="o" hint-placeholder-count="10"><option value="{{o.id}}">{{o.n}}</option></sc-for></select></sc-if>
+</div>
+<sc-if value="{{c.isOpen}}" hint-placeholder-val="{{ false }}"><label style="display: flex; align-items: center; gap: 10px; font-size: 14px; color: #c2b39b">Dofusbook<input value="{{c.book}}" onInput="{{c.setBook}}" placeholder="https://www.dofusbook.net/fr/equipement/…" class="fld stone-in" style="flex: 1; height: 36px; font-size: 15px"></label></sc-if>
+</div></sc-for>
+<p class="note">Renommer une mule ou changer sa classe se fait toujours ici, comme aujourd'hui. Une mule à ajouter ou à archiver : un enrôleur s'en charge depuis ta fiche.</p>
+</section>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: stretch">
+<section class="slab still panel" aria-labelledby="h-contact" style="flex: 1 1 380px; min-width: 0">
+<div class="ph"><h2 id="h-contact" style="font-size: 20px">Contact et disponibilités</h2><span class="vis">{{savedContact}}</span></div>
+<div style="display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-end">
+<div style="display: flex; flex-direction: column; gap: 6px"><span class="tk">VOCAL</span><div class="seg" role="group" aria-label="Vocal"><sc-for list="{{voices}}" as="v" hint-placeholder-count="3"><button type="button" class="s-c" onClick="{{v.go}}" aria-pressed="{{v.on}}">{{v.n}}</button></sc-for></div></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><span class="tk">LANGUES</span><div style="display: flex; gap: 4px; flex-wrap: wrap"><sc-for list="{{langs}}" as="l" hint-placeholder-count="6"><button type="button" class="tog" onClick="{{l.go}}" aria-pressed="{{l.on}}" style="min-height: 36px; padding: 0 10px">{{l.n}}</button></sc-for></div></div>
+</div>
+<div class="avg" role="group" aria-label="Disponibilités">
+<span></span><sc-for list="{{days}}" as="d" hint-placeholder-count="7"><span class="h" style="color: #e8c46a">{{d}}</span></sc-for>
+<sc-for list="{{slots}}" as="sl" hint-placeholder-count="4"><span class="r" style="color: #c2b39b">{{sl.n}}</span><sc-for list="{{sl.cells}}" as="ce" hint-placeholder-count="7"><button type="button" class="dcell" onClick="{{ce.go}}" aria-pressed="{{ce.on}}" aria-label="{{ce.lab}}" style="height: 28px">{{ce.mark}}</button></sc-for></sc-for>
+</div>
+</section>
+<section class="slab still panel" aria-labelledby="h-envies" style="flex: 1 1 320px; min-width: 0">
+<div class="ph"><h2 id="h-envies" style="font-size: 20px">Envies et rôle</h2><span class="vis">{{savedInts}}</span></div>
+<div style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{ints}}" as="t" hint-placeholder-count="10"><button type="button" class="tog" onClick="{{t.go}}" aria-pressed="{{t.on}}" style="min-height: 34px; padding: 0 10px; font-size: 14px">{{t.n}}</button></sc-for></div>
+<span class="tk">RÔLE EN GROUPE</span>
+<div style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{roles}}" as="t" hint-placeholder-count="6"><button type="button" class="tog" onClick="{{t.go}}" aria-pressed="{{t.on}}" style="min-height: 34px; padding: 0 10px; font-size: 14px">{{t.n}}</button></sc-for></div>
+</section>
+</div>
+
+<section class="slab still panel" aria-labelledby="h-dj">
+<div class="ph"><h2 id="h-dj">Mes donjons</h2><a href="L3-Parcours.dc.html" class="tbtn sm" style="display: inline-flex; align-items: center; text-decoration: none">Modifier mes donjons</a></div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px">
+<div class="stone-in tile"><span class="tk">PARTANT</span><strong class="big carved" style="font-size: 36px">0</strong><span class="note">L'étape Donjons n'est pas encore faite.</span></div>
+<div class="stone-in tile"><span class="tk">JE FAIS PASSER</span><strong class="big carved" style="font-size: 36px">0</strong><span class="note">Tes donjons « carry » aideront les plus jeunes.</span></div>
+<div class="stone-in tile"><span class="tk">JE CHERCHE</span><strong class="big carved" style="font-size: 36px">0</strong><span class="note">Ceux pour lesquels tu cherches un groupe.</span></div>
+<div class="stone-in tile"><span class="tk">SUCCÈS VISÉS</span><strong class="big carved" style="font-size: 36px">0</strong><span class="note">Un ou plusieurs succès d'un donjon, à faire en groupe.</span></div>
+</div>
+</section>
+
+<section class="slab still panel" aria-labelledby="h-help">
+<div class="ph"><h2 id="h-help">Entraide</h2><span class="vis">{{savedHelp}}</span></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 8px"><span class="tk">JE PEUX AIDER POUR…</span><div style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{offer}}" as="t" hint-placeholder-count="10"><button type="button" class="tog" onClick="{{t.go}}" aria-pressed="{{t.on}}" style="min-height: 34px; padding: 0 10px; font-size: 14px">{{t.n}}</button></sc-for></div><textarea rows="2" value="{{offerNote}}" onInput="{{onOffer}}" aria-label="Je peux aider pour, en deux mots" class="fld stone-in" style="height: auto; padding: 8px 12px"></textarea></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><span class="tk">J'AI BESOIN D'AIDE POUR…</span><div style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{need}}" as="t" hint-placeholder-count="10"><button type="button" class="tog" onClick="{{t.go}}" aria-pressed="{{t.on}}" style="min-height: 34px; padding: 0 10px; font-size: 14px">{{t.n}}</button></sc-for></div><textarea rows="2" value="{{needNote}}" onInput="{{onNeed}}" aria-label="J'ai besoin d'aide pour, en deux mots" class="fld stone-in" style="height: auto; padding: 8px 12px"></textarea></div>
+</div>
+</section>
+</div>
+</div>
+</main>
+<p class="foot">Erebor · site de fans · visuels de classes et de métiers © Ankama Games</p>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2000}}'>
+
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = {
+      acc: 'linked', confirm: false, ank: false, open: -1, saved: {},
+      chars: [
+        { pseudo: 'Siisko', cls: 'pandawa', clsN: 'Pandawa', role: 'principal', lvl: 200, el: 'TE', book: 'https://www.dofusbook.net/fr/equipement/…', jobs: { 65: 200, 11: 180, 44: 120 } },
+        { pseudo: 'Siiskette', cls: 'enutrof', clsN: 'Enutrof', role: 'mule', lvl: 200, el: 'E', book: '', jobs: { 26: 200, 28: 200 } },
+        { pseudo: 'Lancelame', cls: 'forgelance', clsN: 'Forgelance', role: 'mule', lvl: 187, el: 'F', book: '', jobs: {} },
+        { pseudo: 'Hupsii', cls: 'huppermage', clsN: 'Huppermage', role: 'mule', lvl: 200, el: 'FA', book: '', jobs: { 27: 160 } }
+      ],
+      voice: 'OUI', langs: { FR: 1 }, avail: { '0-2': 1, '1-2': 1, '3-2': 1, '5-1': 1, '5-2': 1, '6-1': 1 },
+      ints: { PVM: 1, QUETES: 1, SUCCES: 1 }, roles: { SOIN: 1, PROTECTION: 1 },
+      offer: { DONJON: 1, CRAFT: 1, CONSEILS: 1 }, need: { FORGEMAGIE: 1 },
+      offerNote: 'Bricoleur 200 : je crafte les Dofus et trophées de la guilde.', needNote: 'Un Forgemage pour exo PA sur ma cape.'
+    };
+  }
+  renderVals() {
+    const s = this.state;
+    const mark = (k) => Object.assign({}, s.saved, { [k]: 1 });
+    const set = (o, k) => this.setState(Object.assign(k ? { saved: mark(k) } : {}, o));
+    const IMG = {"cra": "/_blob/a2ae2dd7305440e61ce7e9eb85cf5656", "ecaflip": "/_blob/8493b253a15e4c24ded3ec0fd1f95af9", "eliotrope": "/_blob/b57e8770c1eb9a9b4ac0e36f11118acc", "eniripsa": "/_blob/c483a3b8aaf65b3c29fc61ec7bf73d25", "enutrof": "/_blob/79e8f2b9308c619bdc472df300afaf4d", "feca": "/_blob/0fd56854b0e2e86769493bb6eaf6b114", "forgelance": "/_blob/5ba498eb623c0e424dcb25782a8247fd", "huppermage": "/_blob/0c4710c51e99f30dff3781c86131e924", "iop": "/_blob/1009a56737d43c98a32d3bf016cfbde3", "osamodas": "/_blob/53cbed00af8664cfe5214fdadce86439", "ouginak": "/_blob/5ae35b7524f00ca5d720a810fbd9d152", "pandawa": "/_blob/9f68ab56eccc07aadd00cc797d598a5b", "roublard": "/_blob/e1407d3b7c45f981721738a365c849c6", "sacrieur": "/_blob/a435bf2b6c7a484d49991635fc6180bb", "sadida": "/_blob/caa40ae6ec2d9cc931c756a57b9f2866", "sram": "/_blob/539de1c9db9982c9e09e0bf7e2fb224d", "steamer": "/_blob/d694a8a8376d484c26ab58cd00ba0639", "xelor": "/_blob/1d5813a73557e5a597d9eb17f673d723", "zobal": "/_blob/0f7b1b3b9353b553b8a14ecc652e2a03"};
+    const JOBS = [[26, "Alchimiste", "R", "/_blob/19742a50fadf2426d26ba53a6e76f729", 0], [2, "Bûcheron", "R", "/_blob/8655bd8788dceb9ddea025afe9a29f89", 0], [41, "Chasseur", "R", "/_blob/6c59d1ba97fede452db1f633fecadabd", 0], [24, "Mineur", "R", "/_blob/8c9daeaaa7b49c005ec0cafc8ec86a81", 0], [28, "Paysan", "R", "/_blob/b13631afc12c3c501b4f2b26b1033677", 0], [36, "Pêcheur", "R", "/_blob/31dc355ea1780fdb4aa60ca2ab496633", 0], [16, "Bijoutier", "A", "/_blob/488c8546cc48093a03407168b055207b", 0], [65, "Bricoleur", "A", "/_blob/deaaa74abee2f14108dd0f85b94ec108", 0], [15, "Cordonnier", "A", "/_blob/bc173810ba3ef53bf703989b00b3291d", 0], [60, "Façonneur", "A", "/_blob/542188bed727d694164bb7978bc431e9", 0], [11, "Forgeron", "A", "/_blob/c565b8414ea3db767dd0179c4e99ca22", 0], [13, "Sculpteur", "A", "/_blob/93c86fe325da9b3f5dbdb29fa3eb2d0e", 0], [27, "Tailleur", "A", "/_blob/83ca055afd5b0766c9ce9e65faf90f23", 0], [63, "Joaillomage", "F", "/_blob/ebb42e88afa046739dc7c5c32a172206", 16], [62, "Cordomage", "F", "/_blob/8fe519707ef80f74ac9800789459fb30", 15], [74, "Façomage", "F", "/_blob/597f2e077c388240943de1e26ba1109c", 60], [44, "Forgemage", "F", "/_blob/d0503511739f85fc11299abf927df255", 11], [48, "Sculptemage", "F", "/_blob/dc1121af85e44a46c5c7d60575d41353", 13], [64, "Costumage", "F", "/_blob/d62671bec899232858ec091f8691d8e7", 27], [79, "Éleveur", "E", "/_blob/99b871b9bdf0120d6a05724ad2c666a0", 0]];
+    const J = {}; JOBS.forEach((j) => { J[j[0]] = j; });
+    const ELC = { T: ['#9a6b3a', 'Terre'], F: ['#d0533a', 'Feu'], E: ['#3f86d1', 'Eau'], A: ['#4fae6a', 'Air'], N: ['#9a9a9a', 'Neutre'] };
+    const upChar = (i, o) => { const c = s.chars.slice(); c[i] = Object.assign({}, c[i], o); set({ chars: c }, 'chars'); };
+    const chars = s.chars.map((c, i) => {
+      const open = s.open === i;
+      const setJobs = (jobs) => upChar(i, { jobs });
+      const jobs = Object.keys(c.jobs).map(Number).sort((a, b) => c.jobs[b] - c.jobs[a]).map((id) => ({
+        n: J[id][1], icon: J[id][3], lvl: c.jobs[id], view: !open, edit: open,
+        set: (e) => setJobs(Object.assign({}, c.jobs, { [id]: e.target.value })),
+        rm: () => { const o = Object.assign({}, c.jobs); delete o[id]; setJobs(o); }
+      }));
+      return {
+        pseudo: c.pseudo, img: IMG[c.cls], clsN: c.clsN, role: c.role, lvl: c.lvl, book: c.book,
+        els: c.el.split('').map((x) => ({ col: ELC[x][0], n: ELC[x][1] })), elsTxt: c.el.split('').map((x) => ELC[x][1]).join(', '),
+        setLvl: (e) => upChar(i, { lvl: e.target.value }), setBook: (e) => upChar(i, { book: e.target.value }),
+        jobs, none: jobs.length === 0, isOpen: open, open: open ? 'true' : 'false', editTxt: open ? 'Terminer' : 'Modifier',
+        toggle: () => this.setState({ open: open ? -1 : i }),
+        free: JOBS.filter((j) => !c.jobs[j[0]]).map((j) => ({ id: j[0], n: j[1] })),
+        add: (e) => { const id = Number(e.target.value); if (id) setJobs(Object.assign({}, c.jobs, { [id]: 1 })); }
+      };
+    });
+    const DAYS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
+    const SL = ['Matin', 'Aprèm', 'Soir', 'Nuit'];
+    const slots = SL.map((n, si) => ({ n, cells: DAYS.map((d, di) => { const k = di + '-' + si, on = !!s.avail[k]; return { on: on ? 'true' : 'false', mark: on ? '✓' : '', lab: d + ' ' + n, go: () => { const a = Object.assign({}, s.avail); if (a[k]) delete a[k]; else a[k] = 1; set({ avail: a }, 'contact'); } }; }) }));
+    const chipsOf = (key, defs, sk) => defs.map((d) => ({ n: d[1], on: s[key][d[0]] ? 'true' : 'false', go: () => { const o = Object.assign({}, s[key]); if (o[d[0]]) delete o[d[0]]; else o[d[0]] = 1; set({ [key]: o }, sk); } }));
+    const INT = [['PVM', 'PvM et donjons'], ['QUETES', 'Quêtes'], ['SUCCES', 'Succès'], ['KOLIZEUM', 'Kolizéum'], ['PVP', 'PvP et percepteurs'], ['ELEVAGE', 'Élevage'], ['FORGEMAGIE', 'Forgemagie'], ['COMMERCE', 'Commerce'], ['ARCHI', 'Archimonstres'], ['SONGES', 'Songes']];
+    const ROLES = [['TANK', 'Tank'], ['SOIN', 'Soin'], ['PROTECTION', 'Protection'], ['PLACEMENT', 'Placement'], ['RETRAIT', 'Retrait et entrave'], ['DEGATS', 'Dégâts']];
+    const HELP = [['DONJON', 'Passage de donjon'], ['CRAFT', 'Craft d\'objets'], ['FORGEMAGIE', 'Forgemagie'], ['QUETES', 'Quêtes'], ['SUCCES', 'Succès'], ['ARCHI', 'Archimonstres'], ['ELEVAGE', 'Élevage'], ['KOLIZEUM', 'Kolizéum'], ['CONSEILS', 'Conseils de stuff'], ['KAMAS', 'Bons plans kamas']];
+    const PROG = [['Personnages joués', 1, 'R'], ['Métiers', 1, 'R'], ['Contact et disponibilités', 1, 'R'], ['Donjons', 0, 'O'], ['Envies et rôle', 1, 'O'], ['Entraide', 1, 'O']];
+    const prog = PROG.map((p) => ({ n: p[0], cls: p[1] ? 'ok' : '', mark: p[1] ? '✓' : '', tag: p[2] === 'R' ? 'obligatoire' : 'facultative', tagCls: p[2] === 'R' ? 'req' : 'opt', todo: !p[1] }));
+    const pct = Math.round(100 * PROG.filter((p) => p[1]).length / PROG.length);
+    const acc = s.acc, dOn = acc !== 'unlinked', noPw = acc === 'discordOnly';
+    const btn = (on) => ({ on: on ? 'true' : 'false', bg: on ? 'rgba(212,166,72,.28)' : 'transparent', c: on ? '#f6dc97' : '#e9dcc4' });
+    const ok = (k) => s.saved[k] ? 'Enregistré ✓' : '';
+    return {
+      accBtns: [['linked', 'Discord relié'], ['unlinked', 'Discord non relié'], ['discordOnly', 'Créé par Discord, sans mot de passe']].map((x) => Object.assign({ n: x[1], go: () => this.setState({ acc: x[0], confirm: false }) }, btn(acc === x[0]))),
+      dOn, dOff: !dOn, link: () => this.setState({ acc: 'linked' }),
+      pwTxt: noPw ? 'aucun' : 'défini', pwBtn: noPw ? 'Définir un mot de passe' : 'Changer le mot de passe', setPw: () => { if (noPw) this.setState({ acc: 'linked' }); },
+      loginTxt: noPw ? 'Discord uniquement' : dOn ? 'Identifiant ou Discord' : 'Identifiant',
+      noUnlink: noPw, unlinkOp: noPw ? '.45' : '1', unlinkHint: noPw, askUnlink: () => this.setState({ confirm: true }),
+      confirm: s.confirm && !noPw, unlink: () => this.setState({ acc: 'unlinked', confirm: false }), cancel: () => this.setState({ confirm: false }),
+      ank: s.ank ? 'Siisko#2207' : '•••••••#••••', ankBtn: s.ank ? 'Masquer' : 'Afficher', ankLab: s.ank ? 'Masquer le compte Ankama' : 'Afficher le compte Ankama', toggleAnk: () => this.setState({ ank: !s.ank }),
+      prog, pct, pctW: pct + '%',
+      chars, savedChars: s.saved.chars ? "· enregistré ✓" : "", savedContact: ok('contact'), savedInts: ok('ints'), savedHelp: ok('help'),
+      voices: [['OUI', 'Oui'], ['PARFOIS', 'Parfois'], ['NON', 'Non']].map((v) => ({ n: v[1], on: s.voice === v[0] ? 'true' : 'false', go: () => set({ voice: v[0] }, 'contact') })),
+      langs: ['FR', 'EN', 'ES', 'DE', 'PT', 'IT'].map((l) => ({ n: l, on: s.langs[l] ? 'true' : 'false', go: () => { const o = Object.assign({}, s.langs); if (o[l]) delete o[l]; else o[l] = 1; set({ langs: o }, 'contact'); } })),
+      days: DAYS, slots,
+      ints: chipsOf('ints', INT, 'ints'), roles: chipsOf('roles', ROLES, 'ints'), offer: chipsOf('offer', HELP, 'help'), need: chipsOf('need', HELP, 'help'),
+      offerNote: s.offerNote, onOffer: (e) => set({ offerNote: e.target.value }, 'help'), needNote: s.needNote, onNeed: (e) => set({ needNote: e.target.value }, 'help')
+    };
+  }
+}
+
+</script>
+</body>
+</html>

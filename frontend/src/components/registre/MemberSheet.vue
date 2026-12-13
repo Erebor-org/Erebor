@@ -47,6 +47,27 @@
               <p class="sh-sub">
                 {{ member.classLabel }}<template v-if="member.rank"> · <strong>{{ member.rank.name }}</strong></template>
               </p>
+              <div v-if="help && (help.discord || voiceText)" class="sh-contact">
+                <span v-if="help.discord" class="sh-discord">
+                  <img v-if="help.discord.avatarUrl" :src="help.discord.avatarUrl" alt="" width="18" height="18" class="sh-discord-avatar" referrerpolicy="no-referrer" />
+                  <DiscordMark v-else :size="14" />
+                  <span>{{ help.discord.username || help.discord.globalName }}</span>
+                </span>
+                <button v-if="help.discord?.username" type="button" class="sh-btn sh-btn--xs" @click="copyDiscord('pseudo')">
+                  {{ copied === 'pseudo' ? 'Copié ✓' : 'Copier le pseudo' }}
+                </button>
+                <span v-if="voiceText" class="sh-voice">{{ voiceText }}</span>
+              </div>
+              <p v-if="help?.discord?.id" class="sh-discord-id">
+                <span>Table ronde · ID Discord <span class="sh-mono">{{ help.discord.id }}</span></span>
+                <button type="button" class="sh-btn sh-btn--xs" @click="copyDiscord('id')">
+                  {{ copied === 'id' ? 'Copié ✓' : 'Copier l’ID' }}
+                </button>
+              </p>
+              <span class="sr-only" aria-live="polite">{{ copiedMessage }}</span>
+              <p v-if="help?.discord && typeof help.discord.inGuild === 'boolean'" class="sh-tr">
+                Table ronde · {{ help.discord.inGuild ? 'membre du serveur ✓' : 'hors du serveur de la guilde' }}
+              </p>
               <p v-if="member.isArchived" class="sh-badge">Archivé</p>
               <p v-else-if="member.title" class="sh-badge">{{ member.title }}</p>
               <p v-if="canManage && !member.isArchived && !renaming" class="sh-edit-links">
@@ -61,8 +82,35 @@
             <button type="button" class="sh-btn" @click="classing = false">Annuler</button>
           </div>
 
-          <hr class="sh-rule" />
+          <div class="sh-tabbar">
+            <div class="sh-tabs" role="tablist" aria-label="Contenu de la fiche">
+              <button
+                v-for="t in TABS"
+                :id="`${titleId}-tab-${t.key}`"
+                :key="t.key"
+                :ref="(el) => (tabEls[t.key] = el)"
+                type="button"
+                role="tab"
+                class="sh-tab"
+                :class="{ 'is-active': tab === t.key }"
+                :aria-selected="tab === t.key ? 'true' : 'false'"
+                :aria-controls="`${titleId}-panel`"
+                :tabindex="tab === t.key ? 0 : -1"
+                @click="tab = t.key"
+                @keydown="onTabKey"
+              >{{ t.label }}</button>
+            </div>
+            <p class="sh-tabmeta">
+              <RouterLink v-if="mine" to="/profil" class="sh-link sh-link--plain">Modifier mon profil</RouterLink>
+              <!-- Étape 6 : la table ronde modifie le profil d'un membre (canEdit vient du serveur). -->
+              <RouterLink v-else-if="help?.canEdit" :to="{ path: '/profil', query: { membre: member.id } }" class="sh-link sh-link--plain">Modifier son profil</RouterLink>
+              <span v-if="helpMeta">{{ helpMeta }}</span>
+            </p>
+          </div>
 
+          <div :id="`${titleId}-panel`" role="tabpanel" :aria-labelledby="`${titleId}-tab-${tab}`" class="sh-panel">
+          <SheetHelp v-if="tab === 'help'" :profile="help" :state="helpState" :pseudo="member.pseudo" :mine="mine" @retry="loadHelp(true)" />
+          <template v-else>
           <dl class="sh-facts">
             <div>
               <dt>{{ member.isArchived ? 'Arrivé dans la guilde' : 'Dans la guilde depuis' }}</dt>
@@ -103,6 +151,8 @@
           <SheetChronicle :member-id="member.id" :version="version" />
 
           <SheetManagement v-if="canManage" :member="member" @confirm="askConfirm" />
+          </template>
+          </div>
 
           <nav class="sh-nav" aria-label="Fiches voisines">
             <button type="button" class="sh-btn" :disabled="index <= 0" @click="$emit('prev')">← Fiche précédente</button>
@@ -135,6 +185,11 @@ import ClassPicker from './ClassPicker.vue';
 import SheetChronicle from './SheetChronicle.vue';
 import SheetManagement from './SheetManagement.vue';
 import SheetMules from './SheetMules.vue';
+import SheetHelp from './SheetHelp.vue';
+import DiscordMark from '@/components/profil/DiscordMark.vue';
+import { members as membersApi } from '@/services/profileApi';
+import { useAuthStore } from '@/stores/authStore';
+import { VOICE, labelOf } from '@/utils/helpVocabulary';
 import { REGISTRE_KEY } from '@/composables/useRegistreActions';
 import { pseudoOwner, pseudoTakenText } from '@/utils/registre';
 import { classFigure, FALLBACK_FIGURE } from '@/utils/classes';
@@ -159,6 +214,7 @@ const props = defineProps({
 const emit = defineEmits(['close', 'prev', 'next', 'add-mule', 'select']);
 
 const registre = inject(REGISTRE_KEY, null);
+const auth = useAuthStore();
 const canManage = computed(() => !!registre?.canManage.value);
 const busy = ref(false);
 
@@ -245,6 +301,85 @@ async function runConfirm() {
   if (ok) confirm.value = null;
 }
 
+// ── onglets : Entraide (par défaut) et Registre ─────────────────────────
+const TABS = [
+  { key: 'help', label: 'Entraide' },
+  { key: 'registre', label: 'Registre' },
+];
+const tab = ref('help');
+const tabEls = {};
+function onTabKey(e) {
+  if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+  // Les flèches changent d'onglet ici, pas de fiche.
+  e.preventDefault();
+  e.stopPropagation();
+  const i = TABS.findIndex((t) => t.key === tab.value);
+  const next = e.key === 'Home' ? 0 : e.key === 'End' ? TABS.length - 1 : (i + (e.key === 'ArrowRight' ? 1 : -1) + TABS.length) % TABS.length;
+  tab.value = TABS[next].key;
+  tabEls[tab.value]?.focus();
+}
+
+// ── profil d'entraide (GET /members/{id}/help-profile), gardé le temps que la fiche est ouverte ──
+const help = ref(null);
+const helpState = ref('loading');
+const helpCache = new Map();
+let helpRequest = 0;
+async function loadHelp(force = false) {
+  const id = props.member?.id;
+  if (!id) return;
+  if (!force && helpCache.has(id)) {
+    help.value = helpCache.get(id);
+    helpState.value = 'ready';
+    return;
+  }
+  const request = ++helpRequest;
+  help.value = null;
+  helpState.value = 'loading';
+  try {
+    const data = await membersApi.helpProfile(id);
+    if (request !== helpRequest) return;
+    helpCache.set(id, data);
+    help.value = data;
+    helpState.value = 'ready';
+  } catch {
+    if (request === helpRequest) helpState.value = 'error';
+  }
+}
+const mine = computed(() => !!props.member && auth.user?.characterId === props.member.id);
+const voiceText = computed(() => {
+  const h = help.value;
+  if (!h) return '';
+  const parts = [];
+  if (h.voice) parts.push(`Vocal : ${labelOf(VOICE, h.voice).toLowerCase()}`);
+  const langs = h.tags?.LANGUAGE ?? [];
+  if (langs.length) parts.push(langs.join(', '));
+  return parts.join(' · ');
+});
+const relative = new Intl.RelativeTimeFormat('fr-FR', { numeric: 'auto' });
+const helpMeta = computed(() => {
+  if (helpState.value !== 'ready' || !help.value) return '';
+  if (help.value.empty || !help.value.updatedAt) return 'Profil d’entraide pas encore commencé';
+  const days = Math.round((new Date(help.value.updatedAt).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 86400000);
+  return `Profil d’entraide mis à jour ${relative.format(days, 'day')}`;
+});
+// Copie du pseudo ou de l'ID Discord : `copied` vaut 'pseudo', 'id' ou ''.
+const copied = ref('');
+const copiedMessage = computed(() => ({ pseudo: 'Pseudo Discord copié.', id: 'ID Discord copié.' })[copied.value] || '');
+let copiedTimer = null;
+async function copyDiscord(what) {
+  const discord = help.value?.discord;
+  const text = what === 'id' ? discord?.id : discord?.username;
+  if (!text) return;
+  try {
+    await navigator.clipboard.writeText(text);
+    copied.value = what;
+    clearTimeout(copiedTimer);
+    copiedTimer = setTimeout(() => { copied.value = ''; }, 2000);
+  } catch {
+    copied.value = '';
+  }
+}
+
 const titleId = `fiche-${useId()}`;
 const dialog = ref(null);
 const closeBtn = ref(null);
@@ -281,11 +416,14 @@ function lock(on) {
   if (on) lockScroll(); else unlockScroll();
 }
 
-watch(() => props.member?.id, () => {
+watch(() => props.member?.id, (id) => {
   renaming.value = false;
   classing.value = false;
   confirm.value = null;
-});
+  copied.value = '';
+  if (id) loadHelp();
+  else { helpCache.clear(); tab.value = 'help'; }
+}, { immediate: true });
 
 watch(() => props.member, async (m, old) => {
   if (m?.id !== old?.id) showAnkama.value = false;
@@ -301,7 +439,7 @@ watch(() => props.member, async (m, old) => {
   }
 }, { immediate: true });
 
-onBeforeUnmount(() => lock(false));
+onBeforeUnmount(() => { lock(false); clearTimeout(copiedTimer); });
 
 function onKeydown(e) {
   const inField = e.target.closest?.('input, textarea, select');
@@ -446,7 +584,33 @@ function onKeydown(e) {
   font-size: 13px;
   color: var(--er-ink-soft);
 }
-.sh-rule { margin: 0; border: 0; border-top: 1px solid var(--er-parchment-line); }
+.sh-contact { margin: 10px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 15px; color: var(--er-ink-soft); }
+.sh-discord { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; background: var(--er-discord); color: var(--er-on-discord); font-size: 14px; font-weight: 700; }
+.sh-discord-avatar { width: 18px; height: 18px; border-radius: 50%; object-fit: cover; }
+.sh-btn--xs { min-height: 30px; padding: 3px 10px; font-size: 13px; }
+.sh-discord-id { margin: 8px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 14px; color: var(--er-ink-soft); }
+.sh-mono { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; color: var(--er-ink); }
+.sh-tr { margin: 6px 0 0; font-size: 14px; color: var(--er-ink-red); overflow-wrap: anywhere; }
+.sh-tabbar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 6px 16px; border-bottom: 1px solid var(--er-parchment-line); }
+.sh-tabs { display: flex; gap: 6px; }
+.sh-tab {
+  min-height: 44px;
+  margin-bottom: -1px;
+  padding: 8px 18px;
+  border: 1px solid var(--er-parchment-line);
+  background: transparent;
+  color: var(--er-ink-soft);
+  font-family: var(--er-font-display);
+  font-size: 14px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.sh-tab.is-active { border-top: 3px solid var(--er-ink-red); border-bottom-color: var(--er-parchment); background: var(--er-parchment-light); color: var(--er-ink); }
+.sh-tab:focus-visible, .sh-link--plain:focus-visible { outline: 2px solid var(--er-ink-red); outline-offset: 2px; }
+.sh-tabmeta { margin: 0 0 8px auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 14px; align-items: baseline; font-size: 13px; color: var(--er-ink-muted); }
+.sh-link--plain { margin-left: 0; font-size: 14px; }
+.sh-panel { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .sh-facts { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; }
 .sh-facts dt { font-family: var(--er-font-display); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--er-ink-muted); }
 .sh-facts dd { margin: 2px 0 0; font-size: 16px; color: var(--er-ink); }

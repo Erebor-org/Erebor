@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import { useAuthStore } from '@/stores/authStore';
+import { setProfileTarget } from '@/services/profileApi';
 import HomeView from '../views/HomeView.vue';
 import RegistreView from '../views/RegistreView.vue';
 import Blacklist from '../views/CreateBlacklist.vue';
@@ -63,6 +64,13 @@ const routes = [
   { path: '/utilisateurs', name: 'ManageUsers', component: ManageUsers, meta: { requiresAuth: true, requiresRoles: ['ROLE_OWNERS'] } },
   { path: '/rangs-fonction', name: 'ManageSpecialRanks', component: ManageSpecialRanks, meta: { requiresAuth: true, requiresRoles: ['ROLE_OWNERS'] } },
   { path: '/profil', name: 'Profile', component: ProfileView, meta: { requiresAuth: true } },
+  // Lot 08 : le parcours guidé du profil d'entraide (?etape=metiers…).
+  { path: '/profil/parcours', name: 'ProfileJourney', component: () => import('../views/ProfileJourneyView.vue'), meta: { requiresAuth: true } },
+  // Retour de Discord (?code=, ?ticket= ou ?erreur=) : public, la page échange ou propose la suite.
+  { path: '/connexion/discord', name: 'DiscordLogin', component: () => import('../views/DiscordLoginView.vue') },
+  // Mot de passe oublié (lot 08, étape 6d) : pages publiques ; le serveur vérifie le lien.
+  { path: '/mot-de-passe-oublie', name: 'PasswordForgot', component: () => import('../views/PasswordResetView.vue') },
+  { path: '/mot-de-passe/:token', name: 'PasswordReset', component: () => import('../views/PasswordResetView.vue') },
   // Private Guild Wars 2 section: ROLE_DAMS only (no other role inherits it, not even OWNERS)
   { path: '/gw2', redirect: '/gw2/personnages' },
   { path: '/gw2/personnages', name: 'Gw2Characters', component: Gw2Characters, meta: { requiresAuth: true, requiresRoles: ['ROLE_DAMS'] } },
@@ -91,6 +99,7 @@ const router = createRouter({
 // ✅ Redirect users who are not logged in
 router.beforeEach(async (to, from, next) => {
   const authStore = useAuthStore();
+
   
   // If the route requires auth and there's no token, redirect to register
   if (to.meta.requiresAuth && !authStore.token) {
@@ -111,6 +120,15 @@ router.beforeEach(async (to, from, next) => {
   else {
     next();
   }
+});
+
+// Étape 6 : /profil?membre={id} et /profil/parcours?membre={id} ouvrent le profil d'un membre
+// pour la table ronde ; partout ailleurs, l'API du profil revient au compte connecté. Réglé une
+// fois la navigation acceptée, avant l'affichage de la page.
+router.beforeResolve((to) => {
+  const membre = Number(to.query.membre);
+  const onProfile = to.name === 'Profile' || to.name === 'ProfileJourney';
+  setProfileTarget(onProfile && membre > 0 && membre !== useAuthStore().user?.characterId ? membre : null);
 });
 
 export default router;

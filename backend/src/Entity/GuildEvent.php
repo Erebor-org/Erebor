@@ -40,6 +40,16 @@ class GuildEvent
     public const CLASS_CHANGED = 'class_changed';
     /** Date d'arrivée ou recruteur corrigés. */
     public const RECRUITMENT_CORRECTED = 'recruitment_corrected';
+    /** Lot 08 : le membre a validé les étapes obligatoires de son profil d'entraide. */
+    public const PROFILE_ONBOARDING_COMPLETED = 'profile.onboarding_completed';
+    /** Lot 08 : compte Discord relié ou délié (étape 3). */
+    public const DISCORD_LINKED = 'discord.linked';
+    public const DISCORD_UNLINKED = 'discord.unlinked';
+    // La table ronde a modifié le profil d'entraide du membre (chronique de la table ronde seulement).
+    public const PROFILE_EDITED_BY_LEAD = 'profile.edited_by_lead';
+    // Mot de passe oublié (étape 6c) : lien généré par un Owner, puis utilisé (table ronde seulement).
+    public const PASSWORD_RESET_LINK = 'account.password_reset_link';
+    public const PASSWORD_RESET_DONE = 'account.password_reset';
 
     #[ORM\Id]
     #[ORM\GeneratedValue]

@@ -1,0 +1,7801 @@
+[
+{
+"id": 20,
+"name": {
+"fr": "Antichambre du Glourséleste"
+},
+"description": {
+"fr": "Vaincre le Glourséleste dans son donjon."
+},
+"points": 10,
+"order": 114
+},
+{
+"id": 21,
+"name": {
+"fr": "Antre du Blop Multicolore Royal"
+},
+"description": {
+"fr": "Vaincre le Blop Multicolore Royal dans son donjon."
+},
+"points": 10,
+"order": 36
+},
+{
+"id": 22,
+"name": {
+"fr": "Antre du Dragon Cochon"
+},
+"description": {
+"fr": "Vaincre le Dragon Cochon dans son donjon."
+},
+"points": 10,
+"order": 89
+},
+{
+"id": 23,
+"name": {
+"fr": "Antre du Korriandre"
+},
+"description": {
+"fr": "Vaincre le Korriandre dans son donjon."
+},
+"points": 10,
+"order": 66
+},
+{
+"id": 24,
+"name": {
+"fr": "Antre du Kralamoure Géant"
+},
+"description": {
+"fr": "Vaincre le Kralamoure Géant dans son donjon."
+},
+"points": 10,
+"order": 72
+},
+{
+"id": 25,
+"name": {
+"fr": "Bibliothèque du Maître Corbac"
+},
+"description": {
+"fr": "Vaincre le Maître Corbac dans son donjon."
+},
+"points": 10,
+"order": 6
+},
+{
+"id": 26,
+"name": {
+"fr": "Cale de l'Arche d'Otomaï"
+},
+"description": {
+"fr": "Vaincre Gourlo le Terrible dans son donjon."
+},
+"points": 10,
+"order": 30
+},
+{
+"id": 27,
+"name": {
+"fr": "Canopée du Kimbo"
+},
+"description": {
+"fr": "Vaincre le Kimbo dans son donjon."
+},
+"points": 10,
+"order": 0
+},
+{
+"id": 29,
+"name": {
+"fr": "Caverne du Koulosse"
+},
+"description": {
+"fr": "Vaincre le Koulosse dans son donjon."
+},
+"points": 10,
+"order": 95
+},
+{
+"id": 30,
+"name": {
+"fr": "Cavernes du Kolosso"
+},
+"description": {
+"fr": "Vaincre le Kolosso dans son donjon."
+},
+"points": 10,
+"order": 96
+},
+{
+"id": 31,
+"name": {
+"fr": "Cavernes Givrefoux"
+},
+"description": {
+"fr": "Vaincre Tengu Givrefoux dans son donjon."
+},
+"points": 10,
+"order": 36
+},
+{
+"id": 32,
+"name": {
+"fr": "Centre du Labyrinthe du Minotoror"
+},
+"description": {
+"fr": "Vaincre le Minotoror dans son donjon."
+},
+"points": 10,
+"order": 42
+},
+{
+"id": 33,
+"name": {
+"fr": "Crypte de Kardorim"
+},
+"description": {
+"fr": "Vaincre Kardorim dans son donjon."
+},
+"points": 10,
+"order": 1
+},
+{
+"id": 34,
+"name": {
+"fr": "Donjon des Larves"
+},
+"description": {
+"fr": "Vaincre la Shin Larve dans son donjon."
+},
+"points": 10,
+"order": 73
+},
+{
+"id": 35,
+"name": {
+"fr": "Domaine Ancestral"
+},
+"description": {
+"fr": "Vaincre l'Abraknyde Ancestral dans son donjon."
+},
+"points": 10,
+"order": 71
+},
+{
+"id": 36,
+"name": {
+"fr": "Clos des Blops"
+},
+"description": {
+"fr": "Vaincre les 4 Blops Royaux dans leur donjon."
+},
+"points": 10,
+"order": 12
+},
+{
+"id": 37,
+"name": {
+"fr": "Cour du Bouftou Royal"
+},
+"description": {
+"fr": "Vaincre le Bouftou Royal dans son donjon."
+},
+"points": 10,
+"order": 19
+},
+{
+"id": 38,
+"name": {
+"fr": "Donjon des Bworks"
+},
+"description": {
+"fr": "Vaincre la Bworkette dans son donjon."
+},
+"points": 10,
+"order": 61
+},
+{
+"id": 39,
+"name": {
+"fr": "Tanière du Meulou"
+},
+"description": {
+"fr": "Vaincre le Meulou dans son donjon."
+},
+"points": 10,
+"order": 101
+},
+{
+"id": 40,
+"name": {
+"fr": "Grange du Tournesol Affamé"
+},
+"description": {
+"fr": "Vaincre le Tournesol Affamé dans son donjon."
+},
+"points": 10,
+"order": 7
+},
+{
+"id": 41,
+"name": {
+"fr": "Pitons Rocheux des Craqueleurs"
+},
+"description": {
+"fr": "Vaincre le Craqueleur Légendaire dans son donjon."
+},
+"points": 10,
+"order": 36
+},
+{
+"id": 43,
+"name": {
+"fr": "Donjon des Forgerons"
+},
+"description": {
+"fr": "Vaincre le Coffre des Forgerons dans son donjon."
+},
+"points": 10,
+"order": 67
+},
+{
+"id": 47,
+"name": {
+"fr": "Repaire de Sphincter Cell"
+},
+"description": {
+"fr": "Vaincre Sphincter Cell dans son donjon."
+},
+"points": 10,
+"order": 144
+},
+{
+"id": 48,
+"name": {
+"fr": "Donjon des Scarafeuilles"
+},
+"description": {
+"fr": "Vaincre le Scarabosse Doré dans son donjon."
+},
+"points": 10,
+"order": 25
+},
+{
+"id": 49,
+"name": {
+"fr": "Donjon des Squelettes"
+},
+"description": {
+"fr": "Vaincre le Chafer Rōnin dans son donjon."
+},
+"points": 10,
+"order": 43
+},
+{
+"id": 50,
+"name": {
+"fr": "Donjon des Tofus"
+},
+"description": {
+"fr": "Vaincre Batofu dans son donjon."
+},
+"points": 10,
+"order": 31
+},
+{
+"id": 51,
+"name": {
+"fr": "Antre de Crocabulia"
+},
+"description": {
+"fr": "Vaincre Crocabulia dans son donjon."
+},
+"points": 10,
+"order": 60
+},
+{
+"id": 52,
+"name": {
+"fr": "Grotte du Bworker"
+},
+"description": {
+"fr": "Vaincre le Bworker dans son donjon."
+},
+"points": 10,
+"order": 78
+},
+{
+"id": 53,
+"name": {
+"fr": "Clairière du Chêne Mou"
+},
+"description": {
+"fr": "Vaincre le Chêne Mou dans son donjon."
+},
+"points": 10,
+"order": 108
+},
+{
+"id": 54,
+"name": {
+"fr": "Château Ensablé"
+},
+"description": {
+"fr": "Vaincre Mob l'Eponge dans son donjon."
+},
+"points": 10,
+"order": 13
+},
+{
+"id": 55,
+"name": {
+"fr": "Temple du Grand Ougah"
+},
+"description": {
+"fr": "Vaincre Ougah dans son donjon."
+},
+"points": 10,
+"order": 84
+},
+{
+"id": 56,
+"name": {
+"fr": "Village Kanniboul"
+},
+"description": {
+"fr": "Vaincre le Kanniboul Ebil dans son donjon."
+},
+"points": 10,
+"order": 6
+},
+{
+"id": 57,
+"name": {
+"fr": "Château du Wa Wabbit"
+},
+"description": {
+"fr": "Vaincre le Wa Wabbit dans son donjon."
+},
+"points": 10,
+"order": 0
+},
+{
+"id": 58,
+"name": {
+"fr": "Épave du Grolandais violent"
+},
+"description": {
+"fr": "Vaincre  Ben le Ripate dans son donjon."
+},
+"points": 10,
+"order": 138
+},
+{
+"id": 59,
+"name": {
+"fr": "Excavation du Mansot Royal"
+},
+"description": {
+"fr": "Vaincre le Mansot Royal dans son donjon."
+},
+"points": 10,
+"order": 120
+},
+{
+"id": 60,
+"name": {
+"fr": "Gelaxième Dimension"
+},
+"description": {
+"fr": "Vaincre les Gelées Royales dans leur donjon."
+},
+"points": 10,
+"order": 18
+},
+{
+"id": 61,
+"name": {
+"fr": "Goulet du Rasboul"
+},
+"description": {
+"fr": "Vaincre Silf le Rasboul Majeur dans son donjon."
+},
+"points": 10,
+"order": 0
+},
+{
+"id": 62,
+"name": {
+"fr": "Grotte Hesque"
+},
+"description": {
+"fr": "Vaincre le Corailleur Magistral dans son donjon."
+},
+"points": 10,
+"order": 79
+},
+{
+"id": 63,
+"name": {
+"fr": "Hypogée de l'Obsidiantre"
+},
+"description": {
+"fr": "Vaincre l'Obsidiantre dans son donjon."
+},
+"points": 10,
+"order": 12
+},
+{
+"id": 64,
+"name": {
+"fr": "Laboratoire de Brumen Tinctorias"
+},
+"description": {
+"fr": "Vaincre Nelween dans son donjon."
+},
+"points": 10,
+"order": 24
+},
+{
+"id": 65,
+"name": {
+"fr": "Laboratoire du Tynril"
+},
+"description": {
+"fr": "Vaincre les Tynrils dans leur donjon."
+},
+"points": 10,
+"order": 114
+},
+{
+"id": 66,
+"name": {
+"fr": "Maison Fantôme"
+},
+"description": {
+"fr": "Vaincre Boostache dans son donjon."
+},
+"points": 10,
+"order": 37
+},
+{
+"id": 67,
+"name": {
+"fr": "Nid du Kwakwa"
+},
+"description": {
+"fr": "Vaincre le Kwakwa dans son donjon."
+},
+"points": 10,
+"order": 85
+},
+{
+"id": 69,
+"name": {
+"fr": "Repaire de Skeunk"
+},
+"description": {
+"fr": "Vaincre Skeunk dans son donjon."
+},
+"points": 10,
+"order": 66
+},
+{
+"id": 71,
+"name": {
+"fr": "Salle du Minotot"
+},
+"description": {
+"fr": "Vaincre le Minotot dans son donjon."
+},
+"points": 10,
+"order": 6
+},
+{
+"id": 72,
+"name": {
+"fr": "Serre du Royalmouth"
+},
+"description": {
+"fr": "Vaincre le Royalmouth dans son donjon."
+},
+"points": 10,
+"order": 48
+},
+{
+"id": 73,
+"name": {
+"fr": "Tofulailler Royal"
+},
+"description": {
+"fr": "Vaincre le Tofu Royal dans son donjon."
+},
+"points": 10,
+"order": 54
+},
+{
+"id": 134,
+"name": {
+"fr": "Cavernes Nourricières"
+},
+"description": {
+"fr": "Vaincre la Fuji Givrefoux Nourricière dans son donjon."
+},
+"points": 10,
+"order": 102
+},
+{
+"id": 485,
+"name": {
+"fr": "Arbre de Moon"
+},
+"description": {
+"fr": "Vaincre le Moon dans son donjon."
+},
+"points": 10,
+"order": 107
+},
+{
+"id": 486,
+"name": {
+"fr": "Mine de Sakaï"
+},
+"description": {
+"fr": "Vaincre Grolloum dans son donjon."
+},
+"points": 10,
+"order": 108
+},
+{
+"id": 487,
+"name": {
+"fr": "Kardorim (Duo)"
+},
+"description": {
+"fr": "Vaincre Kardorim dans son donjon en validant le challenge [challenge,102]."
+},
+"points": 20,
+"order": 4
+},
+{
+"id": 488,
+"name": {
+"fr": "Tournesol Affamé (Duo)"
+},
+"description": {
+"fr": "Vaincre le Tournesol Affamé dans son donjon en validant le challenge [challenge,103]."
+},
+"points": 20,
+"order": 10
+},
+{
+"id": 489,
+"name": {
+"fr": "Mob l'Éponge (Duo)"
+},
+"description": {
+"fr": "Vaincre Mob l'Éponge dans son donjon en validant le challenge [challenge,104]."
+},
+"points": 20,
+"order": 16
+},
+{
+"id": 490,
+"name": {
+"fr": "Bouftou Royal (Duo)"
+},
+"description": {
+"fr": "Vaincre le Bouftou Royal dans son donjon en validant le challenge [challenge,52]."
+},
+"points": 20,
+"order": 22
+},
+{
+"id": 491,
+"name": {
+"fr": "Scarabosse Doré (Duo)"
+},
+"description": {
+"fr": "Vaincre le Scarabosse Doré dans son donjon en validant le challenge [challenge,105]."
+},
+"points": 20,
+"order": 28
+},
+{
+"id": 492,
+"name": {
+"fr": "Batofu (Duo)"
+},
+"description": {
+"fr": "Vaincre Batofu dans son donjon en validant le challenge [challenge,106]."
+},
+"points": 20,
+"order": 34
+},
+{
+"id": 493,
+"name": {
+"fr": "Boostache (Duo)"
+},
+"description": {
+"fr": "Vaincre Boostache dans son donjon en validant le challenge [challenge,107]."
+},
+"points": 20,
+"order": 40
+},
+{
+"id": 494,
+"name": {
+"fr": "Chafer Rōnin (Duo)"
+},
+"description": {
+"fr": "Vaincre le Chafer Rōnin dans son donjon en validant le challenge [challenge,108]."
+},
+"points": 20,
+"order": 46
+},
+{
+"id": 495,
+"name": {
+"fr": "Bworkette (Duo)"
+},
+"description": {
+"fr": "Vaincre la Bworkette dans son donjon en validant le challenge [challenge,91]."
+},
+"points": 20,
+"order": 64
+},
+{
+"id": 496,
+"name": {
+"fr": "Coffre des Forgerons (Duo)"
+},
+"description": {
+"fr": "Vaincre le Coffre des Forgerons dans son donjon en validant le challenge [challenge,90]."
+},
+"points": 20,
+"order": 70
+},
+{
+"id": 497,
+"name": {
+"fr": "Shin Larve (Duo)"
+},
+"description": {
+"fr": "Vaincre la Shin Larve dans son donjon en validant le challenge [challenge,109]."
+},
+"points": 20,
+"order": 76
+},
+{
+"id": 498,
+"name": {
+"fr": "Corailleur Magistral (Duo)"
+},
+"description": {
+"fr": "Vaincre le Corailleur Magistral dans son donjon en validant le challenge [challenge,63]."
+},
+"points": 20,
+"order": 82
+},
+{
+"id": 499,
+"name": {
+"fr": "Kwakwa (Duo)"
+},
+"description": {
+"fr": "Vaincre le Kwakwa dans son donjon en validant le challenge [challenge,92]."
+},
+"points": 20,
+"order": 88
+},
+{
+"id": 501,
+"name": {
+"fr": "Wa Wabbit (Duo)"
+},
+"description": {
+"fr": "Vaincre le Wa Wabbit dans son donjon en validant le challenge [challenge,110]."
+},
+"points": 20,
+"order": 3
+},
+{
+"id": 502,
+"name": {
+"fr": "Kanniboul Ebil (Duo)"
+},
+"description": {
+"fr": "Vaincre le Kanniboul Ebil dans son donjon en validant le challenge [challenge,97]."
+},
+"points": 20,
+"order": 9
+},
+{
+"id": 503,
+"name": {
+"fr": "Blops Royaux (Duo)"
+},
+"description": {
+"fr": "Vaincre les 4 Blops Royaux dans leur donjon en validant le challenge [challenge,96]."
+},
+"points": 20,
+"order": 15
+},
+{
+"id": 504,
+"name": {
+"fr": "Nelween (Duo)"
+},
+"description": {
+"fr": "Vaincre Nelween dans son donjon en validant le challenge [challenge,99]."
+},
+"points": 20,
+"order": 27
+},
+{
+"id": 505,
+"name": {
+"fr": "Gourlo le Terrible (Duo)"
+},
+"description": {
+"fr": "Vaincre Gourlo le Terrible dans son donjon en validant le challenge [challenge,64]."
+},
+"points": 20,
+"order": 33
+},
+{
+"id": 506,
+"name": {
+"fr": "Craqueleur Légendaire (Duo)"
+},
+"description": {
+"fr": "Vaincre le Craqueleur Légendaire dans son donjon en validant le challenge [challenge,98]."
+},
+"points": 20,
+"order": 39
+},
+{
+"id": 507,
+"name": {
+"fr": "Gelées Royales (Duo)"
+},
+"description": {
+"fr": "Vaincre les Gelées Royales dans leur donjon en validant le challenge [challenge,111]."
+},
+"points": 20,
+"order": 21
+},
+{
+"id": 509,
+"name": {
+"fr": "Abraknyde Ancestral (Duo)"
+},
+"description": {
+"fr": "Vaincre l'Abraknyde Ancestral dans son donjon en validant le challenge [challenge,101]."
+},
+"points": 20,
+"order": 74
+},
+{
+"id": 510,
+"name": {
+"fr": "Dragon Cochon (Duo)"
+},
+"description": {
+"fr": "Vaincre le Dragon Cochon dans son donjon en validant le challenge [challenge,84]."
+},
+"points": 20,
+"order": 92
+},
+{
+"id": 511,
+"name": {
+"fr": "Koulosse (Duo)"
+},
+"description": {
+"fr": "Vaincre le Koulosse dans son donjon en validant le challenge [challenge,85]."
+},
+"points": 20,
+"order": 98
+},
+{
+"id": 512,
+"name": {
+"fr": "Meulou (Duo)"
+},
+"description": {
+"fr": "Vaincre le Meulou dans son donjon en validant le challenge [challenge,86]."
+},
+"points": 20,
+"order": 104
+},
+{
+"id": 513,
+"name": {
+"fr": "Moon (Duo)"
+},
+"description": {
+"fr": "Vaincre le Moon dans son donjon en validant le challenge [challenge,83]."
+},
+"points": 20,
+"order": 110
+},
+{
+"id": 514,
+"name": {
+"fr": "Silf le Rasboul Majeur (Duo)"
+},
+"description": {
+"fr": "Vaincre Silf le Rasboul Majeur dans son donjon en validant le challenge [challenge,65]."
+},
+"points": 20,
+"order": 3
+},
+{
+"id": 515,
+"name": {
+"fr": "Maître Corbac (Duo)"
+},
+"description": {
+"fr": "Vaincre le Maître Corbac dans son donjon en validant le challenge [challenge,89]."
+},
+"points": 20,
+"order": 9
+},
+{
+"id": 520,
+"name": {
+"fr": "Blop Multicolore Royal (Duo)"
+},
+"description": {
+"fr": "Vaincre le Blop Multicolore Royal dans son donjon en validant le challenge [challenge,78]."
+},
+"points": 20,
+"order": 39
+},
+{
+"id": 522,
+"name": {
+"fr": "Minotoror (Duo)"
+},
+"description": {
+"fr": "Vaincre le Minotoror dans son donjon en validant le challenge [challenge,82]."
+},
+"points": 20,
+"order": 45
+},
+{
+"id": 523,
+"name": {
+"fr": "Royalmouth (Duo)"
+},
+"description": {
+"fr": "Vaincre le Royalmouth dans son donjon en validant le challenge [challenge,53]."
+},
+"points": 20,
+"order": 51
+},
+{
+"id": 525,
+"name": {
+"fr": "Tofu Royal (Duo)"
+},
+"description": {
+"fr": "Vaincre le Tofu Royal dans son donjon en validant le challenge [challenge,81]."
+},
+"points": 20,
+"order": 57
+},
+{
+"id": 526,
+"name": {
+"fr": "Crocabulia (Duo)"
+},
+"description": {
+"fr": "Vaincre Crocabulia dans son donjon en validant le challenge [challenge,80]."
+},
+"points": 20,
+"order": 63
+},
+{
+"id": 527,
+"name": {
+"fr": "Skeunk (Duo)"
+},
+"description": {
+"fr": "Vaincre Skeunk dans son donjon en validant le challenge [challenge,79]."
+},
+"points": 20,
+"order": 69
+},
+{
+"id": 530,
+"name": {
+"fr": "Chêne Mou (Duo)"
+},
+"description": {
+"fr": "Vaincre le Chêne Mou dans son donjon en validant le challenge [challenge,76]."
+},
+"points": 20,
+"order": 111
+},
+{
+"id": 531,
+"name": {
+"fr": "Tynrils (Duo)"
+},
+"description": {
+"fr": "Vaincre les Tynrils dans leur donjon en validant le challenge [challenge,66]."
+},
+"points": 20,
+"order": 117
+},
+{
+"id": 532,
+"name": {
+"fr": "Mansot Royal (Duo)"
+},
+"description": {
+"fr": "Vaincre le Mansot Royal dans son donjon en validant le challenge [challenge,54]."
+},
+"points": 20,
+"order": 123
+},
+{
+"id": 533,
+"name": {
+"fr": "Ben le Ripate (Duo)"
+},
+"description": {
+"fr": "Vaincre Ben le Ripate dans son donjon en validant le challenge [challenge,55]."
+},
+"points": 20,
+"order": 141
+},
+{
+"id": 534,
+"name": {
+"fr": "Sphincter Cell (Duo)"
+},
+"description": {
+"fr": "Vaincre Sphincter Cell dans son donjon en validant le challenge [challenge,75]."
+},
+"points": 20,
+"order": 147
+},
+{
+"id": 535,
+"name": {
+"fr": "Kimbo (Duo)"
+},
+"description": {
+"fr": "Vaincre le Kimbo dans son donjon en validant le challenge [challenge,67]."
+},
+"points": 20,
+"order": 3
+},
+{
+"id": 536,
+"name": {
+"fr": "Minotot (Duo)"
+},
+"description": {
+"fr": "Vaincre le Minotot dans son donjon en validant le challenge [challenge,77]."
+},
+"points": 20,
+"order": 9
+},
+{
+"id": 537,
+"name": {
+"fr": "Obsidiantre (Duo)"
+},
+"description": {
+"fr": "Vaincre l'Obsidiantre dans son donjon en validant le challenge [challenge,56]."
+},
+"points": 20,
+"order": 15
+},
+{
+"id": 538,
+"name": {
+"fr": "Tengu Givrefoux (Duo)"
+},
+"description": {
+"fr": "Vaincre Tengu Givrefoux dans son donjon en validant le challenge [challenge,57]."
+},
+"points": 20,
+"order": 39
+},
+{
+"id": 539,
+"name": {
+"fr": "Korriandre (Duo)"
+},
+"description": {
+"fr": "Vaincre le Korriandre dans son donjon en validant le challenge [challenge,59]."
+},
+"points": 20,
+"order": 69
+},
+{
+"id": 540,
+"name": {
+"fr": "Kralamoure Géant (Duo)"
+},
+"description": {
+"fr": "Vaincre le Kralamoure Géant dans son donjon en validant le challenge [challenge,68]."
+},
+"points": 20,
+"order": 75
+},
+{
+"id": 541,
+"name": {
+"fr": "Bworker (Duo)"
+},
+"description": {
+"fr": "Vaincre le Bworker dans son donjon en validant le challenge [challenge,74]."
+},
+"points": 20,
+"order": 81
+},
+{
+"id": 542,
+"name": {
+"fr": "Ougah (Duo)"
+},
+"description": {
+"fr": "Vaincre Ougah dans son donjon en validant le challenge [challenge,73]."
+},
+"points": 20,
+"order": 87
+},
+{
+"id": 543,
+"name": {
+"fr": "Kolosso (Duo)"
+},
+"description": {
+"fr": "Vaincre le Kolosso dans son donjon en validant le challenge [challenge,60]."
+},
+"points": 20,
+"order": 99
+},
+{
+"id": 544,
+"name": {
+"fr": "Fuji Givrefoux Nourricière (Duo)"
+},
+"description": {
+"fr": "Vaincre Fuji Givrefoux Nourricière dans son donjon en validant le challenge [challenge,58]."
+},
+"points": 20,
+"order": 105
+},
+{
+"id": 545,
+"name": {
+"fr": "Grolloum (Duo)"
+},
+"description": {
+"fr": "Vaincre Grolloum dans son donjon en validant le challenge [challenge,62]."
+},
+"points": 20,
+"order": 111
+},
+{
+"id": 546,
+"name": {
+"fr": "Glourséleste (Duo)"
+},
+"description": {
+"fr": "Vaincre le Glourséleste dans son donjon en validant le challenge [challenge,61]."
+},
+"points": 20,
+"order": 117
+},
+{
+"id": 571,
+"name": {
+"fr": "Kardorim (Zombie)"
+},
+"description": {
+"fr": "Vaincre Kardorim dans son donjon en validant le challenge [challenge,115]."
+},
+"points": 10,
+"order": 2
+},
+{
+"id": 574,
+"name": {
+"fr": "Kardorim (Premier)"
+},
+"description": {
+"fr": "Vaincre Kardorim dans son donjon en validant le challenge [challenge,117]."
+},
+"points": 10,
+"order": 3
+},
+{
+"id": 575,
+"name": {
+"fr": "Tournesol Affamé (Collant)"
+},
+"description": {
+"fr": "Vaincre le Tournesol Affamé en équipe dans son donjon en validant le challenge [challenge,116]."
+},
+"points": 10,
+"order": 8
+},
+{
+"id": 576,
+"name": {
+"fr": "Tournesol Affamé (Premier)"
+},
+"description": {
+"fr": "Vaincre le Tournesol Affamé dans son donjon en validant le challenge [challenge,118]."
+},
+"points": 10,
+"order": 9
+},
+{
+"id": 578,
+"name": {
+"fr": "Mob l'Éponge (Misanthrope)"
+},
+"description": {
+"fr": "Vaincre Mob l'Éponge en équipe dans son donjon en validant le challenge [challenge,119]."
+},
+"points": 10,
+"order": 14
+},
+{
+"id": 657,
+"name": {
+"fr": "Mob l'Éponge (Versatile)"
+},
+"description": {
+"fr": "Vaincre Mob l'Éponge dans son donjon en validant le challenge [challenge,120]."
+},
+"points": 10,
+"order": 15
+},
+{
+"id": 658,
+"name": {
+"fr": "Bouftou Royal (Prudent)"
+},
+"description": {
+"fr": "Vaincre le Bouftou Royal dans son donjon en validant le challenge [challenge,121]."
+},
+"points": 10,
+"order": 20
+},
+{
+"id": 659,
+"name": {
+"fr": "Bouftou Royal (Blitzkrieg)"
+},
+"description": {
+"fr": "Vaincre le Bouftou Royal dans son donjon en validant le challenge [challenge,122]."
+},
+"points": 10,
+"order": 21
+},
+{
+"id": 660,
+"name": {
+"fr": "Scarabosse Doré (Zombie)"
+},
+"description": {
+"fr": "Vaincre le Scarabosse Doré dans son donjon en validant le challenge [challenge,123]."
+},
+"points": 10,
+"order": 26
+},
+{
+"id": 661,
+"name": {
+"fr": "Scarabosse Doré (Mains propres)"
+},
+"description": {
+"fr": "Vaincre le Scarabosse Doré dans son donjon en validant le challenge [challenge,124]."
+},
+"points": 10,
+"order": 27
+},
+{
+"id": 662,
+"name": {
+"fr": "Batofu (Statue)"
+},
+"description": {
+"fr": "Vaincre Batofu dans son donjon en validant le challenge [challenge,125]."
+},
+"points": 10,
+"order": 32
+},
+{
+"id": 663,
+"name": {
+"fr": "Batofu (Versatile)"
+},
+"description": {
+"fr": "Vaincre Batofu dans son donjon en validant le challenge [challenge,126]."
+},
+"points": 10,
+"order": 33
+},
+{
+"id": 664,
+"name": {
+"fr": "Boostache (Misanthrope)"
+},
+"description": {
+"fr": "Vaincre Boostache en équipe dans son donjon en validant le challenge [challenge,127]."
+},
+"points": 10,
+"order": 38
+},
+{
+"id": 665,
+"name": {
+"fr": "Boostache (Dernier)"
+},
+"description": {
+"fr": "Vaincre Boostache dans son donjon en validant le challenge [challenge,128]."
+},
+"points": 10,
+"order": 39
+},
+{
+"id": 666,
+"name": {
+"fr": "Chafer Rōnin (Nomade)"
+},
+"description": {
+"fr": "Vaincre le Chafer Rōnin dans son donjon en validant le challenge [challenge,129]."
+},
+"points": 10,
+"order": 44
+},
+{
+"id": 667,
+"name": {
+"fr": "Chafer Rōnin (Premier)"
+},
+"description": {
+"fr": "Vaincre le Chafer Rōnin dans son donjon en validant le challenge [challenge,130]."
+},
+"points": 10,
+"order": 45
+},
+{
+"id": 668,
+"name": {
+"fr": "Bworkette (Misanthrope)"
+},
+"description": {
+"fr": "Vaincre la Bworkette en équipe dans son donjon en validant le challenge [challenge,131]."
+},
+"points": 10,
+"order": 62
+},
+{
+"id": 669,
+"name": {
+"fr": "Bworkette (Premier)"
+},
+"description": {
+"fr": "Vaincre la Bworkette dans son donjon en validant le challenge [challenge,132]."
+},
+"points": 10,
+"order": 63
+},
+{
+"id": 670,
+"name": {
+"fr": "Coffre des Forgerons (Nomade)"
+},
+"description": {
+"fr": "Vaincre le Coffre des Forgerons dans son donjon en validant le challenge [challenge,133]."
+},
+"points": 10,
+"order": 68
+},
+{
+"id": 671,
+"name": {
+"fr": "Coffre des Forgerons (Premier)"
+},
+"description": {
+"fr": "Vaincre le Coffre des Forgerons dans son donjon en validant le challenge [challenge,134]."
+},
+"points": 10,
+"order": 69
+},
+{
+"id": 672,
+"name": {
+"fr": "Shin Larve (Prudent)"
+},
+"description": {
+"fr": "Vaincre la Shin Larve dans son donjon en validant le challenge [challenge,135]."
+},
+"points": 10,
+"order": 74
+},
+{
+"id": 673,
+"name": {
+"fr": "Shin Larve (Versatile)"
+},
+"description": {
+"fr": "Vaincre la Shin Larve dans son donjon en validant le challenge [challenge,136]."
+},
+"points": 10,
+"order": 75
+},
+{
+"id": 674,
+"name": {
+"fr": "Corailleur Magistral (Hardi)"
+},
+"description": {
+"fr": "Vaincre le Corailleur Magistral dans son donjon en validant le challenge [challenge,137]."
+},
+"points": 10,
+"order": 80
+},
+{
+"id": 675,
+"name": {
+"fr": "Corailleur Magistral (Blitzkrieg)"
+},
+"description": {
+"fr": "Vaincre le Corailleur Magistral dans son donjon en validant le challenge [challenge,138]."
+},
+"points": 10,
+"order": 81
+},
+{
+"id": 676,
+"name": {
+"fr": "Kwakwa (Zombie)"
+},
+"description": {
+"fr": "Vaincre le Kwakwa dans son donjon en validant le challenge [challenge,139]."
+},
+"points": 10,
+"order": 86
+},
+{
+"id": 677,
+"name": {
+"fr": "Kwakwa (Mains propres)"
+},
+"description": {
+"fr": "Vaincre le Kwakwa dans son donjon en validant le challenge [challenge,140]."
+},
+"points": 10,
+"order": 87
+},
+{
+"id": 680,
+"name": {
+"fr": "Wa Wabbit (Hardi)"
+},
+"description": {
+"fr": "Vaincre le Wa Wabbit dans son donjon en validant le challenge [challenge,143]."
+},
+"points": 10,
+"order": 1
+},
+{
+"id": 681,
+"name": {
+"fr": "Wa Wabbit (Blitzkrieg)"
+},
+"description": {
+"fr": "Vaincre le Wa Wabbit dans son donjon en validant le challenge [challenge,144]."
+},
+"points": 10,
+"order": 2
+},
+{
+"id": 682,
+"name": {
+"fr": "Kanniboul Ebil (Zombie)"
+},
+"description": {
+"fr": "Vaincre le Kanniboul Ebil dans son donjon en validant le challenge [challenge,145]."
+},
+"points": 10,
+"order": 7
+},
+{
+"id": 683,
+"name": {
+"fr": "Kanniboul Ebil (Premier)"
+},
+"description": {
+"fr": "Vaincre le Kanniboul Ebil dans son donjon en validant le challenge [challenge,146]."
+},
+"points": 10,
+"order": 8
+},
+{
+"id": 684,
+"name": {
+"fr": "Blops Royaux (Duel)"
+},
+"description": {
+"fr": "Vaincre les 4 Blops Royaux en équipe dans leur donjon en validant le challenge [challenge,153]."
+},
+"points": 10,
+"order": 13
+},
+{
+"id": 685,
+"name": {
+"fr": "Blops Royaux (Prudent)"
+},
+"description": {
+"fr": "Vaincre les 4 Blops Royaux dans leur donjon en validant le challenge [challenge,154]."
+},
+"points": 10,
+"order": 14
+},
+{
+"id": 686,
+"name": {
+"fr": "Nelween (Dernier)"
+},
+"description": {
+"fr": "Vaincre Nelween dans son donjon en validant le challenge [challenge,155]."
+},
+"points": 10,
+"order": 25
+},
+{
+"id": 687,
+"name": {
+"fr": "Nelween (Misanthrope)"
+},
+"description": {
+"fr": "Vaincre Nelween en équipe dans son donjon en validant le challenge [challenge,156]."
+},
+"points": 10,
+"order": 26
+},
+{
+"id": 688,
+"name": {
+"fr": "Gourlo le Terrible (Premier)"
+},
+"description": {
+"fr": "Vaincre Gourlo le Terrible dans son donjon en validant le challenge [challenge,157]."
+},
+"points": 10,
+"order": 31
+},
+{
+"id": 689,
+"name": {
+"fr": "Gourlo le Terrible (Économe)"
+},
+"description": {
+"fr": "Vaincre Gourlo le Terrible dans son donjon en validant le challenge [challenge,158]."
+},
+"points": 10,
+"order": 32
+},
+{
+"id": 690,
+"name": {
+"fr": "Craqueleur Légendaire (Prudent)"
+},
+"description": {
+"fr": "Vaincre le Craqueleur Légendaire dans son donjon en validant le challenge [challenge,159]."
+},
+"points": 10,
+"order": 37
+},
+{
+"id": 691,
+"name": {
+"fr": "Craqueleur Légendaire (Premier)"
+},
+"description": {
+"fr": "Vaincre le Craqueleur Légendaire dans son donjon en validant le challenge [challenge,160]."
+},
+"points": 10,
+"order": 38
+},
+{
+"id": 692,
+"name": {
+"fr": "Gelées Royales (Duel)"
+},
+"description": {
+"fr": "Vaincre les Gelées Royales en équipe dans leur donjon en validant le challenge [challenge,161]."
+},
+"points": 10,
+"order": 19
+},
+{
+"id": 693,
+"name": {
+"fr": "Gelées Royales (Collant)"
+},
+"description": {
+"fr": "Vaincre les Gelées Royales en équipe dans leur donjon en validant le challenge [challenge,162]."
+},
+"points": 10,
+"order": 20
+},
+{
+"id": 696,
+"name": {
+"fr": "Abraknyde Ancestral (Nomade)"
+},
+"description": {
+"fr": "Vaincre l'Abraknyde Ancestral dans son donjon en validant le challenge [challenge,171]."
+},
+"points": 10,
+"order": 72
+},
+{
+"id": 697,
+"name": {
+"fr": "Abraknyde Ancestral (Premier)"
+},
+"description": {
+"fr": "Vaincre l'Abraknyde Ancestral dans son donjon en validant le challenge [challenge,172]."
+},
+"points": 10,
+"order": 73
+},
+{
+"id": 698,
+"name": {
+"fr": "Dragon Cochon (Hardi)"
+},
+"description": {
+"fr": "Vaincre le Dragon Cochon dans son donjon en validant le challenge [challenge,173]."
+},
+"points": 10,
+"order": 90
+},
+{
+"id": 699,
+"name": {
+"fr": "Dragon Cochon (Versatile)"
+},
+"description": {
+"fr": "Vaincre le Dragon Cochon dans son donjon en validant le challenge [challenge,174]."
+},
+"points": 10,
+"order": 91
+},
+{
+"id": 700,
+"name": {
+"fr": "Koulosse (Zombie)"
+},
+"description": {
+"fr": "Vaincre le Koulosse dans son donjon en validant le challenge [challenge,175]."
+},
+"points": 10,
+"order": 96
+},
+{
+"id": 701,
+"name": {
+"fr": "Koulosse (Mains propres)"
+},
+"description": {
+"fr": "Vaincre le Koulosse dans son donjon en validant le challenge [challenge,176]."
+},
+"points": 10,
+"order": 97
+},
+{
+"id": 702,
+"name": {
+"fr": "Meulou (Premier)"
+},
+"description": {
+"fr": "Vaincre le Meulou dans son donjon en validant le challenge [challenge,177]."
+},
+"points": 10,
+"order": 102
+},
+{
+"id": 703,
+"name": {
+"fr": "Meulou (Hardi)"
+},
+"description": {
+"fr": "Vaincre le Meulou dans son donjon en validant le challenge [challenge,178]."
+},
+"points": 10,
+"order": 103
+},
+{
+"id": 704,
+"name": {
+"fr": "Moon (Versatile)"
+},
+"description": {
+"fr": "Vaincre le Moon dans son donjon en validant le challenge [challenge,179]."
+},
+"points": 10,
+"order": 108
+},
+{
+"id": 705,
+"name": {
+"fr": "Moon (Statue)"
+},
+"description": {
+"fr": "Vaincre le Moon dans son donjon en validant le challenge [challenge,180]."
+},
+"points": 10,
+"order": 109
+},
+{
+"id": 706,
+"name": {
+"fr": "Silf le Rasboul Majeur (Premier)"
+},
+"description": {
+"fr": "Vaincre Silf le Rasboul Majeur dans son donjon en validant le challenge [challenge,181]."
+},
+"points": 10,
+"order": 1
+},
+{
+"id": 707,
+"name": {
+"fr": "Silf le Rasboul Majeur (Temps qui court)"
+},
+"description": {
+"fr": "Vaincre Silf le Rasboul Majeur dans son donjon en validant le challenge [challenge,182]."
+},
+"points": 10,
+"order": 2
+},
+{
+"id": 708,
+"name": {
+"fr": "Maître Corbac (Collant)"
+},
+"description": {
+"fr": "Vaincre le Maître Corbac en équipe dans son donjon en validant le challenge [challenge,183]."
+},
+"points": 10,
+"order": 7
+},
+{
+"id": 709,
+"name": {
+"fr": "Maître Corbac (Premier)"
+},
+"description": {
+"fr": "Vaincre le Maître Corbac dans son donjon en validant le challenge [challenge,184]."
+},
+"points": 10,
+"order": 8
+},
+{
+"id": 714,
+"name": {
+"fr": "Blop Multicolore Royal (Hardi)"
+},
+"description": {
+"fr": "Vaincre le Blop Multicolore Royal dans son donjon en validant le challenge [challenge,189]."
+},
+"points": 10,
+"order": 37
+},
+{
+"id": 715,
+"name": {
+"fr": "Blop Multicolore Royal (Duel)"
+},
+"description": {
+"fr": "Vaincre le Blop Multicolore Royal en équipe dans son donjon en validant le challenge [challenge,190]."
+},
+"points": 10,
+"order": 38
+},
+{
+"id": 716,
+"name": {
+"fr": "Minotoror (Misanthrope)"
+},
+"description": {
+"fr": "Vaincre le Minotoror en équipe dans son donjon en validant le challenge [challenge,191]."
+},
+"points": 10,
+"order": 43
+},
+{
+"id": 717,
+"name": {
+"fr": "Minotoror (Mains propres)"
+},
+"description": {
+"fr": "Vaincre le Minotoror dans son donjon en validant le challenge [challenge,192]."
+},
+"points": 10,
+"order": 44
+},
+{
+"id": 718,
+"name": {
+"fr": "Royalmouth (Mains propres)"
+},
+"description": {
+"fr": "Vaincre le Royalmouth dans son donjon en validant le challenge [challenge,193]."
+},
+"points": 10,
+"order": 49
+},
+{
+"id": 719,
+"name": {
+"fr": "Royalmouth (Premier)"
+},
+"description": {
+"fr": "Vaincre le Royalmouth dans son donjon en validant le challenge [challenge,194]."
+},
+"points": 10,
+"order": 50
+},
+{
+"id": 722,
+"name": {
+"fr": "Tofu Royal (Dernier)"
+},
+"description": {
+"fr": "Vaincre le Tofu Royal dans son donjon en validant le challenge [challenge,197]."
+},
+"points": 10,
+"order": 55
+},
+{
+"id": 723,
+"name": {
+"fr": "Tofu Royal (Statue)"
+},
+"description": {
+"fr": "Vaincre le Tofu Royal dans son donjon en validant le challenge [challenge,198]."
+},
+"points": 10,
+"order": 56
+},
+{
+"id": 724,
+"name": {
+"fr": "Crocabulia (Statue)"
+},
+"description": {
+"fr": "Vaincre Crocabulia dans son donjon en validant le challenge [challenge,199]."
+},
+"points": 10,
+"order": 61
+},
+{
+"id": 725,
+"name": {
+"fr": "Crocabulia (Versatile)"
+},
+"description": {
+"fr": "Vaincre Crocabulia dans son donjon en validant le challenge [challenge,200]."
+},
+"points": 10,
+"order": 62
+},
+{
+"id": 726,
+"name": {
+"fr": "Skeunk (Statue)"
+},
+"description": {
+"fr": "Vaincre Skeunk dans son donjon en validant le challenge [challenge,201]."
+},
+"points": 10,
+"order": 67
+},
+{
+"id": 727,
+"name": {
+"fr": "Skeunk (Blitzkrieg)"
+},
+"description": {
+"fr": "Vaincre Skeunk dans son donjon en validant le challenge [challenge,202]."
+},
+"points": 10,
+"order": 68
+},
+{
+"id": 732,
+"name": {
+"fr": "Chêne Mou (Liberté)"
+},
+"description": {
+"fr": "Vaincre le Chêne Mou dans son donjon en validant le challenge [challenge,207]."
+},
+"points": 10,
+"order": 109
+},
+{
+"id": 733,
+"name": {
+"fr": "Chêne Mou (Premier)"
+},
+"description": {
+"fr": "Vaincre le Chêne Mou dans son donjon en validant le challenge [challenge,208]."
+},
+"points": 10,
+"order": 110
+},
+{
+"id": 734,
+"name": {
+"fr": "Tynrils (Intouchable)"
+},
+"description": {
+"fr": "Vaincre les Tynrils dans leur donjon en validant le challenge [challenge,209]."
+},
+"points": 10,
+"order": 115
+},
+{
+"id": 735,
+"name": {
+"fr": "Tynrils (Zombie)"
+},
+"description": {
+"fr": "Vaincre les Tynrils dans leur donjon en validant le challenge [challenge,210]."
+},
+"points": 10,
+"order": 116
+},
+{
+"id": 736,
+"name": {
+"fr": "Mansot Royal (Dernier)"
+},
+"description": {
+"fr": "Vaincre le Mansot Royal dans son donjon en validant le challenge [challenge,211]."
+},
+"points": 10,
+"order": 121
+},
+{
+"id": 737,
+"name": {
+"fr": "Mansot Royal (Collant)"
+},
+"description": {
+"fr": "Vaincre le Mansot Royal en équipe dans son donjon en validant le challenge [challenge,212]."
+},
+"points": 10,
+"order": 122
+},
+{
+"id": 738,
+"name": {
+"fr": "Ben le Ripate (Circulez)"
+},
+"description": {
+"fr": "Vaincre Ben le Ripate dans son donjon en validant le challenge [challenge,213]."
+},
+"points": 10,
+"order": 139
+},
+{
+"id": 739,
+"name": {
+"fr": "Ben le Ripate (Statue)"
+},
+"description": {
+"fr": "Vaincre Ben le Ripate dans son donjon en validant le challenge [challenge,214]."
+},
+"points": 10,
+"order": 140
+},
+{
+"id": 740,
+"name": {
+"fr": "Sphincter Cell (Hardi)"
+},
+"description": {
+"fr": "Vaincre Sphincter Cell dans son donjon en validant le challenge [challenge,215]."
+},
+"points": 10,
+"order": 145
+},
+{
+"id": 741,
+"name": {
+"fr": "Sphincter Cell (Dernier)"
+},
+"description": {
+"fr": "Vaincre Sphincter Cell dans son donjon en validant le challenge [challenge,216]."
+},
+"points": 10,
+"order": 146
+},
+{
+"id": 742,
+"name": {
+"fr": "Kimbo (Statue)"
+},
+"description": {
+"fr": "Vaincre le Kimbo dans son donjon en validant le challenge [challenge,217]."
+},
+"points": 10,
+"order": 1
+},
+{
+"id": 743,
+"name": {
+"fr": "Kimbo (Premier)"
+},
+"description": {
+"fr": "Vaincre le Kimbo dans son donjon en validant le challenge [challenge,218]."
+},
+"points": 10,
+"order": 2
+},
+{
+"id": 744,
+"name": {
+"fr": "Minotot (Circulez)"
+},
+"description": {
+"fr": "Vaincre le Minotot dans son donjon en validant le challenge [challenge,219]."
+},
+"points": 10,
+"order": 7
+},
+{
+"id": 745,
+"name": {
+"fr": "Minotot (Premier)"
+},
+"description": {
+"fr": "Vaincre le Minotot dans son donjon en validant le challenge [challenge,220]."
+},
+"points": 10,
+"order": 8
+},
+{
+"id": 746,
+"name": {
+"fr": "Obsidiantre (Premier)"
+},
+"description": {
+"fr": "Vaincre l'Obsidiantre dans son donjon en validant le challenge [challenge,221]."
+},
+"points": 10,
+"order": 13
+},
+{
+"id": 747,
+"name": {
+"fr": "Obsidiantre (Statue)"
+},
+"description": {
+"fr": "Vaincre l'Obsidiantre dans son donjon en validant le challenge [challenge,222]."
+},
+"points": 10,
+"order": 14
+},
+{
+"id": 748,
+"name": {
+"fr": "Tengu Givrefoux (Premier)"
+},
+"description": {
+"fr": "Vaincre Tengu Givrefoux dans son donjon en validant le challenge [challenge,223]."
+},
+"points": 10,
+"order": 37
+},
+{
+"id": 749,
+"name": {
+"fr": "Tengu Givrefoux (Statue)"
+},
+"description": {
+"fr": "Vaincre Tengu Givrefoux dans son donjon en validant le challenge [challenge,224]."
+},
+"points": 10,
+"order": 38
+},
+{
+"id": 750,
+"name": {
+"fr": "Korriandre (Mystique)"
+},
+"description": {
+"fr": "Vaincre le Korriandre dans son donjon en validant le challenge [challenge,225]."
+},
+"points": 10,
+"order": 67
+},
+{
+"id": 751,
+"name": {
+"fr": "Korriandre (Zombie)"
+},
+"description": {
+"fr": "Vaincre le Korriandre dans son donjon en validant le challenge [challenge,226]."
+},
+"points": 10,
+"order": 68
+},
+{
+"id": 752,
+"name": {
+"fr": "Kralamoure Géant (Nomade)"
+},
+"description": {
+"fr": "Vaincre le Kralamoure Géant dans son donjon en validant le challenge [challenge,227]."
+},
+"points": 10,
+"order": 73
+},
+{
+"id": 753,
+"name": {
+"fr": "Kralamoure Géant (Blitzkrieg)"
+},
+"description": {
+"fr": "Vaincre le Kralamoure Géant dans son donjon en validant le challenge [challenge,228]."
+},
+"points": 10,
+"order": 74
+},
+{
+"id": 754,
+"name": {
+"fr": "Bworker (Hardi)"
+},
+"description": {
+"fr": "Vaincre le Bworker dans son donjon en validant le challenge [challenge,229]."
+},
+"points": 10,
+"order": 79
+},
+{
+"id": 755,
+"name": {
+"fr": "Bworker (Blitzkrieg)"
+},
+"description": {
+"fr": "Vaincre le Bworker dans son donjon en validant le challenge [challenge,230]."
+},
+"points": 10,
+"order": 80
+},
+{
+"id": 756,
+"name": {
+"fr": "Ougah (Collant)"
+},
+"description": {
+"fr": "Vaincre Ougah en équipe dans son donjon en validant le challenge [challenge,231]."
+},
+"points": 10,
+"order": 85
+},
+{
+"id": 757,
+"name": {
+"fr": "Ougah (Dernier)"
+},
+"description": {
+"fr": "Vaincre Ougah dans son donjon en validant le challenge [challenge,232]."
+},
+"points": 10,
+"order": 86
+},
+{
+"id": 759,
+"name": {
+"fr": "Kolosso (Premier)"
+},
+"description": {
+"fr": "Vaincre le Kolosso dans son donjon en validant le challenge [challenge,234]."
+},
+"points": 10,
+"order": 98
+},
+{
+"id": 760,
+"name": {
+"fr": "Fuji Givrefoux Nourricière (Dernier)"
+},
+"description": {
+"fr": "Vaincre Fuji Givrefoux Nourricière dans son donjon en validant le challenge [challenge,235]."
+},
+"points": 10,
+"order": 103
+},
+{
+"id": 761,
+"name": {
+"fr": "Fuji Givrefoux Nourricière (Statue)"
+},
+"description": {
+"fr": "Vaincre Fuji Givrefoux Nourricière dans son donjon en validant le challenge [challenge,236]."
+},
+"points": 10,
+"order": 104
+},
+{
+"id": 762,
+"name": {
+"fr": "Grolloum (Versatile)"
+},
+"description": {
+"fr": "Vaincre Grolloum dans son donjon en validant le challenge [challenge,237]."
+},
+"points": 10,
+"order": 109
+},
+{
+"id": 763,
+"name": {
+"fr": "Grolloum (Blitzkrieg)"
+},
+"description": {
+"fr": "Vaincre Grolloum dans son donjon en validant le challenge [challenge,238]."
+},
+"points": 10,
+"order": 110
+},
+{
+"id": 764,
+"name": {
+"fr": "Glourséleste (Premier)"
+},
+"description": {
+"fr": "Vaincre le Glourséleste dans son donjon en validant le challenge [challenge,239]."
+},
+"points": 10,
+"order": 115
+},
+{
+"id": 765,
+"name": {
+"fr": "Glourséleste (Collant)"
+},
+"description": {
+"fr": "Vaincre le Glourséleste en équipe dans son donjon en validant le challenge [challenge,240]."
+},
+"points": 10,
+"order": 116
+},
+{
+"id": 872,
+"name": {
+"fr": "Forgefroide de Missiz Frizz"
+},
+"description": {
+"fr": "Vaincre Missiz Frizz dans son donjon."
+},
+"points": 10,
+"order": 0
+},
+{
+"id": 873,
+"name": {
+"fr": "Missiz Frizz (Nomade)"
+},
+"description": {
+"fr": "Vaincre Missiz Frizz dans son donjon en validant le challenge [challenge,260]."
+},
+"points": 10,
+"order": 1
+},
+{
+"id": 874,
+"name": {
+"fr": "Missiz Frizz (Collant)"
+},
+"description": {
+"fr": "Vaincre Missiz Frizz en équipe dans son donjon en validant le challenge [challenge,265]."
+},
+"points": 10,
+"order": 2
+},
+{
+"id": 875,
+"name": {
+"fr": "Missiz Frizz (Duo)"
+},
+"description": {
+"fr": "Vaincre Missiz Frizz dans son donjon en validant le challenge [challenge,254]."
+},
+"points": 20,
+"order": 3
+},
+{
+"id": 877,
+"name": {
+"fr": "Transporteur de Sylargh"
+},
+"description": {
+"fr": "Vaincre Sylargh dans son donjon."
+},
+"points": 10,
+"order": 6
+},
+{
+"id": 878,
+"name": {
+"fr": "Sylargh (Misanthrope)"
+},
+"description": {
+"fr": "Vaincre Sylargh en équipe dans son donjon en validant le challenge [challenge,262]."
+},
+"points": 10,
+"order": 7
+},
+{
+"id": 879,
+"name": {
+"fr": "Sylargh (Barbare)"
+},
+"description": {
+"fr": "Vaincre Sylargh dans son donjon en validant le challenge [challenge,266]."
+},
+"points": 10,
+"order": 8
+},
+{
+"id": 880,
+"name": {
+"fr": "Sylargh (Duo)"
+},
+"description": {
+"fr": "Vaincre Sylargh dans son donjon en validant le challenge [challenge,255]."
+},
+"points": 20,
+"order": 9
+},
+{
+"id": 882,
+"name": {
+"fr": "Salons privés de Klime"
+},
+"description": {
+"fr": "Vaincre Klime dans son donjon."
+},
+"points": 10,
+"order": 12
+},
+{
+"id": 883,
+"name": {
+"fr": "Klime (Prudent)"
+},
+"description": {
+"fr": "Vaincre Klime dans son donjon en validant le challenge [challenge,259]."
+},
+"points": 10,
+"order": 13
+},
+{
+"id": 884,
+"name": {
+"fr": "Klime (Nomade)"
+},
+"description": {
+"fr": "Vaincre Klime dans son donjon en validant le challenge [challenge,261]."
+},
+"points": 10,
+"order": 14
+},
+{
+"id": 885,
+"name": {
+"fr": "Klime (Duo)"
+},
+"description": {
+"fr": "Vaincre Klime dans son donjon en validant le challenge [challenge,256]."
+},
+"points": 20,
+"order": 15
+},
+{
+"id": 887,
+"name": {
+"fr": "Laboratoire de Nileza"
+},
+"description": {
+"fr": "Vaincre Nileza dans son donjon."
+},
+"points": 10,
+"order": 18
+},
+{
+"id": 888,
+"name": {
+"fr": "Nileza (Prudent)"
+},
+"description": {
+"fr": "Vaincre Nileza dans son donjon en validant le challenge [challenge,258]."
+},
+"points": 10,
+"order": 19
+},
+{
+"id": 889,
+"name": {
+"fr": "Nileza (Dernier)"
+},
+"description": {
+"fr": "Vaincre Nileza dans son donjon en validant le challenge [challenge,264]."
+},
+"points": 10,
+"order": 20
+},
+{
+"id": 891,
+"name": {
+"fr": "Nileza (Duo)"
+},
+"description": {
+"fr": "Vaincre Nileza dans son donjon en validant le challenge [challenge,253]."
+},
+"points": 20,
+"order": 21
+},
+{
+"id": 892,
+"name": {
+"fr": "Donjon du Comte"
+},
+"description": {
+"fr": "Vaincre le Comte Harebourg dans son donjon."
+},
+"points": 10,
+"order": 24
+},
+{
+"id": 893,
+"name": {
+"fr": "Comte Harebourg (Versatile)"
+},
+"description": {
+"fr": "Vaincre le Comte Harebourg dans son donjon en validant le challenge [challenge,263]."
+},
+"points": 10,
+"order": 25
+},
+{
+"id": 894,
+"name": {
+"fr": "Comte Harebourg (Statue)"
+},
+"description": {
+"fr": "Vaincre le Comte Harebourg dans son donjon en validant le challenge [challenge,267]."
+},
+"points": 10,
+"order": 26
+},
+{
+"id": 895,
+"name": {
+"fr": "Comte Harebourg (Duo)"
+},
+"description": {
+"fr": "Vaincre le Comte Harebourg dans son donjon en validant le challenge [challenge,257]."
+},
+"points": 20,
+"order": 27
+},
+{
+"id": 1003,
+"name": {
+"fr": "Terrier du Wa Wabbit"
+},
+"description": {
+"fr": "Vaincre le Wa Wobot dans son donjon."
+},
+"points": 10,
+"order": 53
+},
+{
+"id": 1004,
+"name": {
+"fr": "Wa Wobot (Mains Propres)"
+},
+"description": {
+"fr": "Vaincre le Wa Wobot dans son donjon en validant le challenge [challenge,288]."
+},
+"points": 10,
+"order": 54
+},
+{
+"id": 1005,
+"name": {
+"fr": "Wa Wobot (Blitzkrieg)"
+},
+"description": {
+"fr": "Vaincre le Wa Wobot dans son donjon en validant le challenge [challenge,289]."
+},
+"points": 10,
+"order": 55
+},
+{
+"id": 1006,
+"name": {
+"fr": "Wa Wobot (Duo)"
+},
+"description": {
+"fr": "Vaincre le Wa Wobot dans son donjon en validant le challenge [challenge,290]."
+},
+"points": 20,
+"order": 56
+},
+{
+"id": 1013,
+"name": {
+"fr": "Théâtre de Dramak"
+},
+"description": {
+"fr": "Vaincre le Maître des Pantins dans son donjon."
+},
+"points": 10,
+"order": 113
+},
+{
+"id": 1014,
+"name": {
+"fr": "Maître des Pantins (Statue)"
+},
+"description": {
+"fr": "Vaincre le Maître des Pantins dans son donjon en validant le challenge [challenge,291]."
+},
+"points": 10,
+"order": 114
+},
+{
+"id": 1015,
+"name": {
+"fr": "Maître des Pantins (Mains propres)"
+},
+"description": {
+"fr": "Vaincre le Maître des Pantins dans son donjon en validant le challenge [challenge,292]."
+},
+"points": 10,
+"order": 115
+},
+{
+"id": 1016,
+"name": {
+"fr": "Maître des Pantins (Duo)"
+},
+"description": {
+"fr": "Vaincre le Maître des Pantins dans son donjon en validant le challenge [challenge,293]."
+},
+"points": 20,
+"order": 116
+},
+{
+"id": 1019,
+"name": {
+"fr": "Aquadôme de Merkator"
+},
+"description": {
+"fr": "Vaincre Merkator dans son donjon."
+},
+"points": 10,
+"order": 37
+},
+{
+"id": 1022,
+"name": {
+"fr": "Merkator (Dernier)"
+},
+"description": {
+"fr": "Vaincre Merkator dans son donjon en validant le challenge [challenge,295]."
+},
+"points": 10,
+"order": 38
+},
+{
+"id": 1023,
+"name": {
+"fr": "Merkator (Mystique)"
+},
+"description": {
+"fr": "Vaincre Merkator dans son donjon en validant le challenge [challenge,296]."
+},
+"points": 10,
+"order": 39
+},
+{
+"id": 1024,
+"name": {
+"fr": "Merkator (Duo)"
+},
+"description": {
+"fr": "Vaincre Merkator dans son donjon en validant le challenge [challenge,294]."
+},
+"points": 20,
+"order": 40
+},
+{
+"id": 1040,
+"name": {
+"fr": "Pyramide d'Ombre"
+},
+"description": {
+"fr": "Vaincre Ombre dans son donjon."
+},
+"points": 10,
+"order": 120
+},
+{
+"id": 1041,
+"name": {
+"fr": "Ombre (Premier)"
+},
+"description": {
+"fr": "Vaincre Ombre dans son donjon en validant le challenge [challenge,297]."
+},
+"points": 10,
+"order": 121
+},
+{
+"id": 1042,
+"name": {
+"fr": "Ombre (Collant)"
+},
+"description": {
+"fr": "Vaincre Ombre en équipe dans son donjon en validant le challenge [challenge,298]."
+},
+"points": 10,
+"order": 122
+},
+{
+"id": 1043,
+"name": {
+"fr": "Ombre (Duo)"
+},
+"description": {
+"fr": "Vaincre Ombre dans son donjon en validant le challenge [challenge,299]."
+},
+"points": 20,
+"order": 123
+},
+{
+"id": 1055,
+"name": {
+"fr": "Grotte de Kanigroula"
+},
+"description": {
+"fr": "Vaincre Kanigroula dans son donjon."
+},
+"points": 10,
+"order": 18
+},
+{
+"id": 1056,
+"name": {
+"fr": "Kanigroula (Premier)"
+},
+"description": {
+"fr": "Vaincre Kanigroula dans son donjon en validant le challenge [challenge,300]."
+},
+"points": 10,
+"order": 19
+},
+{
+"id": 1057,
+"name": {
+"fr": "Kanigroula (Hardi)"
+},
+"description": {
+"fr": "Vaincre Kanigroula dans son donjon en validant le challenge [challenge,301]."
+},
+"points": 10,
+"order": 20
+},
+{
+"id": 1058,
+"name": {
+"fr": "Kanigroula (Duo)"
+},
+"description": {
+"fr": "Vaincre Kanigroula dans son donjon en validant le challenge [challenge,302]."
+},
+"points": 20,
+"order": 21
+},
+{
+"id": 1061,
+"name": {
+"fr": "Volière de la Haute Truche"
+},
+"description": {
+"fr": "Vaincre la Haute Truche dans son donjon."
+},
+"points": 10,
+"order": 78
+},
+{
+"id": 1062,
+"name": {
+"fr": "Haute Truche (Premier)"
+},
+"description": {
+"fr": "Vaincre la Haute Truche dans son donjon en validant le challenge [challenge,303]."
+},
+"points": 10,
+"order": 79
+},
+{
+"id": 1063,
+"name": {
+"fr": "Haute Truche (Barbare)"
+},
+"description": {
+"fr": "Vaincre la Haute Truche dans son donjon en validant le challenge [challenge,304]."
+},
+"points": 10,
+"order": 80
+},
+{
+"id": 1064,
+"name": {
+"fr": "Haute Truche (Duo)"
+},
+"description": {
+"fr": "Vaincre la Haute Truche dans son donjon en validant le challenge [challenge,305]."
+},
+"points": 20,
+"order": 81
+},
+{
+"id": 1078,
+"name": {
+"fr": "Palais du roi Nidas"
+},
+"description": {
+"fr": "Vaincre le roi Nidas dans son donjon."
+},
+"points": 10,
+"order": 43
+},
+{
+"id": 1079,
+"name": {
+"fr": "Roi Nidas (Premier)"
+},
+"description": {
+"fr": "Vaincre le roi Nidas dans son donjon en validant le challenge [challenge,306]."
+},
+"points": 10,
+"order": 44
+},
+{
+"id": 1080,
+"name": {
+"fr": "Roi Nidas (Statue)"
+},
+"description": {
+"fr": "Vaincre le roi Nidas dans son donjon en validant le challenge [challenge,307]."
+},
+"points": 10,
+"order": 45
+},
+{
+"id": 1081,
+"name": {
+"fr": "Roi Nidas (Trio)"
+},
+"description": {
+"fr": "Vaincre le roi Nidas dans son donjon en validant le challenge [challenge,308]."
+},
+"points": 20,
+"order": 46
+},
+{
+"id": 1083,
+"name": {
+"fr": "Galerie du Phossile"
+},
+"description": {
+"fr": "Vaincre Phossile dans son donjon."
+},
+"points": 10,
+"order": 150
+},
+{
+"id": 1084,
+"name": {
+"fr": "Phossile (Hardi)"
+},
+"description": {
+"fr": "Vaincre le Phossile dans son donjon en validant le challenge [challenge,309]."
+},
+"points": 10,
+"order": 151
+},
+{
+"id": 1085,
+"name": {
+"fr": "Phossile (Liberté)"
+},
+"description": {
+"fr": "Vaincre le Phossile dans son donjon en validant le challenge [challenge,310]."
+},
+"points": 10,
+"order": 152
+},
+{
+"id": 1086,
+"name": {
+"fr": "Phossile (Duo)"
+},
+"description": {
+"fr": "Vaincre le Phossile dans son donjon en validant le challenge [challenge,311]."
+},
+"points": 20,
+"order": 153
+},
+{
+"id": 1088,
+"name": {
+"fr": "Fabrique de Malléfisk"
+},
+"description": {
+"fr": "Vaincre Malléfisk dans son donjon."
+},
+"points": 10,
+"order": 119
+},
+{
+"id": 1089,
+"name": {
+"fr": "Malléfisk (Circulez)"
+},
+"description": {
+"fr": "Vaincre Malléfisk dans son donjon en validant le challenge [challenge,312]."
+},
+"points": 10,
+"order": 120
+},
+{
+"id": 1090,
+"name": {
+"fr": "Malléfisk (Blitzkrieg)"
+},
+"description": {
+"fr": "Vaincre Malléfisk dans son donjon en validant le challenge [challenge,313]."
+},
+"points": 10,
+"order": 121
+},
+{
+"id": 1091,
+"name": {
+"fr": "Malléfisk (Duo)"
+},
+"description": {
+"fr": "Vaincre Malléfisk dans son donjon en validant le challenge [challenge,314]."
+},
+"points": 20,
+"order": 122
+},
+{
+"id": 1108,
+"name": {
+"fr": "Trône de la Cour Sombre"
+},
+"description": {
+"fr": "Vaincre la Reine des Voleurs dans son donjon."
+},
+"points": 10,
+"order": 49
+},
+{
+"id": 1114,
+"name": {
+"fr": "Reine des Voleurs (Premier)"
+},
+"description": {
+"fr": "Vaincre la Reine des Voleurs dans son donjon en validant le challenge [challenge,315]."
+},
+"points": 10,
+"order": 50
+},
+{
+"id": 1115,
+"name": {
+"fr": "Reine des Voleurs (Collant)"
+},
+"description": {
+"fr": "Vaincre la Reine des Voleurs en équipe dans son donjon en validant le challenge [challenge,316]."
+},
+"points": 10,
+"order": 51
+},
+{
+"id": 1116,
+"name": {
+"fr": "Reine des Voleurs (Trio)"
+},
+"description": {
+"fr": "Vaincre la Reine des Voleurs dans son donjon en validant le challenge [challenge,317]."
+},
+"points": 20,
+"order": 52
+},
+{
+"id": 1118,
+"name": {
+"fr": "Cave du Toxoliath"
+},
+"description": {
+"fr": "Vaincre le Toxoliath dans son donjon."
+},
+"points": 10,
+"order": 90
+},
+{
+"id": 1119,
+"name": {
+"fr": "Toxoliath (Circulez)"
+},
+"description": {
+"fr": "Vaincre le Toxoliath dans son donjon en validant le challenge [challenge,324]."
+},
+"points": 10,
+"order": 91
+},
+{
+"id": 1120,
+"name": {
+"fr": "Toxoliath (Misanthrope)"
+},
+"description": {
+"fr": "Vaincre le Toxoliath en équipe dans son donjon en validant le challenge [challenge,319]."
+},
+"points": 10,
+"order": 92
+},
+{
+"id": 1121,
+"name": {
+"fr": "Toxoliath (Duo)"
+},
+"description": {
+"fr": "Vaincre le Toxoliath dans son donjon en validant le challenge [challenge,320]."
+},
+"points": 20,
+"order": 93
+},
+{
+"id": 1123,
+"name": {
+"fr": "Ring du Capitaine Ekarlatte"
+},
+"description": {
+"fr": "Vaincre le Capitaine Ekarlatte dans son donjon."
+},
+"points": 10,
+"order": 90
+},
+{
+"id": 1124,
+"name": {
+"fr": "Capitaine Ekarlatte (Focus)"
+},
+"description": {
+"fr": "Vaincre le Capitaine Ekarlatte dans son donjon en validant le challenge [challenge,322]."
+},
+"points": 10,
+"order": 91
+},
+{
+"id": 1125,
+"name": {
+"fr": "Capitaine Ekarlatte (Statue)"
+},
+"description": {
+"fr": "Vaincre Capitaine Ekarlatte dans son donjon en validant le challenge [challenge,321]."
+},
+"points": 10,
+"order": 92
+},
+{
+"id": 1126,
+"name": {
+"fr": "Capitaine Ekarlatte (Duo)"
+},
+"description": {
+"fr": "Vaincre le Capitaine Ekarlatte dans son donjon en validant le challenge [challenge,323]."
+},
+"points": 20,
+"order": 93
+},
+{
+"id": 1136,
+"name": {
+"fr": "Ventre de la baleine"
+},
+"description": {
+"fr": "Vaincre le Protozorreur dans son donjon."
+},
+"points": 10,
+"order": 55
+},
+{
+"id": 1137,
+"name": {
+"fr": "Protozorreur (Barbare)"
+},
+"description": {
+"fr": "Vaincre le Protozorreur dans son donjon en validant le challenge [challenge,325]."
+},
+"points": 10,
+"order": 56
+},
+{
+"id": 1138,
+"name": {
+"fr": "Protozorreur (Statue)"
+},
+"description": {
+"fr": "Vaincre le Protozorreur dans son donjon en validant le challenge [challenge,326]."
+},
+"points": 10,
+"order": 57
+},
+{
+"id": 1139,
+"name": {
+"fr": "Protozorreur (Duo)"
+},
+"description": {
+"fr": "Vaincre le Protozorreur dans son donjon en validant le challenge [challenge,327]."
+},
+"points": 20,
+"order": 58
+},
+{
+"id": 1156,
+"name": {
+"fr": "Œil de Vortex"
+},
+"description": {
+"fr": "Vaincre Vortex dans son donjon."
+},
+"points": 10,
+"order": 61
+},
+{
+"id": 1157,
+"name": {
+"fr": "Vortex (Focus)"
+},
+"description": {
+"fr": "Vaincre Vortex dans son donjon en validant le challenge [challenge,332]."
+},
+"points": 10,
+"order": 62
+},
+{
+"id": 1158,
+"name": {
+"fr": "Vortex (Hardi)"
+},
+"description": {
+"fr": "Vaincre Vortex dans son donjon en validant le challenge [challenge,333]."
+},
+"points": 10,
+"order": 63
+},
+{
+"id": 1159,
+"name": {
+"fr": "Vortex (Trio)"
+},
+"description": {
+"fr": "Vaincre Vortex dans son donjon en validant le challenge [challenge,334]."
+},
+"points": 20,
+"order": 64
+},
+{
+"id": 1161,
+"name": {
+"fr": "Horologium de XLII"
+},
+"description": {
+"fr": "Vaincre XLII dans son donjon."
+},
+"points": 10,
+"order": 48
+},
+{
+"id": 1162,
+"name": {
+"fr": "XLII (Barbare)"
+},
+"description": {
+"fr": "Vaincre XLII dans son donjon en validant le challenge [challenge,335]."
+},
+"points": 10,
+"order": 49
+},
+{
+"id": 1163,
+"name": {
+"fr": "XLII (Collant)"
+},
+"description": {
+"fr": "Vaincre XLII en équipe dans son donjon en validant le challenge [challenge,336]."
+},
+"points": 10,
+"order": 50
+},
+{
+"id": 1164,
+"name": {
+"fr": "XLII (Duo)"
+},
+"description": {
+"fr": "Vaincre XLII dans son donjon en validant le challenge [challenge,337]."
+},
+"points": 20,
+"order": 51
+},
+{
+"id": 1166,
+"name": {
+"fr": "Mégalithe de Fraktale"
+},
+"description": {
+"fr": "Vaincre Fraktale dans son donjon."
+},
+"points": 10,
+"order": 72
+},
+{
+"id": 1167,
+"name": {
+"fr": "Fraktale (Misanthrope)"
+},
+"description": {
+"fr": "Vaincre Fraktale en équipe dans son donjon en validant le challenge [challenge,338]."
+},
+"points": 10,
+"order": 73
+},
+{
+"id": 1168,
+"name": {
+"fr": "Fraktale (Blitzkrieg)"
+},
+"description": {
+"fr": "Vaincre Fraktale dans son donjon en validant le challenge [challenge,339]."
+},
+"points": 10,
+"order": 74
+},
+{
+"id": 1169,
+"name": {
+"fr": "Fraktale (Duo)"
+},
+"description": {
+"fr": "Vaincre Fraktale dans son donjon en validant le challenge [challenge,340]."
+},
+"points": 20,
+"order": 75
+},
+{
+"id": 1180,
+"name": {
+"fr": "Kankreblath (Duo)"
+},
+"description": {
+"fr": "Vaincre Kankreblath dans son donjon en validant le challenge [challenge,341]."
+},
+"points": 20,
+"order": 52
+},
+{
+"id": 1181,
+"name": {
+"fr": "Kankreblath (Collant)"
+},
+"description": {
+"fr": "Vaincre Kankreblath en équipe dans son donjon en validant le challenge [challenge,342]."
+},
+"points": 10,
+"order": 51
+},
+{
+"id": 1182,
+"name": {
+"fr": "Kankreblath (Dernier)"
+},
+"description": {
+"fr": "Vaincre Kankreblath dans son donjon en validant le challenge [challenge,343]."
+},
+"points": 10,
+"order": 50
+},
+{
+"id": 1184,
+"name": {
+"fr": "Cache de Kankreblath"
+},
+"description": {
+"fr": "Vaincre Kankreblath dans son donjon."
+},
+"points": 10,
+"order": 49
+},
+{
+"id": 1191,
+"name": {
+"fr": "Reine Nyée (Duo)"
+},
+"description": {
+"fr": "Vaincre la Reine Nyée dans son donjon en validant le challenge [challenge,344]."
+},
+"points": 20,
+"order": 68
+},
+{
+"id": 1192,
+"name": {
+"fr": "Reine Nyée (Premier)"
+},
+"description": {
+"fr": "Vaincre la Reine Nyée dans son donjon en validant le challenge [challenge,345]."
+},
+"points": 10,
+"order": 66
+},
+{
+"id": 1193,
+"name": {
+"fr": "Reine Nyée (Hardi)"
+},
+"description": {
+"fr": "Vaincre la Reine Nyée dans son donjon en validant le challenge [challenge,346]."
+},
+"points": 10,
+"order": 67
+},
+{
+"id": 1195,
+"name": {
+"fr": "Antre de la Reine Nyée"
+},
+"description": {
+"fr": "Vaincre la Reine Nyée dans son donjon."
+},
+"points": 10,
+"order": 65
+},
+{
+"id": 1398,
+"name": {
+"fr": "Bateau du Chouque"
+},
+"description": {
+"fr": "Vaincre le Chouque dans son donjon."
+},
+"points": 10,
+"order": 77
+},
+{
+"id": 1399,
+"name": {
+"fr": "Le Chouque (Duo)"
+},
+"description": {
+"fr": "Vaincre le Chouque dans son donjon en validant le challenge [challenge,347]."
+},
+"points": 20,
+"order": 80
+},
+{
+"id": 1402,
+"name": {
+"fr": "Le Chouque (Dernier)"
+},
+"description": {
+"fr": "Vaincre Le Chouque dans son donjon  en validant le challenge [challenge,348]."
+},
+"points": 10,
+"order": 78
+},
+{
+"id": 1403,
+"name": {
+"fr": "Le Chouque (Nomade)"
+},
+"description": {
+"fr": "Vaincre Le Chouque dans son donjon en validant le challenge [challenge,349]."
+},
+"points": 10,
+"order": 79
+},
+{
+"id": 1409,
+"name": {
+"fr": "Miausolée du Pounicheur"
+},
+"description": {
+"fr": "Vaincre le Pounicheur dans son donjon."
+},
+"points": 10,
+"order": 24
+},
+{
+"id": 1410,
+"name": {
+"fr": "Pounicheur (Duo)"
+},
+"description": {
+"fr": "Vaincre le Pounicheur dans son donjon en validant le challenge [challenge,350]."
+},
+"points": 20,
+"order": 27
+},
+{
+"id": 1413,
+"name": {
+"fr": "Pounicheur (Statue)"
+},
+"description": {
+"fr": "Vaincre le Pounicheur dans son donjon en validant le challenge [challenge,352]."
+},
+"points": 10,
+"order": 26
+},
+{
+"id": 1414,
+"name": {
+"fr": "Pounicheur (Blitzkrieg)"
+},
+"description": {
+"fr": "Vaincre le Pounicheur dans son donjon en validant le challenge [challenge,351]."
+},
+"points": 10,
+"order": 25
+},
+{
+"id": 1416,
+"name": {
+"fr": "Plateau de Ush"
+},
+"description": {
+"fr": "Vaincre Ush Galesh dans son donjon."
+},
+"points": 10,
+"order": 24
+},
+{
+"id": 1419,
+"name": {
+"fr": "Ush Galesh (Duo)"
+},
+"description": {
+"fr": "Vaincre Ush Galesh dans son donjon en validant le challenge [challenge,353]."
+},
+"points": 20,
+"order": 27
+},
+{
+"id": 1420,
+"name": {
+"fr": "Ush Galesh (Zombie)"
+},
+"description": {
+"fr": "Vaincre Ush Galesh dans son donjon en validant le challenge [challenge,354]."
+},
+"points": 10,
+"order": 26
+},
+{
+"id": 1421,
+"name": {
+"fr": "Ush Galesh (Premier)"
+},
+"description": {
+"fr": "Vaincre Ush Galesh dans son donjon en validant le challenge [challenge,355]."
+},
+"points": 10,
+"order": 25
+},
+{
+"id": 1437,
+"name": {
+"fr": "Défi du Chalœil"
+},
+"description": {
+"fr": "Vaincre le Chalœil dans son donjon."
+},
+"points": 10,
+"order": 67
+},
+{
+"id": 1438,
+"name": {
+"fr": "Chalœil (Liberté)"
+},
+"description": {
+"fr": "Vaincre le Chalœil dans son donjon en validant le challenge [challenge,356]."
+},
+"points": 10,
+"order": 68
+},
+{
+"id": 1439,
+"name": {
+"fr": "Chalœil (Prudent)"
+},
+"description": {
+"fr": "Vaincre le Chalœil dans son donjon en validant le challenge [challenge,357]."
+},
+"points": 10,
+"order": 69
+},
+{
+"id": 1440,
+"name": {
+"fr": "Chalœil (Trio)"
+},
+"description": {
+"fr": "Vaincre le Chalœil dans son donjon en validant le challenge [challenge,358]."
+},
+"points": 20,
+"order": 70
+},
+{
+"id": 1464,
+"name": {
+"fr": "Vaisseau du Capitaine Meno"
+},
+"description": {
+"fr": "Vaincre le Capitaine Meno dans son donjon."
+},
+"points": 10,
+"order": 73
+},
+{
+"id": 1465,
+"name": {
+"fr": "Capitaine Meno (Blitzkrieg)"
+},
+"description": {
+"fr": "Vaincre le Capitaine Meno dans son donjon en validant le challenge [challenge,359]."
+},
+"points": 10,
+"order": 74
+},
+{
+"id": 1466,
+"name": {
+"fr": "Capitaine Meno (Prudent)"
+},
+"description": {
+"fr": "Vaincre le Capitaine Meno dans son donjon en validant le challenge [challenge,360]."
+},
+"points": 10,
+"order": 75
+},
+{
+"id": 1467,
+"name": {
+"fr": "Capitaine Meno (Duo)"
+},
+"description": {
+"fr": "Vaincre le Capitaine Meno dans son donjon en validant le challenge [challenge,367]."
+},
+"points": 20,
+"order": 76
+},
+{
+"id": 1471,
+"name": {
+"fr": "Temple de Koutoulou"
+},
+"description": {
+"fr": "Vaincre la Larve de Koutoulou dans son donjon."
+},
+"points": 10,
+"order": 79
+},
+{
+"id": 1472,
+"name": {
+"fr": "Larve de Koutoulou (Prudent)"
+},
+"description": {
+"fr": "Vaincre la Larve de Koutoulou dans son donjon en validant le challenge [challenge,361]."
+},
+"points": 10,
+"order": 80
+},
+{
+"id": 1473,
+"name": {
+"fr": "Larve de Koutoulou (Hardi)"
+},
+"description": {
+"fr": "Vaincre la Larve de Koutoulou dans son donjon en validant le challenge [challenge,362]."
+},
+"points": 10,
+"order": 81
+},
+{
+"id": 1474,
+"name": {
+"fr": "Larve de Koutoulou (Duo)"
+},
+"description": {
+"fr": "Vaincre la Larve de Koutoulou dans son donjon en validant le challenge [challenge,363]."
+},
+"points": 20,
+"order": 82
+},
+{
+"id": 1478,
+"name": {
+"fr": "Palais de Dantinéa"
+},
+"description": {
+"fr": "Vaincre Dantinéa dans son donjon."
+},
+"points": 10,
+"order": 85
+},
+{
+"id": 1479,
+"name": {
+"fr": "Dantinéa (Dernier)"
+},
+"description": {
+"fr": "Vaincre Dantinéa dans son donjon en validant le challenge [challenge,364]."
+},
+"points": 10,
+"order": 86
+},
+{
+"id": 1480,
+"name": {
+"fr": "Dantinéa (Statue)"
+},
+"description": {
+"fr": "Vaincre Dantinéa dans son donjon en validant le challenge [challenge,365]."
+},
+"points": 10,
+"order": 87
+},
+{
+"id": 1481,
+"name": {
+"fr": "Dantinéa (Duo)"
+},
+"description": {
+"fr": "Vaincre Dantinéa dans son donjon en validant le challenge [challenge,366]."
+},
+"points": 20,
+"order": 88
+},
+{
+"id": 1529,
+"name": {
+"fr": "Cimetière des Mastodontes"
+},
+"description": {
+"fr": "Vaincre le Mantiscore dans son donjon."
+},
+"points": 10,
+"order": 59
+},
+{
+"id": 1530,
+"name": {
+"fr": "Mantiscore (Mains Propres)"
+},
+"description": {
+"fr": "Vaincre le Mantiscore dans son donjon en validant le challenge [challenge,368]."
+},
+"points": 10,
+"order": 60
+},
+{
+"id": 1531,
+"name": {
+"fr": "Mantiscore (Zombie)"
+},
+"description": {
+"fr": "Vaincre le Mantiscore dans son donjon en validant le challenge [challenge,369]."
+},
+"points": 10,
+"order": 61
+},
+{
+"id": 1532,
+"name": {
+"fr": "Mantiscore (Duo)"
+},
+"description": {
+"fr": "Vaincre le Mantiscore dans son donjon en validant le challenge [challenge,370]."
+},
+"points": 20,
+"order": 62
+},
+{
+"id": 1536,
+"name": {
+"fr": "Caverne d'El Piko"
+},
+"description": {
+"fr": "Vaincre El Piko dans son donjon."
+},
+"points": 10,
+"order": 84
+},
+{
+"id": 1537,
+"name": {
+"fr": "El Piko (Blitzkrieg)"
+},
+"description": {
+"fr": "Vaincre El Piko dans son donjon en validant le challenge [challenge,371]."
+},
+"points": 10,
+"order": 85
+},
+{
+"id": 1538,
+"name": {
+"fr": "El Piko (Duel)"
+},
+"description": {
+"fr": "Vaincre El Piko en équipe dans son donjon en validant le challenge [challenge,372]."
+},
+"points": 10,
+"order": 86
+},
+{
+"id": 1539,
+"name": {
+"fr": "El Piko (Duo)"
+},
+"description": {
+"fr": "Vaincre El Piko dans son donjon en validant le challenge [challenge,373]."
+},
+"points": 20,
+"order": 87
+},
+{
+"id": 1555,
+"name": {
+"fr": "Boyau du Père Ver"
+},
+"description": {
+"fr": "Vaincre le Père Ver dans son donjon."
+},
+"points": 10,
+"order": 42
+},
+{
+"id": 1556,
+"name": {
+"fr": "Père Ver (Premier)"
+},
+"description": {
+"fr": "Vaincre le Père Ver dans son donjon en validant le challenge [challenge,374]."
+},
+"points": 10,
+"order": 43
+},
+{
+"id": 1557,
+"name": {
+"fr": "Père Ver (Zombie)"
+},
+"description": {
+"fr": "Vaincre le Père Ver dans son donjon en validant le challenge [challenge,375]."
+},
+"points": 10,
+"order": 44
+},
+{
+"id": 1558,
+"name": {
+"fr": "Père Ver (Duo)"
+},
+"description": {
+"fr": "Vaincre le Père Ver dans son donjon en validant le challenge [challenge,376]."
+},
+"points": 20,
+"order": 45
+},
+{
+"id": 1562,
+"name": {
+"fr": "Chambre de Tal Kasha"
+},
+"description": {
+"fr": "Vaincre Tal Kasha dans son donjon."
+},
+"points": 10,
+"order": 91
+},
+{
+"id": 1563,
+"name": {
+"fr": "Tal Kasha (Focus)"
+},
+"description": {
+"fr": "Vaincre Tal Kasha dans son donjon en validant le challenge [challenge,377]."
+},
+"points": 10,
+"order": 93
+},
+{
+"id": 1564,
+"name": {
+"fr": "Tal Kasha (Statue)"
+},
+"description": {
+"fr": "Vaincre Tal Kasha dans son donjon en validant le challenge [challenge,378]."
+},
+"points": 10,
+"order": 92
+},
+{
+"id": 1565,
+"name": {
+"fr": "Tal Kasha (Duo)"
+},
+"description": {
+"fr": "Vaincre Tal Kasha dans son donjon en validant le challenge [challenge,379]."
+},
+"points": 20,
+"order": 94
+},
+{
+"id": 1582,
+"name": {
+"fr": "Camp du Comte Razof"
+},
+"description": {
+"fr": "Vaincre le Comte Razof dans son donjon."
+},
+"points": 10,
+"order": 126
+},
+{
+"id": 1583,
+"name": {
+"fr": "Comte Razof (Liberté)"
+},
+"description": {
+"fr": "Vaincre le Comte Razof dans son donjon en validant le challenge [challenge,380]."
+},
+"points": 10,
+"order": 127
+},
+{
+"id": 1584,
+"name": {
+"fr": "Comte Razof (Premier)"
+},
+"description": {
+"fr": "Vaincre le Comte Razof dans son donjon en validant le challenge [challenge,381]."
+},
+"points": 10,
+"order": 128
+},
+{
+"id": 1585,
+"name": {
+"fr": "Comte Razof (Duo)"
+},
+"description": {
+"fr": "Vaincre le Comte Razof dans son donjon en validant le challenge [challenge,382]."
+},
+"points": 20,
+"order": 129
+},
+{
+"id": 1593,
+"name": {
+"fr": "Chapiteau des Magik Riktus"
+},
+"description": {
+"fr": "Vaincre Choudini dans son donjon."
+},
+"points": 10,
+"order": 83
+},
+{
+"id": 1594,
+"name": {
+"fr": "Choudini (Collant)"
+},
+"description": {
+"fr": "Vaincre Choudini en équipe dans son donjon en validant le challenge [challenge,383]."
+},
+"points": 10,
+"order": 84
+},
+{
+"id": 1595,
+"name": {
+"fr": "Choudini (Hardi)"
+},
+"description": {
+"fr": "Vaincre Choudini dans son donjon en validant le challenge [challenge,384]."
+},
+"points": 10,
+"order": 85
+},
+{
+"id": 1596,
+"name": {
+"fr": "Choudini (Duo)"
+},
+"description": {
+"fr": "Vaincre Choudini dans son donjon en validant le challenge [challenge,385]."
+},
+"points": 20,
+"order": 86
+},
+{
+"id": 1605,
+"name": {
+"fr": "Manoir des Katrepat"
+},
+"description": {
+"fr": "Vaincre Anerice la Shushess dans son donjon."
+},
+"points": 10,
+"order": 97
+},
+{
+"id": 1606,
+"name": {
+"fr": "Anerice la Shushess (Prudent)"
+},
+"description": {
+"fr": "Vaincre Anerice la Shushess dans son donjon en validant le challenge [challenge,387]."
+},
+"points": 10,
+"order": 98
+},
+{
+"id": 1607,
+"name": {
+"fr": "Anerice la Shushess (Premier)"
+},
+"description": {
+"fr": "Vaincre Anerice la Shushess dans son donjon en validant le challenge [challenge,388]."
+},
+"points": 10,
+"order": 99
+},
+{
+"id": 1608,
+"name": {
+"fr": "Anerice la Shushess (Duo)"
+},
+"description": {
+"fr": "Vaincre Anerice la Shushess dans son donjon en validant le challenge [challenge,386]."
+},
+"points": 20,
+"order": 100
+},
+{
+"id": 1623,
+"name": {
+"fr": "Belvédère d'Ilyzaelle"
+},
+"description": {
+"fr": "Vaincre Ilyzaelle dans son donjon."
+},
+"points": 10,
+"order": 103
+},
+{
+"id": 1624,
+"name": {
+"fr": "Ilyzaelle (Liberté)"
+},
+"description": {
+"fr": "Vaincre Ilyzaelle dans son donjon en validant le challenge [challenge,389]."
+},
+"points": 10,
+"order": 104
+},
+{
+"id": 1625,
+"name": {
+"fr": "Ilyzaelle (Focus)"
+},
+"description": {
+"fr": "Vaincre Ilyzaelle dans son donjon en validant le challenge [challenge,390]."
+},
+"points": 10,
+"order": 105
+},
+{
+"id": 1626,
+"name": {
+"fr": "Ilyzaelle (Duo)"
+},
+"description": {
+"fr": "Vaincre Ilyzaelle dans son donjon en validant le challenge [challenge,391]."
+},
+"points": 20,
+"order": 106
+},
+{
+"id": 1634,
+"name": {
+"fr": "Tour de Solar"
+},
+"description": {
+"fr": "Vaincre Solar dans son donjon."
+},
+"points": 10,
+"order": 109
+},
+{
+"id": 1635,
+"name": {
+"fr": "Solar (Versatile)"
+},
+"description": {
+"fr": "Vaincre Solar dans son donjon en validant le challenge [challenge,392]."
+},
+"points": 10,
+"order": 110
+},
+{
+"id": 1636,
+"name": {
+"fr": "Solar (Focus)"
+},
+"description": {
+"fr": "Vaincre Solar dans son donjon en validant le challenge [challenge,393]."
+},
+"points": 10,
+"order": 111
+},
+{
+"id": 1637,
+"name": {
+"fr": "Solar (Duo)"
+},
+"description": {
+"fr": "Vaincre Solar dans son donjon en validant le challenge [challenge,394]."
+},
+"points": 20,
+"order": 112
+},
+{
+"id": 1641,
+"name": {
+"fr": "Tour de Bethel"
+},
+"description": {
+"fr": "Vaincre Bethel Akarna dans son donjon."
+},
+"points": 10,
+"order": 115
+},
+{
+"id": 1642,
+"name": {
+"fr": "Bethel Akarna (Mystique)"
+},
+"description": {
+"fr": "Vaincre Bethel Akarna dans son donjon en validant le challenge [challenge,395]."
+},
+"points": 10,
+"order": 116
+},
+{
+"id": 1643,
+"name": {
+"fr": "Bethel Akarna (Zombie)"
+},
+"description": {
+"fr": "Vaincre Bethel Akarna dans son donjon en validant le challenge [challenge,396]."
+},
+"points": 10,
+"order": 117
+},
+{
+"id": 1644,
+"name": {
+"fr": "Bethel Akarna (Duo)"
+},
+"description": {
+"fr": "Vaincre Bethel Akarna dans son donjon en validant le challenge [challenge,397]."
+},
+"points": 20,
+"order": 118
+},
+{
+"id": 1695,
+"name": {
+"fr": "Brasserie du roi Dazak"
+},
+"description": {
+"fr": "Vaincre Dazak Martegel dans son donjon."
+},
+"points": 10,
+"order": 121
+},
+{
+"id": 1696,
+"name": {
+"fr": "Dazak Martegel (Premier)"
+},
+"description": {
+"fr": "Vaincre Dazak Martegel dans son donjon en validant le challenge [challenge,398]."
+},
+"points": 10,
+"order": 122
+},
+{
+"id": 1697,
+"name": {
+"fr": "Dazak Martegel (Liberté)"
+},
+"description": {
+"fr": "Vaincre Dazak Martegel dans son donjon en validant le challenge [challenge,399]."
+},
+"points": 10,
+"order": 123
+},
+{
+"id": 1698,
+"name": {
+"fr": "Dazak Martegel (Duo)"
+},
+"description": {
+"fr": "Vaincre Dazak Martegel dans son donjon en validant le challenge [challenge,400]."
+},
+"points": 20,
+"order": 124
+},
+{
+"id": 2066,
+"name": {
+"fr": "Mawabouaino (Collant)"
+},
+"description": {
+"fr": "Vaincre le Mawabouaino en équipe dans son donjon en validant le challenge [challenge,402]."
+},
+"points": 10,
+"order": 3
+},
+{
+"id": 2067,
+"name": {
+"fr": "Mawabouaino (Versatile)"
+},
+"description": {
+"fr": "Vaincre le Mawabouaino dans son donjon en validant le challenge [challenge,403]."
+},
+"points": 10,
+"order": 2
+},
+{
+"id": 2068,
+"name": {
+"fr": "Mawabouaino (Duo)"
+},
+"description": {
+"fr": "Vaincre le Mawabouaino dans son donjon en validant le challenge [challenge,401]."
+},
+"points": 20,
+"order": 4
+},
+{
+"id": 2072,
+"name": {
+"fr": "Fonderie des Waddicts"
+},
+"description": {
+"fr": "Vaincre le Mawabouaino dans son donjon."
+},
+"points": 10,
+"order": 0
+},
+{
+"id": 2075,
+"name": {
+"fr": "Croquanterie"
+},
+"description": {
+"fr": "Vaincre le Croqueleur dans son donjon."
+},
+"points": 10,
+"order": 7
+},
+{
+"id": 2076,
+"name": {
+"fr": "Croqueleur (Circulez)"
+},
+"description": {
+"fr": "Vaincre le Croqueleur dans son donjon en validant le challenge [challenge,405]."
+},
+"points": 10,
+"order": 9
+},
+{
+"id": 2077,
+"name": {
+"fr": "Croqueleur (Duo)"
+},
+"description": {
+"fr": "Vaincre le Croqueleur dans son donjon en validant le challenge [challenge,404]."
+},
+"points": 20,
+"order": 11
+},
+{
+"id": 2081,
+"name": {
+"fr": "Croqueleur (Blitzkrieg)"
+},
+"description": {
+"fr": "Vaincre le Croqueleur dans son donjon en validant le challenge [challenge,406]."
+},
+"points": 10,
+"order": 10
+},
+{
+"id": 2082,
+"name": {
+"fr": "Temple du dieu Kao"
+},
+"description": {
+"fr": "Vaincre la Prêtresse de Kao dans son donjon."
+},
+"points": 10,
+"order": 14
+},
+{
+"id": 2083,
+"name": {
+"fr": "Prêtresse de Kao (Premier)"
+},
+"description": {
+"fr": "Vaincre la Prêtresse de Kao dans son donjon en validant le challenge [challenge,407]."
+},
+"points": 10,
+"order": 16
+},
+{
+"id": 2084,
+"name": {
+"fr": "Prêtresse de Kao (Liberté)"
+},
+"description": {
+"fr": "Vaincre la Prêtresse de Kao dans son donjon en validant le challenge [challenge,408]."
+},
+"points": 10,
+"order": 17
+},
+{
+"id": 2085,
+"name": {
+"fr": "Prêtresse de Kao (Duo)"
+},
+"description": {
+"fr": "Vaincre la Prêtresse de Kao dans son donjon en validant le challenge [challenge,409]."
+},
+"points": 20,
+"order": 18
+},
+{
+"id": 2092,
+"name": {
+"fr": "Mawabouaino (Chrono)"
+},
+"description": {
+"fr": "Vaincre le Mawabouaino dans son donjon en validant le challenge [challenge,410]."
+},
+"points": 10,
+"order": 1
+},
+{
+"id": 2093,
+"name": {
+"fr": "Croqueleur (Chrono)"
+},
+"description": {
+"fr": "Vaincre le Croqueleur dans son donjon en validant le challenge [challenge,411]."
+},
+"points": 10,
+"order": 8
+},
+{
+"id": 2094,
+"name": {
+"fr": "Prêtresse de Kao (Chrono)"
+},
+"description": {
+"fr": "Vaincre la Prêtresse de Kao dans son donjon en validant le challenge [challenge,412]."
+},
+"points": 10,
+"order": 15
+},
+{
+"id": 2106,
+"name": {
+"fr": "Sanctuaire de Torkélonia"
+},
+"description": {
+"fr": "Vaincre Torkélonia dans son donjon."
+},
+"points": 10,
+"order": 127
+},
+{
+"id": 2107,
+"name": {
+"fr": "Torkélonia (Dernier)"
+},
+"description": {
+"fr": "Vaincre Torkélonia dans son donjon en validant le challenge [challenge,414]."
+},
+"points": 10,
+"order": 128
+},
+{
+"id": 2108,
+"name": {
+"fr": "Torkélonia (Statue)"
+},
+"description": {
+"fr": "Vaincre Torkélonia dans son donjon en validant le challenge [challenge,413]."
+},
+"points": 10,
+"order": 129
+},
+{
+"id": 2109,
+"name": {
+"fr": "Torkélonia (Duo)"
+},
+"description": {
+"fr": "Vaincre Torkélonia dans son donjon en validant le challenge [challenge,415]."
+},
+"points": 20,
+"order": 130
+},
+{
+"id": 2115,
+"name": {
+"fr": "Repaire du Kharnozor"
+},
+"description": {
+"fr": "Vaincre le Kharnozor dans son donjon."
+},
+"points": 10,
+"order": 125
+},
+{
+"id": 2116,
+"name": {
+"fr": "Kharnozor (Dernier)"
+},
+"description": {
+"fr": "Vaincre le Kharnozor dans son donjon en validant le challenge [challenge,416]."
+},
+"points": 10,
+"order": 126
+},
+{
+"id": 2117,
+"name": {
+"fr": "Kharnozor (Circulez)"
+},
+"description": {
+"fr": "Vaincre le Kharnozor dans son donjon en validant le challenge [challenge,417]."
+},
+"points": 10,
+"order": 127
+},
+{
+"id": 2118,
+"name": {
+"fr": "Kharnozor (Duo)"
+},
+"description": {
+"fr": "Vaincre le Kharnozor dans son donjon en validant le challenge [challenge,418]."
+},
+"points": 20,
+"order": 128
+},
+{
+"id": 2125,
+"name": {
+"fr": "Draegnerys (Duo)"
+},
+"description": {
+"fr": "Vaincre Draegnerys dans son donjon en validant le challenge [challenge,421]."
+},
+"points": 20,
+"order": 45
+},
+{
+"id": 2126,
+"name": {
+"fr": "Draegnerys (Hardi)"
+},
+"description": {
+"fr": "Vaincre Draegnerys dans son donjon en validant le challenge [challenge,420]."
+},
+"points": 10,
+"order": 44
+},
+{
+"id": 2127,
+"name": {
+"fr": "Draegnerys (Focus)"
+},
+"description": {
+"fr": "Vaincre Draegnerys dans son donjon en validant le challenge [challenge,419]."
+},
+"points": 10,
+"order": 43
+},
+{
+"id": 2128,
+"name": {
+"fr": "Épreuve de Draegnerys"
+},
+"description": {
+"fr": "Vaincre Draegnerys dans son donjon."
+},
+"points": 10,
+"order": 42
+},
+{
+"id": 2257,
+"name": {
+"fr": "Arbre de mort"
+},
+"description": {
+"fr": "Vaincre Corruption dans son donjon."
+},
+"points": 10,
+"order": 133
+},
+{
+"id": 2258,
+"name": {
+"fr": "Corruption (Collant)"
+},
+"description": {
+"fr": "Vaincre Corruption en équipe dans son donjon en validant le challenge [challenge,422]."
+},
+"points": 10,
+"order": 134
+},
+{
+"id": 2259,
+"name": {
+"fr": "Corruption (Mains Propres)"
+},
+"description": {
+"fr": "Vaincre Corruption dans son donjon en validant le challenge [challenge,423]."
+},
+"points": 10,
+"order": 135
+},
+{
+"id": 2260,
+"name": {
+"fr": "Corruption (Duo)"
+},
+"description": {
+"fr": "Vaincre Corruption dans son donjon en validant le challenge [challenge,424]."
+},
+"points": 20,
+"order": 136
+},
+{
+"id": 2264,
+"name": {
+"fr": "Trône de sang"
+},
+"description": {
+"fr": "Vaincre Guerre dans son donjon."
+},
+"points": 10,
+"order": 139
+},
+{
+"id": 2265,
+"name": {
+"fr": "Guerre (Zombie)"
+},
+"description": {
+"fr": "Vaincre Guerre dans son donjon en validant le challenge [challenge,425]."
+},
+"points": 10,
+"order": 140
+},
+{
+"id": 2266,
+"name": {
+"fr": "Guerre (Misanthrope)"
+},
+"description": {
+"fr": "Vaincre Guerre en équipe dans son donjon en validant le challenge [challenge,426]."
+},
+"points": 10,
+"order": 141
+},
+{
+"id": 2267,
+"name": {
+"fr": "Guerre (Duo)"
+},
+"description": {
+"fr": "Vaincre Guerre dans son donjon en validant le challenge [challenge,427]."
+},
+"points": 20,
+"order": 142
+},
+{
+"id": 2271,
+"name": {
+"fr": "Fers de la Tyrannie"
+},
+"description": {
+"fr": "Vaincre Servitude dans son donjon."
+},
+"points": 10,
+"order": 145
+},
+{
+"id": 2272,
+"name": {
+"fr": "Servitude (Focus)"
+},
+"description": {
+"fr": "Vaincre Servitude dans son donjon en validant le challenge [challenge,428]."
+},
+"points": 10,
+"order": 146
+},
+{
+"id": 2273,
+"name": {
+"fr": "Servitude (Versatile)"
+},
+"description": {
+"fr": "Vaincre Servitude dans son donjon en validant le challenge [challenge,429]."
+},
+"points": 10,
+"order": 147
+},
+{
+"id": 2274,
+"name": {
+"fr": "Servitude (Duo)"
+},
+"description": {
+"fr": "Vaincre Servitude dans son donjon en validant le challenge [challenge,430]."
+},
+"points": 20,
+"order": 148
+},
+{
+"id": 2278,
+"name": {
+"fr": "Sentence de la Balance"
+},
+"description": {
+"fr": "Vaincre Misère dans son donjon."
+},
+"points": 10,
+"order": 151
+},
+{
+"id": 2279,
+"name": {
+"fr": "Misère (Hardi)"
+},
+"description": {
+"fr": "Vaincre Misère dans son donjon en validant le challenge [challenge,431]."
+},
+"points": 10,
+"order": 152
+},
+{
+"id": 2280,
+"name": {
+"fr": "Misère (Mains Propres)"
+},
+"description": {
+"fr": "Vaincre Misère dans son donjon en validant le challenge [challenge,432]."
+},
+"points": 10,
+"order": 153
+},
+{
+"id": 2281,
+"name": {
+"fr": "Misère (Duo)"
+},
+"description": {
+"fr": "Vaincre Misère dans son donjon en validant le challenge [challenge,433]."
+},
+"points": 20,
+"order": 154
+},
+{
+"id": 3004,
+"name": {
+"fr": "Atelier du Tanukouï San"
+},
+"description": {
+"fr": "Vaincre le Tanukouï San dans son donjon."
+},
+"points": 10,
+"order": 102
+},
+{
+"id": 3005,
+"name": {
+"fr": "Tanukouï San (Statue)"
+},
+"description": {
+"fr": "Vaincre le Tanukouï San dans son donjon en validant le challenge [challenge,442]."
+},
+"points": 10,
+"order": 103
+},
+{
+"id": 3006,
+"name": {
+"fr": "Tanukouï San (Versatile)"
+},
+"description": {
+"fr": "Vaincre le Tanukouï San dans son donjon en validant le challenge [challenge,443]."
+},
+"points": 10,
+"order": 104
+},
+{
+"id": 3007,
+"name": {
+"fr": "Tanukouï San (Duo)"
+},
+"description": {
+"fr": "Vaincre le Tanukouï San dans son donjon en validant le challenge [challenge,444]."
+},
+"points": 20,
+"order": 105
+},
+{
+"id": 3011,
+"name": {
+"fr": "Dojo du Vent"
+},
+"description": {
+"fr": "Vaincre Hanshi et Shihan ensemble dans leur donjon."
+},
+"points": 10,
+"order": 126
+},
+{
+"id": 3012,
+"name": {
+"fr": "Hanshi et Shihan (Prudent)"
+},
+"description": {
+"fr": "Vaincre Hanshi et Shihan dans leur donjon en validant le challenge [challenge,445]."
+},
+"points": 10,
+"order": 127
+},
+{
+"id": 3013,
+"name": {
+"fr": "Hanshi et Shihan (Dernier)"
+},
+"description": {
+"fr": "Vaincre Hanshi et Shihan dans leur donjon en validant le challenge [challenge,446]."
+},
+"points": 10,
+"order": 128
+},
+{
+"id": 3014,
+"name": {
+"fr": "Hanshi et Shihan (Duo)"
+},
+"description": {
+"fr": "Vaincre Hanshi et Shihan dans leur donjon en validant le challenge [challenge,447]."
+},
+"points": 20,
+"order": 129
+},
+{
+"id": 3020,
+"name": {
+"fr": "Vallée de la Dame des eaux"
+},
+"description": {
+"fr": "Vaincre Nagate la Dame des eaux dans son donjon."
+},
+"points": 10,
+"order": 96
+},
+{
+"id": 3021,
+"name": {
+"fr": "Nagate la Dame des eaux (Nomade)"
+},
+"description": {
+"fr": "Vaincre Nagate la Dame des eaux dans son donjon en validant le challenge [challenge,449]."
+},
+"points": 10,
+"order": 97
+},
+{
+"id": 3022,
+"name": {
+"fr": "Nagate la Dame des eaux (Prudent)"
+},
+"description": {
+"fr": "Vaincre Nagate la Dame des eaux dans son donjon en validant le challenge [challenge,448]."
+},
+"points": 10,
+"order": 98
+},
+{
+"id": 3023,
+"name": {
+"fr": "Nagate la Dame des eaux (Duo)"
+},
+"description": {
+"fr": "Vaincre Nagate la Dame des eaux dans son donjon en validant le challenge [challenge,450]."
+},
+"points": 20,
+"order": 99
+},
+{
+"id": 3027,
+"name": {
+"fr": "Fabrique de foux d'artifice"
+},
+"description": {
+"fr": "Vaincre Founoroshi dans son donjon."
+},
+"points": 10,
+"order": 132
+},
+{
+"id": 3028,
+"name": {
+"fr": "Founoroshi (Prudent)"
+},
+"description": {
+"fr": "Vaincre Founoroshi dans son donjon en validant le challenge [challenge,454]."
+},
+"points": 10,
+"order": 133
+},
+{
+"id": 3029,
+"name": {
+"fr": "Founoroshi (Collant)"
+},
+"description": {
+"fr": "Vaincre Founoroshi en équipe dans son donjon en validant le challenge [challenge,455]."
+},
+"points": 10,
+"order": 134
+},
+{
+"id": 3030,
+"name": {
+"fr": "Founoroshi (Duo)"
+},
+"description": {
+"fr": "Vaincre Founoroshi dans son donjon en validant le challenge [challenge,456]."
+},
+"points": 20,
+"order": 135
+},
+{
+"id": 3037,
+"name": {
+"fr": "Bambusaie de Damadrya"
+},
+"description": {
+"fr": "Vaincre Damadrya dans son donjon."
+},
+"points": 10,
+"order": 30
+},
+{
+"id": 3038,
+"name": {
+"fr": "Damadrya (Premier)"
+},
+"description": {
+"fr": "Vaincre Damadrya dans son donjon en validant le challenge [challenge,465]."
+},
+"points": 10,
+"order": 31
+},
+{
+"id": 3039,
+"name": {
+"fr": "Damadrya (Hardi)"
+},
+"description": {
+"fr": "Vaincre Damadrya dans son donjon en validant le challenge [challenge,466]."
+},
+"points": 10,
+"order": 32
+},
+{
+"id": 3040,
+"name": {
+"fr": "Damadrya (Duo)"
+},
+"description": {
+"fr": "Vaincre Damadrya dans son donjon en validant le challenge [challenge,464]."
+},
+"points": 20,
+"order": 33
+},
+{
+"id": 3062,
+"name": {
+"fr": "Demeure des esprits"
+},
+"description": {
+"fr": "Vaincre Koumiho dans son donjon."
+},
+"points": 10,
+"order": 54
+},
+{
+"id": 3063,
+"name": {
+"fr": "Koumiho (Focus)"
+},
+"description": {
+"fr": "Vaincre Koumiho dans son donjon en validant le challenge [challenge,496]."
+},
+"points": 10,
+"order": 55
+},
+{
+"id": 3064,
+"name": {
+"fr": "Koumiho (Premier)"
+},
+"description": {
+"fr": "Vaincre Koumiho dans son donjon en validant le challenge [challenge,495]."
+},
+"points": 10,
+"order": 56
+},
+{
+"id": 3065,
+"name": {
+"fr": "Koumiho (Duo)"
+},
+"description": {
+"fr": "Vaincre Koumiho dans son donjon en validant le challenge [challenge,494]."
+},
+"points": 20,
+"order": 57
+},
+{
+"id": 3071,
+"name": {
+"fr": "Tombe du Shogun Tofugawa"
+},
+"description": {
+"fr": "Vaincre le Shogun Tofugawa dans son donjon."
+},
+"points": 10,
+"order": 30
+},
+{
+"id": 3072,
+"name": {
+"fr": "Shogun Tofugawa (Premier)"
+},
+"description": {
+"fr": "Vaincre le Shogun Tofugawa dans son donjon en validant le challenge [challenge,508]."
+},
+"points": 10,
+"order": 31
+},
+{
+"id": 3073,
+"name": {
+"fr": "Shogun Tofugawa (Hardi)"
+},
+"description": {
+"fr": "Vaincre le Shogun Tofugawa dans son donjon en validant le challenge [challenge,509]."
+},
+"points": 10,
+"order": 32
+},
+{
+"id": 3074,
+"name": {
+"fr": "Shogun Tofugawa (Duo)"
+},
+"description": {
+"fr": "Vaincre le Shogun Tofugawa dans son donjon en validant le challenge [challenge,510]."
+},
+"points": 20,
+"order": 33
+},
+{
+"id": 3083,
+"name": {
+"fr": "Mémoire d'Orukam"
+},
+"description": {
+"fr": "Vaincre le Roi Imagami dans son donjon."
+},
+"points": 10,
+"order": 162
+},
+{
+"id": 3084,
+"name": {
+"fr": "Roi Imagami (Hardi)"
+},
+"description": {
+"fr": "Vaincre Roi Imagami dans son donjon en validant le challenge [challenge,516]."
+},
+"points": 10,
+"order": 163
+},
+{
+"id": 3085,
+"name": {
+"fr": "Roi Imagami (Mains propres)"
+},
+"description": {
+"fr": "Vaincre Roi Imagami dans son donjon en validant le challenge [challenge,517]."
+},
+"points": 10,
+"order": 164
+},
+{
+"id": 3086,
+"name": {
+"fr": "Roi Imagami (Trio)"
+},
+"description": {
+"fr": "Vaincre Roi Imagami dans son donjon en validant le challenge [challenge,518]."
+},
+"points": 20,
+"order": 165
+},
+{
+"id": 3090,
+"name": {
+"fr": "Souvenir d'Imagiro"
+},
+"description": {
+"fr": "Vaincre la Reine Amirukam dans son donjon."
+},
+"points": 10,
+"order": 168
+},
+{
+"id": 3091,
+"name": {
+"fr": "Reine Amirukam (Prudent)"
+},
+"description": {
+"fr": "Vaincre la Reine Amirukam dans son donjon en validant le challenge [challenge,519]."
+},
+"points": 10,
+"order": 169
+},
+{
+"id": 3092,
+"name": {
+"fr": "Reine Amirukam (Mains propres)"
+},
+"description": {
+"fr": "Vaincre la Reine Amirukam dans son donjon en validant le challenge [challenge,520]."
+},
+"points": 10,
+"order": 170
+},
+{
+"id": 3093,
+"name": {
+"fr": "Reine Amirukam (Trio)"
+},
+"description": {
+"fr": "Vaincre la Reine Amirukam dans son donjon en validant le challenge [challenge,521]."
+},
+"points": 20,
+"order": 171
+},
+{
+"id": 5069,
+"name": {
+"fr": "Rituel de Kabahal"
+},
+"description": {
+"fr": "Vaincre Kabahal dans son donjon."
+},
+"points": 10,
+"order": 174
+},
+{
+"id": 5070,
+"name": {
+"fr": "Kabahal (Hardi)"
+},
+"description": {
+"fr": "Vaincre Kabahal dans son donjon en validant le challenge [challenge,530]."
+},
+"points": 10,
+"order": 175
+},
+{
+"id": 5071,
+"name": {
+"fr": "Kabahal (Mains Propres)"
+},
+"description": {
+"fr": "Vaincre Kabahal dans son donjon en validant le challenge [challenge,531]."
+},
+"points": 10,
+"order": 176
+},
+{
+"id": 5072,
+"name": {
+"fr": "Kabahal (Duo)"
+},
+"description": {
+"fr": "Vaincre Kabahal dans son donjon en validant le challenge [challenge,532]."
+},
+"points": 20,
+"order": 177
+},
+{
+"id": 5166,
+"name": {
+"fr": "Bataille de l'Aurore Pourpre"
+},
+"description": {
+"fr": "Vaincre L'Éternel Conflit dans son donjon."
+},
+"points": 10,
+"order": 180
+},
+{
+"id": 5167,
+"name": {
+"fr": "L'Éternel Conflit (Zombie)"
+},
+"description": {
+"fr": "Vaincre L'Éternel Conflit dans son donjon en validant le challenge [challenge,584]."
+},
+"points": 10,
+"order": 181
+},
+{
+"id": 5168,
+"name": {
+"fr": "L'Éternel Conflit (Premier)"
+},
+"description": {
+"fr": "Vaincre L'Éternel Conflit dans son donjon en validant le challenge [challenge,585]."
+},
+"points": 10,
+"order": 182
+},
+{
+"id": 5169,
+"name": {
+"fr": "L'Éternel Conflit (Duo)"
+},
+"description": {
+"fr": "Vaincre L'Éternel Conflit dans son donjon en validant le challenge [challenge,586]."
+},
+"points": 20,
+"order": 183
+},
+{
+"id": 5188,
+"name": {
+"fr": "Garde-manger du Rat Blanc"
+},
+"description": {
+"fr": "Vaincre le Rat Blanc dans son donjon."
+},
+"points": 10,
+"order": 12
+},
+{
+"id": 5189,
+"name": {
+"fr": "Rat Blanc (Premier)"
+},
+"description": {
+"fr": "Vaincre le Rat Blanc dans son donjon en validant le challenge [challenge,185]."
+},
+"points": 10,
+"order": 13
+},
+{
+"id": 5190,
+"name": {
+"fr": "Rat Blanc (Hardi)"
+},
+"description": {
+"fr": "Vaincre le Rat Blanc dans son donjon en validant le challenge [challenge,186]."
+},
+"points": 10,
+"order": 14
+},
+{
+"id": 5191,
+"name": {
+"fr": "Rat Blanc (Duo)"
+},
+"description": {
+"fr": "Vaincre le Rat Blanc dans son donjon en validant le challenge [challenge,88]."
+},
+"points": 20,
+"order": 15
+},
+{
+"id": 5194,
+"name": {
+"fr": "Sousouricière du Rat Noir"
+},
+"description": {
+"fr": "Vaincre le Rat Noir dans son donjon."
+},
+"points": 10,
+"order": 18
+},
+{
+"id": 5195,
+"name": {
+"fr": "Rat Noir (Blitzkrieg)"
+},
+"description": {
+"fr": "Vaincre le Rat Noir dans son donjon en validant le challenge [challenge,188]."
+},
+"points": 10,
+"order": 19
+},
+{
+"id": 5196,
+"name": {
+"fr": "Rat Noir (Hardi)"
+},
+"description": {
+"fr": "Vaincre le Rat Noir dans son donjon en validant le challenge [challenge,187]."
+},
+"points": 10,
+"order": 20
+},
+{
+"id": 5197,
+"name": {
+"fr": "Rat Noir (Duo)"
+},
+"description": {
+"fr": "Vaincre le Rat Noir dans son donjon en validant le challenge [challenge,87]."
+},
+"points": 20,
+"order": 21
+},
+{
+"id": 5205,
+"name": {
+"fr": "Hell Mina (Dernier)"
+},
+"description": {
+"fr": "Vaincre Hell Mina dans son donjon en validant le challenge [challenge,590]."
+},
+"points": 10,
+"order": 157
+},
+{
+"id": 5206,
+"name": {
+"fr": "Hell Mina (Statue)"
+},
+"description": {
+"fr": "Vaincre Hell Mina dans son donjon en validant le challenge [challenge,589]."
+},
+"points": 10,
+"order": 158
+},
+{
+"id": 5207,
+"name": {
+"fr": "Hell Mina (Duo)"
+},
+"description": {
+"fr": "Vaincre Hell Mina dans son donjon en validant le challenge [challenge,587]."
+},
+"points": 20,
+"order": 159
+},
+{
+"id": 5211,
+"name": {
+"fr": "Tertre du long sommeil"
+},
+"description": {
+"fr": "Vaincre Hell Mina dans son donjon."
+},
+"points": 10,
+"order": 156
+},
+{
+"id": 5213,
+"name": {
+"fr": "Akadémie des Gobs"
+},
+"description": {
+"fr": "Vaincre le Directeur Grunob dans son donjon."
+},
+"points": 10,
+"order": 55
+},
+{
+"id": 5214,
+"name": {
+"fr": "Directeur Grunob (Nomade)"
+},
+"description": {
+"fr": "Vaincre le Directeur Grunob dans son donjon en validant le challenge [challenge,593]."
+},
+"points": 10,
+"order": 56
+},
+{
+"id": 5215,
+"name": {
+"fr": "Directeur Grunob (Premier)"
+},
+"description": {
+"fr": "Vaincre le Directeur Grunob dans son donjon en validant le challenge [challenge,592]."
+},
+"points": 10,
+"order": 57
+},
+{
+"id": 5216,
+"name": {
+"fr": "Directeur Grunob (Duo)"
+},
+"description": {
+"fr": "Vaincre le Directeur Grunob dans son donjon en validant le challenge [challenge,591]."
+},
+"points": 20,
+"order": 58
+},
+{
+"id": 5809,
+"name": {
+"fr": "Chambre des maléfices"
+},
+"description": {
+"fr": "Vaincre Belladone dans son donjon."
+},
+"points": 10,
+"order": 186
+},
+{
+"id": 5810,
+"name": {
+"fr": "Belladone (Collant)"
+},
+"description": {
+"fr": "Vaincre Belladone en équipe dans son donjon en validant le challenge [challenge,819]."
+},
+"points": 10,
+"order": 187
+},
+{
+"id": 5811,
+"name": {
+"fr": "Belladone (Mains Propres)"
+},
+"description": {
+"fr": "Vaincre Belladone dans son donjon en validant le challenge [challenge,821]."
+},
+"points": 10,
+"order": 188
+},
+{
+"id": 5812,
+"name": {
+"fr": "Belladone (Duo)"
+},
+"description": {
+"fr": "Vaincre Belladone dans son donjon en validant le challenge [challenge,820]."
+},
+"points": 20,
+"order": 189
+},
+{
+"id": 5821,
+"name": {
+"fr": "Bastion des Marteaux-Aigris"
+},
+"description": {
+"fr": "Vaincre le Barbéryl Clochecuivre dans son donjon."
+},
+"points": 10,
+"order": 132
+},
+{
+"id": 5822,
+"name": {
+"fr": "Barbéryl Clochecuivre (Dernier)"
+},
+"description": {
+"fr": "Vaincre Barbéryl Clochecuivre dans son donjon en validant le challenge [challenge,824]."
+},
+"points": 10,
+"order": 133
+},
+{
+"id": 5823,
+"name": {
+"fr": "Barbéryl Clochecuivre (Versatile)"
+},
+"description": {
+"fr": "Vaincre Barbéryl Clochecuivre dans son donjon en validant le challenge [challenge,822]."
+},
+"points": 10,
+"order": 134
+},
+{
+"id": 5825,
+"name": {
+"fr": "Barbéryl Clochecuivre (Duo)"
+},
+"description": {
+"fr": "Vaincre Barbéryl Clochecuivre dans son donjon en validant le challenge [challenge,823]."
+},
+"points": 20,
+"order": 135
+},
+{
+"id": 5911,
+"name": {
+"fr": "Refuge Sylvestre"
+},
+"description": {
+"fr": "Vaincre le Rakoopeur dans son donjon."
+},
+"points": 10,
+"order": 91
+},
+{
+"id": 5912,
+"name": {
+"fr": "Rakoopeur (Dernier)"
+},
+"description": {
+"fr": "Vaincre le Rakoopeur dans son donjon en validant le challenge [challenge,868]."
+},
+"points": 10,
+"order": 92
+},
+{
+"id": 5913,
+"name": {
+"fr": "Rakoopeur (Prudent)"
+},
+"description": {
+"fr": "Vaincre le Rakoopeur dans son donjon en validant le challenge [challenge,869]."
+},
+"points": 10,
+"order": 93
+},
+{
+"id": 5914,
+"name": {
+"fr": "Rakoopeur (Duo)"
+},
+"description": {
+"fr": "Vaincre le Rakoopeur dans son donjon en validant le challenge [challenge,870]."
+},
+"points": 20,
+"order": 94
+},
+{
+"id": 5959,
+"name": {
+"fr": "Boostache (Compagnon)"
+},
+"description": {
+"fr": "Vaincre Boostache dans son donjon en validant le challenge [challenge,1268]"
+},
+"points": 5,
+"order": 21
+},
+{
+"id": 5960,
+"name": {
+"fr": "Draegnerys (Compagnon)"
+},
+"description": {
+"fr": "Vaincre Draegnerys dans son donjon en validant le challenge [challenge,1268]"
+},
+"points": 5,
+"order": 22
+},
+{
+"id": 5961,
+"name": {
+"fr": "Hell Mina (Compagnon)"
+},
+"description": {
+"fr": "Vaincre Hell Mina dans son donjon en validant le challenge [challenge,1268]"
+},
+"points": 5,
+"order": 23
+},
+{
+"id": 5962,
+"name": {
+"fr": "Kralamoure Géant (Compagnon)"
+},
+"description": {
+"fr": "Vaincre Kralamoure Géant dans son donjon en validant le challenge [challenge,1268]"
+},
+"points": 5,
+"order": 24
+},
+{
+"id": 5963,
+"name": {
+"fr": "Anerice la Shushess (Compagnon)"
+},
+"description": {
+"fr": "Vaincre Anerice la Shushess dans son donjon en validant le challenge [challenge,1268]"
+},
+"points": 5,
+"order": 25
+},
+{
+"id": 5964,
+"name": {
+"fr": "Dantinéa (Compagnon)"
+},
+"description": {
+"fr": "Vaincre Dantinéa dans son donjon en validant le challenge [challenge,1268]"
+},
+"points": 5,
+"order": 26
+},
+{
+"id": 5966,
+"name": {
+"fr": "Kwakwa (Compagnon)"
+},
+"description": {
+"fr": "Vaincre Kwakwa dans son donjon en validant le challenge [challenge,1269]"
+},
+"points": 5,
+"order": 28
+},
+{
+"id": 5967,
+"name": {
+"fr": "Reine Nyée (Compagnon)"
+},
+"description": {
+"fr": "Vaincre Reine Nyée dans son donjon en validant le challenge [challenge,1269]"
+},
+"points": 5,
+"order": 29
+},
+{
+"id": 5968,
+"name": {
+"fr": "Tofu Royal (Compagnon)"
+},
+"description": {
+"fr": "Vaincre Tofu Royal dans son donjon en validant le challenge [challenge,1269]"
+},
+"points": 5,
+"order": 30
+},
+{
+"id": 5969,
+"name": {
+"fr": "Ombre (Compagnon)"
+},
+"description": {
+"fr": "Vaincre Ombre dans son donjon en validant le challenge [challenge,1269]"
+},
+"points": 5,
+"order": 31
+},
+{
+"id": 5970,
+"name": {
+"fr": "Dazak Martegel (Compagnon)"
+},
+"description": {
+"fr": "Vaincre Dazak Martegel dans son donjon en validant le challenge [challenge,1269]"
+},
+"points": 5,
+"order": 32
+},
+{
+"id": 5971,
+"name": {
+"fr": "Torkélonia (Compagnon)"
+},
+"description": {
+"fr": "Vaincre Torkélonia dans son donjon en validant le challenge [challenge,1269]"
+},
+"points": 5,
+"order": 33
+},
+{
+"id": 5973,
+"name": {
+"fr": "Kankreblath (Compagnon)"
+},
+"description": {
+"fr": "Vaincre Kankreblath dans son donjon en validant le challenge [challenge,1270]"
+},
+"points": 5,
+"order": 35
+},
+{
+"id": 5974,
+"name": {
+"fr": "Choudini (Compagnon)"
+},
+"description": {
+"fr": "Vaincre Choudini dans son donjon en validant le challenge [challenge,1270]"
+},
+"points": 5,
+"order": 36
+},
+{
+"id": 5975,
+"name": {
+"fr": "Capitaine Ekarlatte (Compagnon)"
+},
+"description": {
+"fr": "Vaincre Capitaine Ekarlatte dans son donjon en validant le challenge [challenge,1270]"
+},
+"points": 5,
+"order": 37
+},
+{
+"id": 5976,
+"name": {
+"fr": "Kanigroula (Compagnon)"
+},
+"description": {
+"fr": "Vaincre Kanigroula dans son donjon en validant le challenge [challenge,1270]"
+},
+"points": 5,
+"order": 38
+},
+{
+"id": 5977,
+"name": {
+"fr": "Capitaine Meno (Compagnon)"
+},
+"description": {
+"fr": "Vaincre Capitaine Meno dans son donjon en validant le challenge [challenge,1270]"
+},
+"points": 5,
+"order": 39
+},
+{
+"id": 5978,
+"name": {
+"fr": "Ilyzaelle (Compagnon)"
+},
+"description": {
+"fr": "Vaincre Ilyzaelle dans son donjon en validant le challenge [challenge,1270]"
+},
+"points": 5,
+"order": 40
+},
+{
+"id": 5980,
+"name": {
+"fr": "Batofu (Compagnon)"
+},
+"description": {
+"fr": "Vaincre Batofu dans son donjon en validant le challenge [challenge,1271]"
+},
+"points": 5,
+"order": 42
+},
+{
+"id": 5981,
+"name": {
+"fr": "Malléfisk (Compagnon)"
+},
+"description": {
+"fr": "Vaincre Malléfisk dans son donjon en validant le challenge [challenge,1271]"
+},
+"points": 5,
+"order": 43
+},
+{
+"id": 5982,
+"name": {
+"fr": "Rat Noir (Compagnon)"
+},
+"description": {
+"fr": "Vaincre Rat Noir dans son donjon en validant le challenge [challenge,1271]"
+},
+"points": 5,
+"order": 44
+},
+{
+"id": 5983,
+"name": {
+"fr": "Fuji Givrefoux Nourricière (Compagnon)"
+},
+"description": {
+"fr": "Vaincre Fuji Givrefoux Nourricière dans son donjon en validant le challenge [challenge,1271]"
+},
+"points": 5,
+"order": 45
+},
+{
+"id": 5984,
+"name": {
+"fr": "Roi Nidas (Compagnon)"
+},
+"description": {
+"fr": "Vaincre Roi Nidas dans son donjon en validant le challenge [challenge,1271]"
+},
+"points": 5,
+"order": 46
+},
+{
+"id": 5985,
+"name": {
+"fr": "Missiz Frizz (Compagnon)"
+},
+"description": {
+"fr": "Vaincre Missiz Frizz dans son donjon en validant le challenge [challenge,1271]"
+},
+"points": 5,
+"order": 47
+},
+{
+"id": 5987,
+"name": {
+"fr": "Directeur Grunob (Compagnon)"
+},
+"description": {
+"fr": "Vaincre Directeur Grunob dans son donjon en validant le challenge [challenge,1272]"
+},
+"points": 5,
+"order": 49
+},
+{
+"id": 5988,
+"name": {
+"fr": "Dragon Cochon (Compagnon)"
+},
+"description": {
+"fr": "Vaincre Dragon Cochon dans son donjon en validant le challenge [challenge,1272]"
+},
+"points": 5,
+"order": 50
+},
+{
+"id": 5989,
+"name": {
+"fr": "Nagate la Dame des eaux (Compagnon)"
+},
+"description": {
+"fr": "Vaincre Nagate la Dame des eaux dans son donjon en validant le challenge [challenge,1272]"
+},
+"points": 5,
+"order": 51
+},
+{
+"id": 5990,
+"name": {
+"fr": "Grolloum (Compagnon)"
+},
+"description": {
+"fr": "Vaincre Grolloum dans son donjon en validant le challenge [challenge,1272]"
+},
+"points": 5,
+"order": 52
+},
+{
+"id": 5991,
+"name": {
+"fr": "Merkator (Compagnon)"
+},
+"description": {
+"fr": "Vaincre Merkator dans son donjon en validant le challenge [challenge,1272]"
+},
+"points": 5,
+"order": 53
+},
+{
+"id": 5992,
+"name": {
+"fr": "Reine des Voleurs (Compagnon)"
+},
+"description": {
+"fr": "Vaincre Reine des Voleurs dans son donjon en validant le challenge [challenge,1272]"
+},
+"points": 5,
+"order": 54
+},
+{
+"id": 5994,
+"name": {
+"fr": "Chafer Rōnin (Compagnon)"
+},
+"description": {
+"fr": "Vaincre le Chafer Rōnin dans son donjon en validant le challenge [challenge,1273]"
+},
+"points": 5,
+"order": 56
+},
+{
+"id": 5995,
+"name": {
+"fr": "Gourlo le terrible (Compagnon)"
+},
+"description": {
+"fr": "Vaincre Gourlo le terrible dans son donjon en validant le challenge [challenge,1273]"
+},
+"points": 5,
+"order": 57
+},
+{
+"id": 5996,
+"name": {
+"fr": "Ben le Ripate (Compagnon)"
+},
+"description": {
+"fr": "Vaincre Ben le Ripate dans son donjon en validant le challenge [challenge,1273]"
+},
+"points": 5,
+"order": 58
+},
+{
+"id": 5997,
+"name": {
+"fr": "Koumiho (Compagnon)"
+},
+"description": {
+"fr": "Vaincre Koumiho dans son donjon en validant le challenge [challenge,1273]"
+},
+"points": 5,
+"order": 59
+},
+{
+"id": 5998,
+"name": {
+"fr": "Bethel Akarna (Compagnon)"
+},
+"description": {
+"fr": "Vaincre Bethel Akarna dans son donjon en validant le challenge [challenge,1273]"
+},
+"points": 5,
+"order": 60
+},
+{
+"id": 5999,
+"name": {
+"fr": "Solar (Compagnon)"
+},
+"description": {
+"fr": "Vaincre Solar dans son donjon en validant le challenge [challenge,1273]"
+},
+"points": 5,
+"order": 61
+},
+{
+"id": 6001,
+"name": {
+"fr": "Corailleur Magistral (Compagnon)"
+},
+"description": {
+"fr": "Vaincre Corailleur Magistral dans son donjon en validant le challenge [challenge,1274]"
+},
+"points": 5,
+"order": 63
+},
+{
+"id": 6002,
+"name": {
+"fr": "Maître des pantins (Compagnon)"
+},
+"description": {
+"fr": "Vaincre Maître des pantins dans son donjon en validant le challenge [challenge,1274]"
+},
+"points": 5,
+"order": 64
+},
+{
+"id": 6003,
+"name": {
+"fr": "Blop Multicolore (Compagnon)"
+},
+"description": {
+"fr": "Vaincre Blop Multicolore dans son donjon en validant le challenge [challenge,1274]"
+},
+"points": 5,
+"order": 65
+},
+{
+"id": 6004,
+"name": {
+"fr": "Barbéryl Clochecuivre (Compagnon)"
+},
+"description": {
+"fr": "Vaincre Barbéryl Clochecuivre dans son donjon en validant le challenge [challenge,1274]"
+},
+"points": 5,
+"order": 66
+},
+{
+"id": 6005,
+"name": {
+"fr": "Belladone (Compagnon)"
+},
+"description": {
+"fr": "Vaincre Belladone dans son donjon en validant le challenge [challenge,1274]"
+},
+"points": 5,
+"order": 67
+},
+{
+"id": 6006,
+"name": {
+"fr": "Sylargh (Compagnon)"
+},
+"description": {
+"fr": "Vaincre Sylargh dans son donjon en validant le challenge [challenge,1274]"
+},
+"points": 5,
+"order": 68
+},
+{
+"id": 6008,
+"name": {
+"fr": "Coffre des forgerons (Compagnon)"
+},
+"description": {
+"fr": "Vaincre Coffre des forgerons dans son donjon en validant le challenge [challenge,1275]"
+},
+"points": 5,
+"order": 70
+},
+{
+"id": 6009,
+"name": {
+"fr": "Nelween (Compagnon)"
+},
+"description": {
+"fr": "Vaincre Nelween dans son donjon en validant le challenge [challenge,1275]"
+},
+"points": 5,
+"order": 71
+},
+{
+"id": 6010,
+"name": {
+"fr": "Tanukouï San (Compagnon)"
+},
+"description": {
+"fr": "Vaincre Tanukouï San dans son donjon en validant le challenge [challenge,1275]"
+},
+"points": 5,
+"order": 72
+},
+{
+"id": 6011,
+"name": {
+"fr": "Ougah (Compagnon)"
+},
+"description": {
+"fr": "Vaincre Ougah dans son donjon en validant le challenge [challenge,1275]"
+},
+"points": 5,
+"order": 73
+},
+{
+"id": 6012,
+"name": {
+"fr": "Klime (Compagnon)"
+},
+"description": {
+"fr": "Vaincre Klime dans son donjon en validant le challenge [challenge,1275]"
+},
+"points": 5,
+"order": 74
+},
+{
+"id": 6013,
+"name": {
+"fr": "Chalœil (Compagnon)"
+},
+"description": {
+"fr": "Vaincre Chalœil dans son donjon en validant le challenge [challenge,1275]"
+},
+"points": 5,
+"order": 75
+},
+{
+"id": 6015,
+"name": {
+"fr": "Bworkette (Compagnon)"
+},
+"description": {
+"fr": "Vaincre Bworkette dans son donjon en validant le challenge [challenge,1276]"
+},
+"points": 5,
+"order": 77
+},
+{
+"id": 6016,
+"name": {
+"fr": "Moon (Compagnon)"
+},
+"description": {
+"fr": "Vaincre Moon dans son donjon en validant le challenge [challenge,1276]"
+},
+"points": 5,
+"order": 78
+},
+{
+"id": 6017,
+"name": {
+"fr": "Hanshi et Shihan (Compagnon)"
+},
+"description": {
+"fr": "Vaincre Hanshi et Shihan dans son donjon en validant le challenge [challenge,1276]"
+},
+"points": 5,
+"order": 79
+},
+{
+"id": 6018,
+"name": {
+"fr": "Shogun Tofugawa (Compagnon)"
+},
+"description": {
+"fr": "Vaincre Shogun Tofugawa dans son donjon en validant le challenge [challenge,1276]"
+},
+"points": 5,
+"order": 80
+},
+{
+"id": 6019,
+"name": {
+"fr": "Nileza (Compagnon)"
+},
+"description": {
+"fr": "Vaincre Nileza dans son donjon en validant le challenge [challenge,1276]"
+},
+"points": 5,
+"order": 81
+},
+{
+"id": 6020,
+"name": {
+"fr": "Reine Amirukam (Compagnon)"
+},
+"description": {
+"fr": "Vaincre Reine Amirukam dans son donjon en validant le challenge [challenge,1276]"
+},
+"points": 5,
+"order": 82
+},
+{
+"id": 6022,
+"name": {
+"fr": "Rakoopeur (Compagnon)"
+},
+"description": {
+"fr": "Vaincre Rakoopeur dans son donjon en validant le challenge [challenge,1277]"
+},
+"points": 5,
+"order": 84
+},
+{
+"id": 6023,
+"name": {
+"fr": "Meulou (Compagnon)"
+},
+"description": {
+"fr": "Vaincre Meulou dans son donjon en validant le challenge [challenge,1277]"
+},
+"points": 5,
+"order": 85
+},
+{
+"id": 6024,
+"name": {
+"fr": "Mansot Royal (Compagnon)"
+},
+"description": {
+"fr": "Vaincre Mansot Royal dans son donjon en validant le challenge [challenge,1277]"
+},
+"points": 5,
+"order": 86
+},
+{
+"id": 6025,
+"name": {
+"fr": "Glourséleste (Compagnon)"
+},
+"description": {
+"fr": "Vaincre Glourséleste dans son donjon en validant le challenge [challenge,1277]"
+},
+"points": 5,
+"order": 87
+},
+{
+"id": 6026,
+"name": {
+"fr": "Larve de Koutoulou (Compagnon)"
+},
+"description": {
+"fr": "Vaincre Larve de Koutoulou dans son donjon en validant le challenge [challenge,1277]"
+},
+"points": 5,
+"order": 88
+},
+{
+"id": 6027,
+"name": {
+"fr": "Comte Harebourg (Compagnon)"
+},
+"description": {
+"fr": "Vaincre Comte Harebourg dans son donjon en validant le challenge [challenge,1277]"
+},
+"points": 5,
+"order": 89
+},
+{
+"id": 6148,
+"name": {
+"fr": "Kardorim (Spécial)"
+},
+"description": {
+"fr": "Vaincre Kardorim dans son donjon en validant le challenge [challenge,977]."
+},
+"points": 10,
+"order": 5
+},
+{
+"id": 6149,
+"name": {
+"fr": "Tournesol Affamé (Spécial)"
+},
+"description": {
+"fr": "Vaincre Tournesol Affamé dans son donjon en validant le challenge [challenge,978]."
+},
+"points": 10,
+"order": 11
+},
+{
+"id": 6150,
+"name": {
+"fr": "Mob l'Éponge (Spécial)"
+},
+"description": {
+"fr": "Vaincre Mob l'Éponge dans son donjon en validant le challenge [challenge,979]."
+},
+"points": 10,
+"order": 17
+},
+{
+"id": 6151,
+"name": {
+"fr": "Bouftou Royal (Spécial)"
+},
+"description": {
+"fr": "Vaincre Bouftou Royal dans son donjon en validant le challenge [challenge,980]."
+},
+"points": 10,
+"order": 23
+},
+{
+"id": 6152,
+"name": {
+"fr": "Boostache (Spécial)"
+},
+"description": {
+"fr": "Vaincre Boostache dans son donjon en validant le challenge [challenge,981]."
+},
+"points": 10,
+"order": 41
+},
+{
+"id": 6153,
+"name": {
+"fr": "Scarabosse Doré (Spécial)"
+},
+"description": {
+"fr": "Vaincre Scarabosse Doré dans son donjon en validant le challenge [challenge,982]."
+},
+"points": 10,
+"order": 29
+},
+{
+"id": 6154,
+"name": {
+"fr": "Chafer Rōnin (Spécial)"
+},
+"description": {
+"fr": "Vaincre le Chafer Rōnin dans son donjon en validant le challenge [challenge,983]."
+},
+"points": 10,
+"order": 47
+},
+{
+"id": 6155,
+"name": {
+"fr": "Batofu (Spécial)"
+},
+"description": {
+"fr": "Vaincre Batofu dans son donjon en validant le challenge [challenge,984]."
+},
+"points": 10,
+"order": 35
+},
+{
+"id": 6156,
+"name": {
+"fr": "Kankreblath (Spécial)"
+},
+"description": {
+"fr": "Vaincre Kankreblath dans son donjon en validant le challenge [challenge,985]."
+},
+"points": 10,
+"order": 53
+},
+{
+"id": 6157,
+"name": {
+"fr": "Directeur Grunob (Spécial)"
+},
+"description": {
+"fr": "Vaincre Directeur Grunob dans son donjon en validant le challenge [challenge,986]."
+},
+"points": 10,
+"order": 59
+},
+{
+"id": 6158,
+"name": {
+"fr": "Bworkette (Spécial)"
+},
+"description": {
+"fr": "Vaincre Bworkette dans son donjon en validant le challenge [challenge,987]."
+},
+"points": 10,
+"order": 65
+},
+{
+"id": 6159,
+"name": {
+"fr": "Coffre des Forgerons (Spécial)"
+},
+"description": {
+"fr": "Vaincre Coffre des Forgerons dans son donjon en validant le challenge [challenge,988]."
+},
+"points": 10,
+"order": 71
+},
+{
+"id": 6160,
+"name": {
+"fr": "Corailleur Magistral (Spécial)"
+},
+"description": {
+"fr": "Vaincre Corailleur Magistral dans son donjon en validant le challenge [challenge,989]."
+},
+"points": 10,
+"order": 83
+},
+{
+"id": 6161,
+"name": {
+"fr": "Kwakwa (Spécial)"
+},
+"description": {
+"fr": "Vaincre Kwakwa dans son donjon en validant le challenge [challenge,990]."
+},
+"points": 10,
+"order": 89
+},
+{
+"id": 6162,
+"name": {
+"fr": "Shin Larve (Spécial)"
+},
+"description": {
+"fr": "Vaincre Shin Larve dans son donjon en validant le challenge [challenge,991]."
+},
+"points": 10,
+"order": 77
+},
+{
+"id": 6163,
+"name": {
+"fr": "Rakoopeur (Spécial)"
+},
+"description": {
+"fr": "Vaincre Rakoopeur dans son donjon en validant le challenge [challenge,992]."
+},
+"points": 10,
+"order": 95
+},
+{
+"id": 6164,
+"name": {
+"fr": "Blops Royaux (Spécial)"
+},
+"description": {
+"fr": "Vaincre Blops Royaux dans son donjon en validant le challenge [challenge,996]."
+},
+"points": 10,
+"order": 16
+},
+{
+"id": 6165,
+"name": {
+"fr": "Kanniboul Ebil (Spécial)"
+},
+"description": {
+"fr": "Vaincre Kanniboul Ebil dans son donjon en validant le challenge [challenge,997]."
+},
+"points": 10,
+"order": 10
+},
+{
+"id": 6166,
+"name": {
+"fr": "Gelées Royales (Spécial)"
+},
+"description": {
+"fr": "Vaincre Gelées Royales dans son donjon en validant le challenge [challenge,1001]."
+},
+"points": 10,
+"order": 22
+},
+{
+"id": 6167,
+"name": {
+"fr": "Wa Wabbit (Spécial)"
+},
+"description": {
+"fr": "Vaincre Wa Wabbit dans son donjon en validant le challenge [challenge,1002]."
+},
+"points": 10,
+"order": 4
+},
+{
+"id": 6168,
+"name": {
+"fr": "Craqueleur Légendaire (Spécial)"
+},
+"description": {
+"fr": "Vaincre Craqueleur Légendaire dans son donjon en validant le challenge [challenge,1003]."
+},
+"points": 10,
+"order": 40
+},
+{
+"id": 6169,
+"name": {
+"fr": "Gourlo le Terrible (Spécial)"
+},
+"description": {
+"fr": "Vaincre Gourlo le Terrible dans son donjon en validant le challenge [challenge,1004]."
+},
+"points": 10,
+"order": 34
+},
+{
+"id": 6170,
+"name": {
+"fr": "Nelween (Spécial)"
+},
+"description": {
+"fr": "Vaincre Nelween dans son donjon en validant le challenge [challenge,1005]."
+},
+"points": 10,
+"order": 28
+},
+{
+"id": 6171,
+"name": {
+"fr": "Draegnerys (Spécial)"
+},
+"description": {
+"fr": "Vaincre Draegnerys dans son donjon en validant le challenge [challenge,1006]."
+},
+"points": 10,
+"order": 46
+},
+{
+"id": 6172,
+"name": {
+"fr": "Mantiscore (Spécial)"
+},
+"description": {
+"fr": "Vaincre le Mantiscore dans son donjon en validant le challenge [challenge,1007]."
+},
+"points": 10,
+"order": 63
+},
+{
+"id": 6173,
+"name": {
+"fr": "Wa Wobot (Spécial)"
+},
+"description": {
+"fr": "Vaincre Wa Wobot dans son donjon en validant le challenge [challenge,1008]."
+},
+"points": 10,
+"order": 57
+},
+{
+"id": 6174,
+"name": {
+"fr": "Le Chouque (Spécial)"
+},
+"description": {
+"fr": "Vaincre Le Chouque dans son donjon en validant le challenge [challenge,1009]."
+},
+"points": 10,
+"order": 81
+},
+{
+"id": 6175,
+"name": {
+"fr": "Abraknyde Ancestral (Spécial)"
+},
+"description": {
+"fr": "Vaincre Abraknyde Ancestral dans son donjon en validant le challenge [challenge,1010]."
+},
+"points": 10,
+"order": 75
+},
+{
+"id": 6176,
+"name": {
+"fr": "Choudini (Spécial)"
+},
+"description": {
+"fr": "Vaincre Choudini dans son donjon en validant le challenge [challenge,1011]."
+},
+"points": 10,
+"order": 87
+},
+{
+"id": 6177,
+"name": {
+"fr": "Reine Nyée (Spécial)"
+},
+"description": {
+"fr": "Vaincre Reine Nyée dans son donjon en validant le challenge [challenge,1012]."
+},
+"points": 10,
+"order": 69
+},
+{
+"id": 6178,
+"name": {
+"fr": "Dragon Cochon (Spécial)"
+},
+"description": {
+"fr": "Vaincre Dragon Cochon dans son donjon en validant le challenge [challenge,1013]."
+},
+"points": 10,
+"order": 93
+},
+{
+"id": 6179,
+"name": {
+"fr": "Koulosse (Spécial)"
+},
+"description": {
+"fr": "Vaincre Koulosse dans son donjon en validant le challenge [challenge,1014]."
+},
+"points": 10,
+"order": 99
+},
+{
+"id": 6180,
+"name": {
+"fr": "Meulou (Spécial)"
+},
+"description": {
+"fr": "Vaincre Meulou dans son donjon en validant le challenge [challenge,1015]."
+},
+"points": 10,
+"order": 105
+},
+{
+"id": 6181,
+"name": {
+"fr": "Kharnozor (Spécial)"
+},
+"description": {
+"fr": "Vaincre Kharnozor dans son donjon en validant le challenge [challenge,1016]."
+},
+"points": 10,
+"order": 129
+},
+{
+"id": 6182,
+"name": {
+"fr": "Malléfisk (Spécial)"
+},
+"description": {
+"fr": "Vaincre Malléfisk dans son donjon en validant le challenge [challenge,1017]."
+},
+"points": 10,
+"order": 123
+},
+{
+"id": 6183,
+"name": {
+"fr": "Moon (Spécial)"
+},
+"description": {
+"fr": "Vaincre Moon dans son donjon en validant le challenge [challenge,1018]."
+},
+"points": 10,
+"order": 111
+},
+{
+"id": 6184,
+"name": {
+"fr": "Maître des Pantins (Spécial)"
+},
+"description": {
+"fr": "Vaincre Maître des Pantins dans son donjon en validant le challenge [challenge,1019]."
+},
+"points": 10,
+"order": 117
+},
+{
+"id": 6185,
+"name": {
+"fr": "Silf le Rasboul Majeur (Spécial)"
+},
+"description": {
+"fr": "Vaincre Silf le Rasboul Majeur dans son donjon en validant le challenge [challenge,1020]."
+},
+"points": 10,
+"order": 4
+},
+{
+"id": 6186,
+"name": {
+"fr": "Rat Blanc (Spécial)"
+},
+"description": {
+"fr": "Vaincre Rat Blanc dans son donjon en validant le challenge [challenge,1021]."
+},
+"points": 10,
+"order": 16
+},
+{
+"id": 6187,
+"name": {
+"fr": "Rat Noir (Spécial)"
+},
+"description": {
+"fr": "Vaincre Rat Noir dans son donjon en validant le challenge [challenge,1022]."
+},
+"points": 10,
+"order": 22
+},
+{
+"id": 6188,
+"name": {
+"fr": "Maître Corbac (Spécial)"
+},
+"description": {
+"fr": "Vaincre Maître Corbac dans son donjon en validant le challenge [challenge,1023]."
+},
+"points": 10,
+"order": 10
+},
+{
+"id": 6189,
+"name": {
+"fr": "Damadrya (Spécial)"
+},
+"description": {
+"fr": "Vaincre Damadrya dans son donjon en validant le challenge [challenge,1024]."
+},
+"points": 10,
+"order": 34
+},
+{
+"id": 6190,
+"name": {
+"fr": "Pounicheur (Spécial)"
+},
+"description": {
+"fr": "Vaincre Pounicheur dans son donjon en validant le challenge [challenge,1025]."
+},
+"points": 10,
+"order": 28
+},
+{
+"id": 6191,
+"name": {
+"fr": "Tofu Royal (Spécial)"
+},
+"description": {
+"fr": "Vaincre Tofu Royal dans son donjon en validant le challenge [challenge,1026]."
+},
+"points": 10,
+"order": 58
+},
+{
+"id": 6192,
+"name": {
+"fr": "Skeunk (Spécial)"
+},
+"description": {
+"fr": "Vaincre Skeunk dans son donjon en validant le challenge [challenge,1027]."
+},
+"points": 10,
+"order": 70
+},
+{
+"id": 6193,
+"name": {
+"fr": "Minotoror (Spécial)"
+},
+"description": {
+"fr": "Vaincre Minotoror dans son donjon en validant le challenge [challenge,1028]."
+},
+"points": 10,
+"order": 46
+},
+{
+"id": 6194,
+"name": {
+"fr": "Fraktale (Spécial)"
+},
+"description": {
+"fr": "Vaincre Fraktale dans son donjon en validant le challenge [challenge,1029]."
+},
+"points": 10,
+"order": 76
+},
+{
+"id": 6195,
+"name": {
+"fr": "Blop Multicolore Royal (Spécial)"
+},
+"description": {
+"fr": "Vaincre Blop Multicolore Royal dans son donjon en validant le challenge [challenge,1030]."
+},
+"points": 10,
+"order": 40
+},
+{
+"id": 6196,
+"name": {
+"fr": "Crocabulia (Spécial)"
+},
+"description": {
+"fr": "Vaincre Crocabulia dans son donjon en validant le challenge [challenge,1031]."
+},
+"points": 10,
+"order": 64
+},
+{
+"id": 6197,
+"name": {
+"fr": "Royalmouth (Spécial)"
+},
+"description": {
+"fr": "Vaincre Royalmouth dans son donjon en validant le challenge [challenge,1032]."
+},
+"points": 10,
+"order": 52
+},
+{
+"id": 6198,
+"name": {
+"fr": "Capitaine Ekarlatte (Spécial)"
+},
+"description": {
+"fr": "Vaincre Capitaine Ekarlatte dans son donjon en validant le challenge [challenge,1033]."
+},
+"points": 10,
+"order": 94
+},
+{
+"id": 6199,
+"name": {
+"fr": "El Piko (Spécial)"
+},
+"description": {
+"fr": "Vaincre El Piko dans son donjon en validant le challenge [challenge,1034]."
+},
+"points": 10,
+"order": 88
+},
+{
+"id": 6200,
+"name": {
+"fr": "Haute Truche (Spécial)"
+},
+"description": {
+"fr": "Vaincre Haute Truche dans son donjon en validant le challenge [challenge,1035]."
+},
+"points": 10,
+"order": 82
+},
+{
+"id": 6201,
+"name": {
+"fr": "Nagate la Dame des eaux (Spécial)"
+},
+"description": {
+"fr": "Vaincre Nagate la Dame des eaux dans son donjon en validant le challenge [challenge,1036]."
+},
+"points": 10,
+"order": 100
+},
+{
+"id": 6202,
+"name": {
+"fr": "Chêne Mou (Spécial)"
+},
+"description": {
+"fr": "Vaincre Chêne Mou dans son donjon en validant le challenge [challenge,1037]."
+},
+"points": 10,
+"order": 112
+},
+{
+"id": 6203,
+"name": {
+"fr": "Tanukouï San (Spécial)"
+},
+"description": {
+"fr": "Vaincre Tanukouï San dans son donjon en validant le challenge [challenge,1038]."
+},
+"points": 10,
+"order": 106
+},
+{
+"id": 6204,
+"name": {
+"fr": "Tynrils (Spécial)"
+},
+"description": {
+"fr": "Vaincre Tynrils dans son donjon en validant le challenge [challenge,1039]."
+},
+"points": 10,
+"order": 118
+},
+{
+"id": 6205,
+"name": {
+"fr": "Mansot Royal (Spécial)"
+},
+"description": {
+"fr": "Vaincre Mansot Royal dans son donjon en validant le challenge [challenge,1040]."
+},
+"points": 10,
+"order": 124
+},
+{
+"id": 6206,
+"name": {
+"fr": "Hanshi et Shihan (Spécial)"
+},
+"description": {
+"fr": "Vaincre Hanshi et Shihan dans son donjon en validant le challenge [challenge,1041]."
+},
+"points": 10,
+"order": 130
+},
+{
+"id": 6207,
+"name": {
+"fr": "Founoroshi (Spécial)"
+},
+"description": {
+"fr": "Vaincre Founoroshi dans son donjon en validant le challenge [challenge,1042]."
+},
+"points": 10,
+"order": 136
+},
+{
+"id": 6208,
+"name": {
+"fr": "Sphincter Cell (Spécial)"
+},
+"description": {
+"fr": "Vaincre Sphincter Cell dans son donjon en validant le challenge [challenge,1043]."
+},
+"points": 10,
+"order": 148
+},
+{
+"id": 6209,
+"name": {
+"fr": "Ben le Ripate (Spécial)"
+},
+"description": {
+"fr": "Vaincre Ben le Ripate dans son donjon en validant le challenge [challenge,1044]."
+},
+"points": 10,
+"order": 142
+},
+{
+"id": 6210,
+"name": {
+"fr": "Phossile (Spécial)"
+},
+"description": {
+"fr": "Vaincre Phossile dans son donjon en validant le challenge [challenge,1045]."
+},
+"points": 10,
+"order": 154
+},
+{
+"id": 6211,
+"name": {
+"fr": "Hell Mina (Spécial)"
+},
+"description": {
+"fr": "Vaincre Hell Mina dans son donjon en validant le challenge [challenge,1046]."
+},
+"points": 10,
+"order": 160
+},
+{
+"id": 6212,
+"name": {
+"fr": "Kimbo (Spécial)"
+},
+"description": {
+"fr": "Vaincre Kimbo dans son donjon en validant le challenge [challenge,1047]."
+},
+"points": 10,
+"order": 4
+},
+{
+"id": 6213,
+"name": {
+"fr": "Minotot (Spécial)"
+},
+"description": {
+"fr": "Vaincre Minotot dans son donjon en validant le challenge [challenge,1048]."
+},
+"points": 10,
+"order": 10
+},
+{
+"id": 6214,
+"name": {
+"fr": "Obsidiantre (Spécial)"
+},
+"description": {
+"fr": "Vaincre Obsidiantre dans son donjon en validant le challenge [challenge,1049]."
+},
+"points": 10,
+"order": 16
+},
+{
+"id": 6215,
+"name": {
+"fr": "Kanigroula (Spécial)"
+},
+"description": {
+"fr": "Vaincre Kanigroula dans son donjon en validant le challenge [challenge,1050]."
+},
+"points": 10,
+"order": 22
+},
+{
+"id": 6216,
+"name": {
+"fr": "Ush Galesh (Spécial)"
+},
+"description": {
+"fr": "Vaincre Ush Galesh dans son donjon en validant le challenge [challenge,1051]."
+},
+"points": 10,
+"order": 28
+},
+{
+"id": 6217,
+"name": {
+"fr": "Shogun Tofugawa (Spécial)"
+},
+"description": {
+"fr": "Vaincre Shogun Tofugawa dans son donjon en validant le challenge [challenge,1052]."
+},
+"points": 10,
+"order": 34
+},
+{
+"id": 6218,
+"name": {
+"fr": "Tengu Givrefoux (Spécial)"
+},
+"description": {
+"fr": "Vaincre Tengu Givrefoux dans son donjon en validant le challenge [challenge,1053]."
+},
+"points": 10,
+"order": 40
+},
+{
+"id": 6219,
+"name": {
+"fr": "Fuji Givrefoux Nourricière (Spécial)"
+},
+"description": {
+"fr": "Vaincre Fuji Givrefoux Nourricière dans son donjon en validant le challenge [challenge,1054]."
+},
+"points": 10,
+"order": 106
+},
+{
+"id": 6220,
+"name": {
+"fr": "XLII (Spécial)"
+},
+"description": {
+"fr": "Vaincre XLII dans son donjon en validant le challenge [challenge,1055]."
+},
+"points": 10,
+"order": 52
+},
+{
+"id": 6221,
+"name": {
+"fr": "Père Ver (Spécial)"
+},
+"description": {
+"fr": "Vaincre Père Ver dans son donjon en validant le challenge [challenge,1056]."
+},
+"points": 10,
+"order": 46
+},
+{
+"id": 6222,
+"name": {
+"fr": "Koumiho (Spécial)"
+},
+"description": {
+"fr": "Vaincre Koumiho dans son donjon en validant le challenge [challenge,1057]."
+},
+"points": 10,
+"order": 58
+},
+{
+"id": 6223,
+"name": {
+"fr": "Bworker (Spécial)"
+},
+"description": {
+"fr": "Vaincre Bworker dans son donjon en validant le challenge [challenge,1058]."
+},
+"points": 10,
+"order": 82
+},
+{
+"id": 6224,
+"name": {
+"fr": "Ougah (Spécial)"
+},
+"description": {
+"fr": "Vaincre Ougah dans son donjon en validant le challenge [challenge,1059]."
+},
+"points": 10,
+"order": 88
+},
+{
+"id": 6225,
+"name": {
+"fr": "Kralamoure Géant (Spécial)"
+},
+"description": {
+"fr": "Vaincre Kralamoure Géant dans son donjon en validant le challenge [challenge,1060]."
+},
+"points": 10,
+"order": 76
+},
+{
+"id": 6226,
+"name": {
+"fr": "Korriandre (Spécial)"
+},
+"description": {
+"fr": "Vaincre Korriandre dans son donjon en validant le challenge [challenge,1061]."
+},
+"points": 10,
+"order": 70
+},
+{
+"id": 6227,
+"name": {
+"fr": "Toxoliath (Spécial)"
+},
+"description": {
+"fr": "Vaincre Toxoliath dans son donjon en validant le challenge [challenge,1062]."
+},
+"points": 10,
+"order": 94
+},
+{
+"id": 6228,
+"name": {
+"fr": "Kolosso (Spécial)"
+},
+"description": {
+"fr": "Vaincre Kolosso dans son donjon en validant le challenge [challenge,1063]."
+},
+"points": 10,
+"order": 100
+},
+{
+"id": 6229,
+"name": {
+"fr": "Glourséleste (Spécial)"
+},
+"description": {
+"fr": "Vaincre Glourséleste dans son donjon en validant le challenge [challenge,1064]."
+},
+"points": 10,
+"order": 118
+},
+{
+"id": 6230,
+"name": {
+"fr": "Grolloum (Spécial)"
+},
+"description": {
+"fr": "Vaincre Grolloum dans son donjon en validant le challenge [challenge,1065]."
+},
+"points": 10,
+"order": 112
+},
+{
+"id": 6231,
+"name": {
+"fr": "Ombre (Spécial)"
+},
+"description": {
+"fr": "Vaincre Ombre dans son donjon en validant le challenge [challenge,1066]."
+},
+"points": 10,
+"order": 124
+},
+{
+"id": 6232,
+"name": {
+"fr": "Comte Razof (Spécial)"
+},
+"description": {
+"fr": "Vaincre Comte Razof dans son donjon en validant le challenge [challenge,1067]."
+},
+"points": 10,
+"order": 130
+},
+{
+"id": 6233,
+"name": {
+"fr": "Barbéryl Clochecuivre (Spécial)"
+},
+"description": {
+"fr": "Vaincre Barbéryl Clochecuivre dans son donjon en validant le challenge [challenge,1068]."
+},
+"points": 10,
+"order": 136
+},
+{
+"id": 6234,
+"name": {
+"fr": "Sylargh (Spécial)"
+},
+"description": {
+"fr": "Vaincre Sylargh dans son donjon en validant le challenge [challenge,1069]."
+},
+"points": 10,
+"order": 10
+},
+{
+"id": 6235,
+"name": {
+"fr": "Klime (Spécial)"
+},
+"description": {
+"fr": "Vaincre Klime dans son donjon en validant le challenge [challenge,1070]."
+},
+"points": 10,
+"order": 16
+},
+{
+"id": 6236,
+"name": {
+"fr": "Missiz Frizz (Spécial)"
+},
+"description": {
+"fr": "Vaincre Missiz Frizz dans son donjon en validant le challenge [challenge,1071]."
+},
+"points": 10,
+"order": 4
+},
+{
+"id": 6237,
+"name": {
+"fr": "Nileza (Spécial)"
+},
+"description": {
+"fr": "Vaincre Nileza dans son donjon en validant le challenge [challenge,1072]."
+},
+"points": 10,
+"order": 22
+},
+{
+"id": 6238,
+"name": {
+"fr": "Comte Harebourg (Spécial)"
+},
+"description": {
+"fr": "Vaincre Comte Harebourg dans son donjon en validant le challenge [challenge,1073]."
+},
+"points": 10,
+"order": 28
+},
+{
+"id": 6239,
+"name": {
+"fr": "Merkator (Spécial)"
+},
+"description": {
+"fr": "Vaincre Merkator dans son donjon en validant le challenge [challenge,1074]."
+},
+"points": 10,
+"order": 41
+},
+{
+"id": 6240,
+"name": {
+"fr": "Roi Nidas (Spécial)"
+},
+"description": {
+"fr": "Vaincre Roi Nidas dans son donjon en validant le challenge [challenge,1075]."
+},
+"points": 10,
+"order": 47
+},
+{
+"id": 6241,
+"name": {
+"fr": "Reine des Voleurs (Spécial)"
+},
+"description": {
+"fr": "Vaincre Reine des Voleurs dans son donjon en validant le challenge [challenge,1076]."
+},
+"points": 10,
+"order": 53
+},
+{
+"id": 6242,
+"name": {
+"fr": "Protozorreur (Spécial)"
+},
+"description": {
+"fr": "Vaincre Protozorreur dans son donjon en validant le challenge [challenge,1077]."
+},
+"points": 10,
+"order": 59
+},
+{
+"id": 6243,
+"name": {
+"fr": "Vortex (Spécial)"
+},
+"description": {
+"fr": "Vaincre Vortex dans son donjon en validant le challenge [challenge,1078]."
+},
+"points": 10,
+"order": 65
+},
+{
+"id": 6244,
+"name": {
+"fr": "Chalœil (Spécial)"
+},
+"description": {
+"fr": "Vaincre le Chalœil dans son donjon en validant le challenge [challenge,1079]."
+},
+"points": 10,
+"order": 71
+},
+{
+"id": 6245,
+"name": {
+"fr": "Capitaine Meno (Spécial)"
+},
+"description": {
+"fr": "Vaincre Capitaine Meno dans son donjon en validant le challenge [challenge,1080]."
+},
+"points": 10,
+"order": 77
+},
+{
+"id": 6246,
+"name": {
+"fr": "Larve de Koutoulou (Spécial)"
+},
+"description": {
+"fr": "Vaincre Larve de Koutoulou dans son donjon en validant le challenge [challenge,1081]."
+},
+"points": 10,
+"order": 83
+},
+{
+"id": 6247,
+"name": {
+"fr": "Dantinéa (Spécial)"
+},
+"description": {
+"fr": "Vaincre Dantinéa dans son donjon en validant le challenge [challenge,1082]."
+},
+"points": 10,
+"order": 89
+},
+{
+"id": 6248,
+"name": {
+"fr": "Tal Kasha (Spécial)"
+},
+"description": {
+"fr": "Vaincre Tal Kasha dans son donjon en validant le challenge [challenge,1083]."
+},
+"points": 10,
+"order": 95
+},
+{
+"id": 6249,
+"name": {
+"fr": "Anerice la Shushess (Spécial)"
+},
+"description": {
+"fr": "Vaincre Anerice la Shushess dans son donjon en validant le challenge [challenge,1084]."
+},
+"points": 10,
+"order": 101
+},
+{
+"id": 6250,
+"name": {
+"fr": "Ilyzaelle (Spécial)"
+},
+"description": {
+"fr": "Vaincre Ilyzaelle dans son donjon en validant le challenge [challenge,1085]."
+},
+"points": 10,
+"order": 107
+},
+{
+"id": 6251,
+"name": {
+"fr": "Bethel Akarna (Spécial)"
+},
+"description": {
+"fr": "Vaincre Bethel Akarna dans son donjon en validant le challenge [challenge,1086]."
+},
+"points": 10,
+"order": 119
+},
+{
+"id": 6252,
+"name": {
+"fr": "Solar (Spécial)"
+},
+"description": {
+"fr": "Vaincre Solar dans son donjon en validant le challenge [challenge,1087]."
+},
+"points": 10,
+"order": 113
+},
+{
+"id": 6253,
+"name": {
+"fr": "Dazak Martegel (Spécial)"
+},
+"description": {
+"fr": "Vaincre Dazak Martegel dans son donjon en validant le challenge [challenge,1088]."
+},
+"points": 10,
+"order": 125
+},
+{
+"id": 6254,
+"name": {
+"fr": "Torkélonia (Spécial)"
+},
+"description": {
+"fr": "Vaincre Torkélonia dans son donjon en validant le challenge [challenge,1089]."
+},
+"points": 10,
+"order": 131
+},
+{
+"id": 6255,
+"name": {
+"fr": "Corruption (Spécial)"
+},
+"description": {
+"fr": "Vaincre Corruption dans son donjon en validant le challenge [challenge,1090]."
+},
+"points": 10,
+"order": 137
+},
+{
+"id": 6256,
+"name": {
+"fr": "Servitude (Spécial)"
+},
+"description": {
+"fr": "Vaincre Servitude dans son donjon en validant le challenge [challenge,1091]."
+},
+"points": 10,
+"order": 149
+},
+{
+"id": 6257,
+"name": {
+"fr": "Misère (Spécial)"
+},
+"description": {
+"fr": "Vaincre Misère dans son donjon en validant le challenge [challenge,1092]."
+},
+"points": 10,
+"order": 155
+},
+{
+"id": 6258,
+"name": {
+"fr": "Guerre (Spécial)"
+},
+"description": {
+"fr": "Vaincre Guerre dans son donjon en validant le challenge [challenge,1093]."
+},
+"points": 10,
+"order": 143
+},
+{
+"id": 6259,
+"name": {
+"fr": "Roi Imagami (Spécial)"
+},
+"description": {
+"fr": "Vaincre Roi Imagami dans son donjon en validant le challenge [challenge,1094]."
+},
+"points": 10,
+"order": 166
+},
+{
+"id": 6260,
+"name": {
+"fr": "Reine Amirukam (Spécial)"
+},
+"description": {
+"fr": "Vaincre Reine Amirukam dans son donjon en validant le challenge [challenge,1095]."
+},
+"points": 10,
+"order": 172
+},
+{
+"id": 6261,
+"name": {
+"fr": "Kabahal (Spécial)"
+},
+"description": {
+"fr": "Vaincre Kabahal dans son donjon en validant le challenge [challenge,1096]."
+},
+"points": 10,
+"order": 178
+},
+{
+"id": 6262,
+"name": {
+"fr": "L'Éternel Conflit (Spécial)"
+},
+"description": {
+"fr": "Vaincre L'Éternel Conflit dans son donjon en validant le challenge [challenge,1097]."
+},
+"points": 10,
+"order": 184
+},
+{
+"id": 6263,
+"name": {
+"fr": "Belladone (Spécial)"
+},
+"description": {
+"fr": "Vaincre Belladone dans son donjon en validant le challenge [challenge,1098]."
+},
+"points": 10,
+"order": 190
+},
+{
+"id": 6280,
+"name": {
+"fr": "Mawabouaino (Spécial)"
+},
+"description": {
+"fr": "Vaincre le Mawabouaino dans son donjon en validant le challenge [challenge,1405]."
+},
+"points": 10,
+"order": 5
+},
+{
+"id": 6281,
+"name": {
+"fr": "Croqueleur (Spécial)"
+},
+"description": {
+"fr": "Vaincre le Croqueleur dans son donjon en validant le challenge [challenge,1404]."
+},
+"points": 10,
+"order": 12
+},
+{
+"id": 6282,
+"name": {
+"fr": "Prêtresse de Kao (Spécial)"
+},
+"description": {
+"fr": "Vaincre la Prêtresse de Kao dans son donjon en validant le challenge [challenge,1406]."
+},
+"points": 10,
+"order": 19
+},
+{
+"id": 8833,
+"name": {
+"fr": "Autel de la Déchireuse"
+},
+"description": {
+"fr": "Vaincre La Déchireuse dans son donjon."
+},
+"points": 10,
+"order": 192
+},
+{
+"id": 8834,
+"name": {
+"fr": "La Déchireuse (Nomade)"
+},
+"description": {
+"fr": "Vaincre La Déchireuse dans son donjon en validant le challenge [challenge,2083]."
+},
+"points": 10,
+"order": 193
+},
+{
+"id": 8835,
+"name": {
+"fr": "La Déchireuse (Trio)"
+},
+"description": {
+"fr": "Vaincre La Déchireuse dans son donjon en validant le challenge [challenge,2085]."
+},
+"points": 20,
+"order": 195
+},
+{
+"id": 8836,
+"name": {
+"fr": "La Déchireuse (En ligne de mire)"
+},
+"description": {
+"fr": "Vaincre La Déchireuse dans son donjon en validant le challenge [challenge,2084]."
+},
+"points": 10,
+"order": 194
+},
+{
+"id": 8837,
+"name": {
+"fr": "La Déchireuse (Spécial)"
+},
+"description": {
+"fr": "Vaincre La Déchireuse dans son donjon en validant le challenge [challenge,2086]."
+},
+"points": 10,
+"order": 196
+},
+{
+"id": 8839,
+"name": {
+"fr": "Poste de contrôle du Supervizœuf"
+},
+"description": {
+"fr": "Vaincre le Supervizœuf  dans son donjon."
+},
+"points": 10,
+"order": 60
+},
+{
+"id": 8840,
+"name": {
+"fr": "Supervizœuf (Conquérant)"
+},
+"description": {
+"fr": "Vaincre le Supervizœuf dans son donjon en validant le challenge [challenge,2087]."
+},
+"points": 10,
+"order": 61
+},
+{
+"id": 8841,
+"name": {
+"fr": "Supervizœuf (Collant)"
+},
+"description": {
+"fr": "Vaincre le Supervizœuf en équipe dans son donjon en validant le challenge [challenge,2088]."
+},
+"points": 10,
+"order": 62
+},
+{
+"id": 8842,
+"name": {
+"fr": "Supervizœuf (Duo)"
+},
+"description": {
+"fr": "Vaincre le Supervizœuf dans son donjon en validant le challenge [challenge,2089]."
+},
+"points": 20,
+"order": 63
+},
+{
+"id": 8843,
+"name": {
+"fr": "Supervizœuf (Spécial)"
+},
+"description": {
+"fr": "Vaincre le Supervizœuf dans son donjon en validant le challenge [challenge,2090]."
+},
+"points": 10,
+"order": 64
+},
+{
+"id": 8849,
+"name": {
+"fr": "Breuil du Vénérable"
+},
+"description": {
+"fr": "Vaincre Le Vénérable Endormi dans son donjon."
+},
+"points": 10,
+"order": 198
+},
+{
+"id": 8850,
+"name": {
+"fr": "Le Vénérable Endormi (Premier)"
+},
+"description": {
+"fr": "Vaincre Le Vénérable Endormi dans son donjon en validant le challenge [challenge,2091]."
+},
+"points": 10,
+"order": 199
+},
+{
+"id": 8851,
+"name": {
+"fr": "Le Vénérable Endormi (Hardi)"
+},
+"description": {
+"fr": "Vaincre Le Vénérable Endormi dans son donjon en validant le challenge [challenge,2092]."
+},
+"points": 10,
+"order": 200
+},
+{
+"id": 8852,
+"name": {
+"fr": "Le Vénérable Endormi (Trio)"
+},
+"description": {
+"fr": "Vaincre Le Vénérable Endormi dans son donjon en validant le challenge [challenge,2094]."
+},
+"points": 20,
+"order": 201
+},
+{
+"id": 8853,
+"name": {
+"fr": "Le Vénérable Endormi (Spécial)"
+},
+"description": {
+"fr": "Vaincre Le Vénérable Endormi dans son donjon en validant le challenge [challenge,2093]."
+},
+"points": 10,
+"order": 202
+},
+{
+"id": 9071,
+"name": {
+"fr": "Puits des Ombrâmes"
+},
+"description": {
+"fr": "Vaincre l'Amertume de la Psychopompe dans son donjon."
+},
+"points": 10,
+"order": 222
+},
+{
+"id": 9072,
+"name": {
+"fr": "Amertume de la Psychopompe (Blitzkrieg)"
+},
+"description": {
+"fr": "Vaincre l'Amertume de la Psychopompe dans son donjon en validant le challenge [challenge,2136]."
+},
+"points": 10,
+"order": 223
+},
+{
+"id": 9073,
+"name": {
+"fr": "Amertume de la Psychopompe (Hardi)"
+},
+"description": {
+"fr": "Vaincre l'Amertume de la Psychopompe dans son donjon en validant le challenge [challenge,2137]."
+},
+"points": 10,
+"order": 224
+},
+{
+"id": 9074,
+"name": {
+"fr": "Amertume de la Psychopompe (Trio)"
+},
+"description": {
+"fr": "Vaincre l'Amertume de la Psychopompe dans son donjon en validant le challenge [challenge,2138]."
+},
+"points": 20,
+"order": 225
+},
+{
+"id": 9075,
+"name": {
+"fr": "Amertume de la Psychopompe (Spécial)"
+},
+"description": {
+"fr": "Vaincre l'Amertume de la Psychopompe dans son donjon en validant le challenge [challenge,2139]."
+},
+"points": 10,
+"order": 226
+},
+{
+"id": 9078,
+"name": {
+"fr": "Archives d'Écorce"
+},
+"description": {
+"fr": "Vaincre le Fardeau de l'Historienne dans son donjon."
+},
+"points": 10,
+"order": 216
+},
+{
+"id": 9079,
+"name": {
+"fr": "Fardeau de l'Historienne (Premier)"
+},
+"description": {
+"fr": "Vaincre le Fardeau de l'Historienne dans son donjon en validant le challenge [challenge,2140]."
+},
+"points": 10,
+"order": 217
+},
+{
+"id": 9080,
+"name": {
+"fr": "Fardeau de l'Historienne (Hardi)"
+},
+"description": {
+"fr": "Vaincre le Fardeau de l'Historienne dans son donjon en validant le challenge [challenge,2142]."
+},
+"points": 10,
+"order": 218
+},
+{
+"id": 9081,
+"name": {
+"fr": "Fardeau de l'Historienne (Spécial)"
+},
+"description": {
+"fr": "Vaincre le Fardeau de l'Historienne dans son donjon en validant le challenge [challenge,2143]."
+},
+"points": 10,
+"order": 220
+},
+{
+"id": 9082,
+"name": {
+"fr": "Fardeau de l'Historienne (Duo)"
+},
+"description": {
+"fr": "Vaincre le Fardeau de l'Historienne dans son donjon en validant le challenge [challenge,2141]."
+},
+"points": 20,
+"order": 219
+},
+{
+"id": 9084,
+"name": {
+"fr": "Arène Vitrifiée"
+},
+"description": {
+"fr": "Vaincre la Colère de la Protectrice dans son donjon."
+},
+"points": 10,
+"order": 204
+},
+{
+"id": 9085,
+"name": {
+"fr": "Colère de la Protectrice (Premier)"
+},
+"description": {
+"fr": "Vaincre la Colère de la Protectrice dans son donjon en validant le challenge [challenge,2144]."
+},
+"points": 10,
+"order": 205
+},
+{
+"id": 9086,
+"name": {
+"fr": "Colère de la Protectrice (Statue)"
+},
+"description": {
+"fr": "Vaincre la Colère de la Protectrice dans son donjon en validant le challenge [challenge,2145]."
+},
+"points": 10,
+"order": 206
+},
+{
+"id": 9087,
+"name": {
+"fr": "Colère de la Protectrice (Spécial)"
+},
+"description": {
+"fr": "Vaincre la Colère de la Protectrice dans son donjon en validant le challenge [challenge,2147]."
+},
+"points": 10,
+"order": 208
+},
+{
+"id": 9088,
+"name": {
+"fr": "Colère de la Protectrice (Trio)"
+},
+"description": {
+"fr": "Vaincre la Colère de la Protectrice dans son donjon en validant le challenge [challenge,2146]."
+},
+"points": 20,
+"order": 207
+},
+{
+"id": 9090,
+"name": {
+"fr": "Échos Hiératiques"
+},
+"description": {
+"fr": "Vaincre Tiama dans son donjon."
+},
+"points": 10,
+"order": 234
+},
+{
+"id": 9091,
+"name": {
+"fr": "Tiama (Premier)"
+},
+"description": {
+"fr": "Vaincre Tiama dans son donjon en validant le challenge [challenge,2148]."
+},
+"points": 10,
+"order": 235
+},
+{
+"id": 9092,
+"name": {
+"fr": "Tiama (Statue)"
+},
+"description": {
+"fr": "Vaincre Tiama dans son donjon en validant le challenge [challenge,2149]."
+},
+"points": 10,
+"order": 236
+},
+{
+"id": 9093,
+"name": {
+"fr": "Tiama (Spécial)"
+},
+"description": {
+"fr": "Vaincre Tiama dans son donjon en validant le challenge [challenge,2150]."
+},
+"points": 10,
+"order": 238
+},
+{
+"id": 9094,
+"name": {
+"fr": "Tiama (Duo)"
+},
+"description": {
+"fr": "Vaincre Tiama dans son donjon en validant le challenge [challenge,2151]."
+},
+"points": 20,
+"order": 237
+},
+{
+"id": 9115,
+"name": {
+"fr": "Cachette du Vent Voyageur"
+},
+"description": {
+"fr": "Vaincre la Mélancolie de la Vagabonde dans son donjon."
+},
+"points": 10,
+"order": 210
+},
+{
+"id": 9116,
+"name": {
+"fr": "Mélancolie de la Vagabonde (Premier)"
+},
+"description": {
+"fr": "Vaincre la Mélancolie de la Vagabonde dans son donjon en validant le challenge [challenge,2153]."
+},
+"points": 10,
+"order": 211
+},
+{
+"id": 9117,
+"name": {
+"fr": "Mélancolie de la Vagabonde (Hardi)"
+},
+"description": {
+"fr": "Vaincre la Mélancolie de la Vagabonde dans son donjon en validant le challenge [challenge,2154]."
+},
+"points": 10,
+"order": 212
+},
+{
+"id": 9118,
+"name": {
+"fr": "Mélancolie de la Vagabonde (Spécial)"
+},
+"description": {
+"fr": "Vaincre la Mélancolie de la Vagabonde dans son donjon en validant le challenge [challenge,2155]."
+},
+"points": 10,
+"order": 214
+},
+{
+"id": 9119,
+"name": {
+"fr": "Mélancolie de la Vagabonde (Duo)"
+},
+"description": {
+"fr": "Vaincre la Mélancolie de la Vagabonde dans son donjon en validant le challenge [challenge,2156]."
+},
+"points": 20,
+"order": 213
+},
+{
+"id": 9121,
+"name": {
+"fr": "Ordalie des Justes"
+},
+"description": {
+"fr": "Vaincre le Déni de la Juge dans son donjon."
+},
+"points": 10,
+"order": 228
+},
+{
+"id": 9122,
+"name": {
+"fr": "Déni de la Juge (Hardi)"
+},
+"description": {
+"fr": "Vaincre le Déni de la Juge dans son donjon en validant le challenge [challenge,2157]."
+},
+"points": 10,
+"order": 229
+},
+{
+"id": 9123,
+"name": {
+"fr": "Déni de la Juge (Dernier)"
+},
+"description": {
+"fr": "Vaincre le Déni de la Juge dans son donjon en validant le challenge [challenge,2158]."
+},
+"points": 10,
+"order": 230
+},
+{
+"id": 9124,
+"name": {
+"fr": "Déni de la Juge (Spécial)"
+},
+"description": {
+"fr": "Vaincre le Déni de la Juge dans son donjon en validant le challenge [challenge,2160]."
+},
+"points": 10,
+"order": 232
+},
+{
+"id": 9125,
+"name": {
+"fr": "Déni de la Juge (Duo)"
+},
+"description": {
+"fr": "Vaincre le Déni de la Juge dans son donjon en validant le challenge [challenge,2159]."
+},
+"points": 20,
+"order": 231
+},
+{
+"id": 9150,
+"name": {
+"fr": "Pinacle du Temple"
+},
+"description": {
+"fr": "Vaincre Zuhul, Gardien de la Source, dans son donjon."
+},
+"points": 10,
+"order": 241
+},
+{
+"id": 9151,
+"name": {
+"fr": "Zuhul, Gardien de la Source (1 amélioration)"
+},
+"description": {
+"fr": "Vaincre Zuhul, Gardien de la Source, avec au moins 1 amélioration."
+},
+"points": 10,
+"order": 242
+},
+{
+"id": 9152,
+"name": {
+"fr": "Zuhul, Gardien de la Source (2 améliorations)"
+},
+"description": {
+"fr": "Vaincre Zuhul, Gardien de la Source, avec au moins 2 améliorations."
+},
+"points": 0,
+"order": 243
+},
+{
+"id": 9153,
+"name": {
+"fr": "Zuhul, Gardien de la Source (3 améliorations)"
+},
+"description": {
+"fr": "Vaincre Zuhul, Gardien de la Source, avec au moins 3 améliorations."
+},
+"points": 0,
+"order": 244
+},
+{
+"id": 9154,
+"name": {
+"fr": "Zuhul, Gardien de la Source (4 améliorations)"
+},
+"description": {
+"fr": "Vaincre Zuhul, Gardien de la Source, avec au moins 4 améliorations."
+},
+"points": 0,
+"order": 245
+},
+{
+"id": 9155,
+"name": {
+"fr": "Zuhul, Gardien de la Source (5 améliorations)"
+},
+"description": {
+"fr": "Vaincre Zuhul, Gardien de la Source, avec au moins 5 améliorations."
+},
+"points": 0,
+"order": 246
+},
+{
+"id": 9156,
+"name": {
+"fr": "Zuhul, Gardien de la Source (forme ultime)"
+},
+"description": {
+"fr": "Vaincre Zuhul, Gardien de la Source, dans sa forme ultime."
+},
+"points": 0,
+"order": 247
+}
+]

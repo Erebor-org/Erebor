@@ -26,6 +26,8 @@ class NotificationService
         // Messages déjà construits (App\Notification\*), un webhook par salon Discord.
         'au_revoir' => 'https://n8n.neitosden.fr/webhook/au_revoir',
         'site_web' => 'https://n8n.neitosden.fr/webhook/site_web',
+        // Lot 08, étape 7 : « Nouveau compte » et « Profil complété » (App\Notification\RecruitmentNotifier).
+        'recrutement' => 'https://n8n.neitosden.fr/webhook/recrutement',
     ];
 
     public function __construct(HttpClientInterface $httpClient, ?LoggerInterface $logger = null)
@@ -81,7 +83,7 @@ class NotificationService
                 'embeds' => [$this->buildSwitchMainEmbed($data)],
             ],
             // Message déjà construit par App\Ghost\GhostNotifier.
-            'ghost', 'au_revoir', 'site_web' => $data,
+            'ghost', 'au_revoir', 'site_web', 'recrutement' => $data,
             default => throw new \InvalidArgumentException(sprintf('Unsupported event type: %s', $eventType)),
         };
     }

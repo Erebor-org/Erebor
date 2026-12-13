@@ -1,0 +1,444 @@
+{
+ "total": 23,
+ "limit": 50,
+ "skip": 0,
+ "data": [
+  {
+   "_id": "69a716bf96df4304dfddf8a6",
+   "id": 1,
+   "iconId": -1,
+   "hasLegendaryCraft": false,
+   "name": {
+    "id": "2736",
+    "de": "Grundwert",
+    "en": "Base",
+    "es": "Base",
+    "fr": "Base",
+    "pt": "Base"
+   },
+   "className": "JobData",
+   "m_id": 1,
+   "createdAt": "2026-03-03T17:13:35.737Z",
+   "updatedAt": "2026-03-03T17:13:35.737Z",
+   "img": "https://api.dofusdb.fr/img/jobs/-1.jpg"
+  },
+  {
+   "_id": "69a716bf96df4304dfddf8a7",
+   "id": 2,
+   "iconId": 1,
+   "hasLegendaryCraft": false,
+   "name": {
+    "id": "2706",
+    "de": "Holzfäller",
+    "en": "Lumberjack",
+    "es": "Leñador",
+    "fr": "Bûcheron",
+    "pt": "Lenhador"
+   },
+   "className": "JobData",
+   "m_id": 2,
+   "createdAt": "2026-03-03T17:13:35.737Z",
+   "updatedAt": "2026-03-03T17:13:35.737Z",
+   "img": "https://api.dofusdb.fr/img/jobs/1.jpg"
+  },
+  {
+   "_id": "69a716bf96df4304dfddf8a8",
+   "id": 11,
+   "iconId": 10,
+   "hasLegendaryCraft": true,
+   "name": {
+    "id": "524455",
+    "de": "Schmied",
+    "en": "Smith",
+    "es": "Herrero",
+    "fr": "Forgeron",
+    "pt": "Ferreiro"
+   },
+   "className": "JobData",
+   "m_id": 11,
+   "createdAt": "2026-03-03T17:13:35.737Z",
+   "updatedAt": "2026-03-03T17:13:35.737Z",
+   "img": "https://api.dofusdb.fr/img/jobs/10.jpg"
+  },
+  {
+   "_id": "69a716bf96df4304dfddf8a9",
+   "id": 13,
+   "iconId": 6,
+   "hasLegendaryCraft": true,
+   "name": {
+    "id": "523974",
+    "de": "Schnitzer",
+    "en": "Carver",
+    "es": "Escultor",
+    "fr": "Sculpteur",
+    "pt": "Escultor"
+   },
+   "className": "JobData",
+   "m_id": 13,
+   "createdAt": "2026-03-03T17:13:35.737Z",
+   "updatedAt": "2026-03-03T17:13:35.737Z",
+   "img": "https://api.dofusdb.fr/img/jobs/6.jpg"
+  },
+  {
+   "_id": "69a716bf96df4304dfddf8aa",
+   "id": 15,
+   "iconId": 5,
+   "hasLegendaryCraft": true,
+   "name": {
+    "id": "2752",
+    "de": "Schuhmacher",
+    "en": "Shoemaker",
+    "es": "Zapatero",
+    "fr": "Cordonnier",
+    "pt": "Sapateiro"
+   },
+   "className": "JobData",
+   "m_id": 15,
+   "createdAt": "2026-03-03T17:13:35.737Z",
+   "updatedAt": "2026-03-03T17:13:35.737Z",
+   "img": "https://api.dofusdb.fr/img/jobs/5.jpg"
+  },
+  {
+   "_id": "69a716bf96df4304dfddf8ab",
+   "id": 16,
+   "iconId": 15,
+   "hasLegendaryCraft": true,
+   "name": {
+    "id": "2740",
+    "de": "Juwelier",
+    "en": "Jeweller",
+    "es": "Joyero",
+    "fr": "Bijoutier",
+    "pt": "Joalheiro"
+   },
+   "className": "JobData",
+   "m_id": 16,
+   "createdAt": "2026-03-03T17:13:35.737Z",
+   "updatedAt": "2026-03-03T17:13:35.737Z",
+   "img": "https://api.dofusdb.fr/img/jobs/15.jpg"
+  },
+  {
+   "_id": "69a716bf96df4304dfddf8ac",
+   "id": 24,
+   "iconId": 13,
+   "hasLegendaryCraft": false,
+   "name": {
+    "id": "2703",
+    "de": "Bergmann",
+    "en": "Miner",
+    "es": "Minero",
+    "fr": "Mineur",
+    "pt": "Mineiro"
+   },
+   "className": "JobData",
+   "m_id": 24,
+   "createdAt": "2026-03-03T17:13:35.737Z",
+   "updatedAt": "2026-03-03T17:13:35.737Z",
+   "img": "https://api.dofusdb.fr/img/jobs/13.jpg"
+  },
+  {
+   "_id": "69a716bf96df4304dfddf8ad",
+   "id": 26,
+   "iconId": 14,
+   "hasLegendaryCraft": false,
+   "name": {
+    "id": "2770",
+    "de": "Alchemist",
+    "en": "Alchemist",
+    "es": "Alquimista",
+    "fr": "Alchimiste",
+    "pt": "Alquimista"
+   },
+   "className": "JobData",
+   "m_id": 26,
+   "createdAt": "2026-03-03T17:13:35.737Z",
+   "updatedAt": "2026-03-03T17:13:35.737Z",
+   "img": "https://api.dofusdb.fr/img/jobs/14.jpg"
+  },
+  {
+   "_id": "69a716bf96df4304dfddf8ae",
+   "id": 27,
+   "iconId": 20,
+   "hasLegendaryCraft": true,
+   "name": {
+    "id": "2718",
+    "de": "Schneider",
+    "en": "Tailor",
+    "es": "Sastre",
+    "fr": "Tailleur",
+    "pt": "Alfaiate"
+   },
+   "className": "JobData",
+   "m_id": 27,
+   "createdAt": "2026-03-03T17:13:35.737Z",
+   "updatedAt": "2026-03-03T17:13:35.737Z",
+   "img": "https://api.dofusdb.fr/img/jobs/20.jpg"
+  },
+  {
+   "_id": "69a716bf96df4304dfddf8af",
+   "id": 28,
+   "iconId": 18,
+   "hasLegendaryCraft": false,
+   "name": {
+    "id": "2758",
+    "de": "Bauer",
+    "en": "Farmer",
+    "es": "Campesino",
+    "fr": "Paysan",
+    "pt": "Fazendeiro"
+   },
+   "className": "JobData",
+   "m_id": 28,
+   "createdAt": "2026-03-03T17:13:35.737Z",
+   "updatedAt": "2026-03-03T17:13:35.737Z",
+   "img": "https://api.dofusdb.fr/img/jobs/18.jpg"
+  },
+  {
+   "_id": "69a716bf96df4304dfddf8b0",
+   "id": 36,
+   "iconId": 30,
+   "hasLegendaryCraft": false,
+   "name": {
+    "id": "2785",
+    "de": "Fischer",
+    "en": "Fisherman",
+    "es": "Pescador",
+    "fr": "Pêcheur",
+    "pt": "Pescador"
+   },
+   "className": "JobData",
+   "m_id": 36,
+   "createdAt": "2026-03-03T17:13:35.737Z",
+   "updatedAt": "2026-03-03T17:13:35.737Z",
+   "img": "https://api.dofusdb.fr/img/jobs/30.jpg"
+  },
+  {
+   "_id": "69a716bf96df4304dfddf8b1",
+   "id": 41,
+   "iconId": 32,
+   "hasLegendaryCraft": false,
+   "name": {
+    "id": "2733",
+    "de": "Jäger",
+    "en": "Hunter",
+    "es": "Cazador",
+    "fr": "Chasseur",
+    "pt": "Caçador"
+   },
+   "className": "JobData",
+   "m_id": 41,
+   "createdAt": "2026-03-03T17:13:35.737Z",
+   "updatedAt": "2026-03-03T17:13:35.737Z",
+   "img": "https://api.dofusdb.fr/img/jobs/32.jpg"
+  },
+  {
+   "_id": "69a716bf96df4304dfddf8b2",
+   "id": 44,
+   "iconId": 24,
+   "hasLegendaryCraft": false,
+   "name": {
+    "id": "523971",
+    "de": "Schmiedmagier",
+    "en": "Smithmagus",
+    "es": "Forjamago",
+    "fr": "Forgemage",
+    "pt": "Forjamago"
+   },
+   "className": "JobData",
+   "m_id": 44,
+   "createdAt": "2026-03-03T17:13:35.737Z",
+   "updatedAt": "2026-03-03T17:13:35.737Z",
+   "img": "https://api.dofusdb.fr/img/jobs/24.jpg"
+  },
+  {
+   "_id": "69a716bf96df4304dfddf8b3",
+   "id": 48,
+   "iconId": 28,
+   "hasLegendaryCraft": false,
+   "name": {
+    "id": "523973",
+    "de": "Schnitzmagier",
+    "en": "Carvmagus",
+    "es": "Escultomago",
+    "fr": "Sculptemage",
+    "pt": "Escultomago"
+   },
+   "className": "JobData",
+   "m_id": 48,
+   "createdAt": "2026-03-03T17:13:35.737Z",
+   "updatedAt": "2026-03-03T17:13:35.737Z",
+   "img": "https://api.dofusdb.fr/img/jobs/28.jpg"
+  },
+  {
+   "_id": "69a716bf96df4304dfddf8b4",
+   "id": 60,
+   "iconId": 40,
+   "hasLegendaryCraft": true,
+   "name": {
+    "id": "523972",
+    "de": "Werkstoffschmied",
+    "en": "Artificer",
+    "es": "Fabricante",
+    "fr": "Façonneur",
+    "pt": "Fabricante"
+   },
+   "className": "JobData",
+   "m_id": 60,
+   "createdAt": "2026-03-03T17:13:35.737Z",
+   "updatedAt": "2026-03-03T17:13:35.737Z",
+   "img": "https://api.dofusdb.fr/img/jobs/40.jpg"
+  },
+  {
+   "_id": "69a716bf96df4304dfddf8b5",
+   "id": 62,
+   "iconId": 36,
+   "hasLegendaryCraft": false,
+   "name": {
+    "id": "2782",
+    "de": "Schuhmagier",
+    "en": "Shoemagus",
+    "es": "Zapateromago",
+    "fr": "Cordomage",
+    "pt": "Sapatomago"
+   },
+   "className": "JobData",
+   "m_id": 62,
+   "createdAt": "2026-03-03T17:13:35.737Z",
+   "updatedAt": "2026-03-03T17:13:35.737Z",
+   "img": "https://api.dofusdb.fr/img/jobs/36.jpg"
+  },
+  {
+   "_id": "69a716bf96df4304dfddf8b6",
+   "id": 63,
+   "iconId": 37,
+   "hasLegendaryCraft": false,
+   "name": {
+    "id": "2779",
+    "de": "Schmuckmagier",
+    "en": "Jewelmagus",
+    "es": "Joyeromago",
+    "fr": "Joaillomage",
+    "pt": "Joiamago"
+   },
+   "className": "JobData",
+   "m_id": 63,
+   "createdAt": "2026-03-03T17:13:35.737Z",
+   "updatedAt": "2026-03-03T17:13:35.737Z",
+   "img": "https://api.dofusdb.fr/img/jobs/37.jpg"
+  },
+  {
+   "_id": "69a716bf96df4304dfddf8b7",
+   "id": 64,
+   "iconId": 35,
+   "hasLegendaryCraft": false,
+   "name": {
+    "id": "2776",
+    "de": "Kleidsamagier",
+    "en": "Costumagus",
+    "es": "Sastremago",
+    "fr": "Costumage",
+    "pt": "Costumago"
+   },
+   "className": "JobData",
+   "m_id": 64,
+   "createdAt": "2026-03-03T17:13:35.737Z",
+   "updatedAt": "2026-03-03T17:13:35.737Z",
+   "img": "https://api.dofusdb.fr/img/jobs/35.jpg"
+  },
+  {
+   "_id": "69a716bf96df4304dfddf8b8",
+   "id": 65,
+   "iconId": 34,
+   "hasLegendaryCraft": false,
+   "name": {
+    "id": "2700",
+    "de": "Bastler",
+    "en": "Handyman",
+    "es": "Manitas",
+    "fr": "Bricoleur",
+    "pt": "Faz-tudo"
+   },
+   "className": "JobData",
+   "m_id": 65,
+   "createdAt": "2026-03-03T17:13:35.737Z",
+   "updatedAt": "2026-03-03T17:13:35.737Z",
+   "img": "https://api.dofusdb.fr/img/jobs/34.jpg"
+  },
+  {
+   "_id": "69a716bf96df4304dfddf8b9",
+   "id": 74,
+   "iconId": 41,
+   "hasLegendaryCraft": false,
+   "name": {
+    "id": "721512",
+    "de": "Bastelmagier",
+    "en": "Craftmagus",
+    "es": "Fabricamago",
+    "fr": "Façomage",
+    "pt": "Fabrimago"
+   },
+   "className": "JobData",
+   "m_id": 74,
+   "createdAt": "2026-03-03T17:13:35.737Z",
+   "updatedAt": "2026-03-03T17:13:35.737Z",
+   "img": "https://api.dofusdb.fr/img/jobs/41.jpg"
+  },
+  {
+   "_id": "69a716bf96df4304dfddf8ba",
+   "id": 75,
+   "iconId": 42,
+   "hasLegendaryCraft": false,
+   "name": {
+    "id": "836222",
+    "de": "Schriftrollmagier",
+    "en": "Scrollmage",
+    "es": "Pergamago",
+    "fr": "Parchomage",
+    "pt": "Pergamago"
+   },
+   "className": "JobData",
+   "m_id": 75,
+   "createdAt": "2026-03-03T17:13:35.737Z",
+   "updatedAt": "2026-03-03T17:13:35.737Z",
+   "img": "https://api.dofusdb.fr/img/jobs/42.jpg"
+  },
+  {
+   "_id": "69a716bf96df4304dfddf8bb",
+   "id": 78,
+   "iconId": 42,
+   "hasLegendaryCraft": false,
+   "name": {
+    "id": "951966",
+    "de": "Monsterologie",
+    "en": "Beastologist",
+    "es": "Bestiólogo",
+    "fr": "Bestiologue",
+    "pt": "Bestiólogo"
+   },
+   "className": "JobData",
+   "m_id": 78,
+   "createdAt": "2026-03-03T17:13:35.737Z",
+   "updatedAt": "2026-03-03T17:13:35.737Z",
+   "img": "https://api.dofusdb.fr/img/jobs/42.jpg"
+  },
+  {
+   "_id": "69a716bf96df4304dfddf8bc",
+   "id": 79,
+   "iconId": 2,
+   "hasLegendaryCraft": false,
+   "name": {
+    "id": "1130603",
+    "de": "Züchter",
+    "en": "Breeder",
+    "es": "Ganadero",
+    "fr": "Éleveur",
+    "pt": "Criador"
+   },
+   "className": "JobData",
+   "m_id": 79,
+   "createdAt": "2026-03-03T17:13:35.737Z",
+   "updatedAt": "2026-03-03T17:13:35.737Z",
+   "img": "https://api.dofusdb.fr/img/jobs/2.jpg"
+  }
+ ]
+}

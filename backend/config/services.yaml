@@ -8,6 +8,11 @@ parameters:
   env(GW2_API_KEY): ""
   # Adresse publique du site, pour les liens des notifications Discord (surchargeable par SITE_URL).
   env(SITE_URL): "https://erebor-dofus.fr"
+  # Discord (lot 08, docs/discord-oauth.md). Vides : les boutons Discord répondent « pas configuré ».
+  env(DISCORD_CLIENT_ID): ""
+  env(DISCORD_CLIENT_SECRET): ""
+  env(DISCORD_GUILD_ID): ""
+  env(DISCORD_REDIRECT_URI): "http://localhost:8000/auth/discord/callback"
   # Début du suivi des départs (MEP des dashboards) : seules les recrues arrivées depuis comptent
   # dans les stats de rétention. Également en dur dans n8n/recap-recrutement.sql.
   app.retention_since: !php/const App\Dashboard\RecruitmentQueries::RETENTION_SINCE
@@ -51,6 +56,12 @@ services:
   # add more service definitions when explicit configuration is needed
   # please note that last definitions always *replace* previous ones
 
+when@dev:
+  parameters:
+    # En local, les retours de Discord (et ses erreurs) reviennent sur le front de dev,
+    # jamais sur le site de production. SITE_URL dans .env.local l'emporte toujours.
+    env(SITE_URL): "http://localhost:5173"
+
 when@test:
   parameters:
     # Les tests datent leurs recrues librement : le début du suivi est testé à part.
@@ -64,3 +75,6 @@ when@test:
     App\Service\NotificationService:
       arguments:
         $httpClient: "@test.null_http_client"
+    # Discord sans réseau : les tests décident de l'identité renvoyée pour chaque code.
+    App\Discord\DiscordGateway:
+      class: App\Tests\Support\FakeDiscordGateway

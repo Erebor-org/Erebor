@@ -78,6 +78,10 @@
         <button type="button" class="home-retry" @click="loadDashboard">Réessayer</button>
       </p>
 
+      <!-- Profil d'entraide (lot 08) : en tête des blocs tant qu'il n'est pas à 100 % -->
+      <ProfileJourneyCard v-if="showJourneyCard" :onboarding="onboarding" :busy="journeyBusy" @dismiss="dismissJourneyCard" />
+      <p v-if="journeyError" class="home-error" role="alert">{{ journeyError }}</p>
+
       <!-- 2. Cette semaine au royaume -->
       <section class="home-section" aria-labelledby="week-title">
         <SectionTitle id="week-title">Cette semaine au royaume</SectionTitle>
@@ -283,6 +287,8 @@
         </ul>
       </section>
     </main>
+
+    <ProfileJourneyPrompt :open="showJourneyPrompt" :onboarding="onboarding" :busy="journeyBusy" @start="answerPrompt(true)" @later="answerPrompt(false)" />
   </div>
 </template>
 
@@ -294,7 +300,11 @@ import { compareCount, ordinalFr, outOfTen, trendLabel } from '@/utils/plainLang
 import { upcomingDay } from '@/utils/dashboardFormat';
 import { getClassIcon } from '@/config/classIcons';
 import profile_icon from '@/assets/profile_icon.png';
+import { useRouter } from 'vue-router';
+import { me, errorMessage } from '@/services/profileApi';
 import ActivityFeed from '@/components/home/ActivityFeed.vue';
+import ProfileJourneyCard from '@/components/home/ProfileJourneyCard.vue';
+import ProfileJourneyPrompt from '@/components/home/ProfileJourneyPrompt.vue';
 import DashCard from '@/components/home/DashCard.vue';
 import FeedList from '@/components/home/FeedList.vue';
 import FlowCard from '@/components/home/FlowCard.vue';
@@ -321,6 +331,48 @@ const Mountain3D = defineAsyncComponent(() => import('@/components/royaume/Mount
 const authStore = useAuthStore();
 const user = computed(() => authStore.user);
 const character = computed(() => user.value?.character || null);
+const router = useRouter();
+
+// ── Profil d'entraide : proposition à la connexion (une fois) et carte « Complète ton profil » ──
+// L'état vient de GET /user/profile (relu au chargement) : on attend cette relecture avant de
+// proposer quoi que ce soit, la copie du localStorage pouvant être ancienne.
+const onboarding = computed(() => user.value?.onboarding || null);
+const profileSynced = ref(false);
+const journeyBusy = ref(false);
+const journeyError = ref('');
+const showJourneyPrompt = computed(() => profileSynced.value && !!onboarding.value && !onboarding.value.prompted && !onboarding.value.completed);
+const showJourneyCard = computed(() => profileSynced.value && !!onboarding.value && !onboarding.value.cardDismissed && onboarding.value.percent < 100);
+
+async function answerPrompt(start) {
+  if (journeyBusy.value) return;
+  journeyBusy.value = true;
+  // Fermée tout de suite : si l'enregistrement échoue, elle reviendra à la prochaine visite.
+  authStore.patchUser({ onboarding: { ...onboarding.value, prompted: true } });
+  try {
+    authStore.patchUser({ onboarding: await me.markPrompted() });
+  } catch (error) {
+    console.error('Proposition du parcours non enregistrée :', error);
+  } finally {
+    journeyBusy.value = false;
+  }
+  if (start) router.push('/profil/parcours');
+}
+
+async function dismissJourneyCard() {
+  if (journeyBusy.value) return;
+  journeyBusy.value = true;
+  journeyError.value = '';
+  const before = onboarding.value;
+  authStore.patchUser({ onboarding: { ...before, cardDismissed: true } });
+  try {
+    authStore.patchUser({ onboarding: await me.dismissCard() });
+  } catch (error) {
+    authStore.patchUser({ onboarding: before });
+    journeyError.value = `La carte n'a pas pu être masquée. ${errorMessage(error)}`;
+  } finally {
+    journeyBusy.value = false;
+  }
+}
 
 // État de la guilde : un seul appel, agrégé en SQL côté serveur.
 const loading = ref(true);
@@ -439,8 +491,8 @@ async function loadMore(kind) {
 
 onMounted(() => {
   loadDashboard();
-  // Rafraîchit aussi les rôles gardés en localStorage (menu, autres pages).
-  authStore.syncRoles();
+  // Rafraîchit aussi les rôles gardés en localStorage (menu, autres pages) et l'état du parcours.
+  authStore.syncRoles().then((ok) => { profileSynced.value = ok === true; });
 });
 </script>
 

@@ -5,6 +5,9 @@ namespace App\Tests\Controller;
 use App\Entity\GhostRound;
 use App\Entity\GhostVote;
 use App\Entity\GuildEvent;
+use App\Entity\Member\CharacterJob;
+use App\Entity\Member\PlayedCharacterProfile;
+use App\Entity\Referential\DofusJob;
 use App\Entity\Warning;
 use App\Tests\DatabaseTestCase;
 
@@ -93,5 +96,45 @@ class SwitchMainTest extends DatabaseTestCase
         $db = $this->em->getConnection();
         $this->assertSame('2026-03-01 12:00:00', $db->fetchOne('SELECT archived_at FROM characters WHERE id = ?', [$response['newMain']['id']]));
         $this->assertSame('2026-03-01 12:00:00', $db->fetchOne('SELECT archived_at FROM mules WHERE id = ?', [$response['newMule']['id']]));
+    }
+
+    /** Lot 08 : niveau, éléments, Dofusbook et métiers suivent chaque personnage dans l'échange. */
+    public function testSwitchMovesTheHelpProfileWithEachCharacter(): void
+    {
+        $rank = $this->makeRank('Néophyte', 1);
+        $oldMain = $this->makeCharacter('Iop', $rank, '-100 days');
+        $mule = $this->makeMule('Eni', $oldMain);
+        $untouched = $this->makeMule('Sram', $oldMain);
+        $this->em->flush();
+        $alchimiste = (new DofusJob(26))->setName('Alchimiste');
+        $bricoleur = (new DofusJob(65))->setName('Bricoleur');
+        $this->em->persist($alchimiste);
+        $this->em->persist($bricoleur);
+        $this->em->persist(PlayedCharacterProfile::forCharacter($oldMain)->setLevel(200)->setElements(['FEU']));
+        $this->em->persist(PlayedCharacterProfile::forMule($mule)->setLevel(150)->setDofusbookUrl('https://www.dofusbook.net/fr/eni'));
+        $this->em->persist(new CharacterJob($oldMain, null, $bricoleur, 200));
+        $this->em->persist(new CharacterJob(null, $mule, $alchimiste, 100));
+        $this->em->persist(new CharacterJob(null, $mule, $bricoleur, 40));
+        $this->em->persist(new CharacterJob(null, $untouched, $alchimiste, 10));
+        $admin = $this->makeUser('admin', ['ROLE_ADMIN']);
+        $this->em->flush();
+
+        $response = $this->requestAs($admin, 'POST', "/characters/{$oldMain->getId()}/switch-with-mule/{$mule->getId()}");
+        $this->assertResponseIsSuccessful();
+        $newMainId = $response['newMain']['id'];
+        $newMuleId = $response['newMule']['id'];
+
+        $db = $this->em->getConnection();
+        $this->assertSame(
+            [['character_id' => $newMainId, 'mule_id' => null, 'level' => 150], ['character_id' => null, 'mule_id' => $newMuleId, 'level' => 200]],
+            $db->fetchAllAssociative('SELECT character_id, mule_id, level FROM played_character_profile ORDER BY level')
+        );
+        $this->assertSame('https://www.dofusbook.net/fr/eni', $db->fetchOne('SELECT dofusbook_url FROM played_character_profile WHERE character_id = ?', [$newMainId]));
+        $this->assertSame([[26, 100], [65, 40]], array_map(fn ($r) => [$r['job_id'], $r['level']],
+            $db->fetchAllAssociative('SELECT job_id, level FROM character_job WHERE character_id = ? ORDER BY job_id', [$newMainId])));
+        $this->assertSame([[65, 200]], array_map(fn ($r) => [$r['job_id'], $r['level']],
+            $db->fetchAllAssociative('SELECT job_id, level FROM character_job WHERE mule_id = ?', [$newMuleId])));
+        $this->assertSame(10, $db->fetchOne('SELECT level FROM character_job WHERE mule_id = ?', [$untouched->getId()]), 'les autres mules gardent leurs métiers');
+        $this->assertSame(4, (int) $db->fetchOne('SELECT COUNT(*) FROM character_job'), 'rien n\'est perdu');
     }
 }

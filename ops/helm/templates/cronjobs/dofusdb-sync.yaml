@@ -1,0 +1,38 @@
+{{- if .Values.dofusdbSync.enabled -}}
+{{- $name := "dofusdb-sync" -}}
+# Lot 08 : copie mensuelle des référentiels Dofus 3 depuis dofusdb (métiers, donjons, succès).
+# Sans les images : elles sont commitées dans le front (frontend/public/img), et téléchargées en
+# local avec `app:dofusdb:sync --only=images`. Voir docs/specs/08-profil-onboarding.md § 1.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "erebor.fullname" . }}-{{ $name }}
+  namespace: {{ template "erebor.namespace" . }}
+  labels:
+    app.kubernetes.io/name: {{ $name }}
+    {{- (include "erebor.commonLabels" .) | nindent 4 }}
+  annotations:
+    {{- (include "erebor.globalAnnotations" . ) | nindent 4 }}
+spec:
+  # Par défaut le 1er du mois à 4 h (après la sauvegarde de 2 h).
+  schedule: {{ default "0 4 1 * *" .Values.dofusdbSync.schedule | quote }}
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 1800
+      template:
+        spec:
+          containers:
+            - name: {{ $name }}
+              image: {{ include "erebor.symfonyImage.url" . }}
+              imagePullPolicy: {{ default "Always" .Values.deployments.app.containers.symfony.imagePullPolicy }}
+              command: ["php", "bin/console", "--no-interaction", "app:dofusdb:sync", "--only=jobs,dungeons,achievements"]
+              envFrom:
+                - secretRef:
+                    name: {{ include "erebor.fullname" . }}-symfony-config
+          restartPolicy: OnFailure
+          {{- (include "erebor.imagePullSecrets" .) | nindent 10 }}
+{{- end -}}

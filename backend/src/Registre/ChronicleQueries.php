@@ -14,7 +14,8 @@ use Doctrine\DBAL\Connection;
  *    recruited_at + required_days, tant que le membre n'était pas encore parti ;
  *  - le journal guild_event du personnage (ses mules y sont rattachées par character_id) ;
  *  - pour la table ronde seulement ($withSensitive, ROLE_SUPER_ADMIN et plus) : les
- *    avertissements et les signalements fantômes. Le filtre est fait ici, côté serveur.
+ *    avertissements, les signalements de la Veille et les modifications de profil faites par la
+ *    table ronde (profile.edited_by_lead) et les mots de passe réinitialisés (account.*). Le filtre est fait ici, côté serveur.
  *
  * Les mules qui partent ou reviennent avec leur principal ne font pas de ligne à part :
  * le départ ou le retour du membre suffit.
@@ -49,12 +50,15 @@ final class ChronicleQueries
           LEFT JOIN characters ac ON ac.id = u.character_id
           WHERE e.character_id = :id
             AND NOT (e.type IN ('mule_left', 'mule_returned') AND COALESCE((e.payload->>'withMain')::boolean, false))
+            %s
           %s
         ) chronicle
         WHERE occurred_at <= CAST(:now AS timestamp)
         ORDER BY occurred_at DESC, type
     SQL;
 
+    /** Lignes du journal réservées à la table ronde : retirées de la chronique des autres. */
+    private const LEAD_ONLY_EVENTS = "AND e.type NOT IN ('profile.edited_by_lead', 'account.password_reset_link', 'account.password_reset')";
     private const SENSITIVE_SQL = <<<'SQL'
           UNION ALL
 
@@ -83,7 +87,7 @@ final class ChronicleQueries
     public function forCharacter(int $characterId, \DateTimeImmutable $now, bool $withSensitive): array
     {
         $rows = $this->connection->fetchAllAssociative(
-            sprintf(self::SQL, $withSensitive ? self::SENSITIVE_SQL : ''),
+            sprintf(self::SQL, $withSensitive ? '' : self::LEAD_ONLY_EVENTS, $withSensitive ? self::SENSITIVE_SQL : ''),
             ['id' => $characterId, 'now' => $now->format('Y-m-d H:i:s')]
         );
 
@@ -126,6 +130,12 @@ final class ChronicleQueries
             'recruitment_corrected' => self::recruitmentText($d),
             'warning' => sprintf('Avertissement : %s', $d['description'] ?? ''),
             'ghost_vote' => sprintf('Mis sous veille : %s', $d['reason'] ?? ''),
+            'profile.onboarding_completed' => 'Complète son profil d\'entraide.',
+            'discord.linked' => 'Relie son compte Discord.',
+            'discord.unlinked' => 'Délie son compte Discord.',
+            'account.password_reset_link' => 'Lien de réinitialisation du mot de passe généré.',
+            'account.password_reset' => 'Mot de passe réinitialisé avec le lien.',
+            'profile.edited_by_lead' => sprintf('Profil d\'entraide modifié par la table ronde (%s).', implode(', ', $d['sections'] ?? []) ?: '?'),
             default => $type,
         };
     }

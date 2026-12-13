@@ -1,0 +1,14 @@
+# Lot 08 : « Se connecter avec Discord » et « Lier mon Discord » (docs/discord-oauth.md).
+# Sans état en session : le `state` est gardé en base (discord_auth_ticket) et lié au
+# navigateur par un cookie (App\Discord\DiscordFlow). Autorisations : identify et
+# guilds.members.read, jamais l'e-mail.
+knpu_oauth2_client:
+  clients:
+    discord:
+      type: discord
+      client_id: "%env(DISCORD_CLIENT_ID)%"
+      client_secret: "%env(DISCORD_CLIENT_SECRET)%"
+      # Une URL complète : derrière le proxy, la route générée n'aurait pas le bon hôte.
+      redirect_route: "%env(DISCORD_REDIRECT_URI)%"
+      redirect_params: {}
+      use_state: false

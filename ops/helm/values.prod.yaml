@@ -51,6 +51,12 @@ deployments:
           JWT_TOKEN_TTL:
           FRONTEND_URL:
           GW2_API_KEY:
+          # Lot 08 : connexion Discord (docs/discord-oauth.md). Vides : les boutons Discord
+          # répondent « pas encore configuré », le reste du site marche.
+          DISCORD_CLIENT_ID:
+          DISCORD_CLIENT_SECRET:
+          DISCORD_GUILD_ID:
+          DISCORD_REDIRECT_URI: "https://api.erebor-dofus.fr/auth/discord/callback"
         jwt_keys:
           JWT_PUBLIC_KEY_BASE64: 
           JWT_SECRET_KEY_BASE64: 
@@ -109,6 +115,13 @@ services:
   nginx:
     port: 80
 
+
+# Lot 08 : synchronisation mensuelle des référentiels dofusdb (sans les images).
+# Le premier remplissage se fait au déploiement (bin/deploy-migrate.sh, --if-empty).
+dofusdbSync:
+  enabled: yes
+  # default schedule is 0 4 1 * * (1st of the month at 4AM)
+  schedule:
 
 # optional cronjob to backup
 # vars are all set in github repo vars/secrets

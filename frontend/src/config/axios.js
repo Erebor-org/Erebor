@@ -119,6 +119,13 @@ axios.interceptors.response.use(
       if (isCheckDisconnectEndpoint) {
         return Promise.reject(error);
       }
+
+      // Connexion refusée (mot de passe faux, compte « Discord seulement ») : la page de
+      // connexion affiche le message, il n'y a pas de session à fermer.
+      const url = error.config?.url || '';
+      if (/\/login$/.test(url) || url.includes('/auth/discord/')) {
+        return Promise.reject(error);
+      }
       
       // For other 401 errors, clear token and redirect to login
       localStorage.removeItem('token');

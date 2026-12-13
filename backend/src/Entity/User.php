@@ -21,8 +21,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(type: 'json')]
     private array $roles = [];
 
-    #[ORM\Column(type: 'string')]
-    private string $password;
+    /** Null pour un compte créé par Discord : la connexion par identifiant lui est refusée. */
+    #[ORM\Column(type: 'string', nullable: true)]
+    private ?string $password = null;
 
     #[ORM\Column(type: 'string', nullable: true, options: ["default" => "user"])]
     private ?string $rank = 'user';
@@ -32,6 +33,37 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     #[ORM\Column(type: 'datetime', nullable: true)]
     private ?\DateTime $forceDisconnectAt = null;
+
+    /** L'identifiant Discord (17 à 20 chiffres). Visible de la seule table ronde. */
+    #[ORM\Column(type: 'string', length: 20, nullable: true, unique: true)]
+    private ?string $discordId = null;
+
+    /** Pseudo, nom affiché et avatar Discord : mis à jour à chaque connexion ou liaison. */
+    #[ORM\Column(type: 'string', length: 64, nullable: true)]
+    private ?string $discordUsername = null;
+
+    #[ORM\Column(type: 'string', length: 64, nullable: true)]
+    private ?string $discordGlobalName = null;
+
+    #[ORM\Column(type: 'string', length: 64, nullable: true)]
+    private ?string $discordAvatar = null;
+
+    #[ORM\Column(type: 'datetime_immutable', nullable: true)]
+    private ?\DateTimeImmutable $discordLinkedAt = null;
+
+    /** Résultat du dernier contrôle d'appartenance au serveur Discord (affiché, jamais bloquant). */
+    #[ORM\Column(type: 'boolean', nullable: true)]
+    private ?bool $discordInGuild = null;
+
+    #[ORM\Column(type: 'datetime_immutable', nullable: true)]
+    private ?\DateTimeImmutable $discordCheckedAt = null;
+
+    /**
+     * Création du compte (lot 08, étape 7). Vide pour les comptes antérieurs : seuls les comptes
+     * créés après la mise en ligne annoncent « Profil complété » dans le salon recrutement.
+     */
+    #[ORM\Column(type: 'datetime_immutable', nullable: true)]
+    private ?\DateTimeImmutable $createdAt = null;
 
     public function getId(): ?int
     {
@@ -68,12 +100,17 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
-    public function getPassword(): string
+    public function getPassword(): ?string
     {
         return $this->password;
     }
 
-    public function setPassword(string $password): self
+    public function hasPassword(): bool
+    {
+        return $this->password !== null && $this->password !== '';
+    }
+
+    public function setPassword(?string $password): self
     {
         $this->password = $password;
         return $this;
@@ -111,6 +148,29 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         $this->forceDisconnectAt = $forceDisconnectAt;
         return $this;
     }
+
+    public function getDiscordId(): ?string { return $this->discordId; }
+    public function setDiscordId(?string $discordId): self { $this->discordId = $discordId; return $this; }
+
+    public function getDiscordUsername(): ?string { return $this->discordUsername; }
+    public function setDiscordUsername(?string $discordUsername): self { $this->discordUsername = $discordUsername; return $this; }
+
+    public function getDiscordGlobalName(): ?string { return $this->discordGlobalName; }
+    public function setDiscordGlobalName(?string $discordGlobalName): self { $this->discordGlobalName = $discordGlobalName; return $this; }
+
+    public function getDiscordAvatar(): ?string { return $this->discordAvatar; }
+    public function setDiscordAvatar(?string $discordAvatar): self { $this->discordAvatar = $discordAvatar; return $this; }
+
+    public function getDiscordLinkedAt(): ?\DateTimeImmutable { return $this->discordLinkedAt; }
+    public function setDiscordLinkedAt(?\DateTimeImmutable $discordLinkedAt): self { $this->discordLinkedAt = $discordLinkedAt; return $this; }
+
+    public function isDiscordInGuild(): ?bool { return $this->discordInGuild; }
+    public function setDiscordInGuild(?bool $discordInGuild): self { $this->discordInGuild = $discordInGuild; return $this; }
+
+    public function getDiscordCheckedAt(): ?\DateTimeImmutable { return $this->discordCheckedAt; }
+    public function setDiscordCheckedAt(?\DateTimeImmutable $discordCheckedAt): self { $this->discordCheckedAt = $discordCheckedAt; return $this; }
+    public function getCreatedAt(): ?\DateTimeImmutable { return $this->createdAt; }
+    public function setCreatedAt(?\DateTimeImmutable $createdAt): self { $this->createdAt = $createdAt; return $this; }
 
     public function getUserIdentifier(): string
     {

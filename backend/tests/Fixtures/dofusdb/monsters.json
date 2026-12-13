@@ -1,0 +1,996 @@
+[
+{
+"id": 58,
+"name": {
+"fr": "Gelée Royale Bleuet"
+},
+"gfxId": 20
+},
+{
+"id": 85,
+"name": {
+"fr": "Gelée Royale Menthe"
+},
+"gfxId": 38
+},
+{
+"id": 86,
+"name": {
+"fr": "Gelée Royale Fraise"
+},
+"gfxId": 39
+},
+{
+"id": 107,
+"name": {
+"fr": "Hell Mina"
+},
+"gfxId": 55
+},
+{
+"id": 113,
+"name": {
+"fr": "Dragon Cochon"
+},
+"gfxId": 60
+},
+{
+"id": 121,
+"name": {
+"fr": "Minotoror"
+},
+"gfxId": 67
+},
+{
+"id": 147,
+"name": {
+"fr": "Bouftou Royal"
+},
+"gfxId": 74
+},
+{
+"id": 173,
+"name": {
+"fr": "Abraknyde Ancestral"
+},
+"gfxId": 97
+},
+{
+"id": 180,
+"name": {
+"fr": "Wa Wabbit"
+},
+"gfxId": 101
+},
+{
+"id": 226,
+"name": {
+"fr": "Moon"
+},
+"gfxId": 123
+},
+{
+"id": 230,
+"name": {
+"fr": "Le Chouque"
+},
+"gfxId": 126
+},
+{
+"id": 232,
+"name": {
+"fr": "Meulou"
+},
+"gfxId": 128
+},
+{
+"id": 252,
+"name": {
+"fr": "Coffre des Forgerons"
+},
+"gfxId": 98
+},
+{
+"id": 257,
+"name": {
+"fr": "Chêne Mou"
+},
+"gfxId": 147
+},
+{
+"id": 289,
+"name": {
+"fr": "Maître Corbac"
+},
+"gfxId": 177
+},
+{
+"id": 382,
+"name": {
+"fr": "Tofu Royal"
+},
+"gfxId": 204
+},
+{
+"id": 423,
+"name": {
+"fr": "Kralamoure Géant"
+},
+"gfxId": 227
+},
+{
+"id": 457,
+"name": {
+"fr": "Shin Larve"
+},
+"gfxId": 248
+},
+{
+"id": 478,
+"name": {
+"fr": "Bworker"
+},
+"gfxId": 264
+},
+{
+"id": 669,
+"name": {
+"fr": "Craqueleur Légendaire"
+},
+"gfxId": 183
+},
+{
+"id": 670,
+"name": {
+"fr": "Koulosse"
+},
+"gfxId": 358
+},
+{
+"id": 780,
+"name": {
+"fr": "Skeunk"
+},
+"gfxId": 431
+},
+{
+"id": 792,
+"name": {
+"fr": "Bworkette"
+},
+"gfxId": 265
+},
+{
+"id": 797,
+"name": {
+"fr": "Scarabosse Doré"
+},
+"gfxId": 443
+},
+{
+"id": 799,
+"name": {
+"fr": "Tournesol Affamé"
+},
+"gfxId": 445
+},
+{
+"id": 800,
+"name": {
+"fr": "Batofu"
+},
+"gfxId": 446
+},
+{
+"id": 827,
+"name": {
+"fr": "Minotot"
+},
+"gfxId": 459
+},
+{
+"id": 854,
+"name": {
+"fr": "Crocabulia"
+},
+"gfxId": 479
+},
+{
+"id": 872,
+"name": {
+"fr": "Papa Nowel"
+},
+"gfxId": 487
+},
+{
+"id": 928,
+"name": {
+"fr": "Mob l'Éponge"
+},
+"gfxId": 513
+},
+{
+"id": 939,
+"name": {
+"fr": "Rat Noir"
+},
+"gfxId": 519
+},
+{
+"id": 940,
+"name": {
+"fr": "Rat Blanc"
+},
+"gfxId": 520
+},
+{
+"id": 943,
+"name": {
+"fr": "Sphincter Cell"
+},
+"gfxId": 523
+},
+{
+"id": 1027,
+"name": {
+"fr": "Corailleur Magistral"
+},
+"gfxId": 563
+},
+{
+"id": 1045,
+"name": {
+"fr": "Kimbo"
+},
+"gfxId": 569
+},
+{
+"id": 1051,
+"name": {
+"fr": "Gourlo le Terrible"
+},
+"gfxId": 575
+},
+{
+"id": 1071,
+"name": {
+"fr": "Silf le Rasboul Majeur"
+},
+"gfxId": 595
+},
+{
+"id": 1072,
+"name": {
+"fr": "Tynril Consterné"
+},
+"gfxId": 596
+},
+{
+"id": 1087,
+"name": {
+"fr": "Tynril Ahuri"
+},
+"gfxId": 596
+},
+{
+"id": 1159,
+"name": {
+"fr": "Ougah"
+},
+"gfxId": 640
+},
+{
+"id": 1179,
+"name": {
+"fr": "Sapik"
+},
+"gfxId": 476
+},
+{
+"id": 1184,
+"name": {
+"fr": "Blop Coco Royal"
+},
+"gfxId": 645
+},
+{
+"id": 1185,
+"name": {
+"fr": "Blop Griotte Royal"
+},
+"gfxId": 646
+},
+{
+"id": 1187,
+"name": {
+"fr": "Blop Reinette Royal"
+},
+"gfxId": 648
+},
+{
+"id": 1188,
+"name": {
+"fr": "Blop Multicolore Royal"
+},
+"gfxId": 649
+},
+{
+"id": 1194,
+"name": {
+"fr": "Père Fwetar"
+},
+"gfxId": 651
+},
+{
+"id": 2848,
+"name": {
+"fr": "Mansot Royal"
+},
+"gfxId": 769
+},
+{
+"id": 2854,
+"name": {
+"fr": "Royalmouth"
+},
+"gfxId": 775
+},
+{
+"id": 2864,
+"name": {
+"fr": "Glourséleste"
+},
+"gfxId": 785
+},
+{
+"id": 2877,
+"name": {
+"fr": "Ben le Ripate"
+},
+"gfxId": 794
+},
+{
+"id": 2924,
+"name": {
+"fr": "Obsidiantre"
+},
+"gfxId": 825
+},
+{
+"id": 2942,
+"name": {
+"fr": "Grolloum"
+},
+"gfxId": 834
+},
+{
+"id": 2960,
+"name": {
+"fr": "Kanniboul Ebil"
+},
+"gfxId": 837
+},
+{
+"id": 2967,
+"name": {
+"fr": "Tengu Givrefoux"
+},
+"gfxId": 840
+},
+{
+"id": 2968,
+"name": {
+"fr": "Korriandre"
+},
+"gfxId": 841
+},
+{
+"id": 2975,
+"name": {
+"fr": "Boostache"
+},
+"gfxId": 846
+},
+{
+"id": 2986,
+"name": {
+"fr": "Kolosso"
+},
+"gfxId": 849
+},
+{
+"id": 2992,
+"name": {
+"fr": "Professeur Xa"
+},
+"gfxId": 853
+},
+{
+"id": 2995,
+"name": {
+"fr": "Kwakwa"
+},
+"gfxId": 854
+},
+{
+"id": 3100,
+"name": {
+"fr": "Nelween"
+},
+"gfxId": 856
+},
+{
+"id": 3234,
+"name": {
+"fr": "Fuji Givrefoux Nourricière"
+},
+"gfxId": 843
+},
+{
+"id": 3238,
+"name": {
+"fr": "Chafer Rōnin"
+},
+"gfxId": 916
+},
+{
+"id": 3306,
+"name": {
+"fr": "Halouine"
+},
+"gfxId": 937
+},
+{
+"id": 3384,
+"name": {
+"fr": "Klime"
+},
+"gfxId": 964
+},
+{
+"id": 3391,
+"name": {
+"fr": "Missiz Frizz"
+},
+"gfxId": 970
+},
+{
+"id": 3397,
+"name": {
+"fr": "Nileza"
+},
+"gfxId": 976
+},
+{
+"id": 3409,
+"name": {
+"fr": "Sylargh"
+},
+"gfxId": 986
+},
+{
+"id": 3416,
+"name": {
+"fr": "Comte Harebourg"
+},
+"gfxId": 993
+},
+{
+"id": 3460,
+"name": {
+"fr": "Wa Wobot"
+},
+"gfxId": 1006
+},
+{
+"id": 3476,
+"name": {
+"fr": "Maître des Pantins"
+},
+"gfxId": 1019
+},
+{
+"id": 3534,
+"name": {
+"fr": "Merkator"
+},
+"gfxId": 1054
+},
+{
+"id": 3556,
+"name": {
+"fr": "Kanigroula"
+},
+"gfxId": 1066
+},
+{
+"id": 3564,
+"name": {
+"fr": "Ombre"
+},
+"gfxId": 1002
+},
+{
+"id": 3618,
+"name": {
+"fr": "Haute Truche"
+},
+"gfxId": 1096
+},
+{
+"id": 3648,
+"name": {
+"fr": "Roi Nidas"
+},
+"gfxId": 1106
+},
+{
+"id": 3651,
+"name": {
+"fr": "Phossile"
+},
+"gfxId": 1108
+},
+{
+"id": 3652,
+"name": {
+"fr": "Malléfisk"
+},
+"gfxId": 1109
+},
+{
+"id": 3726,
+"name": {
+"fr": "Reine des Voleurs"
+},
+"gfxId": 1141
+},
+{
+"id": 3752,
+"name": {
+"fr": "Toxoliath"
+},
+"gfxId": 1166
+},
+{
+"id": 3753,
+"name": {
+"fr": "Capitaine Ekarlatte"
+},
+"gfxId": 1167
+},
+{
+"id": 3828,
+"name": {
+"fr": "Protozorreur"
+},
+"gfxId": 1204
+},
+{
+"id": 3835,
+"name": {
+"fr": "Vortex"
+},
+"gfxId": 1208
+},
+{
+"id": 3849,
+"name": {
+"fr": "XLII"
+},
+"gfxId": 1222
+},
+{
+"id": 3852,
+"name": {
+"fr": "Fraktale"
+},
+"gfxId": 1224
+},
+{
+"id": 3945,
+"name": {
+"fr": "Kankreblath"
+},
+"gfxId": 1245
+},
+{
+"id": 3996,
+"name": {
+"fr": "Reine Nyée"
+},
+"gfxId": 1267
+},
+{
+"id": 4051,
+"name": {
+"fr": "Kardorim"
+},
+"gfxId": 1287
+},
+{
+"id": 4263,
+"name": {
+"fr": "Chalœil"
+},
+"gfxId": 1345
+},
+{
+"id": 4264,
+"name": {
+"fr": "Ush Galesh"
+},
+"gfxId": 1346
+},
+{
+"id": 4278,
+"name": {
+"fr": "Pounicheur"
+},
+"gfxId": 1351
+},
+{
+"id": 4444,
+"name": {
+"fr": "Dantinéa"
+},
+"gfxId": 1321
+},
+{
+"id": 4453,
+"name": {
+"fr": "Larve de Koutoulou"
+},
+"gfxId": 1423
+},
+{
+"id": 4460,
+"name": {
+"fr": "Capitaine Meno"
+},
+"gfxId": 1430
+},
+{
+"id": 4609,
+"name": {
+"fr": "El Piko"
+},
+"gfxId": 1483
+},
+{
+"id": 4621,
+"name": {
+"fr": "Mantiscore"
+},
+"gfxId": 1495
+},
+{
+"id": 4726,
+"name": {
+"fr": "Père Ver"
+},
+"gfxId": 1533
+},
+{
+"id": 4744,
+"name": {
+"fr": "Tal Kasha"
+},
+"gfxId": 1547
+},
+{
+"id": 4803,
+"name": {
+"fr": "Comte Razof"
+},
+"gfxId": 1565
+},
+{
+"id": 4860,
+"name": {
+"fr": "Choudini"
+},
+"gfxId": 1585
+},
+{
+"id": 4882,
+"name": {
+"fr": "Anerice la Shushess"
+},
+"gfxId": 1600
+},
+{
+"id": 4967,
+"name": {
+"fr": "Ilyzaelle"
+},
+"gfxId": 1628
+},
+{
+"id": 5100,
+"name": {
+"fr": "Solar"
+},
+"gfxId": 1661
+},
+{
+"id": 5110,
+"name": {
+"fr": "Bethel Akarna"
+},
+"gfxId": 1670
+},
+{
+"id": 5319,
+"name": {
+"fr": "Dazak Martegel"
+},
+"gfxId": 1771
+},
+{
+"id": 5653,
+"name": {
+"fr": "Mawabouaino"
+},
+"gfxId": 1841
+},
+{
+"id": 5664,
+"name": {
+"fr": "Croqueleur"
+},
+"gfxId": 1844
+},
+{
+"id": 5666,
+"name": {
+"fr": "Prêtresse de Kao"
+},
+"gfxId": 1846
+},
+{
+"id": 5806,
+"name": {
+"fr": "Torkélonia"
+},
+"gfxId": 1903
+},
+{
+"id": 5819,
+"name": {
+"fr": "Kharnozor"
+},
+"gfxId": 1911
+},
+{
+"id": 5823,
+"name": {
+"fr": "Draegnerys"
+},
+"gfxId": 1915
+},
+{
+"id": 5955,
+"name": {
+"fr": "Servitude"
+},
+"gfxId": 1958
+},
+{
+"id": 5990,
+"name": {
+"fr": "Misère"
+},
+"gfxId": 1966
+},
+{
+"id": 6014,
+"name": {
+"fr": "Guerre"
+},
+"gfxId": 1985
+},
+{
+"id": 6026,
+"name": {
+"fr": "Corruption"
+},
+"gfxId": 1996
+},
+{
+"id": 6204,
+"name": {
+"fr": "Shihan"
+},
+"gfxId": 2036
+},
+{
+"id": 6212,
+"name": {
+"fr": "Hanshi"
+},
+"gfxId": 2038
+},
+{
+"id": 6218,
+"name": {
+"fr": "Tanukouï San"
+},
+"gfxId": 2040
+},
+{
+"id": 6249,
+"name": {
+"fr": "Founoroshi"
+},
+"gfxId": 2052
+},
+{
+"id": 6256,
+"name": {
+"fr": "Nagate"
+},
+"gfxId": 2055
+},
+{
+"id": 6326,
+"name": {
+"fr": "Damadrya"
+},
+"gfxId": 2088
+},
+{
+"id": 6388,
+"name": {
+"fr": "Shogun Tofugawa"
+},
+"gfxId": 2095
+},
+{
+"id": 6394,
+"name": {
+"fr": "Koumiho"
+},
+"gfxId": 2097
+},
+{
+"id": 6472,
+"name": {
+"fr": "Roi Imagami"
+},
+"gfxId": 2121
+},
+{
+"id": 6478,
+"name": {
+"fr": "Reine Amirukam"
+},
+"gfxId": 2127
+},
+{
+"id": 6654,
+"name": {
+"fr": "Kabahal"
+},
+"gfxId": 2192
+},
+{
+"id": 6792,
+"name": {
+"fr": "L'Éternel Conflit"
+},
+"gfxId": 2236
+},
+{
+"id": 6903,
+"name": {
+"fr": "Directeur Grunob"
+},
+"gfxId": 2279
+},
+{
+"id": 7197,
+"name": {
+"fr": "Rakoopeur"
+},
+"gfxId": 2319
+},
+{
+"id": 7210,
+"name": {
+"fr": "Belladone"
+},
+"gfxId": 2325
+},
+{
+"id": 7219,
+"name": {
+"fr": "Barbéryl Clochecuivre"
+},
+"gfxId": 2331
+},
+{
+"id": 7222,
+"name": {
+"fr": "Cire Momore"
+},
+"gfxId": 2299
+},
+{
+"id": 8037,
+"name": {
+"fr": "Déchireuse"
+},
+"gfxId": 2514
+},
+{
+"id": 8047,
+"name": {
+"fr": "Vénérable Endormi"
+},
+"gfxId": 2488
+},
+{
+"id": 8052,
+"name": {
+"fr": "Supervizœuf"
+},
+"gfxId": 2507
+},
+{
+"id": 8062,
+"name": {
+"fr": "Gargandyas"
+},
+"gfxId": 2513
+},
+{
+"id": 8378,
+"name": {
+"fr": "Tiama"
+},
+"gfxId": 2678
+},
+{
+"id": 8383,
+"name": {
+"fr": "Colère de la Protectrice"
+},
+"gfxId": 2647
+},
+{
+"id": 8394,
+"name": {
+"fr": "Amertume de la Psychopompe"
+},
+"gfxId": 2673
+},
+{
+"id": 8416,
+"name": {
+"fr": "Déni de la Juge"
+},
+"gfxId": 2669
+},
+{
+"id": 8421,
+"name": {
+"fr": "Fardeau de l'Historienne"
+},
+"gfxId": 2664
+},
+{
+"id": 8426,
+"name": {
+"fr": "Mélancolie de la Vagabonde"
+},
+"gfxId": 2689
+},
+{
+"id": 8427,
+"name": {
+"fr": "Zuhul le Gardien"
+},
+"gfxId": 2694
+}
+]
