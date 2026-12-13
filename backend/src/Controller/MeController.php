@@ -7,7 +7,9 @@ use App\Entity\User;
 use App\Member\HelpProfileError;
 use App\Member\HelpProfileView;
 use App\Member\MemberProfileService;
+use App\Member\ProfileEditJournal;
 use App\Repository\UserRepository;
+use App\Security\Voter\ProfileEditVoter;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -18,7 +20,10 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 /**
  * Le profil d'entraide (lot 08, spec § 4) :
  * - /me/* : le membre connecté lit et écrit le sien, et seulement le sien ;
- * - /members/{characterId}/help-profile : l'onglet Entraide de la fiche, lisible par tout membre.
+ * - /members/{characterId}/help-profile : l'onglet Entraide de la fiche, lisible par tout membre ;
+ * - /members/{characterId}/profile/* : les mêmes lectures et écritures que /me/*, sur le profil
+ *   d'un autre membre, pour la table ronde (Voter PROFILE_EDIT). Chaque écriture faite pour un
+ *   autre est notée au journal (ProfileEditJournal), visible de la table ronde seulement.
  *
  * Les règles de saisie et d'appartenance sont dans MemberProfileService ; ses refus deviennent
  * une réponse {error} avec le bon code (400, 403, 404).
@@ -29,31 +34,49 @@ class MeController extends AbstractController
     public function __construct(
         private MemberProfileService $profiles,
         private HelpProfileView $view,
+        private UserRepository $users,
+        private ProfileEditJournal $journal,
     ) {
     }
 
     #[Route('/me/help-profile', name: 'me_help_profile', methods: ['GET'])]
-    public function helpProfile(#[CurrentUser] User $user): JsonResponse
+    #[Route('/members/{characterId}/profile', name: 'member_profile', requirements: ['characterId' => '\d+'], methods: ['GET'])]
+    public function helpProfile(#[CurrentUser] User $current, ?int $characterId = null): JsonResponse
     {
-        return $this->json($this->view->mine($user));
+        return $this->guard(function () use ($current, $characterId) {
+            $user = $this->target($current, $characterId);
+            $view = $this->view->mine($user);
+            // Le compte (mot de passe, Discord) reste l'affaire du membre lui-même.
+            if ($user !== $current) {
+                unset($view['account']);
+            }
+
+            return $view;
+        });
     }
 
     #[Route('/me/help-profile', name: 'me_help_profile_update', methods: ['PUT'])]
-    public function updateHelpProfile(Request $request, #[CurrentUser] User $user): JsonResponse
+    #[Route('/members/{characterId}/profile', name: 'member_profile_update', requirements: ['characterId' => '\d+'], methods: ['PUT'])]
+    public function updateHelpProfile(Request $request, #[CurrentUser] User $current, ?int $characterId = null): JsonResponse
     {
-        return $this->guard(function () use ($request, $user) {
+        return $this->guard(function () use ($request, $current, $characterId) {
+            $user = $this->target($current, $characterId);
             $this->profiles->updateHelpProfile($user, $this->body($request));
+            $this->journal->record($user, $current, 'profil');
 
             return $this->view->mine($user);
         });
     }
 
     #[Route('/me/played/{type}/{id}', name: 'me_played_update', requirements: ['type' => 'character|mule', 'id' => '\d+'], methods: ['PUT'])]
-    public function updatePlayed(string $type, int $id, Request $request, #[CurrentUser] User $user): JsonResponse
+    #[Route('/members/{characterId}/profile/played/{type}/{id}', name: 'member_profile_played_update', requirements: ['characterId' => '\d+', 'type' => 'character|mule', 'id' => '\d+'], methods: ['PUT'])]
+    public function updatePlayed(string $type, int $id, Request $request, #[CurrentUser] User $current, ?int $characterId = null): JsonResponse
     {
-        return $this->guard(function () use ($type, $id, $request, $user) {
+        return $this->guard(function () use ($type, $id, $request, $current, $characterId) {
+            $user = $this->target($current, $characterId);
             $profile = $this->profiles->updatePlayed($this->profiles->ownedPlayed($user, $type, $id), $this->body($request));
             $this->profiles->touch($user);
+            $this->journal->record($user, $current, 'personnages');
 
             return [
                 'type' => $type,
@@ -66,11 +89,14 @@ class MeController extends AbstractController
     }
 
     #[Route('/me/played/{type}/{id}/jobs', name: 'me_played_jobs', requirements: ['type' => 'character|mule', 'id' => '\d+'], methods: ['PUT'])]
-    public function replaceJobs(string $type, int $id, Request $request, #[CurrentUser] User $user): JsonResponse
+    #[Route('/members/{characterId}/profile/played/{type}/{id}/jobs', name: 'member_profile_played_jobs', requirements: ['characterId' => '\d+', 'type' => 'character|mule', 'id' => '\d+'], methods: ['PUT'])]
+    public function replaceJobs(string $type, int $id, Request $request, #[CurrentUser] User $current, ?int $characterId = null): JsonResponse
     {
-        return $this->guard(function () use ($type, $id, $request, $user) {
+        return $this->guard(function () use ($type, $id, $request, $current, $characterId) {
+            $user = $this->target($current, $characterId);
             $jobs = $this->profiles->replaceJobs($this->profiles->ownedPlayed($user, $type, $id), $this->body($request, true));
             $this->profiles->touch($user);
+            $this->journal->record($user, $current, 'métiers');
             // Même forme que les métiers de GET /me/help-profile : le front remplace la liste telle quelle.
             $list = array_map(fn ($j) => [
                 'jobId' => $j->getJob()->getId(),
@@ -86,33 +112,42 @@ class MeController extends AbstractController
     }
 
     #[Route('/me/dungeons', name: 'me_dungeons', methods: ['PUT'])]
-    public function updateDungeons(Request $request, #[CurrentUser] User $user): JsonResponse
+    #[Route('/members/{characterId}/profile/dungeons', name: 'member_profile_dungeons', requirements: ['characterId' => '\d+'], methods: ['PUT'])]
+    public function updateDungeons(Request $request, #[CurrentUser] User $current, ?int $characterId = null): JsonResponse
     {
-        return $this->guard(function () use ($request, $user) {
+        return $this->guard(function () use ($request, $current, $characterId) {
+            $user = $this->target($current, $characterId);
             $this->profiles->updateDungeons($user, $this->body($request, true));
             $this->profiles->touch($user);
+            $this->journal->record($user, $current, 'donjons');
 
             return ['dungeons' => $this->view->mine($user)['dungeons']];
         });
     }
 
     #[Route('/me/achievement-targets', name: 'me_achievement_targets', methods: ['PUT'])]
-    public function replaceAchievementTargets(Request $request, #[CurrentUser] User $user): JsonResponse
+    #[Route('/members/{characterId}/profile/achievement-targets', name: 'member_profile_achievement_targets', requirements: ['characterId' => '\d+'], methods: ['PUT'])]
+    public function replaceAchievementTargets(Request $request, #[CurrentUser] User $current, ?int $characterId = null): JsonResponse
     {
-        return $this->guard(function () use ($request, $user) {
+        return $this->guard(function () use ($request, $current, $characterId) {
+            $user = $this->target($current, $characterId);
             $data = $this->body($request);
             $ids = $this->profiles->replaceAchievementTargets($user, $data);
             $this->profiles->touch($user);
+            $this->journal->record($user, $current, 'succès');
 
             return ['dungeonId' => $data['dungeonId'] ?? null, 'achievementIds' => $ids];
         });
     }
 
     #[Route('/me/onboarding/steps/{step}', name: 'me_onboarding_step', methods: ['POST'])]
-    public function validateStep(string $step, Request $request, #[CurrentUser] User $user): JsonResponse
+    #[Route('/members/{characterId}/profile/onboarding/steps/{step}', name: 'member_profile_onboarding_step', requirements: ['characterId' => '\d+'], methods: ['POST'])]
+    public function validateStep(string $step, Request $request, #[CurrentUser] User $current, ?int $characterId = null): JsonResponse
     {
-        return $this->guard(function () use ($step, $request, $user) {
+        return $this->guard(function () use ($step, $request, $current, $characterId) {
+            $user = $this->target($current, $characterId);
             $this->profiles->validateStep($user, $step, $request->getContent() !== '' ? $this->body($request) : []);
+            $this->journal->record($user, $current, 'parcours');
 
             return $this->profiles->onboarding($user);
         });
@@ -141,15 +176,36 @@ class MeController extends AbstractController
      * (sans ses personnages). Avatar Discord pour tous ; l'ID et l'appartenance au serveur : table ronde seulement.
      */
     #[Route('/members/{characterId}/help-profile', name: 'member_help_profile', requirements: ['characterId' => '\d+'], methods: ['GET'])]
-    public function memberHelpProfile(int $characterId, UserRepository $users): JsonResponse
+    public function memberHelpProfile(int $characterId): JsonResponse
     {
         $character = $this->profiles->mainCharacterById($characterId);
         if (!$character instanceof Characters) {
             return $this->json(['error' => 'Membre introuvable.'], 404);
         }
-        $owner = $users->findOneBy(['characterId' => $characterId]);
+        $owner = $this->users->findOneBy(['characterId' => $characterId]);
 
         return $this->json($this->view->public($character, $owner, $this->isGranted('ROLE_SUPER_ADMIN')));
+    }
+
+    /**
+     * Le compte dont on lit ou modifie le profil : soi-même sur /me/*, sinon le compte relié au
+     * personnage principal {characterId}, si le Voter PROFILE_EDIT le permet (table ronde).
+     */
+    private function target(User $current, ?int $characterId): User
+    {
+        if ($characterId === null) {
+            return $current;
+        }
+        $character = $this->profiles->mainCharacterById($characterId);
+        $owner = $character instanceof Characters ? $this->users->findOneBy(['characterId' => $character->getId()]) : null;
+        if (!$owner instanceof User) {
+            throw HelpProfileError::notFound('Ce membre n\'a pas de compte sur le site : il n\'a pas encore de profil.');
+        }
+        if (!$this->isGranted(ProfileEditVoter::EDIT, $owner)) {
+            throw HelpProfileError::forbidden('Seule la table ronde peut modifier le profil d\'un autre membre.');
+        }
+
+        return $owner;
     }
 
     private function guard(callable $action): JsonResponse

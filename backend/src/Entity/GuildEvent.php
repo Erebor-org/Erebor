@@ -45,6 +45,8 @@ class GuildEvent
     /** Lot 08 : compte Discord relié ou délié (étape 3). */
     public const DISCORD_LINKED = 'discord.linked';
     public const DISCORD_UNLINKED = 'discord.unlinked';
+    // La table ronde a modifié le profil d'entraide du membre (chronique de la table ronde seulement).
+    public const PROFILE_EDITED_BY_LEAD = 'profile.edited_by_lead';
 
     #[ORM\Id]
     #[ORM\GeneratedValue]

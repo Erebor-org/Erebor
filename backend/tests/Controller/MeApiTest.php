@@ -354,6 +354,71 @@ class MeApiTest extends DatabaseTestCase
         $this->assertSame(404, $this->client->getResponse()->getStatusCode());
     }
 
+    /** Étape 6a : la table ronde modifie le profil d'un membre ; un membre ne le peut pas. */
+    public function testLeadEditsAMembersProfile(): void
+    {
+        $id = $this->main->getId();
+        $base = "/members/$id/profile";
+
+        // Un simple membre (ou un enrôleur) : refusé, rien n'est écrit.
+        foreach ([$this->other, $this->makeUser('enroleur', ['ROLE_ADMIN'])] as $viewer) {
+            $this->em->flush();
+            $this->requestAs($viewer, 'GET', $base);
+            $this->assertResponseStatusCodeSame(403);
+            $this->requestAs($viewer, 'PUT', "$base/dungeons", [['dungeonId' => self::BOUFTOU, 'status' => 'CARRY']]);
+            $this->assertResponseStatusCodeSame(403);
+        }
+        $this->assertSame([], $this->requestAs($this->member, 'GET', '/me/help-profile')['dungeons']['CARRY']);
+
+        // Soi-même par la route /members : permis, et rien au journal.
+        $this->requestAs($this->member, 'PUT', "$base", ['voice' => 'OUI']);
+        $this->assertResponseIsSuccessful();
+        $this->assertSame([], $this->events(GuildEvent::PROFILE_EDITED_BY_LEAD));
+
+        // La table ronde (ROLE_SUPER_ADMIN, et par héritage ROLE_OWNERS) : lit et écrit.
+        $lead = $this->makeUser('conseiller', ['ROLE_SUPER_ADMIN']);
+        $owner = $this->makeUser('owner', ['ROLE_OWNERS']);
+        $this->em->flush();
+        $seen = $this->requestAs($lead, 'GET', $base);
+        $this->assertResponseIsSuccessful();
+        $this->assertSame('Aragorn', $seen['pseudo']);
+        $this->assertArrayHasKey('onboarding', $seen);
+        $this->assertArrayNotHasKey('account', $seen, 'le compte reste l\'affaire du membre');
+
+        $this->requestAs($lead, 'PUT', "$base/dungeons", [['dungeonId' => self::BOUFTOU, 'status' => 'CARRY']]);
+        $this->assertResponseIsSuccessful();
+        $this->requestAs($lead, 'PUT', "$base/played/mule/" . $this->mule->getId() . '/jobs', [['jobId' => self::BRICOLEUR, 'level' => 120]]);
+        $this->assertResponseIsSuccessful();
+        $this->requestAs($lead, 'PUT', "$base/played/character/" . $this->otherMain->getId(), ['level' => 50]);
+        $this->assertResponseStatusCodeSame(403, 'un personnage d\'un autre compte reste refusé');
+        $this->requestAs($owner, 'PUT', $base, ['voice' => 'PARFOIS']);
+        $this->assertResponseIsSuccessful();
+
+        $me = $this->requestAs($this->member, 'GET', '/me/help-profile');
+        $this->assertSame('Cour du Bouftou Royal', $me['dungeons']['CARRY'][0]['name']);
+        $this->assertSame('Bricoleur', $me['characters'][1]['jobs'][0]['name']);
+        $this->assertSame('PARFOIS', $me['voice']);
+
+        // Journal : une ligne par auteur et par heure, qui cumule les rubriques.
+        $events = $this->events(GuildEvent::PROFILE_EDITED_BY_LEAD);
+        $this->assertCount(2, $events);
+        $this->assertSame(['donjons', 'métiers'], $events[0]['payload']['sections']);
+        $this->assertSame((int) $lead->getId(), (int) $events[0]['actor_user_id']);
+        $this->assertSame(['profil'], $events[1]['payload']['sections']);
+
+        // Chronique : visible de la table ronde, cachée aux membres (le membre lui-même compris).
+        $types = fn (User $viewer) => array_column($this->requestAs($viewer, 'GET', "/characters/$id/chronicle"), 'type');
+        $this->assertContains(GuildEvent::PROFILE_EDITED_BY_LEAD, $types($lead));
+        $this->assertNotContains(GuildEvent::PROFILE_EDITED_BY_LEAD, $types($this->member));
+        $this->assertNotContains(GuildEvent::PROFILE_EDITED_BY_LEAD, $types($this->other));
+
+        // Un personnage sans compte : pas de profil à modifier.
+        $nobody = $this->makeCharacter('SansCompte', $this->makeRank('Vétéran', 400));
+        $this->em->flush();
+        $this->requestAs($lead, 'GET', '/members/' . $nobody->getId() . '/profile');
+        $this->assertResponseStatusCodeSame(404);
+    }
+
     public function testDeletingTheAccountDeletesItsHelpProfile(): void
     {
         $this->requestAs($this->member, 'PUT', '/me/help-profile', ['voice' => 'OUI', 'tags' => ['LANGUAGE' => ['FR']], 'availability' => [['day' => 1, 'slot' => 'NUIT']]]);
