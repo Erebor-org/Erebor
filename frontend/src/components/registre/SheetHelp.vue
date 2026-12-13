@@ -2,7 +2,7 @@
   <div class="hp">
     <!-- Entraide (lot 09) : inviter ce membre à une de mes demandes, sauf sur ma propre fiche -->
     <div v-if="state === 'ready' && !mine && profile?.userId" class="hp-invite">
-      <InviteMenu :member="{ userId: profile.userId, pseudo }" label="Inviter à ma demande" />
+      <InviteMenu :member="{ userId: profile.userId, pseudo }" label="Inviter à ma demande" parchment />
     </div>
     <p v-if="state === 'loading'" class="hp-wait" role="status">Lecture du profil d'entraide…</p>
     <div v-else-if="state === 'error'" class="hp-empty" role="alert">

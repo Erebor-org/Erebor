@@ -71,7 +71,7 @@
                 <ul class="ch-people">
                   <li v-for="m in s.members" :key="m.userId" class="ch-person">
                     <span class="pf-portrait pf-portrait--sm"><img :src="classIcon(m.class)" alt="" /></span>
-                    <span>{{ m.pseudo }}<span v-if="m.level" class="en-muted"> {{ m.level }}</span></span>
+                    <span>{{ m.pseudo }}<span v-if="m.level" class="en-muted ch-lvl">niv. {{ m.level }}</span></span>
                     <span class="ch-dot" :class="{ 'is-on': m.availableTonight }" :title="m.availableTonight ? `Dispo ${moments.tonight}` : `Pas dispo ${moments.tonight}`">
                       <span class="pf-sr-only">{{ m.availableTonight ? `dispo ${moments.tonight}` : `pas dispo ${moments.tonight}` }}</span>
                     </span>
@@ -82,7 +82,7 @@
                   v-if="confirming === s.dungeon.id"
                   class="ch-confirm"
                   :busy="busy === `offer:${s.dungeon.id}`"
-                  :text="`Créer une demande « Passage » pour ${s.dungeon.name}, l'annoncer dans #entraide et inviter ${names(s.members)} ?`"
+                  :text="offerText(s)"
                   confirm-label="Oui, proposer"
                   busy-label="Création…"
                   variant="royal"
@@ -157,7 +157,7 @@ import TypeIcon from '@/components/entraide/TypeIcon.vue';
 import CloseConfirm from '@/components/entraide/CloseConfirm.vue';
 import { directory, helpRequests, entraideError } from '@/services/entraideApi';
 import { classIcon, classLabel } from '@/utils/classes';
-import { classLevel, directoryMoments, namesSentence, places, typeOf } from '@/utils/entraide';
+import { SLOTS_MAX, classLevel, directoryMoments, namesSentence, places, typeOf } from '@/utils/entraide';
 import '@/components/entraide/entraide.css';
 
 // M5 : « Je peux aider », calculé par le serveur d'après ma fiche (spec 09, § 7) : les demandes
@@ -232,13 +232,21 @@ async function join(request) {
   }
 }
 
-// « Proposer un passage » : la demande est créée, annoncée et les membres invités par le serveur.
+// « Proposer un passage » : la demande est créée, annoncée et les membres invités par le serveur,
+// au plus SLOTS_MAX (une place chacun) : ceux qui sont là ce soir d'abord.
+const invitees = (seek) => [...seek.members].sort((a, b) => Number(b.availableTonight) - Number(a.availableTonight)).slice(0, SLOTS_MAX);
+function offerText(seek) {
+  const list = invitees(seek);
+  const rest = seek.members.length - list.length;
+  return `Créer une demande « Passage » pour ${seek.dungeon.name}, l'annoncer dans #entraide et inviter ${names(list)} ?`
+    + (rest > 0 ? ` (${SLOTS_MAX} places au plus : les ${rest} autres pourront être invités depuis la demande.)` : '');
+}
 async function offer(seek) {
   const dungeonId = seek.dungeon.id;
   busy.value = `offer:${dungeonId}`;
   offerError.value = { ...offerError.value, [dungeonId]: '' };
   try {
-    const detail = await directory.offerPassage(dungeonId, seek.members.map((m) => m.userId));
+    const detail = await directory.offerPassage(dungeonId, invitees(seek).map((m) => m.userId));
     router.push(`/entraide/demandes/${detail.id}`);
   } catch (e) {
     offerError.value = { ...offerError.value, [dungeonId]: entraideError(e, 'Le passage n’a pas pu être proposé.') };
@@ -304,6 +312,7 @@ async function offer(seek) {
 .ch-seek-text { min-width: 0; }
 .ch-seek-name { margin: 0; font-size: 16px; overflow-wrap: anywhere; }
 .ch-seek-name strong { font-weight: 700; color: var(--er-text); }
+.ch-lvl { margin-left: 6px; }
 .ch-people { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 6px 0 0; padding: 0; list-style: none; }
 .ch-person { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 15px; color: var(--er-text-soft); }
 .ch-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--er-faint); }
