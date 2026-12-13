@@ -9,7 +9,7 @@
       <div class="er-layout">
         <div class="er-main">
           <!-- En-tête -->
-          <FramePanel as="header" variant="pierre" still class="er-head">
+          <FramePanel as="header" variant="pierre" still class="er-head er-o1">
             <span class="er-head-visual" :class="{ 'is-icon': !r.image }">
               <img v-if="r.image" :src="r.image" alt="" />
               <TypeIcon v-else :icon="typeOf(r.type)?.icon || 'other'" :size="34" />
@@ -35,7 +35,7 @@
           </FramePanel>
 
           <!-- Succès visés -->
-          <FramePanel v-if="r.achievements.length" as="section" variant="pierre" still class="er-card" aria-labelledby="er-achs">
+          <FramePanel v-if="r.achievements.length" as="section" variant="pierre" still class="er-card er-o5" aria-labelledby="er-achs">
             <h2 id="er-achs" class="en-h2">Succès visés</h2>
             <ul class="er-achs">
               <li v-for="a in r.achievements" :key="a.id" class="er-ach">
@@ -48,7 +48,7 @@
           </FramePanel>
 
           <!-- Auteur et description -->
-          <FramePanel v-if="r.author" as="section" variant="pierre" still class="er-card er-author" aria-label="Auteur">
+          <FramePanel v-if="r.author" as="section" variant="pierre" still class="er-card er-author er-o6" aria-label="Auteur">
             <span class="pf-portrait er-author-portrait"><img :src="classIcon(authorChar.class)" alt="" /></span>
             <div class="er-author-text">
               <p class="er-author-name">
@@ -64,7 +64,7 @@
 
         <div class="er-side">
           <!-- Le groupe -->
-          <FramePanel as="section" variant="pierre" still class="er-card" aria-labelledby="er-group">
+          <FramePanel as="section" variant="pierre" still class="er-card er-o2" aria-labelledby="er-group">
             <div class="er-card-head">
               <h2 id="er-group" class="en-h2">Le groupe</h2>
               <span class="en-muted">{{ r.slots.accepted }} / {{ places(r.slots.total) }}</span>
@@ -89,7 +89,7 @@
           </FramePanel>
 
           <!-- Auteur : sa demande -->
-          <FramePanel v-if="me.isAuthor" as="section" variant="pierre" still class="er-card" aria-labelledby="er-mine">
+          <FramePanel v-if="me.isAuthor" as="section" variant="pierre" still class="er-card er-o3" aria-labelledby="er-mine">
             <h2 id="er-mine" class="en-h2">Ta demande</h2>
             <template v-if="isActive">
               <div v-if="!confirmClose" class="er-actions">
@@ -102,16 +102,8 @@
             <p v-else class="en-text">{{ closedText }}</p>
           </FramePanel>
 
-          <!-- Table ronde : modération -->
-          <FramePanel v-else-if="me.canModerate && isActive" as="section" variant="pierre" still class="er-card" aria-labelledby="er-mod">
-            <h2 id="er-mod" class="en-h2">Table ronde</h2>
-            <p class="en-text er-gap-xs">Tu peux clore cette demande ; l'auteur et les inscrits sont prévenus.</p>
-            <ButtonRoyal v-if="!confirmClose" variant="danger" size="sm" class="er-gap-sm" @click="confirmClose = true">Clore la demande</ButtonRoyal>
-            <CloseConfirm v-else :busy="busy" @confirm="closeRequest" @cancel="confirmClose = false" />
-          </FramePanel>
-
           <!-- Membre : s'inscrire, son état -->
-          <FramePanel v-if="!me.isAuthor" as="section" variant="pierre" still class="er-card er-join" aria-labelledby="er-join">
+          <FramePanel v-if="!me.isAuthor" as="section" variant="pierre" still class="er-card er-join er-o3" aria-labelledby="er-join">
             <!-- Accepté -->
             <template v-if="status === 'ACCEPTE'">
               <span id="er-join" class="en-chip en-chip--sm en-chip--open"><StateIcon icon="check" :size="12" /> Tu fais partie du groupe</span>
@@ -160,15 +152,19 @@
                     role="radio"
                     class="er-char"
                     :aria-checked="isChosen(c)"
-                    :disabled="c.tooLow"
+                    :disabled="c.tooLow || c.levelUnknown"
                     @click="chosen = c"
                   >
                     <span class="pf-portrait pf-portrait--sm"><img :src="classIcon(c.class)" alt="" /></span>
                     <span class="er-char-text"><strong>{{ c.pseudo }}</strong><span class="en-muted"> · {{ classLevel(classLabel(c.class), c.level) }}</span></span>
                     <span v-if="c.tooLow" class="er-char-note">niveau trop bas</span>
-                    <span v-else-if="c.levelUnknown" class="er-char-note">niveau inconnu</span>
+                    <span v-else-if="c.levelUnknown" class="er-char-note">niveau à renseigner</span>
                   </button>
                 </div>
+
+                <p v-if="me.characters.some((c) => c.levelUnknown)" class="en-note er-gap-xs">
+                  Un niveau minimum est demandé : renseigne le niveau de tes personnages dans <RouterLink to="/profil" class="pf-link">Mon profil</RouterLink> pour venir avec eux.
+                </p>
 
                 <label v-if="status !== 'INVITE'" class="er-field">
                   <span class="pf-label">Un mot pour {{ authorChar.pseudo }} <span class="er-optional">facultatif</span></span>
@@ -192,6 +188,14 @@
             </template>
             <p v-if="actionError && (status === 'ACCEPTE' || status === 'EN_ATTENTE')" class="pf-callout pf-callout--error er-gap-sm" role="alert">{{ actionError }}</p>
           </FramePanel>
+
+          <!-- Table ronde : modération -->
+          <FramePanel v-if="me.canModerate && isActive" as="section" variant="pierre" still class="er-card er-o4" aria-labelledby="er-mod">
+            <h2 id="er-mod" class="en-h2">Table ronde</h2>
+            <p class="en-text er-gap-xs">Tu peux clore cette demande ; l'auteur et les inscrits sont prévenus.</p>
+            <ButtonRoyal v-if="!confirmClose" variant="danger" size="sm" class="er-gap-sm" @click="confirmClose = true">Clore la demande</ButtonRoyal>
+            <CloseConfirm v-else :busy="busy" @confirm="closeRequest" @cancel="confirmClose = false" />
+          </FramePanel>
         </div>
       </div>
 
@@ -214,7 +218,7 @@
                   <RelationChip :dungeon="a.relation.dungeon" />
                   <span v-if="a.relation.jobLevel" class="en-chip en-chip--sm">Métier niveau {{ a.relation.jobLevel }}</span>
                   <span v-for="t in a.relation.targets" :key="t" class="en-chip en-chip--sm"><span aria-hidden="true">★</span>{{ t }}</span>
-                  <span class="en-avail" :class="{ 'is-on': a.available }">{{ a.available ? 'Dispo' : 'Pas dispo' }} {{ r.viewer.slotLabel }}</span>
+                  <span class="en-avail" :class="{ 'is-on': a.available }">{{ a.available ? 'Dispo' : 'Pas dispo' }} {{ r.slotLabel }}</span>
                 </div>
                 <p v-if="a.message" class="er-quote er-quote--sm">« {{ a.message }} »</p>
                 <p v-if="a.belowMinLevel" class="er-warn">Sous le niveau minimum ({{ r.minLevel }})</p>
@@ -248,7 +252,7 @@
                     <RelationChip :dungeon="m.relation.dungeon" />
                     <span v-if="m.relation.jobLevel" class="en-chip en-chip--sm">Métier niveau {{ m.relation.jobLevel }}</span>
                     <span v-for="t in m.relation.targets" :key="t" class="en-chip en-chip--sm"><span aria-hidden="true">★</span>{{ t }}</span>
-                    <span class="en-avail" :class="{ 'is-on': m.available }">{{ m.available ? 'Dispo' : 'Pas dispo' }} {{ r.viewer.slotLabel }}</span>
+                    <span class="en-avail" :class="{ 'is-on': m.available }">{{ m.available ? 'Dispo' : 'Pas dispo' }} {{ r.slotLabel }}</span>
                   </div>
                 </div>
                 <div class="er-app-actions">
@@ -327,8 +331,8 @@ function show(detail) {
   const v = detail.viewer;
   // Le personnage proposé : celui déjà choisi, sinon le premier assez haut.
   const current = v.participation?.character;
-  chosen.value = (current && v.characters.find((c) => c.type === current.type && c.id === current.id && !c.tooLow))
-    || v.characters.find((c) => !c.tooLow) || null;
+  chosen.value = (current && v.characters.find((c) => c.type === current.type && c.id === current.id && !c.tooLow && !c.levelUnknown))
+    || v.characters.find((c) => !c.tooLow && !c.levelUnknown) || null;
   if (v.isAuthor && detail.applications && !detail.applications.pending.length && detail.applications.accepted.length && appTab.value === 'pending') {
     appTab.value = 'accepted';
   }
@@ -411,7 +415,7 @@ const reminderText = computed(() => {
 
 const matchingIntro = computed(() => {
   const what = { DONJON: 'ce donjon, ces succès', METIER: 'ce métier à ce niveau', QUETE: 'leur niveau', AUTRE: 'leur niveau' }[r.value.type];
-  return `D’après leur fiche : ${what}, et leurs dispos ${r.value.viewer.slotLabel === 'maintenant' ? 'du moment' : `de ${r.value.viewer.slotLabel}`}.`;
+  return `D’après leur fiche : ${what}, et leurs dispos ${r.value.slotLabel === 'maintenant' ? 'du moment' : `de ${r.value.slotLabel}`}.`;
 });
 </script>
 
@@ -436,9 +440,9 @@ const matchingIntro = computed(() => {
 .er-match-icon { color: var(--er-state-partant); }
 .er-title { margin: 10px 0 4px; font-family: var(--er-font-display); font-size: clamp(28px, 3.6vw, 44px); font-weight: 600; line-height: 1.1; overflow-wrap: anywhere; }
 .er-sub { margin: 0; font-size: 17px; color: var(--er-text-soft); }
-.er-facts { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 18px 0 14px; }
+.er-facts { display: flex; flex-wrap: wrap; gap: 10px 22px; margin: 18px 0 14px; }
 .er-facts dt { font-family: var(--er-font-display); font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--er-gold-light); }
-.er-facts dd { margin: 2px 0 0; font-size: 16px; font-weight: 700; color: var(--er-text); }
+.er-facts dd { margin: 2px 0 0; font-size: 15px; font-weight: 700; color: var(--er-text); }
 .er-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 
 /* Succès */
@@ -472,7 +476,7 @@ const matchingIntro = computed(() => {
 /* Actions */
 .er-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .er-join { display: flex; flex-direction: column; align-items: stretch; }
-.er-join > .en-chip { align-self: flex-start; }
+.er-join > .en-chip, .er-join > .pf-btn { align-self: flex-start; }
 .er-strong-text strong { color: var(--er-text); }
 .er-contact { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .er-chars { display: flex; flex-direction: column; gap: 8px; }
@@ -536,7 +540,10 @@ const matchingIntro = computed(() => {
   .er-ach-desc { grid-column: 2 / -1; grid-row: 2; }
 }
 @media (max-width: 860px) {
-  .er-layout { grid-template-columns: minmax(0, 1fr); }
+  /* Une colonne : l'essentiel en haut, le groupe ensuite, puis l'action et le reste */
+  .er-layout { display: flex; flex-direction: column; align-items: stretch; gap: 22px; }
+  .er-main, .er-side { display: contents; }
+  .er-o1 { order: 1; } .er-o2 { order: 2; } .er-o3 { order: 3; } .er-o4 { order: 4; } .er-o5 { order: 5; } .er-o6 { order: 6; }
 }
 @media (max-width: 640px) {
   .er-head { flex-direction: column; gap: 12px; padding: 22px 18px; }
@@ -547,7 +554,8 @@ const matchingIntro = computed(() => {
   .er-app-actions { width: 100%; justify-content: flex-start; padding-left: 62px; }
   .er-ach { grid-template-columns: 20px minmax(0, 1fr); }
   .er-ach-who { grid-column: 2; }
-  /* « Je viens » collé en bas */
-  .er-join-actions { position: sticky; bottom: 0; z-index: 5; margin: 16px -16px -20px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--er-panel); border-top: 1px solid var(--er-line-soft); }
+  /* « Je viens » toujours à portée de pouce, fixé en bas de l'écran */
+  .er-join-actions { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; margin: 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--er-panel); border-top: 1px solid var(--er-line); }
+  .en-page:has(.er-join-actions) { padding-bottom: 96px; }
 }
 </style>

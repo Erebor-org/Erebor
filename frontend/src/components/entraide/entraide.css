@@ -3,7 +3,7 @@
    Pages outils : denses, sans animation (spec 05). */
 @import '../profil/profil.css';
 
-.en-page { max-width: 1340px; margin: 0 auto; padding: 32px 40px 56px; }
+.en-page { width: 100%; max-width: 1340px; margin: 0 auto; padding: 32px 40px 56px; }
 .en-hero { margin-bottom: 24px; }
 .en-h1 { margin: 8px 0 10px; font-family: var(--er-font-display); font-size: clamp(32px, 4.4vw, 56px); font-weight: 600; line-height: 1.05; }
 .en-intro { max-width: 820px; margin: 0; font-size: 18px; line-height: 1.55; color: var(--er-text-soft); }

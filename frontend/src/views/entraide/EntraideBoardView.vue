@@ -133,7 +133,7 @@ load();
 
 <style scoped>
 .eb-filters { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
-.eb-search { flex: 1 1 260px; min-width: 0; }
+.eb-search { flex: 1 1 190px; min-width: 0; }
 .eb-help { margin: 12px 0 26px; }
 .eb-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 22px; }
 .eb-grid[aria-busy='true'] { opacity: .6; }

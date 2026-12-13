@@ -47,12 +47,12 @@
           <button
             type="button"
             class="ep-step"
-            :class="{ 'is-current': step === s.n, 'is-done': s.n < step || (s.n <= reached && stepValid[s.n] && step !== s.n) }"
+            :class="{ 'is-current': step === s.n, 'is-done': isDone(s.n) }"
             :disabled="!canOpen(s.n)"
             :aria-current="step === s.n ? 'step' : undefined"
             @click="step = s.n"
           >
-            <span class="ep-step-num"><StateIcon v-if="s.n !== step && s.n <= reached && stepValid[s.n]" icon="check" :size="12" /><template v-else>{{ s.n }}</template></span>
+            <span class="ep-step-num"><StateIcon v-if="isDone(s.n)" icon="check" :size="12" /><template v-else>{{ s.n }}</template></span>
             <span class="ep-step-text"><strong>{{ s.label }}</strong><span>{{ s.sub }}</span></span>
           </button>
         </li>
@@ -595,6 +595,9 @@ const steps = computed(() => [
   { n: 5, label: 'Annonce', sub: editId ? 'description' : 'aperçu Discord' },
 ]);
 
+// Une étape est cochée une fois dépassée (et toujours valable), pas avant d'avoir été ouverte.
+const isDone = (n) => n !== step.value && n < reached.value && stepValid.value[n];
+
 function canOpen(n) {
   if (editId && n < 3) return false;
   if (n > reached.value) return false;
@@ -602,11 +605,14 @@ function canOpen(n) {
   return true;
 }
 
+// Le défilement se fait dans .app-scroll (App.vue), pas dans la fenêtre.
+const scrollToTop = () => document.querySelector('.app-scroll')?.scrollTo({ top: 0 });
+
 function next() {
   if (!stepValid.value[step.value]) return;
   step.value += 1;
   reached.value = Math.max(reached.value, step.value);
-  window.scrollTo({ top: 0 });
+  scrollToTop();
 }
 
 // ------------------------------------------------------------ aperçus
@@ -734,7 +740,7 @@ async function publish() {
     }
     created.value = d;
     if (summary.value) summary.value.openRequests += 1;
-    window.scrollTo({ top: 0 });
+    scrollToTop();
   } catch (e) {
     submitError.value = entraideError(e, 'La demande n’a pas pu être publiée.');
   } finally {
@@ -800,7 +806,7 @@ const blocker = computed(() => {
 
 .ep-layout { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 26px; align-items: start; }
 .ep-main { padding: 28px; }
-.ep-aside { position: sticky; top: 96px; display: flex; flex-direction: column; gap: 10px; }
+.ep-aside { position: sticky; top: 24px; display: flex; flex-direction: column; gap: 10px; }
 .ep-aside-kicker { margin-bottom: 4px; }
 .ep-guild { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; padding: 0 4px; }
 
@@ -1014,6 +1020,11 @@ const blocker = computed(() => {
   .ep-ach { grid-template-columns: 20px minmax(0, 1fr); }
   .ep-ach-who { grid-column: 2; }
   .ep-embed-fields { grid-template-columns: minmax(0, 1fr); }
+  .ep-dungeon { flex-wrap: wrap; align-items: flex-start; gap: 12px 14px; }
+  .ep-dungeon-img { width: 56px; height: 56px; }
+  .ep-dungeon-text { flex-basis: calc(100% - 70px); }
+  .ep-dungeon-name { font-size: 19px; }
+  .ep-dungeon > .pf-btn { margin-left: 70px; }
   /* Retour / Suivant collés en bas */
   .ep-nav { position: sticky; bottom: 0; z-index: 5; margin: 24px -16px 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--er-panel); }
   .ep-nav > * { flex: 1; }
