@@ -94,6 +94,10 @@ Le site ne connaît aucune adresse e-mail. Deux voies, expliquées sur `/mot-de-
 - **Le compte est relié à Discord** : on se connecte avec Discord. Le jeton émis par `/auth/discord/exchange` porte `amr: discord` ; pendant 15 minutes, `POST /me/password` n'exige pas l'ancien mot de passe. Depuis `/mot-de-passe-oublie`, Discord ramène sur `/profil` et ouvre directement la fenêtre du mot de passe.
 - **Sinon** : un Owner ouvre la page Utilisateurs, bouton « Mot de passe », « Générer le lien », et l'envoie au membre en message privé Discord. Le lien `/mot-de-passe/{jeton}` vaut 24 heures et sert une seule fois ; en générer un nouveau annule l'ancien. À l'usage, les sessions ouvertes du compte sont coupées. Un compte `ROLE_DAMS` ne reçoit un lien que d'un `ROLE_DAMS`.
 
+### Salon recrutement
+
+Un compte créé avec Discord est annoncé dans le salon recrutement : « vient de créer un compte avec Discord », avec le pseudo Discord (jamais l'ID). Voir la spec, § 10.
+
 ### Journal
 
 `discord.linked` et `discord.unlinked` s'inscrivent dans la chronique du membre, quand le compte a un personnage. La génération et l'usage d'un lien de mot de passe (`account.password_reset_link`, `account.password_reset`) y figurent aussi, **visibles de la table ronde seulement**.

@@ -261,7 +261,7 @@
   - `onboarding_completed_at` se renseigne **côté serveur** dès que `characters`, `jobs` et `contact` sont validées ;
   - l'étape `jobs` est valable avec au moins un métier sur un des personnages, ou avec le choix explicite « aucun métier » (`{"noJobs": true}`).
 - `GET /user/profile` gagne un champ `onboarding` : `{steps, percent, completed, prompted, cardDismissed}`. L'accueil et le routeur s'en servent.
-- **Journal** (`guild_event`) : on n'y enregistre que `profile.onboarding_completed`, `discord.linked` et `discord.unlinked`, puis, avec l'étape 6 (§ 9), `profile.edited_by_lead`, `account.password_reset_link` et `account.password_reset`, visibles de la table ronde seulement. **Pas de notification n8n dans ce lot.**
+- **Journal** (`guild_event`) : on n'y enregistre que `profile.onboarding_completed`, `discord.linked` et `discord.unlinked`, puis, avec l'étape 6 (§ 9), `profile.edited_by_lead`, `account.password_reset_link` et `account.password_reset`, visibles de la table ronde seulement. **Notifications n8n** : aucune au départ du lot ; l'étape 7 (§ 10) ajoute « Nouveau compte » et « Profil complété » dans le salon recrutement.
 
 ## 5. Discord : connexion et liaison
 
@@ -475,3 +475,35 @@
 - `PasswordResetTest` : usage unique, annulation par un nouveau lien, expiration, droits (membre, enrôleur, table ronde refusés ; Dams protégé), limite de débit, connexion Discord récente ou ancienne.
 - Front : `profileTarget.test.js` (le membre visé suit les enregistrements différés), `discordLogin.test.js`.
 - Captures : `docs/design/captures/profil-etape6/`.
+
+## 10. Étape 7 : les notifications du salon recrutement (13 décembre 2026)
+
+**Les décisions de Damien**
+- Les deux messages partent dans le **salon recrutement**, comme le recrutement d'un membre ou l'ajout d'une mule, par un **nouveau webhook n8n** : `https://n8n.neitosden.fr/webhook/recrutement`.
+- « Nouveau compte » est **déplacé** du salon site-web vers le salon recrutement. « Rôle modifié » et « Compte supprimé » restent dans site-web.
+- « Profil complété » : **comptes récents seulement**, avec un **résumé et un lien** vers la fiche.
+
+### Les messages (`App\Notification\RecruitmentNotifier`)
+Même forme que les autres salons (`DiscordPublisher`) : `{event, embeds: [ … ], data: { …, link }}`. n8n n'a qu'à transmettre `embeds` au salon.
+
+- **`account_created`**, « 🆕 Nouveau compte sur le site », à chaque inscription (`POST /register`, avec mot de passe ou avec Discord) :
+  - personnage lié et rôle ; alerte « ⚠️ À vérifier » si le rôle dépasse Utilisateur ;
+  - « avec Discord » et le pseudo Discord (« Nom (@pseudo) ») quand le compte vient de Discord ; **jamais l'ID** ;
+  - le titre mène à la fiche (`/membres?fiche={characterId}`), ou à `/utilisateurs` sans personnage.
+- **`profile_completed`**, « ✅ Profil complété » :
+  - **quand** : la première fois que les étapes obligatoires sont faites (`onboarding_completed_at` passe de vide à renseigné). Revalider une étape plus tard n'envoie rien ;
+  - **qui** : seulement les comptes dont `user.created_at` est renseigné, c'est-à-dire créés après la mise en ligne. Les membres déjà inscrits qui remplissent leur profil n'envoient rien ;
+  - **contenu** : personnage principal et autres personnages (classe, niveau, éléments), métiers et niveaux, disponibilités par jour, vocal, langues, envies, rôle en groupe, aide proposée et cherchée, pseudo Discord. Une rubrique vide est omise. Les notes libres ne sont pas reprises ;
+  - si la table ronde a validé la dernière étape à la place du membre (§ 9) : « Dernière étape validée par la table ronde (X) ».
+- Une notification n'empêche jamais l'action : si n8n ne répond pas, l'erreur est journalisée et l'inscription ou l'étape réussit quand même (`NotificationService`).
+
+### Le modèle
+- `user.created_at` (migration `Version20261213130000`), renseigné par `POST /register`, vide pour les comptes antérieurs.
+
+### À configurer
+- **n8n** : créer le flux du webhook `recrutement`, qui transmet les `embeds` reçus au salon Discord recrutement (une copie du flux `mule_import` convient). Tant qu'il n'existe pas, le site fonctionne, mais ces deux messages sont perdus.
+- **Après la mise en ligne**, plus aucun « Nouveau compte » n'arrive dans site-web.
+
+### Tests
+- `RecruitmentNotificationsTest` : inscription par Discord (pseudo, sans ID), profil complété une seule fois avec son résumé, ancien compte silencieux, dernière étape validée par la table ronde, compte sans personnage.
+- `DiscordChannelsTest` : « Nouveau compte » part dans recrutement, plus dans site-web.

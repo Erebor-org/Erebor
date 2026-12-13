@@ -50,6 +50,7 @@
 - [ ] 3.3 Parcours du nouveau membre
   - [x] **Base** (lot 08) : parcours guidé `/profil/parcours`, Mon profil au style Royaume, connexion et création de compte avec Discord, proposition à la connexion et carte « Complète ton profil » sur l'accueil (11 décembre 2026)
   - [x] **Mot de passe oublié** (lot 08, étape 6) : par Discord (sans l'ancien mot de passe dans les 15 minutes) ou par un lien à usage unique de 24 h généré par un Owner dans Utilisateurs. Spec § 9 (13 décembre 2026)
+  - [x] **Notifications du salon recrutement** (lot 08, étape 7) : « Nouveau compte » (déplacé de site-web, avec ou sans Discord) et « Profil complété » avec un résumé, pour les comptes créés après la mise en ligne. Flux n8n `recrutement` à créer. Spec § 10 (13 décembre 2026)
 
 ## Phase 4 : gamification
 
