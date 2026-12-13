@@ -117,6 +117,39 @@ class PasswordResetTest extends DatabaseTestCase
         $this->assertResponseStatusCodeSame(429);
     }
 
+    /**
+     * Derrière la passerelle du cluster (adresse privée), chaque visiteur a sa propre limite,
+     * d'après X-Forwarded-For. Depuis une adresse publique, l'en-tête est ignoré : on ne
+     * contourne pas la limite en l'inventant.
+     */
+    public function testTheLimitFollowsTheRealAddressBehindTheProxy(): void
+    {
+        $gateway = sprintf('10.%d.%d.%d', random_int(0, 255), random_int(0, 255), random_int(1, 254));
+        $this->client->setServerParameter('REMOTE_ADDR', $gateway);
+        $visitor = fn (int $i) => sprintf('82.64.%d.%d', random_int(0, 255), $i + 1);
+
+        // Douze visiteurs différents passent par la même passerelle : aucun n'est limité.
+        for ($i = 0; $i < 12; ++$i) {
+            $this->client->request('GET', '/password-reset/inconnu', [], [], ['HTTP_X_FORWARDED_FOR' => $visitor($i)]);
+            $this->assertResponseStatusCodeSame(404);
+        }
+        // Un même visiteur reste limité à 10 par minute.
+        $same = $visitor(100);
+        for ($i = 0; $i < 10; ++$i) {
+            $this->client->request('GET', '/password-reset/inconnu', [], [], ['HTTP_X_FORWARDED_FOR' => $same]);
+        }
+        $this->client->request('GET', '/password-reset/inconnu', [], [], ['HTTP_X_FORWARDED_FOR' => $same]);
+        $this->assertResponseStatusCodeSame(429);
+
+        // Une adresse publique qui envoie elle-même l'en-tête n'y gagne rien.
+        $this->client->setServerParameter('REMOTE_ADDR', sprintf('8.8.%d.%d', random_int(0, 255), random_int(1, 254)));
+        for ($i = 0; $i < 10; ++$i) {
+            $this->client->request('GET', '/password-reset/inconnu', [], [], ['HTTP_X_FORWARDED_FOR' => $visitor($i)]);
+        }
+        $this->client->request('GET', '/password-reset/inconnu', [], [], ['HTTP_X_FORWARDED_FOR' => $visitor(200)]);
+        $this->assertResponseStatusCodeSame(429);
+    }
+
     public function testDiscordLoginAllowsANewPasswordWithoutTheOldOne(): void
     {
         $jwt = static::getContainer()->get(JWTTokenManagerInterface::class);

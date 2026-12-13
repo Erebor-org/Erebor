@@ -105,6 +105,7 @@ Un compte créé avec Discord est annoncé dans le salon recrutement : « vient 
 ## Sécurité, en bref
 
 - Limite de débit sur toutes les routes `/auth/discord/*` : 30 requêtes par minute et par adresse IP. Elle est comptée **par pod**, car le cache est un dossier par pod.
+- L'adresse IP est la vraie adresse du visiteur : Symfony lit `X-Forwarded-For` quand la requête arrive d'un proxy des réseaux privés (la passerelle du cluster, puis nginx), et seulement dans ce cas (`trusted_proxies: private_ranges` dans `framework.yaml`). Sans cela, toute la guilde partagerait la limite de la passerelle.
 - `state`, intentions, codes et tickets :
   - en table, jamais en clair (empreinte SHA-256) ;
   - à usage unique ;

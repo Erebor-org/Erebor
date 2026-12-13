@@ -10,6 +10,14 @@ framework:
   #esi: true
   #fragments: true
 
+  # La vraie adresse des visiteurs (limites de débit de /auth/discord et /password-reset).
+  # En production, les requêtes arrivent par la passerelle du cluster puis nginx : sans cela,
+  # tout le monde aurait l'adresse de la passerelle et partagerait une seule limite. On ne fait
+  # confiance qu'aux proxies des réseaux privés, et seulement pour X-Forwarded-For : un
+  # visiteur ne peut pas choisir son adresse en envoyant l'en-tête lui-même.
+  trusted_proxies: "private_ranges"
+  trusted_headers: ["x-forwarded-for"]
+
   # dofusdb : lu seulement par la commande app:dofusdb:sync (jamais pendant la navigation).
   http_client:
     scoped_clients:
