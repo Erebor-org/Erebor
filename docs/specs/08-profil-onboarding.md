@@ -54,8 +54,8 @@
 
 **La visibilité**
 - Tout membre connecté voit tout le profil d'entraide des autres.
-- Le pseudo, l'ID et l'avatar Discord sont visibles de tous les membres connectés (décision de Damien, 13 décembre 2026 ; avant, l'ID et l'avatar étaient réservés à la table ronde).
-- **La présence sur le serveur n'est visible que de la table ronde** (`ROLE_SUPER_ADMIN` et plus).
+- Le pseudo et l'avatar Discord sont visibles de tous les membres connectés (décision de Damien, 13 décembre 2026 ; l'adresse de l'avatar contient l'ID, c'est accepté).
+- **L'ID Discord et la présence sur le serveur ne sont visibles que de la table ronde** (`ROLE_SUPER_ADMIN` et plus).
 - Le pseudo Ankama garde son comportement actuel.
 - **Tout est vérifié côté serveur.**
 
@@ -323,8 +323,7 @@
 ### L1 : la fiche publique (`components/registre/MemberSheet.vue`)
 - **Les onglets**, sous l'en-tête de la fiche : **Entraide** (par défaut) et **Registre** (le contenu actuel : ancienneté, recruteur, compte Ankama, ascension, mules, chronique, gestion).
 - **L'en-tête** gagne une pastille Discord : le pseudo, un bouton « Copier le pseudo », le vocal et les langues.
-  - Pour tous : l'ID Discord, avec « Copier l'ID ».
-  - Pour la table ronde, une ligne de plus : « membre du serveur ✓ » ou « hors du serveur de la guilde ».
+  - Pour la table ronde : l'ID Discord avec « Copier l'ID », puis « membre du serveur ✓ » ou « hors du serveur de la guilde ».
 - **L'onglet Entraide**, de haut en bas :
   - **personnages joués** : portrait, pseudo, classe, niveau, éléments (pastille et nom), lien Dofusbook ;
   - **métiers** par personnage, triés par niveau, avec l'icône. Un personnage sans métier affiche « aucun métier » ;

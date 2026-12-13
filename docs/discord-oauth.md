@@ -100,7 +100,7 @@ En dev (`APP_ENV=dev`), `SITE_URL` vaut `http://localhost:5173` par défaut (`co
   - à usage unique ;
   - les jetons expirés sont purgés à chaque nouvelle écriture.
 - Un Discord ne peut être relié qu'à un seul compte (index unique sur `user.discord_id`).
-- Le pseudo, l'ID et l'avatar Discord sont visibles de tous les membres connectés (décision du 13 décembre 2026). La présence sur le serveur n'est renvoyée qu'à la table ronde (`ROLE_SUPER_ADMIN` et plus) et au membre lui-même.
+- Le pseudo et l'avatar Discord sont visibles de tous les membres connectés (décision du 13 décembre 2026 ; l'adresse de l'avatar contient l'ID). L'ID et la présence sur le serveur ne sont renvoyés qu'à la table ronde (`ROLE_SUPER_ADMIN` et plus) et au membre lui-même.
 - Limite connue : quelqu'un qui obtiendrait l'adresse « Lier mon Discord » d'un autre membre, dans les 60 secondes où elle est valable, pourrait y relier son propre Discord. Discord montre l'écran d'autorisation, et le membre peut délier depuis son profil.
 
 ## À vérifier au premier essai réel

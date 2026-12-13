@@ -9,7 +9,7 @@
       <ul class="pjp-points">
         <li>{{ requiredText }}</li>
         <li>Tu peux t'arrêter à tout moment : chaque étape est enregistrée.</li>
-        <li>Visible des membres de la guilde, ton pseudo et ton identifiant Discord compris.</li>
+        <li>Visible des membres de la guilde ; ton identifiant Discord, de la table ronde seulement.</li>
       </ul>
       <div class="pjp-actions">
         <ButtonRoyal autofocus :disabled="busy" @click="$emit('start')">Commencer</ButtonRoyal>

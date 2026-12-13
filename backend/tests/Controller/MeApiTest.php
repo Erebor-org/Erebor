@@ -14,7 +14,7 @@ use App\Tests\DatabaseTestCase;
 /**
  * Le profil d'entraide (lot 08, spec § 4 et § 7) : /me/* n'écrit que chez soi, chaque saisie
  * est vérifiée côté serveur, le parcours se termine côté serveur, l'onglet Entraide de la fiche
- * montre l'ID et l'avatar Discord à tous, la présence sur le serveur à la table ronde seulement.
+ * montre l'avatar Discord à tous, l'ID et la présence sur le serveur à la table ronde seulement.
  *
  * Référentiels minimaux posés à la main (pas besoin de l'instantané complet ici).
  */
@@ -321,9 +321,9 @@ class MeApiTest extends DatabaseTestCase
         $this->assertResponseIsSuccessful();
         $this->assertFalse($seen['empty']);
         $this->assertSame('Bricoleur', $seen['characters'][1]['jobs'][0]['name']);
-        $this->assertSame('123456789012345678', $seen['discord']['id'], 'l\'ID Discord est visible de tous les membres');
-        $this->assertStringContainsString('123456789012345678', $seen['discord']['avatarUrl']);
+        $this->assertArrayNotHasKey('id', $seen['discord'], 'l\'ID Discord reste à la table ronde');
         $this->assertArrayNotHasKey('inGuild', $seen['discord'], 'la présence sur le serveur reste à la table ronde');
+        $this->assertNotNull($seen['discord']['avatarUrl'], 'l\'avatar est visible de tous les membres');
         $this->assertArrayNotHasKey('onboarding', $seen);
         $this->assertNotNull($seen['updatedAt'], 'métiers et donjons datent aussi le profil');
 
@@ -332,8 +332,9 @@ class MeApiTest extends DatabaseTestCase
             $this->em->flush();
             $seen = $this->requestAs($viewer, 'GET', '/members/' . $this->main->getId() . '/help-profile');
             $this->assertSame($sensitive, array_key_exists('inGuild', $seen['discord']), $role);
-            $this->assertSame('123456789012345678', $seen['discord']['id'], $role);
+            $this->assertSame($sensitive, array_key_exists('id', $seen['discord']), $role);
         }
+        $this->assertSame('123456789012345678', $seen['discord']['id']);
         $this->assertTrue($seen['discord']['inGuild']);
 
         // Sans compte relié : profil vide, mais la fiche répond.

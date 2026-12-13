@@ -59,7 +59,7 @@
                 <span v-if="voiceText" class="sh-voice">{{ voiceText }}</span>
               </div>
               <p v-if="help?.discord?.id" class="sh-discord-id">
-                <span>ID Discord <span class="sh-mono">{{ help.discord.id }}</span></span>
+                <span>Table ronde · ID Discord <span class="sh-mono">{{ help.discord.id }}</span></span>
                 <button type="button" class="sh-btn sh-btn--xs" @click="copyDiscord('id')">
                   {{ copied === 'id' ? 'Copié ✓' : 'Copier l’ID' }}
                 </button>
