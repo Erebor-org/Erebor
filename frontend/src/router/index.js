@@ -67,6 +67,7 @@ const routes = [
   { path: '/entraide', name: 'EntraideBoard', component: () => import('../views/entraide/EntraideBoardView.vue'), meta: { requiresAuth: true } },
   { path: '/entraide/poster', name: 'EntraidePost', component: () => import('../views/entraide/EntraidePostView.vue'), meta: { requiresAuth: true } },
   { path: '/entraide/demandes/:id(\\d+)', name: 'EntraideRequest', component: () => import('../views/entraide/EntraideRequestView.vue'), meta: { requiresAuth: true } },
+  { path: '/entraide/annuaire', name: 'EntraideDirectory', component: () => import('../views/entraide/EntraideDirectoryView.vue'), meta: { requiresAuth: true } },
   { path: '/profil', name: 'Profile', component: ProfileView, meta: { requiresAuth: true } },
   // Lot 08 : le parcours guidé du profil d'entraide (?etape=metiers…).
   { path: '/profil/parcours', name: 'ProfileJourney', component: () => import('../views/ProfileJourneyView.vue'), meta: { requiresAuth: true } },

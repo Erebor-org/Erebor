@@ -211,3 +211,32 @@ export function parisDayHour(isoDateTime) {
   const pad = (n) => String(n).padStart(2, '0');
   return { day: `${p.year}-${pad(p.month)}-${pad(p.day)}`, hour: `${pad(p.hour)}:${pad(p.minute)}` };
 }
+
+/** Les filtres de moment de l'annuaire, et leur valeur dans l'adresse (?quand=). */
+export const DIRECTORY_WHEN = [
+  { code: 'ANY', label: 'Peu importe', query: null },
+  { code: 'NOW', label: 'Maintenant', query: 'maintenant' },
+  { code: 'TONIGHT', label: 'Ce soir', query: 'ce-soir' },
+];
+
+/** Ce que veulent dire « Maintenant » et « Ce soir » : { now: 'dimanche après-midi', tonight: 'dimanche soir' }. */
+export function directoryMoments(now = new Date()) {
+  const p = parisParts(now);
+  return { now: slotLabel(p.weekday, slotOfHour(p.hour)), tonight: slotLabel(p.weekday, 'SOIR') };
+}
+
+/**
+ * L'assistant prérempli pour inviter un membre (« + Nouvelle demande avec X ») : le donjon et le
+ * succès, ou le métier et son niveau, quand l'annuaire les connaît.
+ */
+export function newRequestLink({ userId, dungeonId = null, achievementId = null, jobId = null, jobLevel = 0 } = {}) {
+  const query = {};
+  if (dungeonId) query.dungeon = String(dungeonId);
+  if (dungeonId && achievementId) query.achievements = String(achievementId);
+  if (!dungeonId && jobId) {
+    query.job = String(jobId);
+    if (jobLevel) query.jobLevel = String(jobLevel);
+  }
+  if (userId) query.invite = String(userId);
+  return { path: '/entraide/poster', query };
+}

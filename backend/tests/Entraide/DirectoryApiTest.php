@@ -84,6 +84,10 @@ class DirectoryApiTest extends EntraideApiTestCase
         $this->assertSame(['PARTANT', null], array_column($view['targeting'], 'dungeonStatus'));
         $this->assertSame(['Bob'], array_column($view['carry'], 'pseudo'));
         $this->assertNull($view['openRequest']);
+
+        $counts = $this->requestAs($this->me, 'GET', '/directory/counts');
+        $this->assertSame([self::SUCCES_VORTEX => 2], $counts['achievements'], 'Ni moi, ni le membre archivé.');
+        $this->assertSame([self::VORTEX => 2], $counts['dungeonTargets']);
     }
 
     public function testJobKeepsEachMembersBestCharacterAtTheLevel(): void

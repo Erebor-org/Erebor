@@ -132,13 +132,15 @@ final class DirectoryQueries
 
     /**
      * Les comptes de l'annuaire, pour les recherches et les tuiles (M2, M4) : membres concernés par
-     * donjon, membres qui visent chaque succès, artisans par métier. Sans le lecteur.
+     * donjon, membres qui visent chaque succès, succès visés par donjon (mode Succès de M4),
+     * artisans par métier. Sans le lecteur.
      */
     public function counts(User $viewer): array
     {
         $params = ['viewer' => $viewer->getId()];
         $dungeons = $this->db->fetchAllKeyValue('SELECT md.dungeon_id, COUNT(*) FROM member_dungeon md ' . sprintf(self::ACTIVE, 'md.user_id') . ' WHERE md.user_id <> :viewer GROUP BY md.dungeon_id', $params);
         $achievements = $this->db->fetchAllKeyValue('SELECT t.achievement_id, COUNT(*) FROM member_achievement_target t ' . sprintf(self::ACTIVE, 't.user_id') . ' WHERE t.user_id <> :viewer GROUP BY t.achievement_id', $params);
+        $dungeonTargets = $this->db->fetchAllKeyValue('SELECT a.dungeon_id, COUNT(*) FROM member_achievement_target t ' . sprintf(self::ACTIVE, 't.user_id') . ' JOIN dofus_achievement a ON a.id = t.achievement_id AND a.is_active WHERE t.user_id <> :viewer AND a.dungeon_id IS NOT NULL GROUP BY a.dungeon_id', $params);
         $jobs = $this->db->fetchAllKeyValue(<<<'SQL'
             SELECT j.job_id, COUNT(DISTINCT u.id) FROM character_job j
             LEFT JOIN mules m ON m.id = j.mule_id AND m.is_archived = false
@@ -149,7 +151,7 @@ final class DirectoryQueries
         SQL, $params);
         $int = fn (array $m) => array_map('intval', $m);
 
-        return ['dungeons' => $int($dungeons), 'achievements' => $int($achievements), 'jobs' => $int($jobs)];
+        return ['dungeons' => $int($dungeons), 'achievements' => $int($achievements), 'dungeonTargets' => $int($dungeonTargets), 'jobs' => $int($jobs)];
     }
 
     /**

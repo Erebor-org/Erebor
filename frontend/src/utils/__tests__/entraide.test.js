@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  TAGS, TYPES, dayOf, hourLabel, isPastToday, namesSentence, nextDays, parisDayHour, prefillFromQuery, slotLabel, slotOfHour,
+  TAGS, TYPES, dayOf, directoryMoments, hourLabel, isPastToday, namesSentence, newRequestLink, nextDays, parisDayHour, prefillFromQuery, slotLabel, slotOfHour,
 } from '../entraide';
 
 describe('vocabulaire de l’entraide', () => {
@@ -73,5 +73,26 @@ describe('préremplissage depuis l’annuaire', () => {
     const p = prefillFromQuery({ dungeon: 'x', invite: '1,2,a,-3,4,5,6,7,8,9' });
     expect(p.type).toBeNull();
     expect(p.invite).toEqual([1, 2, 4, 5, 6, 7, 8]);
+  });
+});
+
+describe('annuaire', () => {
+  it('dit ce que veulent dire « Maintenant » et « Ce soir » à Paris', () => {
+    // dimanche 13 décembre 2026, 15 h 30 à Paris (14 h 30 UTC)
+    expect(directoryMoments(new Date('2026-12-13T14:30:00Z'))).toEqual({ now: 'dimanche après-midi', tonight: 'dimanche soir' });
+    // lundi 14, 0 h 30 à Paris : la nuit du lundi
+    expect(directoryMoments(new Date('2026-12-13T23:30:00Z')).now).toBe('lundi nuit');
+  });
+
+  it('préremplit l’assistant pour inviter un membre, et l’assistant relit ce lien', () => {
+    const dungeon = newRequestLink({ userId: 39, dungeonId: 110, achievementId: 1697 });
+    expect(dungeon).toEqual({ path: '/entraide/poster', query: { dungeon: '110', achievements: '1697', invite: '39' } });
+    expect(prefillFromQuery(dungeon.query)).toMatchObject({ type: 'DONJON', dungeonId: 110, achievementIds: [1697], invite: [39] });
+
+    const job = newRequestLink({ userId: 41, jobId: 64, jobLevel: 150 });
+    expect(job.query).toEqual({ job: '64', jobLevel: '150', invite: '41' });
+    expect(prefillFromQuery(job.query)).toMatchObject({ type: 'METIER', jobId: 64, jobMinLevel: 150, invite: [41] });
+
+    expect(newRequestLink({ userId: 7 }).query).toEqual({ invite: '7' });
   });
 });
