@@ -1,5 +1,9 @@
 <template>
   <div class="hp">
+    <!-- Entraide (lot 09) : inviter ce membre à une de mes demandes, sauf sur ma propre fiche -->
+    <div v-if="state === 'ready' && !mine && profile?.userId" class="hp-invite">
+      <InviteMenu :member="{ userId: profile.userId, pseudo }" label="Inviter à ma demande" />
+    </div>
     <p v-if="state === 'loading'" class="hp-wait" role="status">Lecture du profil d'entraide…</p>
     <div v-else-if="state === 'error'" class="hp-empty" role="alert">
       <p class="hp-empty-title">Le profil d'entraide n'a pas pu être lu.</p>
@@ -168,6 +172,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
 import StateIcon from '@/components/profil/StateIcon.vue';
+import InviteMenu from '@/components/entraide/InviteMenu.vue';
 import { classIcon, classLabel } from '@/utils/classes';
 import { DAYS, ELEMENTS, SLOTS, TAGS, labelOf, slotKey } from '@/utils/helpVocabulary';
 
@@ -213,6 +218,8 @@ const elementColor = (code) => ELEMENTS.find((e) => e.code === code)?.color;
 </script>
 
 <style scoped>
+.hp-invite { display: flex; flex-direction: column; align-items: flex-start; margin-bottom: 16px; --im-indent: 0; }
+.hp-invite :deep(.im-panel) { align-self: stretch; }
 .hp { display: flex; flex-direction: column; gap: 22px; }
 .hp-wait { margin: 0; font-size: 16px; color: var(--er-ink-muted); }
 .hp-h { margin: 0 0 8px; font-family: var(--er-font-display); font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--er-ink-soft); }

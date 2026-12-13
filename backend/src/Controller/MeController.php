@@ -210,6 +210,8 @@ class MeController extends AbstractController
         $view = $this->view->public($character, $owner, $this->isGranted('ROLE_SUPER_ADMIN'));
         // « Modifier son profil » sur la fiche : un autre compte, que le Voter permet de modifier.
         $view['canEdit'] = $owner instanceof User && $owner !== $this->getUser() && $this->isGranted(ProfileEditVoter::EDIT, $owner);
+        // « Inviter à ma demande ▾ » (entraide) : le compte à inviter. Null sans compte.
+        $view['userId'] = $owner?->getId();
 
         return $this->json($view);
     }
