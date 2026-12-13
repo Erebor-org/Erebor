@@ -34,6 +34,8 @@ Dans le dépôt GitHub, **Settings → Secrets and variables → Actions** :
 | `DISCORD_GUILD_ID` | variable | l'identifiant du serveur |
 | `DISCORD_CLIENT_SECRET` | **secret** | le Client Secret |
 
+- `DISCORD_CLIENT_ID` et `DISCORD_GUILD_ID` sont aussi acceptés en **secret** (la variable l'emporte si les deux existent). Ils doivent être définis au niveau du **dépôt** : le déploiement ne lit ni les *Environments* ni les réglages d'organisation non partagés avec le dépôt.
+- Chaque déploiement vérifie les trois réglages : s'il en manque un, le run affiche l'avertissement « Discord non configuré » (sans bloquer). Après les avoir ajoutés, relancer le dernier run « CD » (*Re-run all jobs*) : les réglages ne sont lus qu'au déploiement.
 - Le déploiement (`.github/workflows/deploy.yml`) les passe à Helm avec `--set-string`. Avec `--set`, Helm transformerait les identifiants de 18 chiffres en nombres à virgule.
 - L'adresse de retour est déjà fixée dans `ops/helm/values.prod.yaml` (`DISCORD_REDIRECT_URI`).
 - Le site renvoie ensuite vers `SITE_URL` (par défaut `https://erebor-dofus.fr`).
