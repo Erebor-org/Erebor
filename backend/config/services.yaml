@@ -81,3 +81,7 @@ when@test:
     # Discord sans réseau : les tests décident de l'identité renvoyée pour chaque code.
     App\Discord\DiscordGateway:
       class: App\Tests\Support\FakeDiscordGateway
+    # Les tests des règles de l'entraide appellent le service directement.
+    App\Entraide\HelpRequestService:
+      autowire: true
+      public: true
