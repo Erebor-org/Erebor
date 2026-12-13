@@ -22,6 +22,25 @@ jobs:
           git config --global user.name "github-actions[bot]"
           git config --global user.email "actions@github.com"
 
+      # Connexion Discord (lot 08) : un réglage vide ne bloque pas le déploiement, mais le site
+      # répond « Discord n'est pas disponible ». L'avertissement s'affiche en haut du run.
+      # L'identifiant client et celui du serveur sont acceptés en variable ou en secret.
+      - name: Vérifier la configuration Discord
+        env:
+          DISCORD_CLIENT_ID: ${{ vars.DISCORD_CLIENT_ID || secrets.DISCORD_CLIENT_ID }}
+          DISCORD_CLIENT_SECRET: ${{ secrets.DISCORD_CLIENT_SECRET }}
+          DISCORD_GUILD_ID: ${{ vars.DISCORD_GUILD_ID || secrets.DISCORD_GUILD_ID }}
+        run: |
+          missing=""
+          [ -n "$DISCORD_CLIENT_ID" ] || missing="$missing DISCORD_CLIENT_ID"
+          [ -n "$DISCORD_CLIENT_SECRET" ] || missing="$missing DISCORD_CLIENT_SECRET"
+          [ -n "$DISCORD_GUILD_ID" ] || missing="$missing DISCORD_GUILD_ID"
+          if [ -n "$missing" ]; then
+            echo "::warning title=Discord non configuré::Vide(s) :$missing. Le site affichera « Discord n'est pas disponible ». Les ajouter dans Settings → Secrets and variables → Actions (dépôt), puis relancer ce déploiement."
+          else
+            echo "Discord : identifiant client, secret et serveur présents."
+          fi
+
       # Step to pull the latest Docker image matching the tag and deploy with Helm
       - name: Deploy to Kubernetes using Helm
         run: |
@@ -40,9 +59,9 @@ jobs:
             --set "deployments.app.containers.symfony.config.CORS_ALLOW_ORIGIN=${{ vars.CORS_ALLOW_ORIGIN }}" \
             --set "deployments.app.containers.symfony.config.FRONTEND_URL=${{ vars.FRONTEND_URL }}" \
             --set "deployments.app.containers.symfony.config.GW2_API_KEY=${{ secrets.GW2_API_KEY }}" \
-            --set-string "deployments.app.containers.symfony.config.DISCORD_CLIENT_ID=${{ vars.DISCORD_CLIENT_ID }}" \
+            --set-string "deployments.app.containers.symfony.config.DISCORD_CLIENT_ID=${{ vars.DISCORD_CLIENT_ID || secrets.DISCORD_CLIENT_ID }}" \
             --set-string "deployments.app.containers.symfony.config.DISCORD_CLIENT_SECRET=${{ secrets.DISCORD_CLIENT_SECRET }}" \
-            --set-string "deployments.app.containers.symfony.config.DISCORD_GUILD_ID=${{ vars.DISCORD_GUILD_ID }}" \
+            --set-string "deployments.app.containers.symfony.config.DISCORD_GUILD_ID=${{ vars.DISCORD_GUILD_ID || secrets.DISCORD_GUILD_ID }}" \
             --set "deployments.app.containers.symfony.config.JWT_SECRET_KEY=${{ vars.JWT_SECRET_KEY }}" \
             --set "deployments.app.containers.symfony.config.JWT_PUBLIC_KEY=${{ vars.JWT_PUBLIC_KEY }}" \
             --set "deployments.app.containers.symfony.config.JWT_PASSPHRASE=${{ secrets.JWT_PASSPHRASE }}" \
