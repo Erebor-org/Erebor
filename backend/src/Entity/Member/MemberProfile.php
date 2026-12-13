@@ -48,6 +48,14 @@ class MemberProfile
     #[ORM\Column(type: 'datetime_immutable')]
     private \DateTimeImmutable $updatedAt;
 
+    /** Lot 09 : rappel des sorties d'entraide en message privé Discord, et son délai. */
+    #[ORM\Column(type: 'boolean', options: ['default' => true])]
+    private bool $dmReminders = true;
+
+    /** 15, 30 ou 60 minutes avant l'heure (EntraideVocabulary::REMINDER_MINUTES). */
+    #[ORM\Column(type: 'smallint', options: ['default' => 30])]
+    private int $dmReminderMinutes = 30;
+
     public function __construct(User $user)
     {
         $this->user = $user;
@@ -87,6 +95,16 @@ class MemberProfile
     public function setHomeCardDismissedAt(?\DateTimeImmutable $at): self { $this->homeCardDismissedAt = $at; return $this; }
 
     public function getUpdatedAt(): \DateTimeImmutable { return $this->updatedAt; }
+
+    public function hasDmReminders(): bool { return $this->dmReminders; }
+    public function getDmReminderMinutes(): int { return $this->dmReminderMinutes; }
+    public function setDmReminders(bool $enabled, int $minutes): self
+    {
+        $this->dmReminders = $enabled;
+        $this->dmReminderMinutes = $minutes;
+
+        return $this;
+    }
 
     public function touch(): self
     {
