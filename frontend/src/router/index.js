@@ -68,6 +68,9 @@ const routes = [
   { path: '/profil/parcours', name: 'ProfileJourney', component: () => import('../views/ProfileJourneyView.vue'), meta: { requiresAuth: true } },
   // Retour de Discord (?code=, ?ticket= ou ?erreur=) : public, la page échange ou propose la suite.
   { path: '/connexion/discord', name: 'DiscordLogin', component: () => import('../views/DiscordLoginView.vue') },
+  // Mot de passe oublié (lot 08, étape 6d) : pages publiques ; le serveur vérifie le lien.
+  { path: '/mot-de-passe-oublie', name: 'PasswordForgot', component: () => import('../views/PasswordResetView.vue') },
+  { path: '/mot-de-passe/:token', name: 'PasswordReset', component: () => import('../views/PasswordResetView.vue') },
   // Private Guild Wars 2 section: ROLE_DAMS only (no other role inherits it, not even OWNERS)
   { path: '/gw2', redirect: '/gw2/personnages' },
   { path: '/gw2/personnages', name: 'Gw2Characters', component: Gw2Characters, meta: { requiresAuth: true, requiresRoles: ['ROLE_DAMS'] } },

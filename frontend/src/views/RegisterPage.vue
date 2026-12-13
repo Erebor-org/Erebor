@@ -50,6 +50,7 @@
               </button>
             </div>
           </div>
+          <p class="rp-forgot"><RouterLink class="pf-link" to="/mot-de-passe-oublie">Mot de passe oublié ?</RouterLink></p>
           <ButtonRoyal type="submit" class="rp-submit" :disabled="authStore.isLoading">
             {{ authStore.isLoading ? 'Connexion en cours…' : 'Se connecter' }}
           </ButtonRoyal>
@@ -264,6 +265,7 @@ onMounted(fetchCharacters);
 .rp-sep::before, .rp-sep::after { content: ''; flex: 1; height: 1px; background: var(--er-line); }
 .rp-form { display: flex; flex-direction: column; gap: 16px; }
 .rp-form .pf-label { display: block; margin-bottom: 6px; }
+.rp-forgot { margin: -6px 0 0; font-size: 15px; text-align: right; }
 .rp-pw { position: relative; }
 .rp-pw .pf-input { padding-right: 52px; }
 .rp-eye {

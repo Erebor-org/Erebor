@@ -118,7 +118,7 @@ import DiscordIdentity from '@/components/profil/DiscordIdentity.vue';
 import CharacterChoice from '@/components/profil/CharacterChoice.vue';
 import '@/components/profil/profil.css';
 import { useAuthStore } from '@/stores/authStore';
-import { discordAuth, errorCode, errorMessage } from '@/services/profileApi';
+import { discordAuth, discordLogin, errorCode, errorMessage } from '@/services/profileApi';
 
 // Retour de Discord (lot 08, maquette L5). Trois entrées, lues puis retirées de l'adresse :
 //   ?code=…    Discord connu : on échange le code contre une session ;
@@ -236,7 +236,8 @@ onMounted(async () => {
   if (code) {
     try {
       const { token, user } = await discordAuth.exchange(String(code));
-      authStore.openSession(token, user, '/accueil');
+      discordLogin.mark();
+      authStore.openSession(token, user, discordLogin.takeNext() ?? '/accueil');
     } catch (e) {
       fail(errorCode(e) === 'discord_code' ? 'code' : e.response ? 'code' : 'discord');
     }

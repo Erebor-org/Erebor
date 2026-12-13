@@ -88,6 +88,31 @@ export const discordAuth = {
   register: (username, characterId, discordTicket) => post('/register', { username, characterId, discordTicket }),
 };
 
+// Mot de passe oublié (étape 6). Les droits sont vérifiés par le serveur : la génération du lien
+// est réservée aux Owners ; la page du lien est publique (jeton à usage unique, 24 h).
+export const passwordReset = {
+  issue: (userId) => post(`/admin/users/${userId}/password-reset`),
+  show: (token) => get(`/password-reset/${encodeURIComponent(token)}`),
+  apply: (token, password) => post(`/password-reset/${encodeURIComponent(token)}`, { password }),
+};
+
+// Juste après une connexion par Discord, le serveur accepte un nouveau mot de passe sans l'ancien
+// pendant 15 minutes (jeton amr=discord). Le front le note pour ne pas demander l'ancien ; il
+// garde une minute de marge. `next` : où aller après la connexion (page « mot de passe oublié »).
+const DISCORD_LOGIN_KEY = 'erebor.discordLoginAt';
+const DISCORD_NEXT_KEY = 'erebor.discordNext';
+export const discordLogin = {
+  WINDOW_MS: 14 * 60 * 1000,
+  mark: () => sessionStorage.setItem(DISCORD_LOGIN_KEY, String(Date.now())),
+  isFresh: () => Date.now() - Number(sessionStorage.getItem(DISCORD_LOGIN_KEY) || 0) < discordLogin.WINDOW_MS,
+  setNext: (path) => sessionStorage.setItem(DISCORD_NEXT_KEY, path),
+  takeNext: () => {
+    const next = sessionStorage.getItem(DISCORD_NEXT_KEY);
+    sessionStorage.removeItem(DISCORD_NEXT_KEY);
+    return next && next.startsWith('/') && !next.startsWith('//') ? next : null;
+  },
+};
+
 /** Le message d'erreur du serveur, ou un message par défaut. */
 export function errorMessage(error, fallback = 'Une erreur est survenue. Réessaie dans un instant.') {
   if (!error?.response) return 'Le serveur ne répond pas. Vérifie ta connexion et réessaie.';

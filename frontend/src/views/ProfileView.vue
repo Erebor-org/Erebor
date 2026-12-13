@@ -264,7 +264,8 @@
       <form class="mp-dialog" @submit.prevent="savePassword">
         <h2 id="mp-pw-title" class="mp-dialog-title">{{ account.hasPassword ? 'Changer le mot de passe' : 'Définir un mot de passe' }}</h2>
         <p v-if="!account.hasPassword" class="pf-note">Avec un mot de passe, tu pourras aussi te connecter avec ton identifiant « {{ user?.username }} ».</p>
-        <template v-if="account.hasPassword">
+        <p v-else-if="skipCurrent" class="pf-note">Tu viens de te connecter avec Discord : pas besoin de l'ancien mot de passe.</p>
+        <template v-if="account.hasPassword && !skipCurrent">
           <label class="pf-label" for="mp-pw-current">Mot de passe actuel</label>
           <input id="mp-pw-current" v-model="pw.current" class="pf-input" type="password" autocomplete="current-password" />
         </template>
@@ -324,7 +325,7 @@ import { useToasts } from '@/composables/useToasts';
 import { useSaver } from '@/composables/useSaver';
 import { provideProfileEditor } from '@/composables/useProfileEditor';
 import { jobKey, useJobLists } from '@/composables/useJobLists';
-import { me, referentials, errorMessage, errorCode } from '@/services/profileApi';
+import { discordLogin, me, referentials, errorMessage, errorCode } from '@/services/profileApi';
 import { DUNGEON_STATES, EMPTY_TAGS, journeySteps, missingRequired } from '@/utils/helpVocabulary';
 import { classIcon, classLabel } from '@/utils/classes';
 import { formatDuration, seniorityDays } from '@/utils/seniority';
@@ -511,7 +512,12 @@ const passwordOpen = ref(false);
 const pw = reactive({ current: '', next: '', confirm: '' });
 const confirmUnlink = ref(false);
 
+// Mot de passe oublié (étape 6d) : juste après une connexion par Discord, le serveur n'exige pas
+// l'ancien. Le serveur reste juge : s'il le réclame quand même, le champ réapparaît.
+const skipCurrent = ref(false);
+
 function openPassword() {
+  skipCurrent.value = account.value.discordLinked && discordLogin.isFresh();
   Object.assign(pw, { current: '', next: '', confirm: '' });
   dialogError.value = '';
   passwordOpen.value = true;
@@ -523,13 +529,18 @@ async function savePassword() {
   if (pw.next !== pw.confirm) { dialogError.value = 'Les deux mots de passe ne sont pas identiques.'; return; }
   dialogBusy.value = true;
   try {
-    await me.setPassword(pw.next, account.value.hasPassword ? pw.current : undefined);
+    await me.setPassword(pw.next, account.value.hasPassword && !skipCurrent.value ? pw.current : undefined);
     const had = account.value.hasPassword;
     profile.value.account = { ...profile.value.account, hasPassword: true };
     authStore.patchUser({ hasPassword: true });
     passwordOpen.value = false;
     toast(had ? 'Mot de passe changé.' : 'Mot de passe défini : tu peux aussi te connecter avec ton identifiant.');
   } catch (e) {
+    if (errorCode(e) === 'current_password' && skipCurrent.value) {
+      skipCurrent.value = false;
+      dialogError.value = 'Le délai après la connexion Discord est passé : indique ton mot de passe actuel.';
+      return;
+    }
     dialogError.value = errorCode(e) === 'current_password'
       ? 'Le mot de passe actuel n\'est pas le bon.'
       : errorMessage(e, 'Le mot de passe n\'a pas pu être enregistré.');
@@ -581,6 +592,12 @@ onMounted(async () => {
   // Les métiers arrivent à part : un référentiel lent ne retient pas le profil.
   referentials.jobs().then((list) => { jobs.value = list; }).catch(() => {});
   await loadProfile();
+  // Arrivée depuis « Mot de passe oublié » par Discord : la fenêtre s'ouvre directement.
+  if (route.query.motdepasse === 'nouveau') {
+    const { motdepasse, ...rest } = route.query; // eslint-disable-line no-unused-vars
+    router.replace({ query: rest });
+    if (profile.value && !memberMode.value) openPassword();
+  }
   await Promise.all([ranks, fresh]);
 });
 
