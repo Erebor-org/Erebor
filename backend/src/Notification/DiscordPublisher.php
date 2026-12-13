@@ -42,6 +42,15 @@ final class DiscordPublisher
      */
     public function publish(string $channel, string $event, array $embed, array $data, ?string $path, string $footer): void
     {
+        $this->notifications->notify($channel, $this->message($event, $embed, $data, $path, $footer));
+    }
+
+    /**
+     * Le corps envoyé à n8n, sans l'envoyer : { event, embeds, data }. Sert aussi aux messages
+     * privés, qui y ajoutent le destinataire (EntraideNotifier::remind).
+     */
+    public function message(string $event, array $embed, array $data, ?string $path, string $footer): array
+    {
         $link = $path !== null ? $this->links->to($path) : null;
         if ($link && !isset($embed['url'])) {
             $embed['url'] = $link; // le titre devient cliquable
@@ -51,11 +60,11 @@ final class DiscordPublisher
             'footer' => ['text' => $footer],
         ];
 
-        $this->notifications->notify($channel, [
+        return [
             'event' => $event,
             'embeds' => [self::fit($embed)],
             'data' => $data + ['link' => $link],
-        ]);
+        ];
     }
 
     /**

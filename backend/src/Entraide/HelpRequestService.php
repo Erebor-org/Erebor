@@ -14,6 +14,7 @@ use App\Entity\User;
 use App\Entraide\EntraideVocabulary as V;
 use App\Member\HelpProfileError;
 use App\Member\MemberProfileService;
+use App\Notification\EntraideNotifier;
 use App\Repository\Entraide\HelpRequestMemberRepository;
 use App\Repository\Entraide\HelpRequestRepository;
 use Doctrine\DBAL\Exception\DeadlockException;
@@ -46,6 +47,7 @@ final class HelpRequestService
         private readonly MemberProfileService $profiles,
         private readonly SiteNotifications $notify,
         private readonly MatchNotifications $matches,
+        private readonly EntraideNotifier $discord,
         private readonly ClockInterface $clock,
         private readonly RoleHierarchyInterface $roleHierarchy,
         #[Autowire('%app.entraide.conflict_window%')] private readonly int $conflictWindow,
@@ -54,8 +56,17 @@ final class HelpRequestService
 
     // ---------------------------------------------------------------- création et modification
 
-    /** Crée une demande (spec § 3, Création). */
+    /** Crée une demande (spec § 3, Création), puis l'annonce. */
     public function create(User $author, array $data): HelpRequest
+    {
+        $request = $this->insert($author, $data);
+        $this->announce($request);
+
+        return $request;
+    }
+
+    /** Enregistre la demande, limite de 5 comprise, sans l'annoncer. */
+    private function insert(User $author, array $data): HelpRequest
     {
         $request = $this->draft($author, $data);
 
@@ -67,10 +78,22 @@ final class HelpRequestService
             }
             $this->em->persist($request);
         });
-        // Après la création : « Nouvelle demande qui te correspond », une seule fois.
-        $this->matches->send($request);
 
         return $request;
+    }
+
+    /**
+     * Après le commit, une seule fois par demande : « Nouvelle demande qui te correspond » dans
+     * la cloche, et l'annonce du salon #entraide (discord_posted_at rempli).
+     */
+    private function announce(HelpRequest $request): void
+    {
+        $this->matches->send($request);
+        if ($request->getDiscordPostedAt() === null) {
+            $this->discord->posted($request);
+            $request->setDiscordPostedAt($this->now());
+            $this->em->flush();
+        }
     }
 
     /**
@@ -95,7 +118,7 @@ final class HelpRequestService
         $connection = $this->em->getConnection();
         $connection->beginTransaction();
         try {
-            $request = $this->create($author, [
+            $request = $this->insert($author, [
                 'type' => V::DONJON,
                 'dungeonId' => $dungeonId,
                 'tags' => [V::TAG_PASSAGE],
@@ -114,6 +137,7 @@ final class HelpRequestService
             }
             throw $e;
         }
+        $this->announce($request);
 
         return $request;
     }

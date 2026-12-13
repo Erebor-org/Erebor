@@ -28,6 +28,10 @@ class NotificationService
         'site_web' => 'https://n8n.neitosden.fr/webhook/site_web',
         // Lot 08, étape 7 : « Nouveau compte » et « Profil complété » (App\Notification\RecruitmentNotifier).
         'recrutement' => 'https://n8n.neitosden.fr/webhook/recrutement',
+        // Lot 09 : salon #entraide (une annonce par demande) et rappel en message privé par le
+        // bot Discord, dont le jeton vit dans n8n (App\Notification\EntraideNotifier).
+        'entraide' => 'https://n8n.neitosden.fr/webhook/entraide',
+        'entraide_dm' => 'https://n8n.neitosden.fr/webhook/entraide_dm',
     ];
 
     public function __construct(HttpClientInterface $httpClient, ?LoggerInterface $logger = null)
@@ -83,7 +87,7 @@ class NotificationService
                 'embeds' => [$this->buildSwitchMainEmbed($data)],
             ],
             // Message déjà construit par App\Ghost\GhostNotifier.
-            'ghost', 'au_revoir', 'site_web', 'recrutement' => $data,
+            'ghost', 'au_revoir', 'site_web', 'recrutement', 'entraide', 'entraide_dm' => $data,
             default => throw new \InvalidArgumentException(sprintf('Unsupported event type: %s', $eventType)),
         };
     }
