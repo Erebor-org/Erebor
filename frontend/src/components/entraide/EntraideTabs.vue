@@ -11,23 +11,18 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted } from 'vue';
 import { useRoute } from 'vue-router';
 import ButtonRoyal from '@/components/royaume/ButtonRoyal.vue';
-import { myEntraide } from '@/services/entraideApi';
+import { entraideSummary as summary, loadEntraideSummary } from './entraideSummary';
 
 // La sous-navigation de l'entraide. Le badge de « Mes demandes » compte les inscriptions à
 // valider et les invitations reçues. Sur mobile, les onglets défilent et « Poster une demande »
 // reste collé en bas de l'écran.
 const route = useRoute();
-const summary = ref(null);
 
-onMounted(async () => {
-  try {
-    summary.value = await myEntraide.summary();
-  } catch {
-    summary.value = null; // le badge n'est qu'un repère : la page reste utilisable
-  }
+onMounted(() => {
+  loadEntraideSummary(true).catch(() => {}); // le badge n'est qu'un repère : la page reste utilisable
 });
 
 const tabs = computed(() => [
