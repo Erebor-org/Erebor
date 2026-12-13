@@ -47,6 +47,9 @@ class GuildEvent
     public const DISCORD_UNLINKED = 'discord.unlinked';
     // La table ronde a modifié le profil d'entraide du membre (chronique de la table ronde seulement).
     public const PROFILE_EDITED_BY_LEAD = 'profile.edited_by_lead';
+    // Mot de passe oublié (étape 6c) : lien généré par un Owner, puis utilisé (table ronde seulement).
+    public const PASSWORD_RESET_LINK = 'account.password_reset_link';
+    public const PASSWORD_RESET_DONE = 'account.password_reset';
 
     #[ORM\Id]
     #[ORM\GeneratedValue]

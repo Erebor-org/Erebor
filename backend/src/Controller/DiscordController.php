@@ -25,6 +25,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
@@ -46,6 +47,10 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 class DiscordController extends AbstractController
 {
     private const COOKIE = 'erebor_discord_state';
+    /** Marque des jetons émis après une connexion par Discord (claim « amr »). */
+    public const AMR_DISCORD = 'discord';
+    /** Mot de passe oublié : délai, après une connexion par Discord, pour en choisir un nouveau sans l'ancien. */
+    public const DISCORD_RESET_WINDOW = 900;
 
     public function __construct(
         private DiscordGateway $discord,
@@ -157,7 +162,8 @@ class DiscordController extends AbstractController
         $user->setForceDisconnectAt(null);
         $this->em->flush();
 
-        return $this->json(['token' => $jwt->create($user), 'user' => $payload->of($user)]);
+        // amr (méthode d'authentification) : /me/password s'en sert pour le mot de passe oublié.
+        return $this->json(['token' => $jwt->createFromPayload($user, ['amr' => self::AMR_DISCORD]), 'user' => $payload->of($user)]);
     }
 
     /** L'écran « Ce Discord n'est relié à aucun compte » : qui est ce Discord. */
@@ -234,18 +240,19 @@ class DiscordController extends AbstractController
 
     /**
      * Définir un mot de passe (compte créé par Discord), ou le changer : le mot de passe actuel
-     * est alors exigé.
+     * est alors exigé, sauf juste après une connexion par Discord (mot de passe oublié, étape 6) :
+     * un jeton marqué amr=discord et émis depuis moins de DISCORD_RESET_WINDOW secondes.
      */
     #[Route('/me/password', name: 'me_password', methods: ['POST'])]
     #[IsGranted('ROLE_USER')]
-    public function password(Request $request, #[CurrentUser] User $user, UserPasswordHasherInterface $hasher): JsonResponse
+    public function password(Request $request, #[CurrentUser] User $user, UserPasswordHasherInterface $hasher, JWTTokenManagerInterface $jwt, TokenStorageInterface $tokens): JsonResponse
     {
         $data = $this->jsonBody($request);
         $password = $data['password'] ?? null;
         if (!is_string($password) || mb_strlen($password) < 6 || mb_strlen($password) > 4096) {
             return $this->json(['error' => 'Le mot de passe doit faire au moins 6 caractères.'], 400);
         }
-        if ($user->hasPassword()) {
+        if ($user->hasPassword() && !$this->freshDiscordLogin($jwt, $tokens)) {
             $current = $data['currentPassword'] ?? null;
             if (!is_string($current) || !$hasher->isPasswordValid($user, $current)) {
                 return $this->json(['error' => 'Le mot de passe actuel est incorrect.', 'code' => 'current_password'], 403);
@@ -255,6 +262,25 @@ class DiscordController extends AbstractController
         $this->em->flush();
 
         return $this->json($this->account($user));
+    }
+
+    /** Connecté par Discord il y a moins de DISCORD_RESET_WINDOW secondes (jeton amr=discord). */
+    private function freshDiscordLogin(JWTTokenManagerInterface $jwt, TokenStorageInterface $tokens): bool
+    {
+        $token = $tokens->getToken();
+        if ($token === null) {
+            return false;
+        }
+        try {
+            $payload = $jwt->decode($token);
+        } catch (\Throwable) {
+            return false;
+        }
+
+        return is_array($payload)
+            && ($payload['amr'] ?? null) === self::AMR_DISCORD
+            && is_int($payload['iat'] ?? null)
+            && time() - $payload['iat'] <= self::DISCORD_RESET_WINDOW;
     }
 
     /** Page Utilisateurs : délier le Discord d'un autre compte (ROLE_OWNERS). */
