@@ -63,6 +63,10 @@ const routes = [
   { path: '/roue/nombres', name: 'NumberWheel', component: NumberWheelView, meta: { requiresAuth: true } },
   { path: '/utilisateurs', name: 'ManageUsers', component: ManageUsers, meta: { requiresAuth: true, requiresRoles: ['ROLE_OWNERS'] } },
   { path: '/rangs-fonction', name: 'ManageSpecialRanks', component: ManageSpecialRanks, meta: { requiresAuth: true, requiresRoles: ['ROLE_OWNERS'] } },
+  // Lot 09 : l'entraide. Le serveur vérifie chaque droit (ROLE_USER, auteur, table ronde).
+  { path: '/entraide', name: 'EntraideBoard', component: () => import('../views/entraide/EntraideBoardView.vue'), meta: { requiresAuth: true } },
+  { path: '/entraide/poster', name: 'EntraidePost', component: () => import('../views/entraide/EntraidePostView.vue'), meta: { requiresAuth: true } },
+  { path: '/entraide/demandes/:id(\\d+)', name: 'EntraideRequest', component: () => import('../views/entraide/EntraideRequestView.vue'), meta: { requiresAuth: true } },
   { path: '/profil', name: 'Profile', component: ProfileView, meta: { requiresAuth: true } },
   // Lot 08 : le parcours guidé du profil d'entraide (?etape=metiers…).
   { path: '/profil/parcours', name: 'ProfileJourney', component: () => import('../views/ProfileJourneyView.vue'), meta: { requiresAuth: true } },

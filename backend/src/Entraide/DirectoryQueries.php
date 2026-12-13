@@ -251,6 +251,22 @@ final class DirectoryQueries
         return $result;
     }
 
+    /**
+     * Les membres actifs souvent là à ce jour et ce créneau (panneau du créneau de l'assistant),
+     * sans le lecteur : le nombre et les premiers pseudos.
+     *
+     * @return array{count: int, names: string[]}
+     */
+    public function availableAt(int $day, string $slot, User $viewer, int $first = 3): array
+    {
+        $names = $this->db->fetchFirstColumn(
+            'SELECT c.pseudo FROM member_availability a ' . sprintf(self::ACTIVE, 'a.user_id') . ' WHERE a.day = :day AND a.slot = :slot AND a.user_id <> :viewer ORDER BY c.pseudo',
+            ['day' => $day, 'slot' => $slot, 'viewer' => $viewer->getId()],
+        );
+
+        return ['count' => count($names), 'names' => array_slice($names, 0, $first)];
+    }
+
     /** @return int[] parmi ces comptes, ceux qui sont dispo ce soir */
     public function availableTonight(array $userIds): array
     {

@@ -3,12 +3,15 @@
 namespace App\Controller\Entraide;
 
 use App\Entity\User;
+use App\Entraide\DirectoryQueries;
 use App\Entraide\EntraideError;
+use App\Entraide\EntraideMembers;
 use App\Entraide\EntraideVocabulary as V;
 use App\Entraide\HelpRequestQueries;
 use App\Entraide\HelpRequestService;
 use App\Entraide\HelpRequestView;
 use App\Entraide\MatchNotifications;
+use App\Entraide\ParisTime;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -32,6 +35,8 @@ class HelpRequestController extends AbstractController
         private readonly HelpRequestQueries $queries,
         private readonly HelpRequestView $view,
         private readonly MatchNotifications $matches,
+        private readonly EntraideMembers $members,
+        private readonly DirectoryQueries $directory,
     ) {
     }
 
@@ -61,11 +66,29 @@ class HelpRequestController extends AbstractController
         return $this->run(fn () => $this->view->detail($this->service->create($user, $this->body($request)), $user), 201);
     }
 
-    /** L'aperçu de l'assistant : combien de membres la demande toucherait, sans rien enregistrer. */
+    /**
+     * L'aperçu de l'assistant, sans rien enregistrer : combien de membres la demande toucherait
+     * (et les 3 premiers), et qui est souvent là au créneau choisi.
+     */
     #[Route('/preview', name: 'help_requests_preview', methods: ['POST'])]
     public function preview(Request $request, #[CurrentUser] User $user): JsonResponse
     {
-        return $this->run(fn () => ['matching' => $this->matches->count($this->service->draft($user, $this->body($request)))]);
+        return $this->run(function () use ($request, $user) {
+            $draft = $this->service->draft($user, $this->body($request));
+            $preview = $this->matches->preview($draft);
+            $cards = $this->members->cards($preview['userIds']);
+            $slot = null;
+            if ($draft->getStartsAt() !== null) {
+                $at = ParisTime::daySlot($draft->getStartsAt());
+                $slot = ['day' => $at['day'], 'slot' => $at['slot']] + $this->directory->availableAt($at['day'], $at['slot'], $user);
+            }
+
+            return [
+                'matching' => $preview['count'],
+                'names' => array_values(array_filter(array_map(fn (int $id) => $cards[$id]['pseudo'] ?? null, $preview['userIds']))),
+                'slot' => $slot,
+            ];
+        });
     }
 
     #[Route('/{id<\d+>}', name: 'help_requests_show', methods: ['GET'])]

@@ -36,10 +36,17 @@ final class MatchNotifications
         return array_column($candidates, 'id');
     }
 
-    /** Combien de membres la demande toucherait (l'aperçu de l'assistant, sans plafond). */
-    public function count(HelpRequest $request): int
+    /**
+     * L'aperçu de l'assistant : combien de membres la demande toucherait (sans plafond), et les
+     * premiers par priorité.
+     *
+     * @return array{count: int, userIds: int[]}
+     */
+    public function preview(HelpRequest $request, int $first = 3): array
     {
-        return count($this->candidates($request));
+        $candidates = $this->candidates($request);
+
+        return ['count' => count($candidates), 'userIds' => array_column(array_slice($candidates, 0, $first), 'id')];
     }
 
     /** @return list<array{id: int, reason: string, sort: array}> triés par priorité */

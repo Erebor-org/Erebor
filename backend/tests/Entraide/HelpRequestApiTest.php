@@ -228,7 +228,14 @@ class HelpRequestApiTest extends EntraideApiTestCase
             'type' => 'DONJON', 'dungeonId' => self::VORTEX, 'achievementIds' => [self::SUCCES_VORTEX], 'tags' => ['SUCCES'], 'slots' => 3, 'minLevel' => 0, 'acceptance' => 'AUTO', 'when' => 'ASAP',
         ]);
         $this->assertStatus(200);
-        $this->assertSame(['matching' => 2], $preview);
+        $this->assertSame(['matching' => 2, 'names' => ['Bob', 'Carol'], 'slot' => null], $preview);
+
+        $this->available($this->bob, 4, 'SOIR');
+        $this->available($this->author, 4, 'SOIR');
+        $dated = $this->requestAs($this->author, 'POST', '/help-requests/preview', [
+            'type' => 'DONJON', 'dungeonId' => self::VORTEX, 'tags' => ['MEME_NIVEAU'], 'slots' => 3, 'minLevel' => 0, 'acceptance' => 'AUTO', 'when' => 'DATE', 'startsAt' => '2026-12-18 21:00',
+        ]);
+        $this->assertSame(['day' => 4, 'slot' => 'SOIR', 'count' => 1, 'names' => ['Bob']], $dated['slot'], 'Vendredi soir, sans moi.');
         $this->assertSame(0, (int) $this->em->getConnection()->fetchOne('SELECT COUNT(*) FROM help_request'));
     }
 }

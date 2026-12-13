@@ -13,14 +13,15 @@ const itemKeys = (s) => sectionItems(s).map((i) => i.key);
 
 describe('navFor', () => {
   it('donne à un simple membre le lien Membres, sans onglet Outils', () => {
-    expect(keys(MEMBER)).toEqual(['home', 'members', 'stats', 'wheels']);
+    expect(keys(MEMBER)).toEqual(['home', 'members', 'entraide', 'stats', 'wheels']);
     expect(section(MEMBER, 'members')).toEqual({ key: 'members', label: 'Membres', to: '/membres' });
+    expect(section(MEMBER, 'entraide')).toEqual({ key: 'entraide', label: 'Entraide', to: '/entraide' });
     expect(section(MEMBER, 'stats').to).toBe('/statistiques');
     expect(section(MEMBER, 'stats').groups).toBeUndefined();
   });
 
   it('donne aux enrôleurs le lien Membres seul, puis l’onglet Outils', () => {
-    expect(keys(ENROLEUR)).toEqual(['home', 'members', 'tools', 'stats', 'wheels']);
+    expect(keys(ENROLEUR)).toEqual(['home', 'members', 'entraide', 'tools', 'stats', 'wheels']);
     expect(section(ENROLEUR, 'members')).toEqual({ key: 'members', label: 'Membres', to: '/membres' });
     expect(itemKeys(section(ENROLEUR, 'tools'))).toEqual(['blacklist', 'ghosts', 'archive']);
   });
@@ -53,7 +54,7 @@ describe('navFor', () => {
 
   it('réserve GW2 à Dams', () => {
     expect(keys(MENEUR)).not.toContain('gw2');
-    expect(keys(DAMS)).toEqual(['home', 'members', 'tools', 'stats', 'wheels', 'gw2']);
+    expect(keys(DAMS)).toEqual(['home', 'members', 'entraide', 'tools', 'stats', 'wheels', 'gw2']);
     expect(sectionItems(section(DAMS, 'gw2')).map((i) => i.to)).toEqual(['/gw2/personnages', '/gw2/inventaire', '/gw2/legendaires']);
   });
 
@@ -77,6 +78,8 @@ describe('rubrique active', () => {
     expect(active('/utilisateurs')).toEqual(['tools']);
     expect(active('/archivage')).toEqual(['tools']);
     expect(active('/membres')).toEqual(['members']);
+    expect(active('/entraide')).toEqual(['entraide']);
+    expect(active('/entraide/demandes/12')).toEqual(['entraide']);
     expect(active('/recrutement')).toEqual(['stats']);
     expect(active('/roue/classes')).toEqual(['wheels']);
     expect(active('/accueil')).toEqual(['home']);
