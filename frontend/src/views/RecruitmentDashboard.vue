@@ -1,113 +1,98 @@
 <template>
-  <div class="min-h-screen bg-theme-bg rd-glow">
-    <div class="container mx-auto px-4 py-10">
-      <!-- En-tête : titre, périmètre, filtres -->
+  <div class="rd-page">
+    <main class="rd-main" :aria-busy="loading ? 'true' : 'false'">
+      <!-- En-tête : sur-titre, titre gravé, périmètre, onglets du groupe Statistiques -->
       <header class="rd-head">
-        <div>
-          <p class="rd-eyebrow">Erebor · recrutement</p>
-          <h1 class="rd-title">Dashboard recrutement</h1>
-          <p v-if="data?.access.scope === 'own'" class="rd-scope">
-            Vous voyez uniquement vos recrues<template v-if="data.access.recruiter"> ({{ data.access.recruiter.pseudo }})</template>
-            et votre position au classement.
+        <div class="rd-head-title">
+          <Kicker size="lg">Statistiques · Recrutement</Kicker>
+          <h1 class="rd-title er-carved">Le tableau du recrutement</h1>
+          <p v-if="restricted" class="rd-lead">
+            Tu vois <strong>tes recrues</strong><template v-if="data.access.recruiter"> ({{ data.access.recruiter.pseudo }})</template>
+            et ta place au classement. Les chiffres des autres recruteurs restent privés.
           </p>
+          <p v-else class="rd-lead">Qui arrive, qui reste, et ce que deviennent nos recrues, recruteur par recruteur.</p>
         </div>
-
-        <div class="rd-filters">
-          <div class="rd-week" role="group" aria-label="Semaine affichée">
-            <button type="button" class="rd-btn" aria-label="Semaine précédente" @click="shiftWeek(-1)">‹</button>
-            <span class="rd-week-label">{{ data ? weekLabel : '…' }}</span>
-            <button type="button" class="rd-btn" aria-label="Semaine suivante" :disabled="data?.week.isCurrent" @click="shiftWeek(1)">›</button>
-            <button v-if="week" type="button" class="rd-btn rd-btn--text" @click="setWeek(null)">Cette semaine</button>
-          </div>
-          <label class="rd-select">
-            <span>Période</span>
-            <select v-model.number="months" @change="load">
-              <option :value="3">3 mois</option>
-              <option :value="6">6 mois</option>
-              <option :value="12">12 mois</option>
-              <option :value="0">Depuis toujours</option>
-            </select>
-          </label>
-          <button type="button" class="rd-btn rd-btn--tv" @click="enterTv">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" /></svg>
-            Mode TV
-          </button>
-        </div>
+        <StatsTabs current="recruitment" :recruitment-access="tabAccess" />
       </header>
 
-      <!-- Réglages réservés aux Meneurs : ce que voient les Enroleurs, recruteurs partis -->
-      <div v-if="data?.access.canConfigure" class="rd-config">
-        <label for="rd-admin-scope">Ce que voient les Enroleurs :</label>
-        <select id="rd-admin-scope" v-model="adminScope" :disabled="savingScope" @change="saveScope">
-          <option value="own">seulement leurs recrues et leur place au classement</option>
-          <option value="all">toute la page</option>
-          <option value="none">rien (pas d'accès)</option>
-        </select>
-        <label class="rd-config-check">
-          <input v-model="hideDeparted" type="checkbox" :disabled="savingHide" @change="saveHideDeparted" />
-          Masquer les recruteurs partis des stats
-        </label>
-        <span v-if="scopeSaved" class="rd-config-ok">Enregistré</span>
+      <!-- Semaine affichée, période, réglages des Meneurs -->
+      <div class="rd-toolbar">
+        <div class="rd-week" role="group" aria-label="Semaine affichée">
+          <button type="button" class="rd-week-btn" aria-label="Semaine précédente" :disabled="!data" @click="shiftWeek(-1)">‹</button>
+          <span class="rd-week-label" aria-live="polite">{{ data ? weekTitle(data.week) : '…' }}</span>
+          <button type="button" class="rd-week-btn" aria-label="Semaine suivante" :disabled="!data || data.week.isCurrent" @click="shiftWeek(1)">›</button>
+        </div>
+        <button v-if="data && !data.week.isCurrent" type="button" class="rd-btn" @click="setWeek(null)">Cette semaine</button>
+        <span class="rd-filter-label" aria-hidden="true">Période</span>
+        <SegmentedButtons v-model="months" :options="PERIOD_OPTIONS" aria-label="Période des statistiques par recruteur et des départs" />
+        <button
+          v-if="data?.access.canConfigure"
+          type="button"
+          class="rd-btn rd-settings-btn"
+          :aria-expanded="showSettings ? 'true' : 'false'"
+          aria-controls="rd-settings"
+          @click="showSettings = !showSettings"
+        >
+          Réglages <span aria-hidden="true">{{ showSettings ? '▴' : '▾' }}</span>
+        </button>
       </div>
+
+      <!-- Réglages réservés aux Meneurs : ce que voient les Enrôleurs, recruteurs partis -->
+      <FramePanel v-if="data?.access.canConfigure && showSettings" id="rd-settings" variant="pierre" still class="rd-settings">
+        <Kicker>Réglages des Meneurs</Kicker>
+        <label class="rd-setting">
+          <span>Ce que voient les Enrôleurs</span>
+          <select v-model="adminScope" class="er-stone-in rd-select" :disabled="savingScope" @change="saveScope">
+            <option value="own">leurs recrues et leur place au classement</option>
+            <option value="all">toute la page</option>
+            <option value="none">rien (pas d’accès)</option>
+          </select>
+        </label>
+        <label class="rd-setting rd-setting--check">
+          <input v-model="hideDeparted" type="checkbox" :disabled="savingHide" @change="saveHideDeparted" />
+          <span>Masquer les recruteurs partis des statistiques</span>
+        </label>
+        <span class="rd-saved" role="status">{{ scopeSaved ? 'Enregistré.' : 'Enregistré automatiquement.' }}</span>
+      </FramePanel>
 
       <p v-if="error" class="rd-error" role="alert">
         {{ error }}
-        <button type="button" class="rd-retry" @click="load">Réessayer</button>
+        <button type="button" class="rd-btn" @click="load">Réessayer</button>
       </p>
 
-      <div v-if="loading && !data" class="rd-loading">Chargement du dashboard…</div>
+      <div v-if="loading && !data" class="rd-loading" role="status">Chargement du tableau du recrutement…</div>
 
       <template v-if="data">
-        <section class="rd-grid rd-grid--top">
-          <WeekKpis :week="data.week" />
-          <Leaderboard :entries="data.leaderboard.entries || []" :mine="data.leaderboard.mine" :restricted="restricted" :since="data.retentionSince" />
-        </section>
-        <section class="rd-grid">
-          <RecruiterTable :rows="data.recruiters" :milestones="data.milestones" :restricted="restricted" :since="data.retentionSince" />
-        </section>
-        <section class="rd-grid rd-grid--halves">
+        <div class="rd-grid rd-grid--top">
+          <WeekKpis :week="data.week" :restricted="restricted" />
+          <Leaderboard
+            :entries="data.leaderboard.entries || []"
+            :mine="data.leaderboard.mine"
+            :restricted="restricted"
+            :since="data.retentionSince"
+            :months="data.filters.months"
+          />
+        </div>
+        <RecruiterTable :rows="data.recruiters" :milestones="data.milestones" :restricted="restricted" :since="data.retentionSince" />
+        <div class="rd-grid rd-grid--halves">
           <Watchlist :items="data.watchlist" :days="data.watchDays" />
           <DepartureHistogram :departures="data.departures" :months="data.filters.months" />
-        </section>
-        <section class="rd-grid">
-          <CohortTable :cohorts="data.cohorts" :milestones="data.milestones" :since="data.retentionSince" />
-        </section>
+        </div>
+        <CohortTable :cohorts="data.cohorts" :milestones="data.milestones" :since="data.retentionSince" />
       </template>
-    </div>
-
-    <!-- Mode TV : plein écran, un bloc à la fois, rotation et actualisation automatiques -->
-    <div v-if="tv && data" ref="tvRoot" class="rd-tv" @click="nextSlide">
-      <div class="rd-tv-bar">
-        <span class="rd-tv-title">Erebor · recrutement</span>
-        <span class="rd-tv-dots">
-          <span v-for="(s, i) in slides" :key="s" class="rd-tv-dot" :class="{ 'is-active': i === slide }"></span>
-        </span>
-        <span class="rd-tv-meta">actualisé à {{ refreshedAt }} · {{ clock }}</span>
-        <button type="button" class="rd-btn" @click.stop="exitTv">Quitter (Échap)</button>
-      </div>
-      <div class="rd-tv-stage">
-        <div v-if="slides[slide] === 'week'" class="rd-tv-slide rd-tv-slide--two">
-          <WeekKpis :week="data.week" />
-          <Leaderboard :entries="data.leaderboard.entries || []" :mine="data.leaderboard.mine" :restricted="restricted" :since="data.retentionSince" />
-        </div>
-        <div v-else-if="slides[slide] === 'recruiters'" class="rd-tv-slide">
-          <RecruiterTable :rows="data.recruiters" :milestones="data.milestones" :restricted="restricted" :since="data.retentionSince" />
-        </div>
-        <div v-else-if="slides[slide] === 'watch'" class="rd-tv-slide rd-tv-slide--two">
-          <Watchlist :items="data.watchlist" :days="data.watchDays" />
-          <DepartureHistogram :departures="data.departures" :months="data.filters.months" />
-        </div>
-        <div v-else class="rd-tv-slide">
-          <CohortTable :cohorts="data.cohorts" :milestones="data.milestones" :since="data.retentionSince" />
-        </div>
-      </div>
-      <div class="rd-tv-progress"><span :style="{ animationDuration: `${SLIDE_MS}ms` }" :key="slideKey"></span></div>
-    </div>
+    </main>
   </div>
 </template>
 
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
+// « Le tableau du recrutement » (spec 07). Le périmètre (toute la page, ses seules recrues, ou
+// rien) est décidé par le serveur (RecruitmentAccess) : la page n'affiche que ce qu'il renvoie.
+// Le mode TV a été supprimé (décision du 10 décembre 2026).
+import { computed, onMounted, ref, watch } from 'vue';
+import FramePanel from '@/components/royaume/FramePanel.vue';
+import Kicker from '@/components/royaume/Kicker.vue';
+import SegmentedButtons from '@/components/charts/SegmentedButtons.vue';
+import StatsTabs from '@/components/charts/StatsTabs.vue';
 import WeekKpis from '@/components/recruitment/WeekKpis.vue';
 import Leaderboard from '@/components/recruitment/Leaderboard.vue';
 import RecruiterTable from '@/components/recruitment/RecruiterTable.vue';
@@ -115,17 +100,23 @@ import Watchlist from '@/components/recruitment/Watchlist.vue';
 import CohortTable from '@/components/recruitment/CohortTable.vue';
 import DepartureHistogram from '@/components/recruitment/DepartureHistogram.vue';
 import { fetchRecruitmentDashboard, updateAdminScope, updateHideDepartedRecruiters } from '@/services/recruitmentApi';
-import { shiftIsoWeek, shortDate } from '@/utils/dashboardFormat';
+import { shiftIsoWeek } from '@/utils/dashboardFormat';
+import { weekTitle } from '@/utils/recruitment';
 
-const REFRESH_MS = 5 * 60 * 1000;
-const SLIDE_MS = 20 * 1000;
-const slides = ['week', 'recruiters', 'watch', 'cohorts'];
+const PERIOD_OPTIONS = [
+  { value: 3, label: '3 mois' },
+  { value: 6, label: '6 mois' },
+  { value: 12, label: '12 mois' },
+  { value: 0, label: 'Depuis toujours' },
+];
 
 const data = ref(null);
 const loading = ref(false);
 const error = ref('');
+const denied = ref(false);
 const week = ref(null); // null = semaine en cours
 const months = ref(12);
+const showSettings = ref(false);
 const adminScope = ref('own');
 const savingScope = ref(false);
 const scopeSaved = ref(false);
@@ -133,27 +124,32 @@ const hideDeparted = ref(false);
 const savingHide = ref(false);
 
 const restricted = computed(() => data.value?.access.scope === 'own');
-const weekLabel = computed(() => {
-  const w = data.value.week;
-  return `S${Number(w.week.split('-W')[1])} · ${shortDate(w.start)} – ${shortDate(w.end)}`;
-});
+// L'onglet « Recrutement » reste affiché pendant le chargement ; il disparaît sur un refus.
+const tabAccess = computed(() => (data.value ? data.value.access.scope : denied.value ? null : 'own'));
 
+let requestId = 0;
 async function load() {
+  const id = ++requestId;
   loading.value = true;
   error.value = '';
   try {
-    data.value = await fetchRecruitmentDashboard({ week: week.value, months: months.value });
-    adminScope.value = data.value.access.adminScope;
-    hideDeparted.value = data.value.access.hideDepartedRecruiters;
-    refreshedAt.value = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    const result = await fetchRecruitmentDashboard({ week: week.value, months: months.value });
+    if (id !== requestId) return;
+    data.value = result;
+    denied.value = false;
+    adminScope.value = result.access.adminScope;
+    hideDeparted.value = result.access.hideDepartedRecruiters;
   } catch (e) {
-    error.value = e.response?.status === 403
-      ? "Vous n'avez pas accès au dashboard recrutement."
-      : 'Impossible de charger le dashboard recrutement.';
+    if (id !== requestId) return;
+    denied.value = e.response?.status === 403;
+    error.value = denied.value
+      ? 'Tu n’as pas accès au tableau du recrutement.'
+      : 'Impossible de charger le tableau du recrutement.';
   } finally {
-    loading.value = false;
+    if (id === requestId) loading.value = false;
   }
 }
+watch(months, load);
 
 function setWeek(value) {
   week.value = value;
@@ -164,403 +160,201 @@ function shiftWeek(offset) {
   setWeek(shiftIsoWeek(data.value?.filters.week, offset));
 }
 
+let savedTimer = null;
+function flashSaved() {
+  scopeSaved.value = true;
+  clearTimeout(savedTimer);
+  savedTimer = setTimeout(() => { scopeSaved.value = false; }, 2000);
+}
+
 async function saveScope() {
   savingScope.value = true;
   scopeSaved.value = false;
   try {
     await updateAdminScope(adminScope.value);
-    scopeSaved.value = true;
-    setTimeout(() => { scopeSaved.value = false; }, 2000);
+    flashSaved();
   } catch {
-    error.value = "Le réglage d'accès n'a pas pu être enregistré.";
+    error.value = 'Le réglage d’accès n’a pas pu être enregistré.';
     adminScope.value = data.value.access.adminScope;
   } finally {
     savingScope.value = false;
   }
 }
 
-// Recharge le dashboard : le classement et le tableau par recruteur changent.
+// Recharge le tableau : le classement et le tableau par recruteur changent.
 async function saveHideDeparted() {
   savingHide.value = true;
   scopeSaved.value = false;
   try {
     await updateHideDepartedRecruiters(hideDeparted.value);
     await load();
-    scopeSaved.value = true;
-    setTimeout(() => { scopeSaved.value = false; }, 2000);
+    flashSaved();
   } catch {
-    error.value = "Le réglage des recruteurs partis n'a pas pu être enregistré.";
+    error.value = 'Le réglage des recruteurs partis n’a pas pu être enregistré.';
     hideDeparted.value = data.value.access.hideDepartedRecruiters;
   } finally {
     savingHide.value = false;
   }
 }
 
-// ---------------------------------------------------------------- mode TV
-const tv = ref(false);
-const tvRoot = ref(null);
-const slide = ref(0);
-const slideKey = ref(0);
-const clock = ref('');
-const refreshedAt = ref('');
-let slideTimer = null;
-let refreshTimer = null;
-let clockTimer = null;
-
-function tick() {
-  clock.value = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-}
-
-function nextSlide() {
-  slide.value = (slide.value + 1) % slides.length;
-  slideKey.value++;
-  clearInterval(slideTimer);
-  slideTimer = setInterval(nextSlide, SLIDE_MS);
-}
-
-async function enterTv() {
-  tv.value = true;
-  slide.value = 0;
-  tick();
-  slideTimer = setInterval(nextSlide, SLIDE_MS);
-  refreshTimer = setInterval(load, REFRESH_MS);
-  clockTimer = setInterval(tick, 15000);
-  await nextTick();
-  try {
-    await tvRoot.value?.requestFullscreen?.();
-  } catch {
-    // Plein écran refusé (navigateur, iframe) : l'affichage TV reste plein cadre.
-  }
-}
-
-function exitTv() {
-  tv.value = false;
-  clearInterval(slideTimer);
-  clearInterval(refreshTimer);
-  clearInterval(clockTimer);
-  if (document.fullscreenElement) {
-    document.exitFullscreen?.();
-  }
-}
-
-// Échap (ou toute sortie du plein écran) quitte le mode TV.
-function onFullscreenChange() {
-  if (!document.fullscreenElement && tv.value) exitTv();
-}
-function onKeydown(e) {
-  if (e.key === 'Escape' && tv.value) exitTv();
-}
-
 onMounted(() => {
+  document.title = 'Le tableau du recrutement · Erebor';
   load();
-  document.addEventListener('fullscreenchange', onFullscreenChange);
-  document.addEventListener('keydown', onKeydown);
-});
-onBeforeUnmount(() => {
-  exitTv();
-  document.removeEventListener('fullscreenchange', onFullscreenChange);
-  document.removeEventListener('keydown', onKeydown);
 });
 </script>
 
 <style scoped>
-.rd-glow {
-  background-image:
-    radial-gradient(700px 420px at -5% -10%, rgba(var(--primary-rgb), 0.1), transparent 60%),
-    radial-gradient(600px 460px at 105% 105%, rgba(var(--accent-rgb), 0.08), transparent 55%);
-  background-repeat: no-repeat;
+.rd-page {
+  min-height: 100%;
+  background: var(--er-bg-glow), var(--er-bg);
+  color: var(--er-text);
+  font-family: var(--er-font-body);
 }
-
-.rd-head {
+/* Royaume : la chaîne de montagnes derrière le titre, comme sur la page Statistiques. */
+[data-theme='royaume'] .rd-page {
+  background: url('@/assets/textures/montagnes.webp') center -40px / 2400px auto no-repeat;
+}
+.rd-main {
+  max-width: 1340px;
+  margin: 0 auto;
+  padding: 22px 40px 72px;
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 1.25rem;
+  flex-direction: column;
+  gap: 20px;
 }
+.rd-main[aria-busy='true'] > .rd-grid,
+.rd-main[aria-busy='true'] > section { opacity: .7; }
 
-.rd-eyebrow {
-  margin: 0 0 0.35rem;
-  font-family: ui-monospace, "SF Mono", Menlo, monospace;
-  font-size: 0.68rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--accent);
-}
-
+.rd-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 24px; }
+.rd-head-title { display: flex; flex-direction: column; gap: 8px; }
 .rd-title {
   margin: 0;
-  font-family: ui-serif, Georgia, Cambria, "Times New Roman", serif;
+  font-family: var(--er-font-display);
   font-weight: 700;
-  font-size: clamp(1.6rem, 3vw, 2.3rem);
-  color: var(--text);
+  font-size: clamp(32px, 4.4vw, 50px);
+  line-height: 1.05;
+  text-wrap: balance;
 }
+.rd-lead { margin: 0; max-width: 760px; font-size: 19px; color: var(--er-text-soft); }
+.rd-lead strong { color: var(--er-gold-pale); font-weight: 700; }
 
-.rd-scope {
-  margin: 0.35rem 0 0;
-  font-size: 0.85rem;
-  color: var(--text-muted);
-}
-
-.rd-filters {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.6rem;
-}
-
+/* Barre d'outils */
+.rd-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .rd-week {
-  display: inline-flex;
+  display: inline-grid;
+  grid-template-columns: 44px minmax(13rem, auto) 44px;
   align-items: center;
-  gap: 0.35rem;
+  min-height: 44px;
+  border: 1px solid var(--er-line);
+  background: color-mix(in srgb, var(--er-bg) 55%, transparent);
 }
-
-.rd-week-label {
-  min-width: 10rem;
-  text-align: center;
-  font-family: ui-monospace, "SF Mono", Menlo, monospace;
-  font-size: 0.85rem;
-  color: var(--text);
+.rd-week-btn {
+  width: 44px;
+  height: 42px;
+  border: 0;
+  background: transparent;
+  color: var(--er-gold-pale);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
 }
+.rd-week-btn:disabled { opacity: .35; cursor: default; }
+.rd-week-btn:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+.rd-week-label { font-family: var(--er-font-display); font-size: 15px; text-align: center; white-space: nowrap; }
+.rd-filter-label {
+  margin-left: 8px;
+  font-family: var(--er-font-display);
+  font-size: 12px;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--er-gold-light);
+}
+.rd-settings-btn { margin-left: auto; }
 
 .rd-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.4rem 0.75rem;
-  border-radius: 0.6rem;
-  font-size: 0.85rem;
-  color: var(--text);
-  background-color: var(--card);
-  border: 1px solid rgba(var(--accent-rgb), 0.3);
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid color-mix(in srgb, var(--er-gold) 45%, transparent);
+  background: color-mix(in srgb, var(--er-bg) 55%, transparent);
+  color: var(--er-text);
+  font: inherit;
+  font-size: 15px;
+  white-space: nowrap;
   cursor: pointer;
-  transition: border-color 0.2s, background-color 0.2s;
 }
+.rd-btn:hover { border-color: var(--er-gold); background: color-mix(in srgb, var(--er-gold) 12%, transparent); }
+.rd-btn:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 
-.rd-btn:hover:not(:disabled) {
-  border-color: var(--accent);
-  background-color: rgba(var(--accent-rgb), 0.08);
-}
+/* Réglages des Meneurs */
+.rd-settings { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 14px 20px; }
+.rd-setting { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 16px; }
+.rd-select { min-height: 40px; padding: 0 10px; font: inherit; font-size: 15px; }
+.rd-select:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+.rd-setting--check { cursor: pointer; }
+.rd-setting--check input { width: 18px; height: 18px; accent-color: var(--er-gold); cursor: pointer; }
+.rd-saved { font-size: 14px; color: var(--er-faint); }
 
-.rd-btn:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-
-.rd-btn--text {
-  border-color: transparent;
-  background: none;
-  color: var(--link);
-}
-
-.rd-btn--tv {
-  color: #fff;
-  background-image: linear-gradient(135deg, var(--primary), var(--primary-hover));
-  border-color: transparent;
-}
-
-.rd-select {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-size: 0.8rem;
-  color: var(--text-muted);
-}
-
-.rd-select select,
-.rd-config select {
-  padding: 0.35rem 0.6rem;
-  border-radius: 0.6rem;
-  font-size: 0.85rem;
-  color: var(--text);
-  background-color: var(--card);
-  border: 1px solid rgba(var(--accent-rgb), 0.3);
-}
-
-.rd-config {
+.rd-error {
+  margin: 0;
+  padding: 10px 14px;
+  border-left: 3px solid var(--er-red-bright);
+  background: color-mix(in srgb, var(--er-red) 22%, transparent);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.6rem;
-  margin-bottom: 1.25rem;
-  padding: 0.6rem 0.9rem;
-  border-radius: 0.75rem;
-  font-size: 0.82rem;
-  color: var(--text-muted);
-  background-color: rgba(var(--accent-rgb), 0.06);
-  border: 1px dashed rgba(var(--accent-rgb), 0.35);
+  gap: 12px;
 }
+.rd-loading { padding: 48px 0; text-align: center; color: var(--er-muted); }
 
-.rd-config-check {
+.rd-grid { display: grid; gap: 20px; align-items: stretch; }
+.rd-grid--top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.rd-grid--halves { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+
+@media (max-width: 1100px) {
+  .rd-grid--top, .rd-grid--halves { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 767px) {
+  .rd-main { padding: 16px 16px 56px; gap: 16px; }
+  .rd-lead { font-size: 17px; }
+  .rd-week { width: 100%; grid-template-columns: 44px minmax(0, 1fr) 44px; }
+  .rd-week-label { white-space: normal; font-size: 14px; }
+  .rd-filter-label { margin-left: 0; flex-basis: 100%; }
+  .rd-settings-btn { margin-left: 0; }
+  .rd-settings { padding: 12px 14px; }
+}
+</style>
+
+<!-- Pièces communes aux blocs du tableau (components/recruitment/*) -->
+<style>
+.rc-h2 { margin: 0; font-family: var(--er-font-display); font-weight: 600; font-size: 24px; color: var(--er-text); }
+.rc-note { margin: 0; font-size: 14px; color: var(--er-faint); }
+.rc-empty { margin: 0; padding: 12px 0; color: var(--er-muted); }
+.rc-portrait { flex: none; border-radius: 50%; object-fit: cover; }
+.rc-badge,
+.rc-tag {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  margin-left: 0.75rem;
-  padding-left: 0.9rem;
-  border-left: 1px solid rgba(var(--accent-rgb), 0.3);
-  color: var(--text);
-  cursor: pointer;
+  min-height: 24px;
+  padding: 0 8px;
+  border: 1px solid;
+  font-size: 13px;
+  line-height: 1.2;
+  white-space: nowrap;
 }
-
-.rd-config-check input {
-  width: 1rem;
-  height: 1rem;
-  accent-color: var(--primary);
-  cursor: pointer;
+.rc-badge,
+.rc-tag--gold {
+  border-color: color-mix(in srgb, var(--er-gold) 55%, transparent);
+  background: color-mix(in srgb, var(--er-gold) 16%, transparent);
+  color: var(--er-gold-pale);
 }
-
-.rd-config-ok {
-  color: var(--success);
+.rc-tag--red {
+  border-color: color-mix(in srgb, var(--er-chart-out) 70%, transparent);
+  background: color-mix(in srgb, var(--er-chart-out) 20%, transparent);
+  color: var(--er-text);
 }
-
-.rd-error {
-  margin: 0 0 1rem;
-  padding: 0.75rem 1rem;
-  border-radius: 0.75rem;
-  font-size: 0.85rem;
-  color: var(--error);
-  background-color: rgba(var(--primary-rgb), 0.08);
-  border: 1px solid rgba(var(--primary-rgb), 0.25);
-}
-
-.rd-retry {
-  margin-left: 0.5rem;
-  text-decoration: underline;
-  background: none;
-  border: 0;
-  color: inherit;
-  cursor: pointer;
-}
-
-.rd-loading {
-  padding: 3rem 0;
-  text-align: center;
-  color: var(--text-muted);
-}
-
-.rd-grid {
-  display: grid;
-  gap: 1rem;
-  margin-bottom: 1rem;
-}
-
-.rd-grid--top {
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-}
-
-.rd-grid--halves {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-@media (max-width: 1024px) {
-  .rd-grid--top,
-  .rd-grid--halves {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* ---------- Mode TV ---------- */
-.rd-tv {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  display: flex;
-  flex-direction: column;
-  padding: 1.25rem 2rem 0;
-  background-color: var(--bg);
-  background-image:
-    radial-gradient(900px 500px at 0% 0%, rgba(var(--primary-rgb), 0.14), transparent 60%),
-    radial-gradient(800px 500px at 100% 100%, rgba(var(--accent-rgb), 0.1), transparent 55%);
-  cursor: pointer;
-}
-
-.rd-tv-bar {
-  display: flex;
-  align-items: center;
-  gap: 1.25rem;
-  margin-bottom: 1rem;
-}
-
-.rd-tv-title {
-  font-family: ui-serif, Georgia, serif;
-  font-weight: 700;
-  font-size: 1.4rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--accent);
-}
-
-.rd-tv-dots {
-  display: inline-flex;
-  gap: 0.4rem;
-}
-
-.rd-tv-dot {
-  width: 0.55rem;
-  height: 0.55rem;
-  border-radius: 9999px;
-  background-color: rgba(var(--accent-rgb), 0.25);
-}
-
-.rd-tv-dot.is-active {
-  background-color: var(--accent);
-}
-
-.rd-tv-meta {
-  margin-left: auto;
-  font-family: ui-monospace, "SF Mono", Menlo, monospace;
-  font-size: 0.85rem;
-  color: var(--text-muted);
-}
-
-.rd-tv-stage {
-  flex: 1;
-  min-height: 0;
-  overflow: hidden;
-}
-
-/*
- * Lisible de loin : le contenu est agrandi de 25 % par transform (et non `zoom`, que
- * Chart.js mesure mal), sa taille réelle étant réduite d'autant pour remplir l'écran.
- */
-.rd-tv-slide {
-  width: calc(100% / 1.25);
-  height: calc(100% / 1.25);
-  transform: scale(1.25);
-  transform-origin: top left;
-  display: grid;
-  gap: 1.25rem;
-}
-
-.rd-tv-slide--two {
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-}
-
-/* En TV, les listes prennent toute la hauteur disponible. */
-.rd-tv-slide :deep(.rt-scroll),
-.rd-tv-slide :deep(.ct-scroll),
-.rd-tv-slide :deep(.lb-list),
-.rd-tv-slide :deep(.wl-list),
-.rd-tv-slide :deep(.week-list) {
-  max-height: none;
-}
-
-.rd-tv-progress {
-  height: 3px;
-  margin: 0.75rem -2rem 0;
-  background-color: rgba(var(--accent-rgb), 0.15);
-}
-
-.rd-tv-progress span {
-  display: block;
-  height: 100%;
-  background-image: linear-gradient(90deg, var(--primary), var(--accent));
-  animation: rd-progress linear forwards;
-}
-
-@keyframes rd-progress {
-  from { width: 0; }
-  to { width: 100%; }
-}
+@media (max-width: 640px) { .rc-h2 { font-size: 21px; } }
 </style>

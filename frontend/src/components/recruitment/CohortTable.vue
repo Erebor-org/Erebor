@@ -1,39 +1,47 @@
 <template>
-  <DashCard title="Recrues mois par mois">
-    <template #icon>
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16" /></svg>
-    </template>
-    <p class="ct-rule">Pour les recrues arrivées chaque mois : combien sont restées après 2 semaines, 2 mois et 4 mois. « trop tôt » : le délai n'est pas encore écoulé.<template v-if="since"> Le suivi des départs a commencé le {{ longDate(since) }} : les recrues arrivées avant ne comptent pas.</template></p>
+  <FramePanel as="section" variant="pierre" still class="ct" :aria-labelledby="headingId">
+    <header class="ct-head">
+      <h2 :id="headingId" class="rc-h2">Les recrues, mois par mois</h2>
+      <span class="rc-note">Pour les recrues arrivées chaque mois : combien sont restées après 2 semaines, 2 mois et 4 mois.</span>
+    </header>
 
-    <div class="ct-scroll">
-      <table class="ct-table">
-        <thead>
-          <tr>
-            <th class="ct-left">Arrivées en</th>
-            <th>Recrues</th>
-            <th>Toujours là</th>
-            <th v-for="k in milestones" :key="k">Après {{ milestoneLabel(k) }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="c in cohorts" :key="c.month" :class="{ 'is-empty-row': !c.recruits }">
-            <td class="ct-left ct-month">{{ monthTitle(c.month) }}</td>
-            <td class="ct-num">{{ c.recruits }}</td>
-            <td class="ct-num">{{ c.recruits ? c.stillHere : '' }}</td>
-            <td v-for="k in milestones" :key="k">
-              <RateCell v-if="c.recruits" :value="c.retention[`d${k}`]" :milestone="k" />
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </DashCard>
+    <p v-if="!cohorts.length" class="rc-empty">Aucun mois suivi pour l’instant.</p>
+    <table v-else class="ct-table">
+      <caption class="er-sr-only">Part des recrues de chaque mois restée après 2 semaines, 2 mois et 4 mois</caption>
+      <thead>
+        <tr>
+          <th scope="col">Arrivées en</th>
+          <th scope="col">Recrues</th>
+          <th scope="col">Toujours là</th>
+          <th v-for="k in milestones" :key="k" scope="col">{{ milestoneLabel(k) }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-for="c in cohorts" :key="c.month" :class="{ 'is-empty': !c.recruits }">
+          <th scope="row" class="ct-month">{{ monthYear(c.month) }}</th>
+          <td class="ct-num" data-label="Recrues">{{ c.recruits }}</td>
+          <td class="ct-num" data-label="Toujours là">{{ c.recruits ? c.stillHere : '' }}</td>
+          <td v-for="k in milestones" :key="k" class="ct-cell" :data-label="milestoneLabel(k)">
+            <RateMeter v-if="c.recruits" :value="c.retention[`d${k}`]" :milestone="k" variant="heat" />
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p class="rc-note">
+      « trop tôt » : le délai n’est pas encore écoulé pour ce mois. Plus la case est dorée, plus les recrues sont restées.<template v-if="since"> Le suivi des départs a commencé le {{ longDate(since) }} : les recrues arrivées avant ne comptent pas.</template>
+    </p>
+  </FramePanel>
 </template>
 
 <script setup>
-import DashCard from '@/components/home/DashCard.vue';
-import RateCell from './RateCell.vue';
+// « Les recrues, mois par mois » (spec 07) : une ligne par mois d'arrivée, puis la rétention à
+// chaque délai en carte de chaleur (dégradé de --er-chart-rate). Les mois sans recrue restent.
+import { useId } from 'vue';
+import FramePanel from '@/components/royaume/FramePanel.vue';
+import RateMeter from './RateMeter.vue';
 import { longDate, milestoneLabel } from '@/utils/plainLanguage';
+import { monthYear } from '@/utils/recruitment';
 
 defineProps({
   cohorts: { type: Array, default: () => [] },
@@ -41,72 +49,57 @@ defineProps({
   since: { type: String, default: null }, // début du suivi (AAAA-MM-JJ)
 });
 
-const formatter = new Intl.DateTimeFormat('fr-FR', { month: 'short', year: 'numeric' });
-const monthTitle = (yyyyMm) => {
-  const [y, m] = yyyyMm.split('-').map(Number);
-  return formatter.format(new Date(y, m - 1, 1));
-};
+const headingId = `ct-h-${useId()}`;
 </script>
 
 <style scoped>
-.ct-rule {
-  margin: 0 0 0.75rem;
-  font-size: 0.75rem;
-  color: var(--text-muted);
-}
-
-.ct-scroll {
-  max-height: 26rem;
-  overflow: auto;
-}
-
-.ct-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.85rem;
-}
-
-.ct-table th {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  padding: 0.4rem 0.5rem;
-  font-family: ui-monospace, "SF Mono", Menlo, monospace;
-  font-size: 0.66rem;
+.ct { display: flex; flex-direction: column; gap: 12px; padding: 20px 22px; min-width: 0; }
+.ct-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; }
+.ct-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+.ct-table th[scope='col'] {
+  padding: 8px 12px 10px;
+  border-bottom: 1px solid var(--er-line);
+  font-family: var(--er-font-display);
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.1em;
+  letter-spacing: .16em;
+  text-align: left;
   text-transform: uppercase;
-  text-align: center;
-  color: var(--text-muted);
-  background-color: var(--card);
-  border-bottom: 1px solid rgba(var(--accent-rgb), 0.25);
-}
-
-.ct-table td {
-  padding: 0.3rem 0.5rem;
-  text-align: center;
-  border-bottom: 1px solid var(--border);
-}
-
-.ct-left {
-  text-align: left !important;
-}
-
-.ct-month {
-  font-weight: 600;
-  color: var(--text);
-  text-transform: capitalize;
   white-space: nowrap;
+  color: var(--er-gold-light);
 }
+.ct-table td,
+.ct-month { padding: 7px 12px; border-bottom: 1px solid color-mix(in srgb, var(--er-gold) 12%, transparent); vertical-align: middle; }
+.ct-month { font-weight: 500; text-align: left; white-space: nowrap; }
+.ct-num { font-variant-numeric: tabular-nums; }
+.ct-cell { width: 24%; padding-left: 6px; padding-right: 6px; }
+.ct-table tr.is-empty .ct-month,
+.ct-table tr.is-empty .ct-num { color: var(--er-faint); }
 
-.ct-num {
-  font-family: ui-monospace, "SF Mono", Menlo, monospace;
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-}
-
-.is-empty-row td {
-  color: var(--text-muted);
-  opacity: 0.6;
+/* Mobile : une carte par mois, les trois cases en ligne */
+@media (max-width: 860px) {
+  .ct { padding: 16px 14px; }
+  .ct-table thead { display: none; }
+  .ct-table, .ct-table tbody, .ct-table tr { display: block; }
+  .ct-table tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px 8px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--er-line-soft);
+  }
+  .ct-table td, .ct-month { padding: 0; border: 0; width: auto; }
+  .ct-month { grid-column: 1 / 2; }
+  .ct-table td { display: flex; flex-direction: column; gap: 3px; }
+  .ct-table td::before {
+    content: attr(data-label);
+    font-family: var(--er-font-display);
+    font-size: 11px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--er-gold-light);
+  }
+  .ct-table tr.is-empty .ct-cell { display: none; }
+  .ct-cell :deep(.rm--heat) { flex-direction: column; grid-auto-flow: row; gap: 0; padding: 4px; }
 }
 </style>

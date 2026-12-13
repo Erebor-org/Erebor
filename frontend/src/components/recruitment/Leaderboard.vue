@@ -1,57 +1,78 @@
 <template>
-  <DashCard title="Meilleurs recruteurs">
-    <template #icon>
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 5z" /></svg>
-    </template>
-    <p class="lb-rule">Classés selon le nombre de leurs recrues restées plus de 2 mois.</p>
+  <FramePanel as="section" variant="pierre" still class="lb" :aria-labelledby="headingId">
+    <header class="lb-head">
+      <h2 :id="headingId" class="rc-h2">Les meilleurs recruteurs</h2>
+      <span class="rc-note">{{ months ? `sur ${months} mois` : 'depuis toujours' }}</span>
+    </header>
+    <p class="rc-note">Classés selon le nombre de leurs recrues restées plus de 2 mois.</p>
 
     <!-- Aucune recrue suivie n'a encore 2 mois : le classement serait une égalité à zéro -->
-    <p v-if="notStarted" class="dash-empty">
+    <p v-if="notStarted" class="rc-empty">
       Le classement démarre le {{ longDate(since, 61) }} : il compte les recrues arrivées depuis le
       {{ longDate(since) }}, début du suivi des départs, une fois leurs 2 mois écoulés.
     </p>
 
-    <!-- Périmètre restreint : seulement sa propre position, sans les autres noms -->
+    <!-- Périmètre restreint : seulement sa propre place, sans aucun autre nom -->
     <template v-else-if="restricted">
       <div v-if="mine" class="lb-mine">
-        <span class="lb-mine-pos">{{ ordinal(mine.position) }}</span>
-        <span class="lb-mine-total">sur {{ mine.totalRecruiters }} recruteurs</span>
+        <Kicker>Ta place</Kicker>
+        <strong class="lb-mine-pos er-carved">{{ ordinal(mine.position) }} sur {{ mine.totalRecruiters }}</strong>
         <span class="lb-mine-score">
-          {{ mine.retention.d61.retained }} de vos recrues {{ mine.retention.d61.retained > 1 ? 'sont restées' : 'est restée' }} plus de 2 mois
-          <template v-if="mine.retention.d61.n">(sur {{ mine.retention.d61.n }})</template>
+          {{ mine.retention.d61.retained }} de tes recrues {{ mine.retention.d61.retained > 1 ? 'sont restées' : 'est restée' }} plus de 2 mois
         </span>
+        <span v-if="mine.retention.d61.n" class="rc-note">sur {{ mine.retention.d61.n }} arrivées depuis plus de 2 mois</span>
       </div>
-      <p v-else class="dash-empty">Pas encore de recrue sur la période.</p>
+      <p v-else class="rc-empty">Pas encore de recrue sur la période.</p>
     </template>
 
     <template v-else>
-      <p v-if="!entries.length" class="dash-empty">Aucun recruteur sur la période.</p>
-      <ol v-else class="lb-list">
-        <li v-for="e in entries" :key="e.recruiterId" class="lb-row" :class="`lb-row--${Math.min(e.position, 4)}`">
-          <span class="lb-pos">{{ medal(e.position) }}</span>
-          <img :src="getClassIcon(e.class)" alt="" class="lb-icon" />
-          <span class="lb-name">{{ e.pseudo }}</span>
-          <span class="lb-bar"><span class="lb-bar-fill" :style="{ width: `${(e.retention.d61.retained / max) * 100}%` }"></span></span>
-          <span class="lb-score" :title="`${e.retention.d61.retained} recrues restées plus de 2 mois, sur ${e.retention.d61.n} arrivées depuis plus de 2 mois`">{{ e.retention.d61.retained }}</span>
-          <span class="lb-n">sur {{ e.retention.d61.n }}</span>
-        </li>
-      </ol>
+      <p v-if="!entries.length" class="rc-empty">Aucun recruteur sur la période.</p>
+      <template v-else>
+        <ol class="lb-podium" aria-label="Podium">
+          <li v-for="s in board.steps" :key="s.recruiterId" class="lb-step" :class="[`is-${s.medal}`, `is-${s.height}`]">
+            <span class="lb-socket"><img :src="classIcon(s.class)" alt="" width="54" height="54" /></span>
+            <strong class="lb-name">{{ s.pseudo }}</strong>
+            <span class="lb-score">{{ s.retention.d61.retained }} restées / {{ s.retention.d61.n }}</span>
+            <span class="lb-block" aria-hidden="true">{{ s.position }}</span>
+            <span class="er-sr-only">{{ ordinal(s.position) }}</span>
+          </li>
+        </ol>
+        <ol v-if="board.rest.length" class="lb-list" aria-label="Suite du classement">
+          <li v-for="e in board.rest" :key="e.recruiterId" class="lb-row">
+            <span class="lb-pos">{{ e.position }}</span>
+            <img :src="classIcon(e.class)" alt="" width="32" height="32" class="rc-portrait" />
+            <span class="lb-row-name">{{ e.pseudo }}</span>
+            <span class="lb-row-score" :aria-label="`${e.retention.d61.retained} restées sur ${e.retention.d61.n}`">{{ e.retention.d61.retained }} / {{ e.retention.d61.n }}</span>
+          </li>
+        </ol>
+      </template>
     </template>
-  </DashCard>
+  </FramePanel>
 </template>
 
 <script setup>
-import { computed } from 'vue';
-import DashCard from '@/components/home/DashCard.vue';
-import { getClassIcon } from '@/config/classIcons';
+// « Les meilleurs recruteurs » (spec 07) : podium des 3 premiers puis la liste, classés par
+// recrues restées plus de 2 mois. En périmètre restreint le serveur n'envoie que sa propre ligne
+// (entries = null) : on n'affiche que « Ta place ».
+import { computed, useId } from 'vue';
+import FramePanel from '@/components/royaume/FramePanel.vue';
+import Kicker from '@/components/royaume/Kicker.vue';
+import { classIcon } from '@/utils/classes';
 import { longDate } from '@/utils/plainLanguage';
+import { ordinal, podium } from '@/utils/recruitment';
 
 const props = defineProps({
   entries: { type: Array, default: () => [] },
   mine: { type: Object, default: null },
   restricted: { type: Boolean, default: false },
   since: { type: String, default: null }, // début du suivi (AAAA-MM-JJ)
+  months: { type: Number, default: 12 },
 });
+
+defineOptions({ name: 'RecruiterLeaderboard' });
+
+const headingId = `lb-h-${useId()}`;
+const board = computed(() => podium(props.entries));
 
 // Personne n'a encore de recrue suivie arrivée depuis plus de 2 mois.
 const notStarted = computed(() => {
@@ -59,122 +80,87 @@ const notStarted = computed(() => {
   const rows = props.restricted ? (props.mine ? [props.mine] : []) : props.entries;
   return rows.length > 0 && rows.every((e) => !e.retention.d61.n);
 });
-
-const max = computed(() => Math.max(1, ...props.entries.map((e) => e.retention.d61.retained)));
-const ordinal = (n) => (n === 1 ? '1er' : `${n}e`);
-const medal = (position) => ({ 1: '🥇', 2: '🥈', 3: '🥉' }[position] || ordinal(position));
 </script>
 
 <style scoped>
-.lb-rule {
-  margin: 0 0 0.75rem;
-  font-size: 0.75rem;
-  color: var(--text-muted);
-}
+.lb { display: flex; flex-direction: column; gap: 10px; padding: 20px 22px; min-width: 0; }
+.lb-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 
-.lb-list {
+/* Podium : 2e, 1er, 3e */
+.lb-podium {
   display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
-  margin: 0;
-  padding: 0 0.25rem 0 0;
+  align-items: flex-end;
+  gap: 12px;
+  margin: 8px 0 0;
+  padding: 0 4px;
   list-style: none;
-  max-height: 24rem;
-  overflow-y: auto;
 }
+.lb-step { --medal: var(--er-medal-gold); flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.lb-step.is-silver { --medal: var(--er-medal-silver); }
+.lb-step.is-bronze { --medal: var(--er-medal-bronze); }
+.lb-socket {
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: var(--er-bg);
+  box-shadow: 0 0 0 2px var(--medal);
+}
+.lb-socket img { border-radius: 50%; }
+.lb-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.lb-score { font-size: 13px; color: var(--er-faint); }
+.lb-block {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  margin-top: 4px;
+  border: 1px solid var(--er-line-soft);
+  border-top: 3px solid var(--medal);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--er-red) 30%, transparent), color-mix(in srgb, var(--er-bg) 85%, transparent));
+  font-family: var(--er-font-display);
+  font-weight: 700;
+  font-size: 34px;
+  color: var(--medal);
+}
+.lb-step.is-tall .lb-block { height: 130px; }
+.lb-step.is-mid .lb-block { height: 96px; }
+.lb-step.is-low .lb-block { height: 70px; }
 
+.lb-list { margin: 0; padding: 0; list-style: none; }
 .lb-row {
   display: grid;
-  grid-template-columns: 2rem 1.5rem minmax(0, 6rem) 1fr 1.75rem 3rem;
+  grid-template-columns: 1.6rem 32px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 0.5rem;
-  font-size: 0.85rem;
+  gap: 10px;
+  padding: 7px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--er-gold) 12%, transparent);
 }
+.lb-pos { font-family: var(--er-font-display); font-size: 18px; color: var(--er-gold-light); }
+.lb-row-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lb-row-score { font-variant-numeric: tabular-nums; color: var(--er-text-soft); }
 
-.lb-pos {
-  font-family: ui-monospace, "SF Mono", Menlo, monospace;
-  font-size: 0.9rem;
-  text-align: center;
-  color: var(--text-muted);
-}
-
-.lb-row--1 .lb-pos,
-.lb-row--2 .lb-pos,
-.lb-row--3 .lb-pos {
-  font-size: 1.1rem;
-}
-
-.lb-icon {
-  width: 1.5rem;
-  height: 1.5rem;
-  border-radius: 9999px;
-  object-fit: cover;
-}
-
-.lb-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-weight: 600;
-  color: var(--text);
-}
-
-.lb-bar {
-  height: 0.5rem;
-  border-radius: 9999px;
-  background-color: var(--bg-muted);
-  overflow: hidden;
-}
-
-.lb-bar-fill {
-  display: block;
-  height: 100%;
-  border-radius: 9999px;
-  background-image: linear-gradient(90deg, var(--primary), var(--accent));
-}
-
-.lb-score {
-  font-family: ui-monospace, "SF Mono", Menlo, monospace;
-  font-weight: 700;
-  text-align: right;
-  color: var(--text);
-}
-
-.lb-n {
-  font-size: 0.7rem;
-  color: var(--text-muted);
-}
-
+/* Ta place (périmètre restreint) */
 .lb-mine {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.2rem;
-  padding: 1rem 0;
+  gap: 6px;
+  padding: 24px 16px;
+  border: 1px solid var(--er-line-soft);
+  background: color-mix(in srgb, var(--er-bg) 45%, transparent);
+  text-align: center;
 }
+.lb-mine-pos { font-family: var(--er-font-display); font-weight: 700; font-size: 44px; line-height: 1.1; }
+.lb-mine-score { font-size: 17px; }
 
-.lb-mine-pos {
-  font-family: ui-serif, Georgia, serif;
-  font-weight: 700;
-  font-size: 3rem;
-  line-height: 1;
-  color: var(--accent);
-}
-
-.lb-mine-total {
-  font-size: 0.85rem;
-  color: var(--text-muted);
-}
-
-.lb-mine-score {
-  margin-top: 0.5rem;
-  font-size: 0.85rem;
-  color: var(--text);
-}
-
-.dash-empty {
-  margin: 0;
-  font-size: 0.85rem;
-  color: var(--text-muted);
+@media (max-width: 520px) {
+  .lb { padding: 16px 14px; }
+  .lb-podium { gap: 6px; padding: 0; }
+  .lb-socket { width: 50px; height: 50px; }
+  .lb-socket img { width: 44px; height: 44px; }
+  .lb-step.is-tall .lb-block { height: 100px; }
+  .lb-step.is-mid .lb-block { height: 76px; }
+  .lb-step.is-low .lb-block { height: 56px; }
 }
 </style>

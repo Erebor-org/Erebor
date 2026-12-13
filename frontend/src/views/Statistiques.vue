@@ -1,760 +1,685 @@
 <template>
-  <div class="min-h-screen">
+  <div class="sp-page">
     <Notification ref="notificationRef" />
+    <main class="sp-main" :aria-busy="loading ? 'true' : 'false'">
+      <!-- En-tête : sur-titre, titre gravé, accroche, onglets du groupe Statistiques -->
+      <header class="sp-head">
+        <div class="sp-head-title">
+          <Kicker size="lg">Statistiques</Kicker>
+          <h1 class="sp-title er-carved">Le recensement d’Erebor</h1>
+          <p class="sp-lead">La guilde en chiffres : qui nous sommes, quelles classes nous jouons, comment nous grandissons.</p>
+        </div>
+        <StatsTabs current="overview" :recruitment-access="stats?.recruitmentAccess ?? null" />
+      </header>
 
-    <div class="container mx-auto px-4 py-8">
-      <!-- Page Header -->
-      <div class="text-center mb-10">
-        <h1 class="text-4xl md:text-5xl font-serif font-bold brand-gradient-text mb-4">Statistiques de la Guilde</h1>
-        <div class="w-24 h-1 rounded-full mx-auto" style="background-image: linear-gradient(90deg, var(--primary), var(--accent));"></div>
-        <p class="text-theme-text-muted mt-4">Analysez les performances et la composition de votre communauté</p>
+      <!-- Filtres : rang, recruteur, période d'arrivée ; ils se combinent -->
+      <div class="sp-filters">
+        <label class="sp-field">
+          <span class="er-sr-only">Rang</span>
+          <select v-model="roleId" class="er-stone-in sp-select">
+            <option value="">Tous les rangs</option>
+            <optgroup v-if="breakdown.tiers.length" label="Ancienneté">
+              <option v-for="t in breakdown.tiers" :key="t.id" :value="String(t.id)">{{ t.name }}</option>
+            </optgroup>
+            <optgroup v-if="breakdown.functions.length" label="Fonction">
+              <option v-for="f in breakdown.functions" :key="f.id" :value="String(f.id)">{{ f.name }}</option>
+            </optgroup>
+          </select>
+        </label>
+        <label class="sp-field">
+          <span class="er-sr-only">Recruteur</span>
+          <select v-model="recruiterId" class="er-stone-in sp-select">
+            <option value="">Tous les recruteurs</option>
+            <option v-for="r in recruiters" :key="r.id" :value="String(r.id)">{{ r.pseudo }}</option>
+          </select>
+        </label>
+        <span class="sp-filter-label" aria-hidden="true">Arrivés</span>
+        <SegmentedButtons v-model="period" :options="PERIODS" aria-label="Période d’arrivée" />
+        <template v-if="period === 'custom'">
+          <label class="sp-field">
+            <span class="er-sr-only">Arrivés à partir du</span>
+            <input v-model="customStart" type="date" class="er-stone-in sp-date" :max="customEnd || today" />
+          </label>
+          <span class="sp-to" aria-hidden="true">au</span>
+          <label class="sp-field">
+            <span class="er-sr-only">Arrivés jusqu’au</span>
+            <input v-model="customEnd" type="date" class="er-stone-in sp-date" :min="customStart || undefined" :max="today" />
+          </label>
+        </template>
+        <span class="sp-scope" role="status">{{ scopeText }}</span>
       </div>
 
-      <!-- Filter Section -->
-      <div class="glass-card rounded-2xl p-6 mb-8">
-        <div class="flex justify-center mb-6">
-          <div class="inline-flex rounded-xl bg-theme-bg-muted p-1 border border-theme-border" role="group">
-            <button
-              @click="filter = 'global'"
-              class="stat-tab"
-              :class="{ 'stat-tab--active': filter === 'global' }"
-            >
-              Global
-            </button>
-            <button
-              @click="filter = 'byRole'"
-              class="stat-tab"
-              :class="{ 'stat-tab--active': filter === 'byRole' }"
-            >
-              Par Rôle
-            </button>
-            <button
-              @click="filter = 'byRecruiter'"
-              class="stat-tab"
-              :class="{ 'stat-tab--active': filter === 'byRecruiter' }"
-            >
-              Par Recruteur
-            </button>
-          </div>
-        </div>
+      <div v-if="chips.length" class="sp-chips">
+        <span v-for="c in chips" :key="c.key" class="sp-chip">
+          {{ c.label }}
+          <button type="button" class="sp-chip-x" :aria-label="`Retirer le filtre ${c.label}`" @click="c.clear">×</button>
+        </span>
+        <button type="button" class="sp-btn sp-btn--sm" @click="clearAll">Tout effacer</button>
+      </div>
 
-        <div v-if="filter === 'byRole'" class="mb-4 flex justify-center">
-          <div class="w-full md:w-1/3">
-            <ThemeSelect
-              v-model="selectedRole"
-              :options="roleOptions"
-              placeholder="Sélectionner un rôle"
-              option-value="id"
-              option-label="name"
+      <div v-if="loading && !stats" class="sp-loading" role="status">Chargement du recensement…</div>
+
+      <p v-else-if="loadError && !stats" class="sp-error" role="alert">
+        Les statistiques n’ont pas pu être chargées.
+        <button type="button" class="sp-btn sp-btn--sm" @click="load">Réessayer</button>
+      </p>
+
+      <template v-else-if="stats">
+        <p v-if="!stats.totalCharacters" class="sp-empty">
+          Aucun membre ne correspond à ces filtres.
+          <button v-if="chips.length" type="button" class="sp-btn sp-btn--sm" @click="clearAll">Tout effacer</button>
+        </p>
+
+        <!-- Chiffres clés -->
+        <section class="sp-kpis" aria-label="Chiffres clés">
+          <FramePanel v-for="k in kpis" :key="k.key" variant="pierre" still class="sp-kpi">
+            <span class="sp-kpi-label">{{ k.label }}</span>
+            <strong class="sp-kpi-value er-carved">{{ k.value }}</strong>
+            <span class="sp-kpi-note">{{ k.note }}</span>
+          </FramePanel>
+        </section>
+
+        <div class="sp-split">
+          <!-- Les paliers d'ancienneté (cliquables) et les rangs de fonction -->
+          <ChartPanel title="Les paliers d’ancienneté" hint="Clique un palier pour filtrer la page." :table="tierTable">
+            <BarRows
+              :items="tierItems"
+              aria-label="Membres par palier d’ancienneté"
+              interactive
+              label-width="10rem"
+              :round="false"
+              @select="toggleRank($event.id)"
             />
-          </div>
-        </div>
-        <div v-if="filter === 'byRecruiter'" class="mb-4 flex justify-center">
-          <div class="w-full md:w-1/3">
-            <ThemeSelect
-              v-model="selectedRecruiter"
-              :options="recruiterOptions"
-              placeholder="Sélectionner un recruteur"
-              option-value="id"
-              option-label="pseudo"
-            />
-          </div>
-        </div>
-
-        <!-- Date Range Selector for Recruitment Stats -->
-        <div class="mt-6 pt-6 border-t border-theme-border">
-          <div class="flex items-center space-x-3 mb-4">
-            <div class="stat-icon-chip">
-              <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-              </svg>
-            </div>
-            <h3 class="text-lg font-serif font-bold text-theme-primary">Période de recrutement</h3>
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label class="block text-sm font-medium text-theme-text mb-2">
-                Date de début
-              </label>
-              <ThemedDatePicker
-                v-model="startDate"
-                model-type="yyyy-MM-dd"
-                :format="'dd/MM/yyyy'"
-                :max-date="endDate ? new Date(endDate) : new Date()"
-                :placeholder="'Sélectionner une date'"
-              />
-            </div>
-            <div>
-              <label class="block text-sm font-medium text-theme-text mb-2">
-                Date de fin
-              </label>
-              <ThemedDatePicker
-                v-model="endDate"
-                model-type="yyyy-MM-dd"
-                :format="'dd/MM/yyyy'"
-                :min-date="startDate ? new Date(startDate) : undefined"
-                :max-date="new Date()"
-                :placeholder="'Sélectionner une date'"
-              />
-            </div>
-          </div>
-          <div class="mt-4 flex justify-center">
-            <button
-              @click="clearDateRange"
-              class="px-4 py-2 text-sm font-medium text-theme-text-muted hover:text-theme-text bg-theme-bg-muted hover:bg-theme-border rounded-lg transition-all duration-200"
-            >
-              Réinitialiser la période
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Loading Indicator -->
-      <div v-if="loading" class="flex justify-center items-center py-12">
-        <div class="w-14 h-14 border-4 border-theme-border rounded-full animate-spin" style="border-top-color: var(--accent);"></div>
-      </div>
-
-      <!-- Statistics Content -->
-      <div v-else-if="statistics" class="space-y-6">
-        <!-- Character Stats -->
-        <div class="glass-card rounded-2xl p-6">
-          <div class="flex items-center space-x-3 mb-6">
-            <div class="stat-icon-chip">
-              <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-              </svg>
-            </div>
-            <h2 class="text-xl font-serif font-bold text-theme-primary">Statistiques des Personnages</h2>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="stat-tile">
-              <span class="stat-tile-label">Personnages principaux</span>
-              <span class="stat-tile-value">{{ statistics.totalCharacters }}</span>
-            </div>
-            <div class="stat-tile">
-              <span class="stat-tile-label">Total personnages</span>
-              <span class="stat-tile-value">{{ statistics.totalCharactersIncludingMules }}</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Booty Distribution -->
-        <div class="glass-card rounded-2xl p-6">
-          <div class="flex items-center space-x-3 mb-6">
-            <div class="stat-icon-chip">
-              <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-              </svg>
-            </div>
-            <h2 class="text-xl font-serif font-bold text-theme-primary">Butins</h2>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div v-for="(count, level) in statistics.bootyCounts" :key="level" class="stat-tile">
-              <span class="stat-tile-label">{{ level }}</span>
-              <span class="stat-tile-value">{{ count }}</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Member Roles Distribution -->
-        <div class="glass-card rounded-2xl p-6">
-          <div class="flex items-center space-x-3 mb-6">
-            <div class="stat-icon-chip">
-              <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-              </svg>
-            </div>
-            <h2 class="text-xl font-serif font-bold text-theme-primary">Répartition des Rôles</h2>
-          </div>
-
-          <div class="flex flex-col md:flex-row items-center">
-            <div class="w-full md:w-1/2 h-72">
-              <canvas ref="rolesChart"></canvas>
-            </div>
-            <div class="w-full md:w-1/2 mt-4 md:mt-0 md:pl-6">
-              <div class="grid grid-cols-1 gap-2.5">
-                <div v-for="(count, role) in statistics.memberRolesDistribution" :key="role" class="flex items-center justify-between gap-3">
-                  <span class="text-theme-text text-sm font-medium capitalize truncate">{{ role }}</span>
-                  <div class="flex items-center gap-2 flex-shrink-0">
-                    <div class="stat-bar">
-                      <div
-                        class="stat-bar-fill"
-                        :style="{ width: `${(count / statistics.totalCharacters) * 100}%` }"
-                      ></div>
-                    </div>
-                    <span class="text-theme-primary font-semibold text-sm w-6 text-right">{{ count }}</span>
-                  </div>
+            <template #footer>
+              <div v-if="breakdown.functions.length" class="sp-functions">
+                <Kicker>Rangs de fonction</Kicker>
+                <div class="sp-function-list">
+                  <button
+                    v-for="f in breakdown.functions"
+                    :key="f.id"
+                    type="button"
+                    class="sp-function"
+                    :class="{ 'is-active': roleId === String(f.id) }"
+                    :aria-pressed="roleId === String(f.id) ? 'true' : 'false'"
+                    @click="toggleRank(f.id)"
+                  >
+                    <img v-if="rankLogo(f.rank)" :src="rankLogo(f.rank)" alt="" width="26" height="26" />
+                    {{ f.name }}
+                    <strong>{{ f.count }}</strong>
+                  </button>
                 </div>
               </div>
-            </div>
-          </div>
-        </div>
+            </template>
+          </ChartPanel>
 
-        <!-- Class Distribution Chart -->
-        <div class="glass-card rounded-2xl p-6">
-          <div class="flex items-center space-x-3 mb-6">
-            <div class="stat-icon-chip">
-              <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-              </svg>
-            </div>
-            <h2 class="text-xl font-serif font-bold text-theme-primary">Répartition par Classe</h2>
-          </div>
-
-          <div class="rounded-xl border border-theme-border overflow-hidden">
-            <div
-              v-for="entry in visibleClassDistribution"
-              :key="entry.className"
-              class="stat-recruiter-row"
-              :title="`${entry.count} personnage${entry.count !== 1 ? 's' : ''}`"
-            >
-              <span class="stat-avatar">
-                <img :src="getClassIcon(entry.className)" :alt="`Classe ${entry.className}`" />
-              </span>
-              <span class="stat-recruiter-name">{{ entry.className }}</span>
-              <div class="stat-bar stat-bar--wide">
-                <div
-                  class="stat-bar-fill stat-bar-fill--solid"
-                  :style="{ width: `${entry.percentage}%`, backgroundColor: getClassColor(entry.className) }"
-                ></div>
+          <!-- Les figures de la guilde -->
+          <FramePanel as="section" variant="pierre" still class="sp-records" aria-labelledby="sp-records-title">
+            <h2 id="sp-records-title" class="sp-h2">Les figures de la guilde</h2>
+            <dl v-if="records.length" class="sp-record-list">
+              <div v-for="r in records" :key="r.key" class="sp-record">
+                <dt>{{ r.title }}</dt>
+                <dd>
+                  <img :src="r.img" alt="" width="42" height="42" class="sp-record-img" />
+                  <span class="sp-record-text">
+                    <strong>{{ r.name }}</strong>
+                    <span>{{ r.detail }}</span>
+                  </span>
+                </dd>
               </div>
-              <span class="text-theme-primary font-semibold text-sm w-14 text-right">{{ entry.percentage }}%</span>
-            </div>
-          </div>
-
-          <button
-            v-if="sortedClassDistribution.length > 10"
-            @click="showAllClasses = !showAllClasses"
-            class="stat-toggle-more"
-          >
-            {{ showAllClasses ? 'Réduire ▲' : `Voir toutes les classes (${sortedClassDistribution.length}) ▼` }}
-          </button>
+            </dl>
+            <p v-else class="sp-note">Personne dans ce périmètre.</p>
+          </FramePanel>
         </div>
 
-        <!-- Recruiter Performance -->
-        <div class="glass-card rounded-2xl p-6">
-          <div class="flex items-center space-x-3 mb-6">
-            <div class="stat-icon-chip">
-              <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z" />
-              </svg>
-            </div>
-            <h2 class="text-xl font-serif font-bold text-theme-primary">Performance des Recruteurs</h2>
-          </div>
+        <!-- Les classes -->
+        <ChartPanel
+          title="Les classes"
+          hint="Personnages principaux seulement. Survole une classe pour la mettre en avant."
+          :table="classTable"
+        >
+          <BarRows :items="classItems" aria-label="Membres par classe" :columns="2" flow="column" label-width="7.5rem" />
+        </ChartPanel>
 
-          <div class="rounded-xl border border-theme-border overflow-hidden">
-            <div v-for="(data, index) in recruiterData" :key="index" class="stat-recruiter-row">
-              <span class="stat-avatar">
-                <img v-if="data.class" :src="getClassIcon(data.class)" :alt="`Classe ${data.class}`" />
+        <div class="sp-split">
+          <!-- Arrivées et départs, mois par mois -->
+          <ChartPanel title="Arrivées et départs, mois par mois" :table="flowTable">
+            <template #aside>
+              <span class="sp-legend">
+                <span class="sp-legend-item"><span class="sp-swatch sp-swatch--in"></span>Arrivées · {{ flowSum.arrivals }}</span>
+                <span class="sp-legend-item"><span class="sp-swatch sp-swatch--out"></span>Départs · {{ flowSum.tracked ? flowSum.departures : '—' }}</span>
               </span>
-              <span class="stat-recruiter-name">{{ data.name }}</span>
-              <div class="stat-bar stat-bar--wide">
-                <div class="stat-bar-fill" :style="{ width: `${data.percentage}%` }"></div>
-              </div>
-              <span class="text-theme-primary font-semibold text-sm w-14 text-right">{{ data.percentage }}%</span>
-              <span class="stat-recruiter-count">{{ data.count }}</span>
-            </div>
-            <div v-if="recruiterData.length === 0" class="text-center py-8 text-theme-text-muted text-sm">
-              Aucune donnée de recrutement
-            </div>
-          </div>
-        </div>
-      </div>
+            </template>
+            <ColumnChart
+              :categories="flowCategories"
+              :series="flowSeries"
+              :aria-label="flowAria"
+              min-width="520px"
+            />
+            <template #footer>
+              <p v-for="(n, i) in flowNotes" :key="i" class="sp-note">{{ n }}</p>
+            </template>
+          </ChartPanel>
 
-      <!-- No Data State -->
-      <div v-else class="text-center py-12 text-theme-text-muted">
-        <svg class="w-16 h-16 mx-auto mb-4 text-theme-text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-        </svg>
-        <p class="text-lg font-medium mb-1">Aucune donnée disponible</p>
-        <p class="text-sm">Les statistiques apparaîtront ici une fois les données chargées</p>
+          <!-- La taille des équipes (ex-« Butins ») -->
+          <ChartPanel title="La taille des équipes" hint="Combien de personnages joue chaque membre, mules comprises." :table="teamTable">
+            <BarRows :items="teamItems" aria-label="Membres par taille d’équipe" label-width="6rem" />
+          </ChartPanel>
+        </div>
+
+        <!-- Les recruteurs -->
+        <ChartPanel title="Les recruteurs" :table="recruiterTable">
+          <template #aside>
+            <RouterLink v-if="stats.recruitmentAccess" to="/recrutement" class="sp-btn sp-btn--sm">Tableau du recrutement →</RouterLink>
+          </template>
+          <BarRows
+            v-if="recruiterItems.length"
+            :items="recruiterItems"
+            aria-label="Recrues encore présentes, par recruteur"
+            :columns="2"
+            flow="row"
+            label-width="7rem"
+          />
+          <p v-else class="sp-note">Aucune donnée de recrutement.</p>
+          <template #footer>
+            <p class="sp-note">Recrues encore présentes dans la guilde. La rétention et le classement détaillé sont dans le tableau du recrutement (enrôleurs et table ronde).</p>
+          </template>
+        </ChartPanel>
+
+        <p class="sp-note sp-foot">Chiffres au {{ formatLongDate(new Date()) }} · membres archivés exclus · un membre = un personnage principal.</p>
+      </template>
+
+      <div v-else class="sp-empty">
+        <p>Aucune donnée disponible.</p>
+        <p class="sp-note">Les statistiques apparaîtront ici une fois les données chargées.</p>
       </div>
-    </div>
-    <button
-      v-if="showScrollToTop"
-      @click="scrollToTop"
-      class="fixed bottom-8 right-8 z-[9999] w-14 h-14 glass-modal text-theme-primary rounded-full transition-all duration-300 transform hover:scale-110 focus:outline-none"
-      title="Retour en haut de page"
-    >
-      <svg class="w-6 h-6 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18" />
-      </svg>
-    </button>
+    </main>
+
+    <button v-show="showTop" type="button" class="sp-top" aria-label="Revenir en haut de la page" @click="toTop">↑</button>
   </div>
 </template>
 
-<script>
-import axios from 'axios';
+<script setup>
+// « Le recensement d'Erebor » (spec 07) : la page Statistiques, pour tout membre connecté.
+// Les comptes viennent de GET /statistics (SQL agrégé) ; la mise en forme de utils/statistics.js.
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import Notification from '@/components/NotificationCenter.vue';
-import Chart from 'chart.js/auto';
-import ThemeSelect from '@/components/ThemeSelect.vue';
-import ThemedDatePicker from '@/components/ThemedDatePicker.vue';
-import { getClassIcon } from '@/config/classIcons';
-import { useThemeStore } from '@/stores/themeStore';
+import FramePanel from '@/components/royaume/FramePanel.vue';
+import Kicker from '@/components/royaume/Kicker.vue';
+import ChartPanel from '@/components/charts/ChartPanel.vue';
+import BarRows from '@/components/charts/BarRows.vue';
+import ColumnChart from '@/components/charts/ColumnChart.vue';
+import SegmentedButtons from '@/components/charts/SegmentedButtons.vue';
+import StatsTabs from '@/components/charts/StatsTabs.vue';
+import { fetchRanks, fetchRecruiters, fetchStatistics } from '@/services/statisticsApi';
+import { rankLogo } from '@/utils/rankTiers';
+import { classIcon } from '@/utils/classes';
+import { formatDuration, seniorityDays } from '@/utils/seniority';
+import {
+  PERIODS, classExtremes, classRows, decimal, flowMonths, flowTotals, formatLongDate, isoDay,
+  medianLabel, percent, periodChipLabel, periodRange, plural, rankBreakdown, recruiterRows,
+  signedNet, teamRows,
+} from '@/utils/statistics';
 
-const API_URL = import.meta.env.VITE_API_URL;
+defineOptions({ name: 'GuildStatistics' });
 
-export default {
-  name: 'GuildStatistics',
-  components: {
-    Notification,
-    ThemeSelect,
-    ThemedDatePicker
+const notificationRef = ref(null);
+const stats = ref(null);
+const loading = ref(true);
+const loadError = ref(false);
+const ranks = ref([]);
+const recruiters = ref([]);
+const today = isoDay(new Date());
+
+// ------------------------------------------------------------------ filtres
+const roleId = ref('');
+const recruiterId = ref('');
+const period = ref('all');
+const customStart = ref('');
+const customEnd = ref('');
+
+const range = computed(() => periodRange(period.value, { start: customStart.value, end: customEnd.value }));
+const rankName = computed(() => ranks.value.find((r) => String(r.id) === roleId.value)?.name ?? '');
+const recruiterName = computed(() => recruiters.value.find((r) => String(r.id) === recruiterId.value)?.pseudo ?? '');
+const periodActive = computed(() => !!(range.value.startDate || range.value.endDate));
+
+const chips = computed(() => {
+  const list = [];
+  if (roleId.value) list.push({ key: 'rank', label: `Rang : ${rankName.value || '…'}`, clear: () => { roleId.value = ''; } });
+  if (recruiterId.value) list.push({ key: 'rec', label: `Recrues de ${recruiterName.value || '…'}`, clear: () => { recruiterId.value = ''; } });
+  if (periodActive.value) {
+    list.push({ key: 'period', label: periodChipLabel(period.value, { start: customStart.value, end: customEnd.value }), clear: clearPeriod });
+  }
+  return list;
+});
+
+function clearPeriod() {
+  period.value = 'all';
+  customStart.value = '';
+  customEnd.value = '';
+}
+function clearAll() {
+  roleId.value = '';
+  recruiterId.value = '';
+  clearPeriod();
+}
+function toggleRank(id) {
+  roleId.value = roleId.value === String(id) ? '' : String(id);
+}
+
+const scopeText = computed(() => {
+  if (!stats.value) return '';
+  const all = stats.value.activeMembersTotal;
+  if (!chips.value.length) return `${plural(all, 'membre actif', 'membres actifs')}, archivés exclus`;
+  return `Filtré : ${plural(stats.value.totalCharacters, 'membre')} sur ${all}`;
+});
+
+// ------------------------------------------------------------------ chargement
+let requestId = 0;
+async function load() {
+  const id = ++requestId;
+  loading.value = true;
+  loadError.value = false;
+  try {
+    const data = await fetchStatistics({
+      roleId: roleId.value,
+      recruiterId: recruiterId.value,
+      startDate: range.value.startDate,
+      endDate: range.value.endDate,
+    });
+    if (id === requestId) stats.value = data;
+  } catch (error) {
+    if (id !== requestId) return;
+    loadError.value = true;
+    console.error('Error fetching statistics:', error);
+    notificationRef.value?.showNotification('Erreur lors de la récupération des statistiques', 'error');
+  } finally {
+    if (id === requestId) loading.value = false;
+  }
+}
+watch([roleId, recruiterId, () => range.value.startDate, () => range.value.endDate], load);
+
+async function loadLists() {
+  const [r, rec] = await Promise.allSettled([fetchRanks(), fetchRecruiters()]);
+  if (r.status === 'fulfilled') ranks.value = r.value;
+  else notificationRef.value?.showNotification('Erreur lors de la récupération des rangs', 'error');
+  if (rec.status === 'fulfilled') recruiters.value = rec.value;
+  else notificationRef.value?.showNotification('Erreur lors de la récupération des recruteurs', 'error');
+}
+
+// ------------------------------------------------------------------ blocs
+const total = computed(() => stats.value?.totalCharacters ?? 0);
+
+const kpis = computed(() => {
+  const s = stats.value;
+  const mules = s.totalCharactersIncludingMules - s.totalCharacters;
+  return [
+    { key: 'members', label: 'Membres', value: s.totalCharacters, note: 'personnages principaux actifs' },
+    { key: 'chars', label: 'Personnages', value: s.totalCharactersIncludingMules, note: 'en comptant les mules' },
+    { key: 'mules', label: 'Mules', value: mules, note: s.totalCharacters ? `en moyenne ${decimal(mules / s.totalCharacters)} par membre` : 'aucun membre' },
+    {
+      key: 'median',
+      label: 'Ancienneté médiane',
+      value: medianLabel(s.medianSeniorityDays),
+      note: 'la moitié des membres est là depuis plus longtemps',
+    },
+  ];
+});
+
+const breakdown = computed(() => rankBreakdown(ranks.value, stats.value?.memberRolesDistribution, total.value));
+
+const tierItems = computed(() => breakdown.value.tiers.map((t) => ({
+  key: t.id,
+  id: t.id,
+  label: t.name,
+  sub: t.condition,
+  count: t.count,
+  pct: t.pct,
+  img: rankLogo(t.rank, t.index),
+  active: roleId.value === String(t.id),
+  tip: {
+    title: t.name,
+    lines: [
+      plural(t.count, 'membre'),
+      `${t.pct} % des membres affichés`,
+      { text: roleId.value === String(t.id) ? 'Clique pour retirer le filtre' : 'Clique pour filtrer la page', accent: true },
+    ],
   },
-  setup() {
-    const themeStore = useThemeStore();
-    return { themeStore };
-  },
-  data() {
-    return {
-      statistics: null,
-      filter: 'global',
-      selectedRole: '',
-      selectedRecruiter: '',
-      startDate: null,
-      endDate: null,
-      loading: true,
-      roles: [],
-      recruiters: [],
-      rolesChart: null,
-      showScrollToTop: false,
-      showAllClasses: false,
-      classColors: {
-        sram: '#6b7280',
-        forgelance: '#b91c1c',
-        cra: '#15803d',
-        ecaflip: '#b45309',
-        eniripsa: '#db2777',
-        enutrof: '#a16207',
-        feca: '#0369a1',
-        eliotrope: '#4338ca',
-        iop: '#b91c1c',
-        osamodas: '#15803d',
-        pandawa: '#a16207',
-        roublard: '#6b7280',
-        sacrieur: '#b91c1c',
-        sadida: '#15803d',
-        steamer: '#0369a1',
-        xelor: '#4338ca',
-        zobal: '#6b7280',
-        huppermage: '#4338ca',
-        ouginak: '#b45309',
-        bellaphone: '#a16207',
-      },
-    };
-  },
-  computed: {
-    // Trié par pourcentage décroissant pour se lire comme un vrai graphique en bâtons
-    sortedClassDistribution() {
-      if (!this.statistics?.classDistribution) return [];
-      const counts = this.statistics.classCounts || {};
-      return Object.entries(this.statistics.classDistribution)
-        .map(([className, percentage]) => ({ className, percentage, count: counts[className] ?? 0 }))
-        .sort((a, b) => b.percentage - a.percentage);
-    },
-    // Top 10 par défaut, liste complète si l'utilisateur déplie
-    visibleClassDistribution() {
-      return this.showAllClasses
-        ? this.sortedClassDistribution
-        : this.sortedClassDistribution.slice(0, 10);
-    },
-    recruiterData() {
-      if (!this.statistics || !this.statistics.recruiterPerformance) return [];
+})));
+const tierTable = computed(() => ({
+  caption: 'Membres par palier d’ancienneté, puis par rang de fonction',
+  columns: ['Rang', 'Seuil', 'Membres', 'Part'],
+  rows: [
+    ...breakdown.value.tiers.map((t) => [t.name, t.condition, t.count, `${t.pct} %`]),
+    ...breakdown.value.functions.map((f) => [f.name, 'fonction', f.count, `${percent(f.count, total.value)} %`]),
+  ],
+}));
 
-      const totalRecruits = Object.values(this.statistics.recruiterPerformance).reduce((sum, item) => {
-        return sum + (typeof item === 'object' ? item.count : item);
-      }, 0);
+const classes = computed(() => classRows(stats.value?.classCounts, total.value));
+const classItems = computed(() => classes.value.map((c) => ({
+  key: c.key,
+  label: c.label,
+  count: c.count,
+  pct: c.pct,
+  img: classIcon(c.key),
+  tip: { title: c.label, lines: [plural(c.count, 'membre'), `${c.pct} % des membres affichés`] },
+})));
+const classTable = computed(() => ({
+  caption: 'Membres par classe (personnages principaux)',
+  columns: ['Classe', 'Membres', 'Part'],
+  rows: classes.value.map((c) => [c.label, c.count, `${c.pct} %`]),
+}));
 
-      return Object.entries(this.statistics.recruiterPerformance).map(([name, item]) => {
-        const count = typeof item === 'object' ? item.count : item;
-        const recruiterClass = typeof item === 'object' ? item.class : '';
+const records = computed(() => {
+  const r = stats.value?.records || {};
+  const { top, rare } = classExtremes(classes.value);
+  const list = [];
+  if (r.elder) {
+    list.push({ key: 'elder', title: 'Le doyen', img: classIcon(r.elder.class), name: r.elder.pseudo, detail: `dans la guilde depuis ${formatDuration(seniorityDays(r.elder.recruitedAt))}` });
+  }
+  if (r.newest) {
+    const since = `dans la guilde depuis ${formatDuration(seniorityDays(r.newest.recruitedAt))}`;
+    list.push({ key: 'newest', title: 'La dernière recrue', img: classIcon(r.newest.class), name: r.newest.pseudo, detail: r.newest.recruiter ? `${since}, recrue de ${r.newest.recruiter}` : since });
+  }
+  if (r.biggestTeam) {
+    const m = r.biggestTeam.mules;
+    list.push({ key: 'team', title: 'La plus grande équipe', img: classIcon(r.biggestTeam.class), name: r.biggestTeam.pseudo, detail: `${m + 1} personnages : 1 principal et ${plural(m, 'mule')}` });
+  }
+  if (top) {
+    list.push({ key: 'top', title: 'La classe la plus jouée', img: classIcon(top.key), name: top.label, detail: `${plural(top.count, 'membre')}, ${top.pct} %` });
+  }
+  if (rare) {
+    list.push({ key: 'rare', title: 'La classe la plus rare', img: classIcon(rare.key), name: rare.label, detail: plural(rare.count, 'membre') });
+  }
+  return list;
+});
 
-        return {
-          name,
-          class: recruiterClass || (this.recruiters.find(r => r.pseudo === name)?.class || ''),
-          count,
-          percentage: totalRecruits > 0 ? Math.round((count / totalRecruits) * 100) : 0
-        };
-      });
-    },
-    roleOptions() {
-      return this.roles.map(role => ({
-        id: role.id,
-        name: role.name
-      }));
-    },
-    recruiterOptions() {
-      return this.recruiters.map(recruiter => ({
-        id: recruiter.id,
-        pseudo: recruiter.pseudo
-      }));
-    }
-  },
-  watch: {
-    filter() {
-      this.fetchStatistics();
-    },
-    selectedRole() {
-      if (this.filter === 'byRole') {
-        this.fetchStatistics();
-      }
-    },
-    selectedRecruiter() {
-      if (this.filter === 'byRecruiter') {
-        this.fetchStatistics();
-      }
-    },
-    startDate() {
-      this.fetchStatistics();
-    },
-    endDate() {
-      this.fetchStatistics();
-    },
-    statistics() {
-      this.$nextTick(() => {
-        this.renderCharts();
-      });
-    },
-    'themeStore.currentTheme'() {
-      this.$nextTick(() => {
-        this.renderCharts();
-      });
-    },
-  },
-  mounted() {
-    this.fetchRoles();
-    this.fetchRecruiters();
-    this.fetchStatistics();
-  },
-  methods: {
-    getClassIcon,
-    cssVar(name) {
-      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-    },
-    hexToRgb(hex) {
-      const clean = hex.replace('#', '');
-      const bigint = parseInt(clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean, 16);
-      return { r: (bigint >> 16) & 255, g: (bigint >> 8) & 255, b: bigint & 255 };
-    },
-    mixColors(hexA, hexB, t) {
-      const a = this.hexToRgb(hexA);
-      const b = this.hexToRgb(hexB);
-      const r = Math.round(a.r + (b.r - a.r) * t);
-      const g = Math.round(a.g + (b.g - a.g) * t);
-      const bl = Math.round(a.b + (b.b - a.b) * t);
-      return `rgb(${r}, ${g}, ${bl})`;
-    },
-    // Dégradé rouge/or de la guilde décliné en N teintes, pour un camembert
-    // dont les couleurs n'ont pas de signification propre (contrairement aux
-    // couleurs de classe, conservées telles quelles).
-    getRoleColors(count) {
-      const stops = [
-        this.cssVar('--primary') || '#9E1B32',
-        this.cssVar('--accent') || '#C9A227',
-        this.cssVar('--primary-hover') || '#7E1527',
-        this.cssVar('--accent-hover') || '#A98620',
-      ];
-      if (count <= 1) return [stops[0]];
-      const colors = [];
-      for (let i = 0; i < count; i++) {
-        const t = i / (count - 1);
-        const scaled = t * (stops.length - 1);
-        const segment = Math.min(Math.floor(scaled), stops.length - 2);
-        const localT = scaled - segment;
-        colors.push(this.mixColors(stops[segment], stops[segment + 1], localT));
-      }
-      return colors;
-    },
-    handleScroll() {
-      const scrollContainer = document.querySelector('.h-\\[calc\\(100vh-128px\\)\\]');
-      if (scrollContainer) {
-        const scrollTop = scrollContainer.scrollTop;
-        this.showScrollToTop = scrollTop > 300;
-      } else {
-        const scrollY = window.scrollY || window.pageYOffset || 0;
-        this.showScrollToTop = scrollY > 300;
-      }
-    },
-    getClassColor(className) {
-      return this.classColors[className.toLowerCase()] || '#6b7280';
-    },
-    async fetchRoles() {
-      try {
-        const response = await axios.get(`${API_URL}/ranks`);
-        this.roles = response.data;
-      } catch (error) {
-        console.error('Error fetching roles:', error);
-        this.$refs.notificationRef?.showNotification('Erreur lors de la récupération des rôles', 'error');
-      }
-    },
-    async fetchRecruiters() {
-      try {
-        const response = await axios.get(`${API_URL}/characters/recruiters`);
-        this.recruiters = response.data;
-      } catch (error) {
-        console.error('Error fetching recruiters:', error);
-        this.$refs.notificationRef?.showNotification('Erreur lors de la récupération des recruteurs', 'error');
-      }
-    },
-    async fetchStatistics() {
-      this.loading = true;
-      try {
-        let params = { filter: this.filter };
+const months = computed(() => flowMonths(stats.value?.flows));
+const flowSum = computed(() => flowTotals(months.value));
+const flowCategories = computed(() => months.value.map((m) => ({
+  key: m.key,
+  label: m.label,
+  title: m.title,
+  tipLines: [
+    plural(m.arrivals, 'arrivée'),
+    m.departures === null ? 'départs : pas encore suivis' : plural(m.departures, 'départ'),
+    ...(m.net === null ? [] : [{ text: `solde ${signedNet(m.net)}`, accent: true }]),
+  ],
+})));
+const flowSeries = computed(() => [
+  { key: 'in', label: 'Arrivées', color: 'var(--er-chart-qty)', values: months.value.map((m) => m.arrivals) },
+  { key: 'out', label: 'Départs', color: 'var(--er-chart-out)', values: months.value.map((m) => m.departures) },
+]);
+const flowAria = computed(() => `Arrivées et départs par mois, sur les 12 derniers mois : ${flowSum.value.arrivals} arrivées${flowSum.value.tracked ? `, ${flowSum.value.departures} départs suivis` : ''}.`);
+const flowTable = computed(() => ({
+  caption: 'Arrivées et départs par mois (12 derniers mois)',
+  columns: ['Mois', 'Arrivées', 'Départs', 'Solde'],
+  rows: months.value.map((m) => [m.title, m.arrivals, m.departures ?? 'pas encore suivi', m.net === null ? '—' : signedNet(m.net)]),
+}));
+const flowNotes = computed(() => {
+  const since = stats.value?.flows?.departuresTrackedSince;
+  const notes = [since
+    ? `Les départs ne sont suivis que depuis le journal de la guilde, ouvert le ${formatLongDate(since)} : les mois d’avant n’en montrent pas.`
+    : 'Les départs ne sont pas encore suivis : le journal de la guilde est vide.'];
+  if (recruiterId.value) notes.push(`Arrivées et départs des recrues de ${recruiterName.value || 'ce recruteur'}, archivés compris.`);
+  if (roleId.value || periodActive.value) notes.push('Le rang et la période d’arrivée ne s’appliquent pas à ce graphique : il montre toujours les 12 derniers mois, archivés compris.');
+  return notes;
+});
 
-        if (this.filter === 'byRole' && this.selectedRole) {
-          params.roleId = this.selectedRole;
-        } else if (this.filter === 'byRecruiter' && this.selectedRecruiter) {
-          params.recruiterId = this.selectedRecruiter;
-        }
+const teams = computed(() => teamRows(stats.value?.bootyCounts, total.value));
+const teamItems = computed(() => teams.value.map((t) => ({
+  key: t.key,
+  label: t.label,
+  pill: t.key,
+  count: t.count,
+  pct: t.pct,
+  tip: { title: `${t.key} · ${t.label}`, lines: [plural(t.count, 'membre'), `${t.size} ${t.size > 1 ? 'personnages' : 'personnage'} chacun`, `${t.pct} % des membres affichés`] },
+})));
+const teamTable = computed(() => ({
+  caption: 'Membres par taille d’équipe (personnage principal et mules actives)',
+  columns: ['Équipe', 'Membres', 'Part'],
+  rows: teams.value.map((t) => [`${t.key} · ${t.label}`, t.count, `${t.pct} %`]),
+}));
 
-        if (this.startDate) {
-          params.startDate = this.startDate;
-        }
-        if (this.endDate) {
-          params.endDate = this.endDate;
-        }
+const recruiterList = computed(() => recruiterRows(stats.value?.recruiterPerformance));
+const recruiterItems = computed(() => recruiterList.value.map((r) => ({
+  key: r.id ?? r.pseudo,
+  label: r.pseudo,
+  position: r.position,
+  count: r.count,
+  valueText: plural(r.count, 'recrue'),
+  img: classIcon(r.class),
+  tip: { title: r.pseudo, lines: [`${plural(r.count, 'recrue')} encore ${r.count > 1 ? 'présentes' : 'présente'}`, `${r.pct} % des recrues présentes`] },
+})));
+const recruiterTable = computed(() => ({
+  caption: 'Recrues encore présentes, par recruteur',
+  columns: ['Recruteur', 'Recrues présentes', 'Part'],
+  rows: recruiterList.value.map((r) => [`${r.position}. ${r.pseudo}`, r.count, `${r.pct} %`]),
+}));
 
-        const response = await axios.get(`${API_URL}/statistics`, { params });
-        this.statistics = response.data;
-      } catch (error) {
-        console.error('Error fetching statistics:', error);
-        this.$refs.notificationRef?.showNotification('Erreur lors de la récupération des statistiques', 'error');
-      } finally {
-        this.loading = false;
-      }
-    },
-    clearDateRange() {
-      this.startDate = null;
-      this.endDate = null;
-    },
-    scrollToTop() {
-      try {
-        const scrollContainer = document.querySelector('.h-\\[calc\\(100vh-128px\\)\\]');
-        if (scrollContainer) {
-          scrollContainer.scrollTo({ top: 0, behavior: 'smooth' });
-        } else {
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-        setTimeout(() => {
-          this.handleScroll();
-        }, 100);
-      } catch (error) {
-        console.error('Error scrolling to top:', error);
-      }
-    },
-    tooltipStyle() {
-      return {
-        backgroundColor: this.cssVar('--card') || '#1C1512',
-        titleColor: this.cssVar('--text') || '#F5EFE6',
-        titleFont: { family: 'ui-serif, Georgia, Cambria, "Times New Roman", serif', weight: '700' },
-        bodyColor: this.cssVar('--text-muted') || '#B3A79B',
-        borderColor: this.cssVar('--border') || '#2E211C',
-        borderWidth: 1,
-        padding: 10,
-        cornerRadius: 8,
-        displayColors: true,
-        boxPadding: 4,
-      };
-    },
-    renderCharts() {
-      if (!this.statistics) return;
+// ------------------------------------------------------------------ retour en haut
+// Le défilement se fait dans .app-scroll (App.vue).
+const showTop = ref(false);
+let scroller = null;
+const onScroll = () => { showTop.value = scroller.scrollTop > 700; };
+function toTop() {
+  const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  scroller?.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' });
+}
 
-      this.renderRolesChart();
-    },
-    renderRolesChart() {
-      if (this.rolesChart) {
-        this.rolesChart.destroy();
-      }
+onMounted(() => {
+  document.title = 'Le recensement · Erebor';
+  scroller = document.querySelector('.app-scroll');
+  scroller?.addEventListener('scroll', onScroll, { passive: true });
+  loadLists();
+  load();
+});
+onBeforeUnmount(() => scroller?.removeEventListener('scroll', onScroll));
 
-      const ctx = this.$refs.rolesChart?.getContext('2d');
-      if (!ctx || !this.statistics.memberRolesDistribution) return;
-
-      const labels = Object.keys(this.statistics.memberRolesDistribution);
-      const data = Object.values(this.statistics.memberRolesDistribution);
-      const backgroundColor = this.getRoleColors(labels.length);
-      const borderColor = this.cssVar('--card') || '#1C1512';
-
-      this.rolesChart = new Chart(ctx, {
-        type: 'doughnut',
-        data: {
-          labels,
-          datasets: [{
-            data,
-            backgroundColor,
-            borderColor,
-            borderWidth: 2,
-            hoverOffset: 6,
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          cutout: '62%',
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              ...this.tooltipStyle(),
-              callbacks: {
-                label: (context) => `${context.label}: ${context.raw}`
-              }
-            }
-          }
-        }
-      });
-    }
-  },
-  beforeUnmount() {
-    const scrollContainer = document.querySelector('.h-\\[calc\\(100vh-128px\\)\\]');
-    if (scrollContainer) {
-      scrollContainer.removeEventListener('scroll', this.handleScroll);
-    } else {
-      window.removeEventListener('scroll', this.handleScroll);
-      document.removeEventListener('scroll', this.handleScroll);
-    }
-  },
-};
 </script>
 
 <style scoped>
-.stat-icon-chip {
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: 0.65rem;
+.sp-page {
+  min-height: 100%;
+  background: var(--er-bg-glow), var(--er-bg);
+  color: var(--er-text);
+  font-family: var(--er-font-body);
+}
+/* Royaume : la chaîne de montagnes derrière le titre, posée sur la pierre du fond de page. */
+[data-theme='royaume'] .sp-page {
+  background: url('@/assets/textures/montagnes.webp') center -40px / 2400px auto no-repeat;
+}
+.sp-main {
+  max-width: 1340px;
+  margin: 0 auto;
+  padding: 22px 40px 72px;
   display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.sp-main[aria-busy='true'] > :not(.sp-head):not(.sp-filters):not(.sp-chips) { opacity: .7; transition: opacity .15s; }
+
+/* En-tête */
+.sp-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 24px; }
+.sp-head-title { display: flex; flex-direction: column; gap: 8px; }
+.sp-title {
+  margin: 0;
+  font-family: var(--er-font-display);
+  font-weight: 700;
+  font-size: clamp(34px, 4.6vw, 52px);
+  line-height: 1.05;
+  text-wrap: balance;
+}
+.sp-lead { margin: 0; max-width: 720px; font-size: 19px; color: var(--er-text-soft); }
+
+/* Filtres */
+.sp-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.sp-field { display: contents; }
+.sp-select,
+.sp-date {
+  min-height: 44px;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 16px;
+}
+.sp-select:focus-visible,
+.sp-date:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+.sp-filter-label {
+  margin-left: 8px;
+  font-family: var(--er-font-display);
+  font-size: 12px;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--er-gold-light);
+}
+.sp-to { color: var(--er-faint); }
+.sp-scope { margin-left: auto; font-size: 15px; color: var(--er-faint); }
+
+.sp-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: -12px; }
+.sp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 0 4px 0 10px;
+  border: 1px solid var(--er-line);
+  background: color-mix(in srgb, var(--er-bg) 60%, transparent);
+  font-size: 14px;
+}
+.sp-chip-x {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--er-gold-light);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+.sp-chip-x:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+
+.sp-btn {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
-  background-image: linear-gradient(140deg, var(--accent), var(--primary));
-}
-
-.stat-tab {
-  padding: 0.65rem 1.4rem;
-  font-size: 0.85rem;
-  font-weight: 600;
-  border-radius: 0.6rem;
-  color: var(--text-muted);
-  transition: background-color 0.2s, color 0.2s;
-}
-.stat-tab:hover {
-  color: var(--text);
-}
-.stat-tab--active {
-  background-image: linear-gradient(140deg, var(--accent), var(--primary));
-  color: #fff;
-}
-
-.stat-tile {
-  background-color: rgba(255, 255, 255, 0.02);
-  border: 1px solid var(--border);
-  border-radius: 0.85rem;
-  padding: 1rem 1.1rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  transition: border-color 0.2s, background-color 0.2s;
-}
-.stat-tile:hover {
-  border-color: var(--primary);
-  background-color: rgba(var(--primary-rgb), 0.05);
-}
-.stat-tile-label {
-  color: var(--text);
-  font-weight: 500;
-}
-.stat-tile-value {
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: var(--primary);
-  flex-shrink: 0;
-}
-
-.stat-bar {
-  width: 8rem;
-  height: 0.4rem;
-  border-radius: 9999px;
-  background-color: var(--bg-muted);
-  overflow: hidden;
-}
-.stat-bar--wide {
-  width: 100%;
-  flex: 1;
-}
-.stat-bar-fill {
-  height: 100%;
-  border-radius: 9999px;
-  background-image: linear-gradient(90deg, var(--primary), var(--accent));
-  transition: width 0.3s ease;
-}
-.stat-bar-fill--solid {
-  background-image: none;
-}
-
-.stat-recruiter-row {
-  display: flex;
-  align-items: center;
-  gap: 0.85rem;
-  padding: 0.7rem 1rem;
-  border-bottom: 1px solid var(--border);
-  transition: background-color 0.2s;
-}
-.stat-recruiter-row:last-child {
-  border-bottom: none;
-}
-.stat-recruiter-row:hover {
-  background-color: rgba(var(--primary-rgb), 0.04);
-}
-.stat-avatar {
-  display: inline-flex;
-  padding: 2px;
-  border-radius: 9999px;
-  background-image: conic-gradient(from 200deg, var(--accent), transparent 40%, var(--primary), var(--accent));
-  flex-shrink: 0;
-}
-.stat-avatar img {
-  width: 1.85rem;
-  height: 1.85rem;
-  border-radius: 9999px;
-  object-fit: cover;
-  background-color: var(--card);
-  display: block;
-}
-.stat-recruiter-name {
-  flex-shrink: 0;
-  width: 140px;
-  min-width: 0;
-  color: var(--text);
-  font-weight: 600;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid color-mix(in srgb, var(--er-gold) 45%, transparent);
+  background: color-mix(in srgb, var(--er-bg) 55%, transparent);
+  color: var(--er-text);
+  font: inherit;
+  font-size: 15px;
+  text-decoration: none;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  cursor: pointer;
 }
-.stat-recruiter-count {
-  flex-shrink: 0;
-  width: 2.5rem;
-  text-align: right;
-  color: var(--text-muted);
-  font-size: 0.82rem;
+.sp-btn--sm { min-height: 36px; padding: 0 10px; font-size: 14px; }
+.sp-btn:hover { border-color: var(--er-gold); background: color-mix(in srgb, var(--er-gold) 12%, transparent); }
+.sp-btn:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+.sp-loading, .sp-empty { padding: 48px 0; text-align: center; color: var(--er-muted); }
+.sp-empty p { margin: 0 0 6px; }
+.sp-error {
+  margin: 0;
+  padding: 10px 14px;
+  border-left: 3px solid var(--er-red-bright);
+  background: color-mix(in srgb, var(--er-red) 22%, transparent);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
 }
 
-.stat-toggle-more {
-  display: block;
-  width: 100%;
-  text-align: center;
-  margin-top: 0.85rem;
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--accent);
-}
-.stat-toggle-more:hover {
-  color: var(--primary);
-}
+/* Chiffres clés */
+.sp-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.sp-kpi { display: flex; flex-direction: column; gap: 4px; padding: 18px 20px; }
+.sp-kpi-label { font-family: var(--er-font-display); font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--er-gold-light); }
+.sp-kpi-value { font-family: var(--er-font-display); font-weight: 700; font-size: 46px; line-height: 1.05; }
+.sp-kpi-note { font-size: 14px; color: var(--er-faint); }
 
-@media (max-width: 640px) {
-  .stat-recruiter-name {
-    width: 90px;
-  }
+.sp-split { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.sp-h2 { margin: 0; font-family: var(--er-font-display); font-weight: 600; font-size: 24px; }
+.sp-note { margin: 0; font-size: 14px; color: var(--er-faint); }
+.sp-foot { text-align: center; }
+
+/* Rangs de fonction */
+.sp-functions { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--er-line-soft); }
+.sp-function-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.sp-function {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--er-line);
+  background: color-mix(in srgb, var(--er-bg) 60%, transparent);
+  color: var(--er-text);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.sp-function strong { color: var(--er-gold-pale); }
+.sp-function:hover { border-color: var(--er-gold); }
+.sp-function.is-active { border-color: var(--er-gold); background: color-mix(in srgb, var(--er-gold) 16%, transparent); }
+.sp-function:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+/* Figures */
+.sp-records { display: flex; flex-direction: column; gap: 14px; padding: 20px 22px; }
+.sp-record-list { margin: 0; display: flex; flex-direction: column; gap: 12px; }
+.sp-record { display: flex; flex-direction: column; gap: 4px; padding-bottom: 10px; border-bottom: 1px solid color-mix(in srgb, var(--er-gold) 14%, transparent); }
+.sp-record:last-child { border-bottom: 0; padding-bottom: 0; }
+.sp-record dt { font-family: var(--er-font-display); font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--er-gold-light); }
+.sp-record dd { margin: 0; display: flex; align-items: center; gap: 12px; }
+.sp-record-img { flex: none; width: 42px; height: 42px; border-radius: 50%; object-fit: cover; }
+.sp-record-text { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
+.sp-record-text > span { font-size: 14px; color: var(--er-muted); }
+
+/* Légende des arrivées et départs */
+.sp-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; color: var(--er-text-soft); }
+.sp-legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.sp-swatch { width: 12px; height: 12px; border-radius: 2px; }
+.sp-swatch--in { background: var(--er-chart-qty); }
+.sp-swatch--out { background: var(--er-chart-out); }
+
+.sp-top {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 30;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--er-gold);
+  background: var(--er-panel);
+  color: var(--er-gold-light);
+  font-size: 20px;
+  cursor: pointer;
+  box-shadow: var(--er-shadow-panel);
+}
+.sp-top:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+@media (max-width: 1100px) {
+  .sp-split { grid-template-columns: minmax(0, 1fr); }
+  .sp-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 767px) {
+  .sp-main { padding: 16px 16px 56px; gap: 20px; }
+  .sp-lead { font-size: 17px; }
+  .sp-select, .sp-date { flex: 1 1 100%; }
+  .sp-filter-label { margin-left: 0; }
+  .sp-scope { flex-basis: 100%; margin-left: 0; }
+  .sp-kpi { padding: 14px 16px; }
+  .sp-kpi-value { font-size: 36px; }
+}
+@media (max-width: 480px) {
+  .sp-kpis { gap: 10px; }
+  .sp-kpi { padding: 12px 12px; }
+  .sp-kpi-label { font-size: 11px; letter-spacing: .14em; }
+  .sp-kpi-value { font-size: 30px; }
+  .sp-kpi-note { font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sp-main[aria-busy='true'] > * { transition: none; }
 }
 </style>
