@@ -1,0 +1,169 @@
+<?php
+
+namespace App\Tests\Taverne;
+
+use App\Entity\User;
+use App\Taverne\Image\ImageToken;
+use App\Taverne\TaverneVocabulary as V;
+
+/**
+ * Les routes du jour (spec 10, § 8 et § 12) : le jour, une partie complète de Dofusdle par l'API,
+ * la silhouette par jeton, l'autocomplétion limitée au vivier, et ce qui est refusé (membre
+ * inactif, jeu absent, essais trop rapides). La réponse du jour ne part jamais avant la fin.
+ */
+class TaverneApiTest extends TaverneTestCase
+{
+    private User $player;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->bestiary();
+        $this->fullMonster(1, 'Bouftou Royal', V::MONSTER_BOSS, 40, 101, 1, [1], [11, 12], 99001);
+        $this->fullMonster(2, 'Tofu Royal', V::MONSTER_BOSS, 60, 102, 1, [1, 2], [12, 21]);
+        $this->fullMonster(3, 'Dragoeuf Ardoise', V::MONSTER_AVIS, 20, 201, 2, [2], [21]);
+        $this->fullMonster(4, 'Bouftou', V::MONSTER_MONSTRE, 10, 101, 1, [1], [11, 12]);
+        $this->player = $this->member('Siisko');
+        $this->setPuzzle(V::DOFUSDLE, V::LEVEL_NORMAL, 1, '2026-12-14', true);
+        $this->setPuzzle(V::DOFUSDLE, V::LEVEL_EXPERT, 4);
+        $this->setPuzzle(V::EREBORDLE, V::LEVEL_NORMAL, $this->player->getCharacterId());
+    }
+
+    private function status(): int
+    {
+        return $this->client->getResponse()->getStatusCode();
+    }
+
+    private function raw(): string
+    {
+        return (string) $this->client->getResponse()->getContent();
+    }
+
+    public function testTodayListsTheSevenGamesWithoutAnswers(): void
+    {
+        $today = $this->requestAs($this->player, 'GET', '/taverne/today');
+        $this->assertSame(200, $this->status());
+        $this->assertSame('2026-12-14', $today['day']);
+        $this->assertCount(7, $today['games']);
+        $available = array_values(array_filter($today['games'], fn ($g) => $g['available']));
+        $this->assertSame(['DOFUSDLE', 'EREBORDLE'], array_column($available, 'game'));
+        $this->assertSame(['NORMAL', 'EXPERT'], array_column($available[0]['puzzles'], 'level'));
+        $this->assertTrue($available[0]['x2']);
+        $this->assertFalse($today['sealed']);
+        $this->assertSame(0, $today['renownToday']);
+        $this->assertNotNull($today['nextReward']);
+        foreach (['Bouftou Royal', '99001', '"answer_ref"'] as $secret) {
+            $this->assertStringNotContainsString($secret, $this->raw());
+        }
+    }
+
+    public function testAFullDofusdleGameThroughTheApi(): void
+    {
+        $daily = $this->requestAs($this->player, 'GET', '/taverne/dofusdle/daily?level=NORMAL');
+        $this->assertSame([null, false, 10, 3, 10, 50, null], [$daily['status'], $daily['started'], $daily['maxGuesses'], $daily['hintCount'], $daily['hintCost'], $daily['maxScore'], $daily['answer']]);
+
+        $r = $this->requestAs($this->player, 'POST', '/taverne/dofusdle/daily/guess', ['value' => 'Tofu Royal', 'level' => 'NORMAL']);
+        $this->assertSame(200, $this->status());
+        $this->assertSame(V::STATUS_PLAYING, $r['status']);
+        $this->assertSame('Tofu Royal', $r['last']['guess']['name']);
+        $this->assertSame('PARTIAL', $r['last']['feedback']['region']['state']);
+
+        $this->requestAs($this->player, 'POST', '/taverne/dofusdle/daily/guess', ['value' => 'Tofu Royal', 'level' => 'NORMAL']);
+        $this->assertSame([400, 'Déjà proposé.'], [$this->status(), json_decode($this->raw(), true)['message']]);
+
+        $h = $this->requestAs($this->player, 'POST', '/taverne/dofusdle/daily/hint', ['level' => 'NORMAL']);
+        $this->assertSame('silhouette', $h['hints'][0]['kind']);
+        $image = $h['hints'][0]['image'];
+        $this->assertMatchesRegularExpression('#^/taverne/dofusdle/image/[A-Za-z0-9_\-.]+$#', $image);
+        foreach (['Bouftou Royal', '99001', '/dofus/images/monsters'] as $secret) {
+            $this->assertStringNotContainsString($secret, json_encode($h['hints']), 'ni nom ni fichier');
+        }
+        $this->assertStringNotContainsString('Bouftou Royal', $this->raw());
+
+        $this->requestAs($this->player, 'GET', $image);
+        $this->assertSame(200, $this->status());
+        $this->assertSame('image/png', $this->client->getResponse()->headers->get('Content-Type'));
+        $this->assertStringStartsWith("\x89PNG", $this->raw());
+        $this->assertNull($this->client->getResponse()->headers->get('Content-Disposition'));
+
+        $win = $this->requestAs($this->player, 'POST', '/taverne/dofusdle/daily/guess', ['value' => 1, 'level' => 'NORMAL']);
+        $this->assertSame([V::STATUS_WON, 35, 70], [$win['status'], $win['score'], $win['renown']], '50 − 5 − 10, ×2');
+        $this->assertSame('Bouftou Royal', $win['answer']['name'], 'la réponse, une fois la partie finie');
+
+        $this->requestAs($this->player, 'POST', '/taverne/dofusdle/daily/guess', ['value' => 'Bouftou', 'level' => 'NORMAL']);
+        $this->assertSame(409, $this->status());
+
+        // L'Expert est une autre partie, toujours ouverte.
+        $expert = $this->requestAs($this->player, 'GET', '/taverne/dofusdle/daily?level=EXPERT');
+        $this->assertSame([null, 75, 15], [$expert['status'], $expert['maxScore'], $expert['hintCost']]);
+        $today = $this->requestAs($this->player, 'GET', '/taverne/today');
+        $this->assertSame(70, $today['renownToday']);
+        $this->assertSame('Siisko', $today['dayLadder']['podium'][0]['pseudo']);
+    }
+
+    public function testNormalRefusesMonstersOutsideItsPool(): void
+    {
+        $this->requestAs($this->player, 'POST', '/taverne/dofusdle/daily/guess', ['value' => 'Bouftou', 'level' => 'NORMAL']);
+        $this->assertSame(400, $this->status());
+        $this->assertSame('invalid', json_decode($this->raw(), true)['error']);
+        $this->assertSame(0, $this->countSql('SELECT count(*) FROM taverne_play'));
+    }
+
+    public function testImageTokensAreBoundToTheMemberThePlayAndTheHint(): void
+    {
+        $other = $this->member('Bardrum');
+        $tokens = static::getContainer()->get(ImageToken::class);
+        $this->requestAs($this->player, 'POST', '/taverne/dofusdle/daily/guess', ['value' => 'Tofu Royal', 'level' => 'NORMAL']);
+        $playId = (int) $this->db->fetchOne('SELECT id FROM taverne_play WHERE user_id = ?', [$this->player->getId()]);
+
+        $this->requestAs($this->player, 'GET', '/taverne/dofusdle/image/' . $tokens->sign($this->player->getId(), $playId, 'silhouette'));
+        $this->assertSame(404, $this->status(), 'pas d\'indice pris : pas de silhouette');
+
+        $this->requestAs($this->player, 'POST', '/taverne/dofusdle/daily/hint', ['level' => 'NORMAL']);
+        $token = $tokens->sign($this->player->getId(), $playId, 'silhouette');
+        $this->requestAs($other, 'GET', '/taverne/dofusdle/image/' . $token);
+        $this->assertSame(404, $this->status(), 'le jeton d\'un autre membre');
+        $this->requestAs($this->player, 'GET', '/taverne/dofusdle/image/' . substr($token, 0, -2) . 'xx');
+        $this->assertSame(404, $this->status(), 'jeton modifié');
+
+        $this->moveClockTo('2026-12-14 10:11:00');
+        $this->requestAs($this->player, 'GET', '/taverne/dofusdle/image/' . $token);
+        $this->assertSame(404, $this->status(), 'jeton expiré (10 minutes)');
+    }
+
+    public function testSearchIsLimitedToThePoolAndMembersShowOnlyTheirPseudo(): void
+    {
+        $normal = $this->requestAs($this->player, 'GET', '/taverne/search/monsters?q=bouf&level=NORMAL');
+        $this->assertSame(['Bouftou Royal'], array_column($normal['items'], 'name'));
+        $expert = $this->requestAs($this->player, 'GET', '/taverne/search/monsters?q=BOUF&level=EXPERT');
+        $this->assertSame(['Bouftou', 'Bouftou Royal'], array_column($expert['items'], 'name'));
+
+        $this->member('Élodie');
+        $members = $this->requestAs($this->player, 'GET', '/taverne/search/members?q=elo');
+        $this->assertSame([['id', 'name']], array_map('array_keys', $members['items']), 'le pseudo seul');
+        $this->assertSame('Élodie', $members['items'][0]['name']);
+    }
+
+    public function testInactiveMembersAndUnknownGamesAreRefused(): void
+    {
+        $nobody = $this->makeUser('sanspersonnage', ['ROLE_USER']);
+        $this->em->flush();
+        $this->requestAs($nobody, 'GET', '/taverne/today');
+        $this->assertSame([403, 'inactive'], [$this->status(), json_decode($this->raw(), true)['error']]);
+
+        $this->requestAs($this->player, 'GET', '/taverne/sortdle/daily');
+        $this->assertSame(404, $this->status(), 'les jeux de la 10b');
+        $this->requestAs($this->player, 'GET', '/taverne/wordle/daily');
+        $this->assertSame(404, $this->status());
+    }
+
+    public function testGuessesAreRateLimited(): void
+    {
+        for ($i = 0; $i < 30; $i++) {
+            $this->requestAs($this->player, 'POST', '/taverne/dofusdle/daily/guess', ['value' => 'Inconnu', 'level' => 'NORMAL']);
+        }
+        $this->assertSame(400, $this->status());
+        $this->requestAs($this->player, 'POST', '/taverne/dofusdle/daily/guess', ['value' => 'Inconnu', 'level' => 'NORMAL']);
+        $this->assertSame(429, $this->status());
+    }
+}

@@ -25,6 +25,26 @@ parameters:
   app.taverne.no_repeat_days: 120
   app.taverne.erebordle_no_repeat_days: 30
   app.taverne.expert_weight: 1.5
+  # Taverne : pendant une partie d'Erebordle, ces routes répondent 423 « sealed » au seul joueur
+  # (plan de l'étape 0, § 3.9). Expressions rationnelles sur le chemin, toutes méthodes.
+  app.taverne.sealed_paths:
+    - '^/characters(/|$)'
+    - '^/api/characters(/|$)'
+    - '^/members/'
+    - '^/statistics(/|$)'
+    - '^/dashboard(/|$)'
+    - '^/recruitment(/|$)'
+    - '^/ghost(/|$)'
+    - '^/mules?(/|$)'
+    - '^/warnings(/|$)'
+    - '^/archive-log(/|$)'
+    - '^/admin/users(/|$)'
+    - '^/admin/special-ranks(/|$)'
+    - '^/directory(/|$)'
+    - '^/help-requests(/|$)'
+    - '^/me/help-requests(/|$)'
+    - '^/notifications(/|$)'
+    - '^/taverne/ladders(/|$)'
 
 services:
   # default configuration for services in *this* file
@@ -94,8 +114,9 @@ when@test:
     App\Entraide\EntraideDeadlines:
       autowire: true
       public: true
-    # Visuels du jeu : un pack vide (VERSION seule), quel que soit DOFUS_ASSETS_DIR du conteneur.
-    # Les chemins des images retombent donc sur /img/… ; DofusAssetsTest couvre le pack.
+    # Visuels du jeu : un pack presque vide (VERSION, plus quelques images générées pour la Taverne :
+    # le monstre 99001 et des poses d'attente de l'Iop et du Crâ), quel que soit DOFUS_ASSETS_DIR du
+    # conteneur. Les autres chemins retombent donc sur /img/… ; DofusAssetsTest couvre le pack.
     App\Dofus\DofusAssets:
       arguments:
         $dir: "%kernel.project_dir%/tests/Fixtures/dofus"

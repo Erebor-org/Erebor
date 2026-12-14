@@ -1,0 +1,176 @@
+<?php
+
+namespace App\Controller\Taverne;
+
+use App\Entity\User;
+use App\Taverne\Image\ImagePreparer;
+use App\Taverne\Image\ImageToken;
+use App\Taverne\Play\FreeRunService;
+use App\Taverne\Play\PlayService;
+use App\Taverne\Play\PlayView;
+use App\Taverne\Renown\LadderView;
+use App\Taverne\Search\TaverneSearch;
+use App\Taverne\TaverneError;
+use App\Taverne\TaverneMembers;
+use App\Taverne\TaverneVocabulary as V;
+use App\Taverne\TodayView;
+use Doctrine\DBAL\Connection;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+
+/**
+ * La Taverne : le jour, les parties du jour, les images par jeton, l'autocomplétion et les
+ * classements (spec 10, § 8). Tout membre connecté lié à un principal actif. Le navigateur
+ * n'envoie que l'essai : retours, indices, score et Renommée sont décidés par le serveur, et la
+ * réponse du jour ne part qu'une fois la partie finie.
+ */
+#[IsGranted('ROLE_USER')]
+#[Route('/taverne')]
+class TaverneController extends AbstractController
+{
+    use TaverneJson;
+
+    public function __construct(
+        private readonly TaverneMembers $members,
+        private readonly PlayService $plays,
+        private readonly PlayView $view,
+        #[Autowire(service: 'limiter.taverne_play')] private readonly RateLimiterFactoryInterface $limiter,
+    ) {
+    }
+
+    #[Route('/today', name: 'taverne_today', methods: ['GET'])]
+    public function today(#[CurrentUser] User $user, TodayView $today): JsonResponse
+    {
+        return $this->run(fn () => $today->show($this->activeId($user, $this->members)));
+    }
+
+    /** Ma partie du jour : ?level=NORMAL|EXPERT pour Dofusdle. */
+    #[Route('/{game}/daily', name: 'taverne_daily', methods: ['GET'], requirements: ['game' => '[a-z]+'])]
+    public function daily(string $game, Request $request, #[CurrentUser] User $user): JsonResponse
+    {
+        return $this->run(function () use ($game, $request, $user) {
+            $userId = $this->activeId($user, $this->members);
+            $puzzle = $this->plays->todayPuzzle(self::game($game), self::level($request));
+
+            return $this->view->daily($userId, $puzzle);
+        });
+    }
+
+    /** Un essai : { value, level? } → la partie, et le retour de cet essai. */
+    #[Route('/{game}/daily/guess', name: 'taverne_daily_guess', methods: ['POST'], requirements: ['game' => '[a-z]+'])]
+    public function guess(string $game, Request $request, #[CurrentUser] User $user): JsonResponse
+    {
+        return $this->run(function () use ($game, $request, $user) {
+            $userId = $this->activeId($user, $this->members);
+            $this->limit($this->limiter, $userId);
+            $body = $this->body($request);
+            $level = self::level($request, $body);
+            $play = $this->plays->guess($userId, self::game($game), $level, $body['value'] ?? null);
+            $view = $this->view->daily($userId, $this->plays->todayPuzzle(self::game($game), $level));
+
+            return $view + ['last' => end($view['guesses']) ?: null, 'rewards' => $this->plays->lastRewards()] + ['playId' => $play['id']];
+        });
+    }
+
+    #[Route('/{game}/daily/hint', name: 'taverne_daily_hint', methods: ['POST'], requirements: ['game' => '[a-z]+'])]
+    public function hint(string $game, Request $request, #[CurrentUser] User $user): JsonResponse
+    {
+        return $this->run(function () use ($game, $request, $user) {
+            $userId = $this->activeId($user, $this->members);
+            $this->limit($this->limiter, $userId);
+            $level = self::level($request, $this->body($request));
+            $this->plays->hint($userId, self::game($game), $level);
+
+            return $this->view->daily($userId, $this->plays->todayPuzzle(self::game($game), $level));
+        });
+    }
+
+    #[Route('/{game}/daily/give-up', name: 'taverne_daily_give_up', methods: ['POST'], requirements: ['game' => '[a-z]+'])]
+    public function giveUp(string $game, Request $request, #[CurrentUser] User $user): JsonResponse
+    {
+        return $this->run(function () use ($game, $request, $user) {
+            $userId = $this->activeId($user, $this->members);
+            $level = self::level($request, $this->body($request));
+            $this->plays->giveUp($userId, self::game($game), $level);
+
+            return $this->view->daily($userId, $this->plays->todayPuzzle(self::game($game), $level)) + ['rewards' => $this->plays->lastRewards()];
+        });
+    }
+
+    /**
+     * Une image préparée par le serveur (silhouette), par jeton : 10 minutes, ce membre, cette
+     * partie, et seulement si l'indice a été pris. Ni le nom du fichier ni l'image d'origine.
+     */
+    #[Route('/{game}/image/{token}', name: 'taverne_image', methods: ['GET'], requirements: ['game' => '[a-z]+', 'token' => '[A-Za-z0-9_\-.]+'])]
+    public function image(string $game, string $token, #[CurrentUser] User $user, ImageToken $tokens, ImagePreparer $images, FreeRunService $freeRuns, Connection $db): Response
+    {
+        try {
+            $userId = $this->activeId($user, $this->members);
+            $data = $tokens->verify($token, $userId) ?? throw TaverneError::notFound('Image introuvable.');
+            $row = $db->fetchAssociative('SELECT * FROM taverne_play WHERE id = ? AND user_id = ? AND game = ?', [$data['playId'], $userId, self::game($game)]);
+            if ($row === false || $data['kind'] !== 'silhouette') {
+                throw TaverneError::notFound('Image introuvable.');
+            }
+            $rules = $this->plays->rulesOf($row['game']);
+            if ($row['mode'] === V::MODE_FREE) {
+                $play = $freeRuns->own($userId, (int) $row['id']);
+                if ((int) ($play['state']['round'] ?? 0) !== $data['round'] || (int) ($play['state']['roundHints'] ?? 0) < 1) {
+                    throw TaverneError::notFound('Image introuvable.');
+                }
+                $puzzle = $freeRuns->puzzle($play);
+            } else {
+                if ((int) $row['hints_used'] < 1) {
+                    throw TaverneError::notFound('Image introuvable.');
+                }
+                $puzzle = $this->plays->puzzleById((int) $row['puzzle_id']);
+            }
+            $source = $rules->silhouetteSource($puzzle);
+            $png = $source !== null ? $images->silhouette($source) : null;
+            if ($png === null) {
+                throw new TaverneError('no_image', 'Pas d\'image pour cet indice.', 404);
+            }
+        } catch (TaverneError $e) {
+            return $this->json($e->toArray(), $e->status);
+        }
+
+        return new Response($png, 200, [
+            'Content-Type' => 'image/png',
+            'Cache-Control' => 'private, max-age=600',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
+    /** L'autocomplétion : monsters?q=&level= (le vivier du niveau), members?q= (pseudo seul). */
+    #[Route('/search/{kind}', name: 'taverne_search', methods: ['GET'], requirements: ['kind' => '[a-z]+'])]
+    public function search(string $kind, Request $request, #[CurrentUser] User $user, TaverneSearch $search): JsonResponse
+    {
+        return $this->run(function () use ($kind, $request, $user, $search) {
+            $this->activeId($user, $this->members);
+
+            return ['items' => $search->search($kind, (string) $request->query->get('q', ''), $kind === 'monsters' ? self::level($request) : null)];
+        });
+    }
+
+    /** Classements : ?period=JOUR|SAISON|TOUJOURS&season=AAAA-MM&game=&difficulty= */
+    #[Route('/ladders/{ladder}', name: 'taverne_ladder', methods: ['GET'], requirements: ['ladder' => '[A-Za-z]+'])]
+    public function ladder(string $ladder, Request $request, #[CurrentUser] User $user, LadderView $ladders): JsonResponse
+    {
+        return $this->run(function () use ($ladder, $request, $user, $ladders) {
+            $userId = $this->activeId($user, $this->members);
+            $q = fn (string $k) => is_string($v = $request->query->get($k)) && $v !== '' ? $v : null;
+            $game = $q('game');
+
+            return $ladders->show($userId, strtoupper($ladder), [
+                'period' => $q('period'), 'season' => $q('season'),
+                'game' => $game !== null ? strtoupper($game) : null, 'difficulty' => $q('difficulty'),
+            ]);
+        });
+    }
+}

@@ -29,6 +29,7 @@ class UserController extends AbstractController
         CharactersRepository $charactersRepository,
         EffectiveRoles $effectiveRoles,
         \App\Member\MemberProfileService $memberProfiles,
+        \App\Taverne\Seal\SealGuard $seal,
         #[CurrentUser] \App\Entity\User $user
     ): JsonResponse {
         $character = null;
@@ -88,6 +89,8 @@ class UserController extends AbstractController
             'onboarding' => $memberProfiles->onboarding($user),
             'hasPassword' => $user->hasPassword(),
             'discordLinked' => $user->getDiscordId() !== null,
+            // Lot 10 : pendant une partie d'Erebordle, les pages des membres sont scellées.
+            'sealed' => $seal->isSealed($user->getId()),
         ];
 
         return new JsonResponse($userData);
