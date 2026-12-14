@@ -4,6 +4,7 @@ namespace App\Taverne\Search;
 
 use App\Dofus\DofusAssets;
 use App\Taverne\Game\Feedback;
+use App\Taverne\Game\ArtisanRules;
 use App\Taverne\Game\FragmentRules;
 use App\Taverne\Game\PanoplieRules;
 use App\Taverne\TaverneError;
@@ -17,6 +18,7 @@ use Doctrine\DBAL\Connection;
  *   par nom, avec son image (celle d'un essai, jamais une réponse) ;
  * - `fragment` : les boss de donjon et les classes de Fragment, **sans image** (une vignette
  *   se comparerait au cadre et donnerait la réponse) ; une classe a l'id opposé du sien ;
+ * - `resources` : les ressources des recettes de la Chaîne d'artisan, avec leur icône ;
  * - `items` : les pièces de panoplie hors apparat (Panoplie), avec leur icône et leur type ;
  * - `members` : le pseudo seul des principaux actifs (décision du 14 décembre : aucun portrait,
  *   aucune autre information).
@@ -30,6 +32,7 @@ final class TaverneSearch
         private readonly Connection $db,
         private readonly DofusAssets $assets,
         private readonly FragmentRules $fragmentRules,
+        private readonly ArtisanRules $artisanRules,
     ) {
     }
 
@@ -48,6 +51,7 @@ final class TaverneSearch
             'members' => $this->members($like, $prefix),
             'fragment' => $this->fragment($like, $prefix, Feedback::fold($q)),
             'items' => $this->items($like, $prefix),
+            'resources' => $this->resources($like, $prefix),
             default => throw TaverneError::notFound('Recherche inconnue.'),
         };
     }
@@ -107,6 +111,23 @@ final class TaverneSearch
             'name' => $r['name'],
             'image' => $r['icon_id'] !== null ? $this->assets->path(PanoplieRules::icon((int) $r['icon_id'])) : null,
             'sub' => $r['type'],
+        ], $rows);
+    }
+
+    private function resources(string $like, string $prefix): array
+    {
+        $fold = Feedback::foldSql('name');
+        $rows = $this->db->fetchAllAssociative(sprintf(<<<'SQL'
+            SELECT id, name, icon_id FROM dofus_item
+            WHERE id IN (:ids) AND %1$s LIKE :like
+            ORDER BY (%1$s LIKE :prefix) DESC, name ASC, id ASC
+            LIMIT %2$d
+            SQL, $fold, self::LIMIT), ['ids' => $this->artisanRules->resources() ?: [0], 'like' => $like, 'prefix' => $prefix], ['ids' => ArrayParameterType::INTEGER]);
+
+        return array_map(fn (array $r) => [
+            'id' => (int) $r['id'],
+            'name' => $r['name'],
+            'image' => $r['icon_id'] !== null ? $this->assets->path(PanoplieRules::icon((int) $r['icon_id'])) : null,
         ], $rows);
     }
 

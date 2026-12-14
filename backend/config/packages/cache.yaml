@@ -23,6 +23,9 @@ framework:
             # (account data and prices ~5 min, static item data for a day)
             gw2.cache:
                 adapter: cache.app
+            # Taverne : tables calculées depuis le référentiel (recettes de la Chaîne d'artisan).
+            taverne.cache:
+                adapter: cache.app
 
 when@test:
   framework:
@@ -32,3 +35,5 @@ when@test:
         # chaque requête. Chaque test prend sa propre adresse IP (DiscordAuthTest::setUp).
         cache.discord_rate_limiter_test:
           adapter: cache.adapter.filesystem
+        taverne.cache:
+          adapter: cache.adapter.array
