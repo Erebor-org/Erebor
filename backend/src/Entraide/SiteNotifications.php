@@ -2,6 +2,7 @@
 
 namespace App\Entraide;
 
+use App\Dofus\DofusAssets;
 use App\Entity\Entraide\HelpRequest;
 use App\Entity\Entraide\MemberNotification;
 use App\Entity\User;
@@ -34,6 +35,7 @@ final class SiteNotifications
         private readonly EntityManagerInterface $em,
         private readonly DisplayNames $names,
         private readonly ClockInterface $clock,
+        private readonly DofusAssets $assets,
     ) {
     }
 
@@ -131,7 +133,7 @@ final class SiteNotifications
     {
         $this->em->persist(new MemberNotification($to, $type, [
             'text' => $text,
-            'image' => EntraideFormat::image($r),
+            'image' => EntraideFormat::image($r, $this->assets),
             'requestId' => $r->getId(),
             'actorId' => $actor?->getId(),
         ] + $extra, EntraideFormat::link($r), $this->clock->now()));

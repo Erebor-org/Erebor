@@ -30,7 +30,7 @@
       <template v-else>
         <ol class="lb-podium" aria-label="Podium">
           <li v-for="s in board.steps" :key="s.recruiterId" class="lb-step" :class="[`is-${s.medal}`, `is-${s.height}`]">
-            <span class="lb-socket"><img :src="classIcon(s.class)" alt="" width="54" height="54" /></span>
+            <span class="lb-socket"><img :src="classIcon(s.class, s)" alt="" width="54" height="54" /></span>
             <strong class="lb-name">{{ s.pseudo }}</strong>
             <span class="lb-score">{{ s.retention.d61.retained }} restées / {{ s.retention.d61.n }}</span>
             <span class="lb-block" aria-hidden="true">{{ s.position }}</span>
@@ -40,7 +40,7 @@
         <ol v-if="board.rest.length" class="lb-list" aria-label="Suite du classement">
           <li v-for="e in board.rest" :key="e.recruiterId" class="lb-row">
             <span class="lb-pos">{{ e.position }}</span>
-            <img :src="classIcon(e.class)" alt="" width="32" height="32" class="rc-portrait" />
+            <img :src="classIcon(e.class, e)" alt="" width="32" height="32" class="rc-portrait" />
             <span class="lb-row-name">{{ e.pseudo }}</span>
             <span class="lb-row-score" :aria-label="`${e.retention.d61.retained} restées sur ${e.retention.d61.n}`">{{ e.retention.d61.retained }} / {{ e.retention.d61.n }}</span>
           </li>

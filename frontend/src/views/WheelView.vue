@@ -42,7 +42,7 @@
               :class="{ 'wheel-list-row--eliminated': char.eliminated, 'wheel-list-row--selected': char.selected && !char.eliminated }"
             >
               <input type="checkbox" v-model="char.selected" :disabled="char.eliminated" class="accent-theme-primary w-4 h-4 flex-shrink-0" />
-              <img :src="getClassIcon(char.class)" alt="" class="wheel-list-icon" />
+              <img :src="getClassIcon(char.class, char)" alt="" class="wheel-list-icon" />
               <span class="truncate">{{ char.pseudo }}</span>
             </label>
           </div>
@@ -61,7 +61,7 @@
           <div v-if="lastEliminated" class="mt-5 text-center">
             <span class="text-xs uppercase tracking-wide text-theme-text-muted font-bold">Éliminé</span>
             <div class="flex items-center justify-center gap-2 mt-1">
-              <img :src="getClassIcon(lastEliminated.class)" alt="" class="w-6 h-6 rounded-full border border-theme-border" />
+              <img :src="getClassIcon(lastEliminated.class, lastEliminated)" alt="" class="w-6 h-6 rounded-full border border-theme-border" />
               <span class="font-semibold text-theme-text">{{ lastEliminated.pseudo }}</span>
             </div>
           </div>
@@ -69,7 +69,7 @@
           <transition name="winner-pop">
             <div v-if="winner && hasSpun && lastSpinPlayersCount > 1 && !spinning" class="mt-6 text-center">
               <div class="text-xl font-serif font-bold brand-gradient-text">🎉 Gagnant : {{ winner.pseudo }} 🎉</div>
-              <img :src="getClassIcon(winner.class)" alt="" class="w-12 h-12 mx-auto mt-2 rounded-full border-2 border-theme-primary" />
+              <img :src="getClassIcon(winner.class, winner)" alt="" class="w-12 h-12 mx-auto mt-2 rounded-full border-2 border-theme-primary" />
             </div>
           </transition>
 
@@ -88,7 +88,7 @@
           <span class="text-xs font-bold uppercase tracking-wide text-theme-text-muted mb-3">Historique des éliminés</span>
           <div class="wheel-list">
             <div v-for="char in eliminatedHistory" :key="char.id" class="wheel-list-row wheel-list-row--readonly">
-              <img :src="getClassIcon(char.class)" alt="" class="wheel-list-icon" />
+              <img :src="getClassIcon(char.class, char)" alt="" class="wheel-list-icon" />
               <span class="truncate">{{ char.pseudo }}</span>
             </div>
             <p v-if="eliminatedHistory.length === 0" class="text-sm text-theme-text-muted text-center py-8">Aucune élimination pour l'instant</p>
@@ -230,8 +230,8 @@ function toggleSelectAll() {
   });
 }
 
-function getClassIcon(className: string) {
-  return getClassIconFromConfig(className?.toLowerCase() || 'iop');
+function getClassIcon(className: string, who: { id?: number; sex?: number | null } | null = null) {
+  return getClassIconFromConfig(className?.toLowerCase() || 'iop', who);
 }
 
 function spinWheel() {

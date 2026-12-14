@@ -20,7 +20,7 @@
               :src="figure || FALLBACK_FIGURE"
               alt=""
               class="sh-fig"
-              :style="{ objectPosition: member.id % 2 ? '100% 0' : '0 0' }"
+              :style="{ objectPosition: figurePosition(member) }"
             />
             <span class="sh-plinth" aria-hidden="true" />
           </div>
@@ -192,7 +192,7 @@ import { useAuthStore } from '@/stores/authStore';
 import { VOICE, labelOf } from '@/utils/helpVocabulary';
 import { REGISTRE_KEY } from '@/composables/useRegistreActions';
 import { pseudoOwner, pseudoTakenText } from '@/utils/registre';
-import { classFigure, FALLBACK_FIGURE } from '@/utils/classes';
+import { classFigure, FALLBACK_FIGURE, figurePosition } from '@/utils/classes';
 import { rankLogo } from '@/utils/rankTiers';
 import { formatDuration } from '@/utils/seniority';
 import { parseLocalDate } from '@/utils/dashboardFormat';

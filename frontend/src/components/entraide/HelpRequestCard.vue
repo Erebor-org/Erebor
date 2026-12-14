@@ -35,12 +35,12 @@
       <PlacesBar :accepted="request.slots.accepted" :total="request.slots.total" />
       <div class="en-card-people">
         <span v-if="request.author" class="en-card-author">
-          <span class="pf-portrait pf-portrait--sm"><img :src="classIcon(authorClass)" alt="" /></span>
+          <span class="pf-portrait pf-portrait--sm"><img :src="classIcon(authorClass, request.author?.character || request.author)" alt="" /></span>
           <span><strong>{{ authorName }}</strong><span class="en-muted"> · {{ classLevel(classLabel(authorClass), authorLevel) }}</span></span>
         </span>
         <span class="en-card-slots">
           <span v-if="request.members.length" class="en-avatars" aria-hidden="true">
-            <span v-for="m in request.members.slice(0, 4)" :key="m.userId" class="pf-portrait pf-portrait--sm"><img :src="classIcon(m.class)" alt="" /></span>
+            <span v-for="m in request.members.slice(0, 4)" :key="m.userId" class="pf-portrait pf-portrait--sm"><img :src="classIcon(m.class, m)" alt="" /></span>
           </span>
           {{ request.slots.accepted }} / {{ places(request.slots.total) }}
         </span>

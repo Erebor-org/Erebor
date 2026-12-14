@@ -43,7 +43,7 @@ class DashboardControllerTest extends DatabaseTestCase
         $this->assertSame(['Néophyte', 'Gardien'], array_column($body['ranksLadder'], 'name'));
         $this->assertSame([1, 1], array_column($body['ranksLadder'], 'memberCount'), 'Vorgan compte au rang Gardien (200 jours)');
         $this->assertSame([['rank' => 'Vieux roi', 'lead' => true, 'recruiter' => true, 'members' => [
-            ['characterId' => $body['council'][0]['members'][0]['characterId'], 'pseudo' => 'Vorgan', 'class' => 'Iop'],
+            ['characterId' => $body['council'][0]['members'][0]['characterId'], 'pseudo' => 'Vorgan', 'class' => 'Iop', 'sex' => $body['council'][0]['members'][0]['characterId'] % 2 === 1 ? 0 : 1],
         ]]], $body['council']);
         $this->assertNull($body['admin'], 'un simple membre n\'obtient toujours pas les blocs de gestion');
     }

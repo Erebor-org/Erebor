@@ -32,7 +32,7 @@
         <FramePanel v-if="character && !memberMode" as="section" variant="pierre" still class="mp-card" aria-labelledby="mp-perso">
           <h2 id="mp-perso" class="mp-h2">Mon personnage</h2>
           <div class="mp-perso">
-            <span class="pf-portrait mp-portrait"><img :src="classIcon(character.class)" alt="" /></span>
+            <span class="pf-portrait mp-portrait"><img :src="classIcon(character.class, character)" alt="" /></span>
             <p class="mp-perso-name">{{ character.pseudo }}</p>
             <p class="mp-perso-meta">
               {{ classLabel(character.class) }}<template v-if="character.rank"> · <span class="mp-rank"><RankBadge :rank="character.rank" size="sm" /></span></template>

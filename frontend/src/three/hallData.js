@@ -11,6 +11,8 @@
 // - les enrôleurs au-delà de quatre forment une rangée derrière le pupitre ;
 // - les sprites sont triés une seule fois (la caméra est fixe) : aucun scintillement.
 
+import { displaySex } from '@/utils/classes';
+
 export const TIER_COUNT = 8;
 /** Couleurs des paliers dans la scène (liserés des estrades, toiles des étendards). */
 export const TIER_COLORS = [[0.45, 0.58, 0.36], [0.33, 0.55, 0.6], [0.42, 0.44, 0.66], [0.83, 0.62, 0.24], [0.66, 0.2, 0.22], [0.55, 0.3, 0.58], [0.85, 0.42, 0.18], [0.94, 0.86, 0.62]];
@@ -70,6 +72,8 @@ export function hallRole(rankName) {
 export function toHallMembers(list, classKeys) {
   return list.map((m) => ({
     classIndex: classKeys.indexOf(m.classKey),
+    // Pose de l'atlas : femme (case paire) ou homme (case impaire), comme le portrait du membre.
+    female: displaySex(m) === 1,
     tier: Math.max(0, m.tierIndex ?? 0),
     role: hallRole(m.rank?.name),
     rankKey: plain(m.rank?.name),
@@ -266,7 +270,8 @@ export function layoutHall(members) {
   });
   const anchors = new Array(members.length);
   const slots = [];
-  const cell = (i, k) => (members[i].classIndex >= 0 ? members[i].classIndex * 2 + ((i * 7 + k) % 2) : -1);
+  const pose = (i, k) => (typeof members[i].female === 'boolean' ? (members[i].female ? 0 : 1) : (i * 7 + k) % 2);
+  const cell = (i, k) => (members[i].classIndex >= 0 ? members[i].classIndex * 2 + pose(i, k) : -1);
   const put = (i, X, Y, Z, k, ph) => {
     anchors[i] = [X, Y + SPRITE_SIZE * 0.5, Z];
     slots.push({ index: i, x: X, y: Y - 0.04, z: Z, cell: cell(i, k), phase: ph });

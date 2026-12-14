@@ -92,6 +92,7 @@ class CharactersController extends AbstractController
             'pseudo' => $mule->getPseudo(),
             'ankamaPseudo' => $mule->getAnkamaPseudo(),
             'class' => $mule->getClass(),
+            'sex' => $mule->getDisplaySex(),
             'isArchived' => $mule->isArchived(),
         ];
     }
@@ -106,12 +107,14 @@ class CharactersController extends AbstractController
             'pseudo' => $character->getPseudo(),
             'ankamaPseudo' => $character->getAnkamaPseudo(),
             'class' => $character->getClass(),
+            'sex' => $character->getDisplaySex(),
             'createdAt' => $character->getRecruitedAt()?->format('Y-m-d'),
             'isArchived' => $character->isArchived(),
             'recruiter' => $character->getRecruiter() ? [
                 'id' => $character->getRecruiter()->getId(),
                 'pseudo' => $character->getRecruiter()->getPseudo(),
                 'class' => $character->getRecruiter()->getClass(),
+                'sex' => $character->getRecruiter()->getDisplaySex(),
             ] : null,
             'rank' => $character->getRank() ? [
                 'id' => $character->getRank()->getId(),
@@ -309,12 +312,14 @@ class CharactersController extends AbstractController
             'pseudo' => $character->getPseudo(),
             'ankamaPseudo' => $character->getAnkamaPseudo(),
             'class' => $character->getClass(),
+            'sex' => $character->getDisplaySex(),
             'createdAt' => $character->getRecruitedAt()?->format('Y-m-d'),
             'isArchived' => $character->isArchived(),
             'recruiter' => $character->getRecruiter() ? [
                 'id' => $character->getRecruiter()->getId(),
                 'pseudo' => $character->getRecruiter()->getPseudo(),
                 'class' => $character->getRecruiter()->getClass(),
+                'sex' => $character->getRecruiter()->getDisplaySex(),
             ] : null,
             'rank' => $character->getRank() ? [
                 'id' => $character->getRank()->getId(),
@@ -336,6 +341,7 @@ class CharactersController extends AbstractController
                     'pseudo' => $mule->getPseudo(),
                     'ankamaPseudo' => $mule->getAnkamaPseudo(),
                     'class' => $mule->getClass(),
+                    'sex' => $mule->getDisplaySex(),
                     'isArchived' => $mule->isArchived()
                 ];
             }
@@ -371,6 +377,7 @@ class CharactersController extends AbstractController
                 'id' => $character->getId(),
                 'pseudo' => $character->getPseudo(),
                 'class' => $character->getClass(),
+                'sex' => $character->getDisplaySex(),
                 'rank' => $character->getRank() ? [
                     'id' => $character->getRank()->getId(),
                     'name' => $character->getRank()->getName(),
@@ -717,6 +724,7 @@ class CharactersController extends AbstractController
                     'id' => $character->getRecruiter()->getId(),
                     'pseudo' => $character->getRecruiter()->getPseudo(),
                     'class' => $character->getRecruiter()->getClass(),
+                    'sex' => $character->getRecruiter()->getDisplaySex(),
                 ] : null,
             ],
         ], 200);
@@ -829,12 +837,14 @@ class CharactersController extends AbstractController
                 'pseudo' => $newCharacter->getPseudo(),
                 'ankamaPseudo' => $newCharacter->getAnkamaPseudo(),
                 'class' => $newCharacter->getClass(),
+                'sex' => $newCharacter->getDisplaySex(),
             ],
             'newMule' => [
                 'id' => $newMule->getId(),
                 'pseudo' => $newMule->getPseudo(),
                 'ankamaPseudo' => $newMule->getAnkamaPseudo(),
                 'class' => $newMule->getClass(),
+                'sex' => $newMule->getDisplaySex(),
             ]
         ]);
     }
@@ -932,6 +942,7 @@ class CharactersController extends AbstractController
             'id' => $c->getId(),
             'pseudo' => $c->getPseudo(),
             'class' => $c->getClass(),
+            'sex' => $c->getDisplaySex(),
         ], $characters);
         return $this->json($data);
     }

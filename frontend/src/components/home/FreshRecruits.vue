@@ -3,7 +3,7 @@
     <p v-if="!recruits.length" class="dash-empty">Aucune recrue ces 30 derniers jours.</p>
     <ul v-else class="fresh-list" :style="maxHeight ? { maxHeight, overflowY: 'auto' } : undefined">
       <li v-for="r in recruits" :key="r.characterId" class="fresh-row">
-        <img :src="getClassIcon(r.class)" alt="" class="fresh-icon" />
+        <img :src="getClassIcon(r.class, r)" alt="" class="fresh-icon" />
         <div class="fresh-who">
           <span class="fresh-name">{{ r.pseudo }}</span>
           <span class="fresh-meta">{{ arrivedLabel(r.days) }}<template v-if="r.recruiter"> · par {{ r.recruiter }}</template></span>

@@ -251,7 +251,7 @@ class GhostWorkflowTest extends DatabaseTestCase
         $this->assertTrue($current[0]['eligibleExclusion']);
         $this->assertSame(2, $current[0]['flagsRecent']);
         $home = $this->requestAs($this->leads[0], 'GET', '/dashboard/home');
-        $this->assertSame([['id' => $this->ghost->getId(), 'pseudo' => 'Fantome', 'class' => 'Iop', 'flagsRecent' => 2]], $home['admin']['ghost']['toExclude']);
+        $this->assertSame([['id' => $this->ghost->getId(), 'pseudo' => 'Fantome', 'class' => 'Iop', 'sex' => $this->ghost->getDisplaySex(), 'flagsRecent' => 2]], $home['admin']['ghost']['toExclude']);
 
         // Page Membres : signalements récents.
         $totals = $this->requestAs($this->owner, 'GET', '/ghost/totals');

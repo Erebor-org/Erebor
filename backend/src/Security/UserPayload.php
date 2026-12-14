@@ -31,6 +31,7 @@ class UserPayload
                 'pseudo' => $character->getPseudo(),
                 'ankamaPseudo' => $character->getAnkamaPseudo(),
                 'class' => $character->getClass(),
+                'sex' => $character->getDisplaySex(),
                 'recruitedAt' => $character->getRecruitedAt()->format('Y-m-d'),
                 'rank' => [
                     'id' => $character->getRank()->getId(),

@@ -96,7 +96,7 @@ class StatisticsQueriesTest extends DatabaseTestCase
         $this->assertSame(['Cra' => 1, 'Feca' => 1, 'Iop' => 3, 'Sram' => 1], $s['classCounts']);
         $this->assertEquals(['Cra' => 17, 'Feca' => 17, 'Iop' => 50, 'Sram' => 17], $s['classDistribution']);
         $this->assertSame(['Alice', 'Bob'], array_keys($s['recruiterPerformance']));
-        $this->assertSame(['count' => 2, 'class' => 'Cra', 'id' => $this->c['Alice']->getId()], $s['recruiterPerformance']['Alice']);
+        $this->assertSame(['count' => 2, 'class' => 'Cra', 'sex' => $this->c['Alice']->getDisplaySex(), 'id' => $this->c['Alice']->getId()], $s['recruiterPerformance']['Alice']);
         $this->assertSame(1, $s['recruiterPerformance']['Bob']['count'], 'la recrue archivée B2 ne compte pas');
         $this->assertSame(['Enroleur' => 2, 'Gardien' => 2, 'Néophyte' => 2], $s['memberRolesDistribution']);
         $this->assertSame(6, $s['activeMembersTotal']);
@@ -120,7 +120,7 @@ class StatisticsQueriesTest extends DatabaseTestCase
         $s = $this->overview(['recruiterId' => $this->c['Bob']->getId()]);
 
         $this->assertSame(1, $s['totalCharacters']);
-        $this->assertSame(['Bob' => ['count' => 1, 'class' => 'Iop', 'id' => $this->c['Bob']->getId()]], $s['recruiterPerformance']);
+        $this->assertSame(['Bob' => ['count' => 1, 'class' => 'Iop', 'sex' => $this->c['Bob']->getDisplaySex(), 'id' => $this->c['Bob']->getId()]], $s['recruiterPerformance']);
     }
 
     public function testRoleAndRecruiterCombined(): void
@@ -178,9 +178,9 @@ class StatisticsQueriesTest extends DatabaseTestCase
         $this->seed();
         $r = $this->overview()['records'];
 
-        $this->assertSame(['id' => $this->c['Alice']->getId(), 'pseudo' => 'Alice', 'class' => 'Cra', 'recruitedAt' => '2020-01-01'], $r['elder']);
-        $this->assertSame(['id' => $this->c['N']->getId(), 'pseudo' => 'N', 'class' => 'Feca', 'recruitedAt' => '2026-06-10', 'recruiter' => null], $r['newest']);
-        $this->assertSame(['id' => $this->c['B1']->getId(), 'pseudo' => 'B1', 'class' => 'Iop', 'mules' => 3], $r['biggestTeam']);
+        $this->assertSame(['id' => $this->c['Alice']->getId(), 'pseudo' => 'Alice', 'class' => 'Cra', 'sex' => $this->c['Alice']->getDisplaySex(), 'recruitedAt' => '2020-01-01'], $r['elder']);
+        $this->assertSame(['id' => $this->c['N']->getId(), 'pseudo' => 'N', 'class' => 'Feca', 'sex' => $this->c['N']->getDisplaySex(), 'recruitedAt' => '2026-06-10', 'recruiter' => null], $r['newest']);
+        $this->assertSame(['id' => $this->c['B1']->getId(), 'pseudo' => 'B1', 'class' => 'Iop', 'sex' => $this->c['B1']->getDisplaySex(), 'mules' => 3], $r['biggestTeam']);
     }
 
     public function testRecordsFollowTheFilters(): void
@@ -191,7 +191,7 @@ class StatisticsQueriesTest extends DatabaseTestCase
         $this->assertSame('A2', $r['elder']['pseudo']);
         $this->assertSame('A1', $r['newest']['pseudo']);
         $this->assertSame('Alice', $r['newest']['recruiter']);
-        $this->assertSame(['id' => $this->c['A1']->getId(), 'pseudo' => 'A1', 'class' => 'Iop', 'mules' => 1], $r['biggestTeam'], 'la mule archivée ne compte pas');
+        $this->assertSame(['id' => $this->c['A1']->getId(), 'pseudo' => 'A1', 'class' => 'Iop', 'sex' => $this->c['A1']->getDisplaySex(), 'mules' => 1], $r['biggestTeam'], 'la mule archivée ne compte pas');
     }
 
     public function testEmptyGuild(): void

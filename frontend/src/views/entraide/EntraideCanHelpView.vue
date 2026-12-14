@@ -70,7 +70,7 @@
                 <p class="ch-seek-name"><strong>{{ s.dungeon.name }}</strong><span v-if="s.dungeon.level" class="en-muted"> niv. {{ s.dungeon.level }}</span></p>
                 <ul class="ch-people">
                   <li v-for="m in s.members" :key="m.userId" class="ch-person">
-                    <span class="pf-portrait pf-portrait--sm"><img :src="classIcon(m.class)" alt="" /></span>
+                    <span class="pf-portrait pf-portrait--sm"><img :src="classIcon(m.class, m)" alt="" /></span>
                     <span>{{ m.pseudo }}<span v-if="m.level" class="en-muted ch-lvl">niv. {{ m.level }}</span></span>
                     <span class="ch-dot" :class="{ 'is-on': m.availableTonight }" :title="m.availableTonight ? `Dispo ${moments.tonight}` : `Pas dispo ${moments.tonight}`">
                       <span class="pf-sr-only">{{ m.availableTonight ? `dispo ${moments.tonight}` : `pas dispo ${moments.tonight}` }}</span>
@@ -128,7 +128,7 @@
             </p>
             <ul v-if="data.needs.length" class="ch-list">
               <li v-for="m in data.needs" :key="m.userId" class="ch-need">
-                <span class="pf-portrait ch-need-face"><img :src="classIcon(m.class)" alt="" /></span>
+                <span class="pf-portrait ch-need-face"><img :src="classIcon(m.class, m)" alt="" /></span>
                 <div class="ch-seek-text">
                   <p class="ch-seek-name"><strong>{{ m.pseudo }}</strong><span class="en-muted"> · {{ classLevel(classLabel(m.class), m.level) }}</span></p>
                   <ul class="ch-chips">

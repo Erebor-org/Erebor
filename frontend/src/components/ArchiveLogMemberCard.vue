@@ -3,6 +3,7 @@
     <MemberCell
       :pseudo="item.pseudo || item.logPseudo"
       :cls="item.status === 'not_found' ? '' : item.class"
+      :who="item"
       :rank="item.type === 'character' ? rank : null"
       :muted="item.status === 'already_archived'"
     >

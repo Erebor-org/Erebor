@@ -2,6 +2,7 @@
 
 namespace App\Member;
 
+use App\Dofus\DofusAssets;
 use App\Discord\DiscordIdentity;
 use App\Entity\Characters;
 use App\Entity\Member\CharacterJob;
@@ -31,6 +32,7 @@ class HelpProfileView
     public function __construct(
         private EntityManagerInterface $em,
         private MemberProfileService $profiles,
+        private DofusAssets $assets,
     ) {
     }
 
@@ -138,7 +140,7 @@ class HelpProfileView
                 'name' => $characterJob->getJob()->getName(),
                 'category' => $characterJob->getJob()->getCategory(),
                 'level' => $characterJob->getLevel(),
-                'icon' => sprintf('/img/metiers/%d.png', $characterJob->getJob()->getId()),
+                'icon' => $this->assets->job($characterJob->getJob()),
             ];
         }
 
@@ -154,6 +156,8 @@ class HelpProfileView
                 'id' => $entity->getId(),
                 'pseudo' => $entity->getPseudo(),
                 'class' => $entity->getClass(),
+                'sex' => $entity->getSex(),
+                'displaySex' => $entity->getDisplaySex(),
                 'level' => $profile?->getLevel(),
                 'elements' => $profile?->getElements() ?? [],
                 'dofusbookUrl' => $profile?->getDofusbookUrl(),
@@ -254,7 +258,7 @@ class HelpProfileView
             'level' => $d->getOptimalLevel(),
             'area' => $d->getArea()?->getName(),
             'boss' => $d->getBossName(),
-            'image' => $d->getBossGfxId() !== null ? sprintf('/img/donjons/%d.png', $d->getBossGfxId()) : null,
+            'image' => $this->assets->monster($d->getBossGfxId()),
             'hasExpedition' => $d->hasExpedition(),
         ];
     }

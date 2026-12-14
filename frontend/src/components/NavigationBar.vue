@@ -108,7 +108,7 @@
 
   const characterIcon = computed(() => {
     if (user.value?.character?.class) {
-      return getClassIcon(user.value.character.class);
+      return getClassIcon(user.value.character.class, user.value.character);
     }
     return profile_icon;
   });

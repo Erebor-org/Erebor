@@ -73,7 +73,7 @@
                 :aria-pressed="recruiterId === r.id ? 'true' : 'false'"
                 @click="recruiterId = r.id"
               >
-                <img :src="classIcon(r.class)" alt="" width="40" height="40" />
+                <img :src="classIcon(r.class, r)" alt="" width="40" height="40" />
                 <span><strong>{{ r.pseudo }}</strong><span class="eb-muted">{{ r.rank?.name }}</span></span>
               </button>
             </div>

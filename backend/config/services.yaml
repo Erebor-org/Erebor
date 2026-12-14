@@ -88,3 +88,8 @@ when@test:
     App\Entraide\EntraideDeadlines:
       autowire: true
       public: true
+    # Visuels du jeu : un pack vide (VERSION seule), quel que soit DOFUS_ASSETS_DIR du conteneur.
+    # Les chemins des images retombent donc sur /img/… ; DofusAssetsTest couvre le pack.
+    App\Dofus\DofusAssets:
+      arguments:
+        $dir: "%kernel.project_dir%/tests/Fixtures/dofus"

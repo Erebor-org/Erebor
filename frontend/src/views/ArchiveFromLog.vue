@@ -73,7 +73,7 @@
             <ul v-if="addQuery.trim().length >= 2" class="ar-suggest" aria-label="Suggestions">
               <li v-for="c in suggestions" :key="c.key">
                 <button type="button" class="ar-suggest-btn" @click="addManual(c)">
-                  <MemberCell :pseudo="c.pseudo" :cls="c.class" :rank="c.type === 'character' ? c.rank : null">
+                  <MemberCell :pseudo="c.pseudo" :cls="c.class" :who="c" :rank="c.type === 'character' ? c.rank : null">
                     <span class="tool-tag tool-tag--neutral">{{ c.type === 'mule' ? 'Mule' : 'Personnage' }}</span>
                     <span v-if="c.type === 'mule'">de {{ c.mainCharacterPseudo }}</span>
                   </MemberCell>
@@ -156,7 +156,7 @@
       <p>{{ confirmCount }}</p>
       <ul class="ar-confirm-list">
         <li v-for="i in toArchive" :key="i.key">
-          <MemberCell :pseudo="i.pseudo" :cls="i.class" :rank="i.type === 'character' ? rankOf(i) : null">
+          <MemberCell :pseudo="i.pseudo" :cls="i.class" :who="i" :rank="i.type === 'character' ? rankOf(i) : null">
             <span class="tool-tag tool-tag--neutral">{{ i.type === 'mule' ? 'Mule' : 'Personnage' }}</span>
             <span v-if="i.type === 'mule' && i.mainCharacterPseudo">de {{ i.mainCharacterPseudo }}</span>
           </MemberCell>

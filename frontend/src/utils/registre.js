@@ -20,14 +20,15 @@ export function isFunctionRank(rank) {
 export function buildMember(c, tiers, counts = {}, today = new Date()) {
   const days = seniorityDays(c.createdAt, today);
   const tierIndex = seniorityRankIndex(days, tiers);
-  const mules = (c.mules || []).map((m) => ({ ...m, classKey: classKey(m.class), classLabel: classLabel(m.class), icon: classIcon(m.class) }));
+  const mules = (c.mules || []).map((m) => ({ ...m, classKey: classKey(m.class), classLabel: classLabel(m.class), icon: classIcon(m.class, m) }));
   return {
     id: c.id,
     pseudo: c.pseudo,
     ankamaPseudo: c.ankamaPseudo || '',
     classKey: classKey(c.class),
     classLabel: classLabel(c.class),
-    icon: classIcon(c.class),
+    sex: c.sex ?? null,
+    icon: classIcon(c.class, c),
     createdAt: c.createdAt || null,
     days,
     tierIndex,

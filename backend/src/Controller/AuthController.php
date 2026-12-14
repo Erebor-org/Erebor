@@ -64,6 +64,7 @@ class AuthController extends AbstractController
             'id' => $c->getId(),
             'pseudo' => $c->getPseudo(),
             'class' => $c->getClass(),
+            'sex' => $c->getDisplaySex(),
         ], $characters));
     }
 

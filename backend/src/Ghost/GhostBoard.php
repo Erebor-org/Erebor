@@ -58,7 +58,7 @@ class GhostBoard
     {
         $votes = $this->connection->fetchAllAssociative(<<<'SQL'
             SELECT v.id, v.character_id, v.voter_id, v.reason, v.created_at,
-                   COALESCE(vc.pseudo, u.username) AS author, vc.class AS author_class
+                   COALESCE(vc.pseudo, u.username) AS author, vc.class AS author_class, COALESCE(vc.sex, CASE WHEN vc.id % 2 = 1 THEN 0 ELSE 1 END) AS author_sex
             FROM ghost_vote v
             JOIN characters c ON c.id = v.character_id AND NOT c.is_archived
             JOIN "user" u ON u.id = v.voter_id
@@ -74,7 +74,7 @@ class GhostBoard
 
         $comments = $this->connection->fetchAllAssociative(<<<'SQL'
             SELECT m.id, m.character_id, m.author_id, m.kind, m.body, m.created_at,
-                   COALESCE(ac.pseudo, u.username) AS author, ac.class AS author_class
+                   COALESCE(ac.pseudo, u.username) AS author, ac.class AS author_class, COALESCE(ac.sex, CASE WHEN ac.id % 2 = 1 THEN 0 ELSE 1 END) AS author_sex
             FROM ghost_comment m
             JOIN "user" u ON u.id = m.author_id
             LEFT JOIN characters ac ON ac.id = u.character_id
@@ -83,7 +83,7 @@ class GhostBoard
         SQL, ['round' => $roundId, 'ids' => $characterIds], ['ids' => ArrayParameterType::INTEGER]);
 
         $characters = $this->connection->fetchAllAssociativeIndexed(<<<'SQL'
-            SELECT c.id, c.pseudo, c.ankama_pseudo, c.class, c.recruited_at::date AS recruited_on,
+            SELECT c.id, c.pseudo, c.ankama_pseudo, c.class, COALESCE(c.sex, CASE WHEN c.id % 2 = 1 THEN 0 ELSE 1 END) AS sex, c.recruited_at::date AS recruited_on,
                    r.id AS rank_id, r.name AS rank_name,
                    rec.id AS recruiter_id, rec.pseudo AS recruiter_pseudo,
                    (SELECT COUNT(*) FROM mules m WHERE m.main_character_id = c.id AND NOT m.is_archived) AS mules
@@ -107,7 +107,7 @@ class GhostBoard
                 if ((int) $v['character_id'] !== $id) {
                     continue;
                 }
-                $voters[] = ['id' => (int) $v['voter_id'], 'pseudo' => $v['author'], 'class' => $v['author_class']];
+                $voters[] = ['id' => (int) $v['voter_id'], 'pseudo' => $v['author'], 'class' => $v['author_class'], 'sex' => $v['author_sex']];
                 $hasVoted = $hasVoted || (int) $v['voter_id'] === $userId;
                 $thread[] = $this->entry('vote', $v, (int) $v['voter_id'], $v['reason'], $userId);
             }
@@ -131,6 +131,7 @@ class GhostBoard
                 'pseudo' => $c['pseudo'],
                 'ankamaPseudo' => $c['ankama_pseudo'],
                 'class' => $c['class'],
+                'sex' => $c['sex'],
                 'recruitedAt' => $c['recruited_on'],
                 'rank' => ['id' => (int) $c['rank_id'], 'name' => $c['rank_name']],
                 'recruiter' => $c['recruiter_id'] ? ['id' => (int) $c['recruiter_id'], 'pseudo' => $c['recruiter_pseudo']] : null,
@@ -166,6 +167,7 @@ class GhostBoard
                 'id' => $n['id'],
                 'pseudo' => $n['pseudo'],
                 'class' => $n['class'],
+                'sex' => $n['sex'],
                 'voteCount' => $n['voteCount'],
                 'seenActiveCount' => $n['seenActiveCount'],
                 'retained' => $n['retained'],
@@ -207,7 +209,7 @@ class GhostBoard
     public function toExclude(int $currentRoundId): array
     {
         return array_values(array_map(
-            fn ($e) => ['id' => $e['id'], 'pseudo' => $e['pseudo'], 'class' => $e['class'], 'flagsRecent' => $e['flagsRecent']],
+            fn ($e) => ['id' => $e['id'], 'pseudo' => $e['pseudo'], 'class' => $e['class'], 'sex' => $e['sex'], 'flagsRecent' => $e['flagsRecent']],
             array_filter($this->registry($currentRoundId), fn ($e) => $e['eligibleExclusion'] && !$e['isArchived'])
         ));
     }
@@ -272,7 +274,7 @@ class GhostBoard
     {
         // Bilan (flags) calculé dans la même requête : mêmes lignes de tally, même regroupement.
         $rows = $this->connection->fetchAllAssociative('WITH ' . self::TALLY . <<<'SQL'
-            SELECT c.id, c.pseudo, c.class, c.is_archived, r.id AS rank_id, r.name AS rank_name,
+            SELECT c.id, c.pseudo, c.class, COALESCE(c.sex, CASE WHEN c.id % 2 = 1 THEN 0 ELSE 1 END) AS sex, c.is_archived, r.id AS rank_id, r.name AS rank_name,
                    SUM(t.votes) AS total_votes,
                    COALESCE(MAX(t.retained) FILTER (WHERE t.round_id = :current), 0) AS current_retained,
         SQL . $this->flagColumns() . <<<'SQL'
@@ -286,6 +288,7 @@ class GhostBoard
             'id' => (int) $r['id'],
             'pseudo' => $r['pseudo'],
             'class' => $r['class'],
+            'sex' => $r['sex'],
             'rank' => ['id' => (int) $r['rank_id'], 'name' => $r['rank_name']],
             'isArchived' => (bool) $r['is_archived'],
             'totalVotes' => (int) $r['total_votes'],
@@ -407,7 +410,7 @@ class GhostBoard
         return [
             'id' => (int) $row['id'],
             'kind' => $kind, // vote | comment | seen_active
-            'author' => ['id' => $authorId, 'pseudo' => $row['author'], 'class' => $row['author_class']],
+            'author' => ['id' => $authorId, 'pseudo' => $row['author'], 'class' => $row['author_class'], 'sex' => $row['author_sex']],
             'text' => $text,
             'createdAt' => $row['created_at'],
             'mine' => $authorId === $userId,

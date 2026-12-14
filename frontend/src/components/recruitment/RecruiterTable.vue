@@ -21,7 +21,7 @@
       <tbody>
         <tr v-for="r in rows" :key="r.recruiterId">
           <th scope="row" class="rt-who">
-            <img :src="classIcon(r.class)" alt="" width="32" height="32" class="rc-portrait" />
+            <img :src="classIcon(r.class, r)" alt="" width="32" height="32" class="rc-portrait" />
             <span class="rt-name">{{ r.pseudo }}</span>
             <span v-if="r.recruiterArchived" class="rc-tag rc-tag--red">parti</span>
           </th>

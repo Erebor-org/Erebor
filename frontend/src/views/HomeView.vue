@@ -110,7 +110,7 @@
             <p v-if="!upcoming.length" class="week-empty">Aucune montée prévue ces 7 jours.</p>
             <ul v-else class="week-list">
               <li v-for="p in upcoming.slice(0, 4)" :key="`${p.characterId}-${p.rank}`" class="week-row">
-                <img :src="getClassIcon(p.class)" alt="" class="week-icon" width="28" height="28" />
+                <img :src="getClassIcon(p.class, p)" alt="" class="week-icon" width="28" height="28" />
                 <span class="week-name">{{ p.pseudo }}</span>
                 <span class="week-rank">→ {{ p.rank }}</span>
                 <time class="week-when" :datetime="p.date">{{ upcomingDay(p.date) }}</time>
@@ -142,7 +142,7 @@
                 <span class="council-rank"><RankBadge :rank="{ name: group.rank, lead: true }" size="sm" :show-label="false" />{{ group.rank }}</span>
                 <span class="council-members">
                   <span v-for="m in group.members" :key="m.characterId" class="council-member">
-                    <img :src="getClassIcon(m.class)" alt="" class="week-icon" width="28" height="28" />
+                    <img :src="getClassIcon(m.class, m)" alt="" class="week-icon" width="28" height="28" />
                     {{ m.pseudo }}
                   </span>
                 </span>
@@ -412,7 +412,7 @@ const heroTitle = computed(() => {
   if (pseudo) return `La montagne t'attend, ${pseudo}.`;
   return user.value?.username ? `Bienvenue au royaume, ${user.value.username}.` : 'Bienvenue au royaume.';
 });
-const characterIcon = computed(() => (character.value?.class ? getClassIcon(character.value.class) : profile_icon));
+const characterIcon = computed(() => (character.value?.class ? getClassIcon(character.value.class, character.value) : profile_icon));
 const characterSubtitle = computed(() => {
   const c = character.value;
   if (!c) return '';

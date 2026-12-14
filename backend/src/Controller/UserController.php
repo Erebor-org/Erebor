@@ -54,6 +54,7 @@ class UserController extends AbstractController
                         'pseudo' => $mule->getPseudo(),
                         'ankamaPseudo' => $mule->getAnkamaPseudo(),
                         'class' => $mule->getClass(),
+                        'sex' => $mule->getDisplaySex(),
                         'isArchived' => $mule->isArchived()
                     ];
                 }
@@ -70,6 +71,7 @@ class UserController extends AbstractController
                 'pseudo' => $character->getPseudo(),
                 'ankamaPseudo' => $character->getAnkamaPseudo(),
                 'class' => $character->getClass(),
+                'sex' => $character->getDisplaySex(),
                 'recruitedAt' => $character->getRecruitedAt()->format('Y-m-d'),
                 'mules' => $muleList,
                 'rank' => [
@@ -118,6 +120,7 @@ class UserController extends AbstractController
                     'pseudo' => $character->getPseudo(),
                     'ankamaPseudo' => $character->getAnkamaPseudo(),
                     'class' => $character->getClass(),
+                    'sex' => $character->getDisplaySex(),
                 ] : null,
                 'forceDisconnectAt' => $user->getForceDisconnectAt()?->format('Y-m-d H:i:s'),
                 // Lot 08 : badge « Discord relié » et bouton « Délier » de la page Utilisateurs.
@@ -229,6 +232,7 @@ class UserController extends AbstractController
                     'pseudo' => $character->getPseudo(),
                     'ankamaPseudo' => $character->getAnkamaPseudo(),
                     'class' => $character->getClass(),
+                    'sex' => $character->getDisplaySex(),
                     'rank' => [
                         'id' => $character->getRank()->getId(),
                         'name' => $character->getRank()->getName(),

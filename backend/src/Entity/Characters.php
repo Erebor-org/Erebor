@@ -38,6 +38,10 @@ class Characters
     #[ORM\Column(type: 'string', length: 255)]
     private string $class;
 
+    /** Sexe du personnage dans le jeu : 0 homme, 1 femme, nul tant que le membre n'a pas choisi. */
+    #[ORM\Column(type: 'smallint', nullable: true)]
+    private ?int $sex = null;
+
     #[ORM\Column(type: 'boolean')]
     private bool $isArchived = false;
 
@@ -102,6 +106,23 @@ class Characters
     public function getClass(): string
     {
         return $this->class;
+    }
+
+    public function getSex(): ?int
+    {
+        return $this->sex;
+    }
+
+    /** Sexe affiché : celui choisi, sinon déduit de l'id (impair : homme, pair : femme) pour un portrait stable partout. */
+    public function getDisplaySex(): int
+    {
+        return $this->sex ?? (($this->id ?? 1) % 2 === 1 ? 0 : 1);
+    }
+
+    public function setSex(?int $sex): self
+    {
+        $this->sex = $sex === null ? null : ($sex === 1 ? 1 : 0);
+        return $this;
     }
 
 

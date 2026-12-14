@@ -28,7 +28,7 @@
         <h3 id="hp-played" class="hp-h">Personnages joués</h3>
         <ul class="hp-played">
           <li v-for="c in profile.characters" :key="`${c.type}:${c.id}`" class="hp-played-row">
-            <img :src="classIcon(c.class)" alt="" width="34" height="34" class="hp-face" />
+            <img :src="classIcon(c.class, c)" alt="" width="34" height="34" class="hp-face" />
             <span class="hp-who">
               <strong>{{ c.pseudo }}</strong>
               <span class="hp-soft"> · {{ classLabel(c.class) }}<template v-if="c.type === 'mule'"> · mule</template></span>

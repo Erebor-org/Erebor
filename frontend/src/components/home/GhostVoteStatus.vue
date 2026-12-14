@@ -44,7 +44,7 @@
       <ul v-else class="gs-list">
         <li v-for="n in ghost.nominees" :key="n.id">
           <RouterLink to="/veille" class="gs-row">
-            <img :src="getClassIcon(n.class)" alt="" class="gs-icon" />
+            <img :src="getClassIcon(n.class, n)" alt="" class="gs-icon" />
             <div class="gs-who">
               <span class="gs-name">
                 {{ n.pseudo }}
@@ -73,7 +73,7 @@
         <h3 class="gs-heading gs-heading--alert">⚠️ Exclusion à discuter · retenus {{ ghost.exclusionRule.flags }} fois sur les {{ ghost.exclusionRule.rounds }} derniers mois</h3>
         <div class="gs-exclude-list">
           <RouterLink v-for="m in ghost.toExclude" :key="m.id" to="/veille" class="gs-exclude-chip">
-            <img :src="getClassIcon(m.class)" alt="" class="gs-icon gs-icon--sm" />
+            <img :src="getClassIcon(m.class, m)" alt="" class="gs-icon gs-icon--sm" />
             {{ m.pseudo }}
           </RouterLink>
         </div>

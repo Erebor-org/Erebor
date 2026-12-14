@@ -38,7 +38,7 @@ class StatisticsQueries
         // Une ligne par personnage filtré, avec son nombre de mules actives : base de tous les blocs.
         $base = <<<SQL
             WITH f AS (
-              SELECT c.id, c.pseudo, c.class, c.recruited_at, c.rank_id, c.recruiter_id,
+              SELECT c.id, c.pseudo, c.class, COALESCE(c.sex, CASE WHEN c.id % 2 = 1 THEN 0 ELSE 1 END) AS sex, c.recruited_at, c.rank_id, c.recruiter_id,
                      (SELECT COUNT(*) FROM mules m WHERE m.main_character_id = c.id AND NOT m.is_archived) AS mules
               FROM characters c
               WHERE {$where}
@@ -76,10 +76,10 @@ class StatisticsQueries
 
         $recruiterPerformance = [];
         $rows = $this->connection->fetchAllAssociative($base . <<<'SQL'
-            SELECT rec.id, rec.pseudo, rec.class, COUNT(*) AS n
+            SELECT rec.id, rec.pseudo, rec.class, COALESCE(rec.sex, CASE WHEN rec.id % 2 = 1 THEN 0 ELSE 1 END) AS sex, COUNT(*) AS n
             FROM f
             JOIN characters rec ON rec.id = f.recruiter_id
-            GROUP BY rec.id, rec.pseudo, rec.class
+            GROUP BY rec.id, rec.pseudo, rec.class, rec.sex
             ORDER BY n DESC, rec.pseudo, rec.id
         SQL, $params);
         foreach ($rows as $r) {
@@ -88,7 +88,7 @@ class StatisticsQueries
                 $recruiterPerformance[$r['pseudo']]['count'] += (int) $r['n'];
                 continue;
             }
-            $recruiterPerformance[$r['pseudo']] = ['count' => (int) $r['n'], 'class' => $r['class'], 'id' => (int) $r['id']];
+            $recruiterPerformance[$r['pseudo']] = ['count' => (int) $r['n'], 'class' => $r['class'], 'sex' => $r['sex'], 'id' => (int) $r['id']];
         }
         uasort($recruiterPerformance, fn (array $a, array $b) => $b['count'] - $a['count']);
 
@@ -125,18 +125,18 @@ class StatisticsQueries
     private function records(string $base, array $params): array
     {
         $elder = $this->connection->fetchAssociative($base . <<<'SQL'
-            SELECT f.id, f.pseudo, f.class, f.recruited_at::date AS recruited_on
+            SELECT f.id, f.pseudo, f.class, f.sex, f.recruited_at::date AS recruited_on
             FROM f ORDER BY f.recruited_at, f.id LIMIT 1
         SQL, $params);
 
         $newest = $this->connection->fetchAssociative($base . <<<'SQL'
-            SELECT f.id, f.pseudo, f.class, f.recruited_at::date AS recruited_on, rec.pseudo AS recruiter
+            SELECT f.id, f.pseudo, f.class, f.sex, f.recruited_at::date AS recruited_on, rec.pseudo AS recruiter
             FROM f LEFT JOIN characters rec ON rec.id = f.recruiter_id
             ORDER BY f.recruited_at DESC, f.id DESC LIMIT 1
         SQL, $params);
 
         $team = $this->connection->fetchAssociative($base . <<<'SQL'
-            SELECT f.id, f.pseudo, f.class, f.mules
+            SELECT f.id, f.pseudo, f.class, f.sex, f.mules
             FROM f WHERE f.mules > 0
             ORDER BY f.mules DESC, f.recruited_at, f.id LIMIT 1
         SQL, $params);
@@ -146,12 +146,14 @@ class StatisticsQueries
                 'id' => (int) $elder['id'],
                 'pseudo' => $elder['pseudo'],
                 'class' => $elder['class'],
+                'sex' => $elder['sex'],
                 'recruitedAt' => $elder['recruited_on'],
             ] : null,
             'newest' => $newest ? [
                 'id' => (int) $newest['id'],
                 'pseudo' => $newest['pseudo'],
                 'class' => $newest['class'],
+                'sex' => $newest['sex'],
                 'recruitedAt' => $newest['recruited_on'],
                 'recruiter' => $newest['recruiter'],
             ] : null,
@@ -159,6 +161,7 @@ class StatisticsQueries
                 'id' => (int) $team['id'],
                 'pseudo' => $team['pseudo'],
                 'class' => $team['class'],
+                'sex' => $team['sex'],
                 'mules' => (int) $team['mules'],
             ] : null,
         ];

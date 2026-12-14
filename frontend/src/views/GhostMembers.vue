@@ -60,7 +60,7 @@
             <ul v-if="nominateSearchQuery" class="gh-picks">
               <li v-for="c in filteredCharactersToNominate" :key="c.id">
                 <button type="button" class="gh-pick" @click="openVoteModal(c)">
-                  <MemberCell :pseudo="c.pseudo" :cls="c.class" :rank="c.rank" />
+                  <MemberCell :pseudo="c.pseudo" :cls="c.class" :who="c" :rank="c.rank" />
                 </button>
               </li>
               <li v-if="!filteredCharactersToNominate.length" class="tool-muted gh-pick-empty">Aucun membre correspondant</li>
@@ -118,7 +118,7 @@
           <p v-else-if="!activeRegistry.rows.length" class="tool-muted gh-small">{{ activeRegistry.empty }}</p>
           <ul v-else class="gh-reg" role="tabpanel">
             <li v-for="e in activeRegistry.rows" :key="e.id" class="gh-reg-row" :class="{ 'is-archived': e.isArchived }">
-              <MemberCell :pseudo="e.pseudo" :cls="e.class" :rank="e.rank" :muted="e.isArchived">
+              <MemberCell :pseudo="e.pseudo" :cls="e.class" :who="e" :rank="e.rank" :muted="e.isArchived">
                 <span class="tool-soft">{{ activeRegistry.count(e) }}</span>
               </MemberCell>
               <div class="gh-reg-end">

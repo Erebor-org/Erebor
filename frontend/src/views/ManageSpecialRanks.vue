@@ -36,7 +36,7 @@
           <label for="sr-candidate">1. Le personnage *</label>
         </div>
         <div v-if="add.candidate" class="sr-picked">
-          <MemberCell :pseudo="add.candidate.pseudo" :cls="add.candidate.class" :rank="add.candidate.rank">
+          <MemberCell :pseudo="add.candidate.pseudo" :cls="add.candidate.class" :who="add.candidate" :rank="add.candidate.rank">
             <span class="tool-muted">{{ add.candidate.ankamaPseudo }} · {{ formatSeniority(add.candidate.seniorityDays) }}</span>
           </MemberCell>
           <button type="button" class="tool-chip-x" aria-label="Changer de personnage" @click="add.candidate = null">×</button>
@@ -52,7 +52,7 @@
           <ul class="sr-suggest">
             <li v-for="c in filteredCandidates" :key="c.id">
               <button type="button" @click="add.candidate = c">
-                <MemberCell :pseudo="c.pseudo" :cls="c.class" :rank="c.rank">
+                <MemberCell :pseudo="c.pseudo" :cls="c.class" :who="c" :rank="c.rank">
                   <span class="tool-muted">{{ c.ankamaPseudo }}</span>
                 </MemberCell>
               </button>
@@ -101,7 +101,7 @@
           </p>
           <ul v-else class="sr-list">
             <li v-for="m in g.members" :key="m.id" class="sr-row">
-              <MemberCell :pseudo="m.pseudo" :cls="m.class">
+              <MemberCell :pseudo="m.pseudo" :cls="m.class" :who="m">
                 <span class="tool-muted">{{ m.ankamaPseudo }} · {{ formatSeniority(m.seniorityDays) }}</span>
               </MemberCell>
               <div class="sr-actions">

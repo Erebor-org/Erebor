@@ -113,6 +113,42 @@ class MeApiTest extends DatabaseTestCase
         $this->assertResponseIsSuccessful();
     }
 
+    /** Sexe du personnage : affiché partout (jamais nul, déduit de l'id tant qu'il n'est pas choisi), modifiable par son propriétaire. */
+    public function testPlayedCharacterSex(): void
+    {
+        $byId = fn () => array_column($this->requestAs($this->member, 'GET', '/characters/'), null, 'id');
+        $expected = fn (int $id) => $id % 2 === 1 ? 0 : 1;
+
+        $list = $byId();
+        $this->assertResponseIsSuccessful();
+        $this->assertSame($expected($this->main->getId()), $list[$this->main->getId()]['sex'], 'non choisi : déduit de l\'id');
+        $mules = array_column($list[$this->main->getId()]['mules'], null, 'id');
+        $this->assertSame($expected($this->mule->getId()), $mules[$this->mule->getId()]['sex']);
+
+        $uri = '/me/played/character/' . $this->main->getId();
+        $saved = $this->requestAs($this->member, 'PUT', $uri, ['sex' => 1]);
+        $this->assertResponseIsSuccessful();
+        $this->assertSame(1, $saved['sex']);
+        $this->assertSame(1, $saved['displaySex']);
+        $this->assertSame(1, $byId()[$this->main->getId()]['sex']);
+
+        $saved = $this->requestAs($this->member, 'PUT', '/me/played/mule/' . $this->mule->getId(), ['sex' => 0]);
+        $this->assertResponseIsSuccessful();
+        $this->assertSame(0, $saved['sex']);
+        $mules = array_column($byId()[$this->main->getId()]['mules'], null, 'id');
+        $this->assertSame(0, $mules[$this->mule->getId()]['sex']);
+
+        foreach ([['sex' => 2], ['sex' => '1'], ['sex' => true]] as $bad) {
+            $this->requestAs($this->member, 'PUT', $uri, $bad);
+            $this->assertSame(400, $this->client->getResponse()->getStatusCode(), json_encode($bad));
+        }
+        $this->assertSame(1, $byId()[$this->main->getId()]['sex'], 'une saisie refusée ne change rien');
+
+        $saved = $this->requestAs($this->member, 'PUT', $uri, ['sex' => null]);
+        $this->assertNull($saved['sex'], 'retour à « non choisi »');
+        $this->assertSame($expected($this->main->getId()), $saved['displaySex']);
+    }
+
     public function testCannotWriteSomeoneElsesCharacters(): void
     {
         $this->requestAs($this->member, 'PUT', '/me/played/character/' . $this->otherMain->getId(), ['level' => 1]);
