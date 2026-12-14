@@ -8,6 +8,30 @@ export function normalize(value) {
   return (value || '').toString().normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 }
 
+/** Les rangs de fonction, dans l'ordre du registre (décision de Damien, 15 décembre 2026). */
+const FUNCTION_ORDER = ['vieux roi', 'main du roi', 'conseiller', 'enroleur', 'troubadour'];
+const FUNCTION_ALIASES = { conseillere: 'conseiller', enroleuse: 'enroleur' };
+
+/**
+ * L'ordre des rangs du registre : la direction (Vieux roi, Main du roi, Conseiller), Enrôleur,
+ * Troubadour, un autre rang de fonction éventuel, puis les rangs d'ancienneté du plus ancien
+ * (Légende) au plus récent (Néophyte). Renvoie les noms, tels que l'API les donne.
+ */
+export function rankHierarchy(ranks) {
+  const fnPos = (r) => {
+    const key = normalize(r.name);
+    const i = FUNCTION_ORDER.indexOf(FUNCTION_ALIASES[key] || key);
+    return i < 0 ? FUNCTION_ORDER.length : i;
+  };
+  const weight = (r) => (isFunctionRank(r) ? [0, fnPos(r), 0] : [1, 0, -r.requiredDays]);
+  return (ranks || []).slice()
+    .sort((a, b) => {
+      const [x, y] = [weight(a), weight(b)];
+      return x[0] - y[0] || x[1] - y[1] || x[2] - y[2] || a.name.localeCompare(b.name, 'fr');
+    })
+    .map((r) => r.name);
+}
+
 /** Un rang de fonction : lead, ou sans seuil d'ancienneté (Enrôleur, Troubadour…). */
 export function isFunctionRank(rank) {
   return !!rank && (rank.lead === true || rank.requiredDays === null || rank.requiredDays === undefined);
@@ -49,7 +73,7 @@ export const DEFAULT_FILTERS = Object.freeze({
   q: '', cls: '', recruiter: '', tier: '', rank: '', from: '', to: '',
   mulesMin: null, mulesMax: null, warnMin: null, warnMax: null, ghostMin: null, ghostMax: null,
   withMules: false, warned: false, ghosted: false,
-  sort: 'old', reverse: false,
+  sort: 'rank', reverse: false,
 });
 
 const isSet = (v) => v !== null && v !== undefined && v !== '';
@@ -91,11 +115,11 @@ export function filterMembers(members, f) {
 
 /** Les tris proposés. warn et ghost ne sont offerts qu'à qui voit ces compteurs. */
 export const SORTS = [
+  { value: 'rank', label: 'Rang : direction, puis ancienneté' },
   { value: 'old', label: 'Plus anciens d’abord' },
   { value: 'new', label: 'Derniers arrivés d’abord' },
   { value: 'az', label: 'Pseudo, de A à Z' },
   { value: 'mules', label: 'Nombre de mules' },
-  { value: 'rank', label: 'Rang' },
   { value: 'recruiter', label: 'Recruteur' },
   { value: 'warn', label: 'Avertissements', needs: 'warnings' },
   { value: 'ghost', label: 'Signalements (veille)', needs: 'ghosts' },
@@ -103,7 +127,10 @@ export const SORTS = [
 
 const byPseudo = (a, b) => a.pseudo.localeCompare(b.pseudo, 'fr', { sensitivity: 'base' });
 
-/** Tri stable (départage par pseudo puis id). rankOrder : noms de rangs dans l'ordre de l'API. */
+/**
+ * Tri stable (départage par pseudo puis id). rankOrder : noms de rangs dans l'ordre du registre
+ * (rankHierarchy) ; dans un même rang, les plus anciens d'abord.
+ */
 export function sortMembers(members, sort, reverse = false, rankOrder = []) {
   const date = (m) => m.createdAt || '9999-99-99';
   const rankPos = (m) => { const i = rankOrder.indexOf(m.rank?.name); return i < 0 ? rankOrder.length : i; };
@@ -112,7 +139,7 @@ export function sortMembers(members, sort, reverse = false, rankOrder = []) {
     new: (a, b) => date(b).localeCompare(date(a)),
     az: () => 0,
     mules: (a, b) => b.activeMules.length - a.activeMules.length,
-    rank: (a, b) => rankPos(a) - rankPos(b),
+    rank: (a, b) => rankPos(a) - rankPos(b) || date(a).localeCompare(date(b)),
     recruiter: (a, b) => (a.recruiter?.pseudo || '￿').localeCompare(b.recruiter?.pseudo || '￿', 'fr', { sensitivity: 'base' }),
     warn: (a, b) => (b.warnings || 0) - (a.warnings || 0),
     ghost: (a, b) => (b.ghosts || 0) - (a.ghosts || 0),

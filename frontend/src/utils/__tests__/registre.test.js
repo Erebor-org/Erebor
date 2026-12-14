@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildMember, DEFAULT_FILTERS, filterChips, filterMembers, isFunctionRank, matchesQuery, normalize, pseudoOwner, pseudoTakenText, sortMembers } from '../registre';
+import { buildMember, DEFAULT_FILTERS, filterChips, filterMembers, isFunctionRank, matchesQuery, normalize, pseudoOwner, pseudoTakenText, rankHierarchy, sortMembers } from '../registre';
 
 const TIERS = [
   { id: 1, name: 'Néophyte', requiredDays: 0 },
@@ -87,13 +87,28 @@ describe('sortMembers', () => {
   it('trie par pseudo, mules et rang, et inverse', () => {
     expect(sortMembers(list, 'az').map((x) => x.id)).toEqual([2, 3, 1]);
     expect(sortMembers(list, 'mules').map((x) => x.id)).toEqual([1, 3, 2]);
-    expect(sortMembers(list, 'rank', false, ['A', 'B']).map((x) => x.id)).toEqual([2, 3, 1]);
+    expect(sortMembers(list, 'rank', false, ['A', 'B']).map((x) => x.id)).toEqual([3, 2, 1], 'dans un rang, les plus anciens d’abord');
     expect(sortMembers(list, 'az', true).map((x) => x.id)).toEqual([1, 3, 2]);
   });
   it('ne modifie pas la liste reçue', () => {
     const copy = list.slice();
     sortMembers(list, 'az');
     expect(list).toEqual(copy);
+  });
+});
+
+describe('rankHierarchy', () => {
+  it('met la direction, Enrôleur et Troubadour en tête, puis l’ancienneté de Légende à Néophyte', () => {
+    const ranks = [
+      { name: 'Néophyte', requiredDays: 1 }, { name: 'Troubadour', requiredDays: null }, { name: 'Légende', requiredDays: 884 },
+      { name: 'Enroleur', requiredDays: null, recruiter: true }, { name: 'Gardien', requiredDays: 122 },
+      { name: 'Conseiller', requiredDays: null, lead: true }, { name: 'Vieux roi', requiredDays: null, lead: true },
+      { name: 'Héro', requiredDays: 730 }, { name: 'Main du roi', requiredDays: null, lead: true },
+    ];
+    expect(rankHierarchy(ranks)).toEqual(['Vieux roi', 'Main du roi', 'Conseiller', 'Enroleur', 'Troubadour', 'Légende', 'Héro', 'Gardien', 'Néophyte']);
+  });
+  it('trie par défaut sur le rang', () => {
+    expect(DEFAULT_FILTERS.sort).toBe('rank');
   });
 });
 
