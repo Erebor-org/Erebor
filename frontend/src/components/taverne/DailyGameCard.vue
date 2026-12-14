@@ -28,7 +28,7 @@
             {{ statusText(p) }}
           </li>
         </ul>
-        <RouterLink :to="{ path: meta.to, query: { mode: 'libre' } }" class="tv-link dg-free">Mode libre →</RouterLink>
+        <RouterLink v-if="meta.free !== false" :to="{ path: meta.to, query: { mode: 'libre' } }" class="tv-link dg-free">Mode libre →</RouterLink>
       </template>
     </div>
   </FramePanel>

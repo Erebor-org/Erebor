@@ -2,7 +2,10 @@
 // Tout ce qui compte (retours, score, Renommée) vient du serveur : ici, on ne fait qu'afficher.
 import { dofusFile, monsterImg } from './dofusAssets';
 
-/** Les jeux du jour, dans l'ordre de la page (maquette N1). `ready` : jouable dans ce lot. */
+/**
+ * Les jeux du jour, dans l'ordre de la page (maquette N1). `ready` : jouable dans ce lot ;
+ * `free: false` : pas encore de mode libre (10b, étape 6).
+ */
 export const GAMES = {
   DOFUSDLE: {
     slug: 'dofusdle', label: 'Dofusdle', to: '/taverne/dofusdle', ready: true, sub: 'Normal · Expert ×1,5',
@@ -13,10 +16,16 @@ export const GAMES = {
     blurb: 'Devine un membre d’Erebor d’après sa classe, son rang, son arrivée, son recruteur.',
   },
   SORTDLE: { slug: 'sortdle', label: 'Sortdle', ready: false, sub: 'Classique', blurb: 'Une icône de sort, floue au départ. Trouve la classe, puis le sort pour le bonus.' },
-  FRAGMENT: { slug: 'fragment', label: 'Fragment', ready: false, sub: 'Classique', blurb: 'Un morceau d’illustration de boss. À chaque essai raté, le cadre s’élargit.' },
+  FRAGMENT: {
+    slug: 'fragment', label: 'Fragment', to: '/taverne/fragment', ready: true, free: false, sub: 'Boss ou classe',
+    blurb: 'Un morceau d’image : un boss de donjon ou l’illustration d’une classe. À chaque essai raté, le cadre s’élargit.',
+  },
   PANOPLIE: { slug: 'panoplie', label: 'Panoplie', ready: false, sub: 'Niveau 100 à 200', blurb: 'Le nom d’une panoplie et ses emplacements vides : retrouve toutes les pièces.' },
   ARTISAN: { slug: 'artisan', label: 'Chaîne d’artisan', ready: false, sub: 'Facile', blurb: 'Relie deux objets par les ressources de leurs recettes, en un minimum de maillons.' },
-  AVIS: { slug: 'avis', label: 'Avis de recherche', ready: false, sub: 'Nouveau', blurb: 'Une affiche « Recherché » : les indices se dévoilent un à un. Qui est la cible ?' },
+  AVIS: {
+    slug: 'avis', label: 'Avis de recherche', to: '/taverne/avis', ready: true, free: false, sub: 'Recherchés et boss',
+    blurb: 'Une affiche « Recherché » : la zone et le niveau d’abord, puis la famille, le butin et la silhouette. Qui est la cible ?',
+  },
 };
 
 /** L'illustration d'un jeu : un visuel du pack (Dofusdle : le Bouftou Royal), sinon rien. */
@@ -56,6 +65,8 @@ export const COLUMNS = {
 export const HINT_LABELS = {
   DOFUSDLE: ['Première lettre', 'Zone exacte', 'Silhouette'],
   EREBORDLE: ['Classe', 'Recruteur', 'Première lettre'],
+  FRAGMENT: ['Famille', 'Première lettre', 'Silhouette'],
+  AVIS: ['Famille', 'Butin', 'Silhouette'],
 };
 
 /** Ce que disent les flèches, par colonne (« la réponse est plus haut »). */

@@ -46,7 +46,7 @@ onBeforeUnmount(() => url.value && URL.revokeObjectURL(url.value));
 
 <style scoped>
 .bi { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0; }
-.bi-img { display: block; width: 100%; max-width: 420px; aspect-ratio: auto; image-rendering: auto; }
-.bi.is-loading { min-height: 220px; width: 100%; max-width: 420px; margin: 0 auto; background: color-mix(in srgb, var(--er-gold) 6%, transparent); }
+.bi-img { display: block; width: auto; height: auto; min-width: min(100%, 300px); max-width: min(100%, 420px); max-height: 340px; object-fit: contain; image-rendering: auto; }
+.bi.is-loading { min-height: 240px; width: 100%; max-width: 420px; margin: 0 auto; background: color-mix(in srgb, var(--er-gold) 6%, transparent); }
 .bi-caption { margin: 0; text-align: center; }
 </style>

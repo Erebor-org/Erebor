@@ -88,7 +88,7 @@ import { useRoute } from 'vue-router';
 import FramePanel from '@/components/royaume/FramePanel.vue';
 import ProgressBar from '@/components/royaume/ProgressBar.vue';
 import { useTaverneToday } from '@/composables/useTaverneToday';
-import { LEVELS, dailyLink, dailyState, fmt } from '@/utils/taverne';
+import { GAMES, LEVELS, dailyLink, dailyState, fmt } from '@/utils/taverne';
 
 const props = defineProps({
   /** « DOFUSDLE:NORMAL », « DOFUSDLE:EXPERT », « EREBORDLE:NORMAL », « libre:DOFUSDLE »… */
@@ -143,7 +143,7 @@ const daily = computed(() => puzzles.value.map((p) => {
 
 const upcoming = computed(() => (today.value?.games || []).filter((g) => !g.available));
 
-const free = computed(() => (today.value?.games || []).filter((g) => g.available).map((g) => ({
+const free = computed(() => (today.value?.games || []).filter((g) => g.available && GAMES[g.game]?.free !== false).map((g) => ({
   key: `libre:${g.game}`,
   label: g.label,
   to: { path: `/taverne/${g.slug}`, query: { mode: 'libre' } },

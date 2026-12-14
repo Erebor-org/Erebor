@@ -19,6 +19,13 @@
             <TaverneHead :breed-id="hints[i].breedId" :cls="hints[i].value" :pseudo="hints[i].value" />
             {{ cellText('class', hints[i].value) }}
           </p>
+          <p v-else-if="hints[i].kind === 'item'" class="hb-value hb-loot">
+            <template v-if="hints[i].value">
+              <img v-if="serverImg(hints[i].image)" :src="serverImg(hints[i].image)" alt="" width="32" height="32" />
+              {{ hints[i].value }}
+            </template>
+            <template v-else>{{ hints[i].empty }}</template>
+          </p>
           <p v-else-if="hints[i].kind === 'recruiter'" class="hb-value">{{ hints[i].value || 'Personne : arrivé·e sans recruteur' }}</p>
           <p v-else class="hb-value">{{ hints[i].value }}</p>
         </template>
@@ -46,7 +53,7 @@
 import { onBeforeUnmount, reactive, watch } from 'vue';
 import TaverneHead from './TaverneHead.vue';
 import { hintImage } from '@/services/taverneApi';
-import { cellText } from '@/utils/taverne';
+import { cellText, serverImg } from '@/utils/taverne';
 
 const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
 
@@ -95,6 +102,7 @@ onBeforeUnmount(() => Object.values(images).forEach((u) => URL.revokeObjectURL(u
 </script>
 
 <style scoped>
+.hb-loot { display: flex; align-items: center; gap: 8px; }
 .hb { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .hb-item {
   display: grid;
