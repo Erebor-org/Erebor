@@ -374,15 +374,15 @@ const records = computed(() => {
   const { top, rare } = classExtremes(classes.value);
   const list = [];
   if (r.elder) {
-    list.push({ key: 'elder', title: 'Le doyen', img: classIcon(r.elder.class), name: r.elder.pseudo, detail: `dans la guilde depuis ${formatDuration(seniorityDays(r.elder.recruitedAt))}` });
+    list.push({ key: 'elder', title: 'Le doyen', img: classIcon(r.elder.class, r.elder), name: r.elder.pseudo, detail: `dans la guilde depuis ${formatDuration(seniorityDays(r.elder.recruitedAt))}` });
   }
   if (r.newest) {
     const since = `dans la guilde depuis ${formatDuration(seniorityDays(r.newest.recruitedAt))}`;
-    list.push({ key: 'newest', title: 'La dernière recrue', img: classIcon(r.newest.class), name: r.newest.pseudo, detail: r.newest.recruiter ? `${since}, recrue de ${r.newest.recruiter}` : since });
+    list.push({ key: 'newest', title: 'La dernière recrue', img: classIcon(r.newest.class, r.newest), name: r.newest.pseudo, detail: r.newest.recruiter ? `${since}, recrue de ${r.newest.recruiter}` : since });
   }
   if (r.biggestTeam) {
     const m = r.biggestTeam.mules;
-    list.push({ key: 'team', title: 'La plus grande équipe', img: classIcon(r.biggestTeam.class), name: r.biggestTeam.pseudo, detail: `${m + 1} personnages : 1 principal et ${plural(m, 'mule')}` });
+    list.push({ key: 'team', title: 'La plus grande équipe', img: classIcon(r.biggestTeam.class, r.biggestTeam), name: r.biggestTeam.pseudo, detail: `${m + 1} personnages : 1 principal et ${plural(m, 'mule')}` });
   }
   if (top) {
     list.push({ key: 'top', title: 'La classe la plus jouée', img: classIcon(top.key), name: top.label, detail: `${plural(top.count, 'membre')}, ${top.pct} %` });
@@ -447,7 +447,7 @@ const recruiterItems = computed(() => recruiterList.value.map((r) => ({
   position: r.position,
   count: r.count,
   valueText: plural(r.count, 'recrue'),
-  img: classIcon(r.class),
+  img: classIcon(r.class, r),
   tip: { title: r.pseudo, lines: [`${plural(r.count, 'recrue')} encore ${r.count > 1 ? 'présentes' : 'présente'}`, `${r.pct} % des recrues présentes`] },
 })));
 const recruiterTable = computed(() => ({

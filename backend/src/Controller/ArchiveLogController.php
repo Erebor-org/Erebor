@@ -366,6 +366,7 @@ class ArchiveLogController extends AbstractController
                 'pseudo' => $entity?->getPseudo() ?? $item['logPseudo'],
                 'type' => $item['type'],
                 'class' => $entity?->getClass(),
+                'sex' => $entity?->getDisplaySex(),
                 'id' => $entity?->getId(),
                 'mainCharacterPseudo' => $item['type'] === 'mule' ? $entity?->getMainCharacter()?->getPseudo() : null,
                 'status' => $item['status'],

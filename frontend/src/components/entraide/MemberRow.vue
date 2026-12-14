@@ -1,6 +1,6 @@
 <template>
   <li class="mr">
-    <span class="pf-portrait mr-face"><img :src="classIcon(member.class)" alt="" /></span>
+    <span class="pf-portrait mr-face"><img :src="classIcon(member.class, member)" alt="" /></span>
     <div class="mr-text">
       <p class="mr-name">
         <strong>{{ member.pseudo }}</strong><span class="en-muted"> · {{ classLevel(classLabel(member.class), member.level) }}</span>

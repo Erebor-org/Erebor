@@ -1,0 +1,18 @@
+# Contexte des deux builds (front et back) : le dépôt entier, moins ce qui ne sert pas à l'image.
+.git
+**/node_modules
+*.zip
+docs
+tools
+erebor-*-claude-code
+**/* 2.*
+**/.DS_Store
+frontend/dist
+frontend/public/dofus
+backend/var
+backend/vendor
+backend/.env.local
+backend/.env.*.local
+# build/dofus (le pack déplié par la CI) doit rester dans le contexte
+build/*
+!build/dofus

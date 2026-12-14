@@ -20,7 +20,7 @@
               :src="figure || FALLBACK_FIGURE"
               alt=""
               class="sh-fig"
-              :style="{ objectPosition: member.id % 2 ? '100% 0' : '0 0' }"
+              :style="{ objectPosition: figurePosition(member) }"
             />
             <span class="sh-plinth" aria-hidden="true" />
           </div>
@@ -46,6 +46,7 @@
               <h2 v-else :id="titleId" class="sh-pseudo">{{ member.pseudo }}</h2>
               <p class="sh-sub">
                 {{ member.classLabel }}<template v-if="member.rank"> · <strong>{{ member.rank.name }}</strong></template>
+                <template v-if="taverneTitle"> · <span class="sh-taverne-title">« {{ taverneTitle }} »</span></template>
               </p>
               <div v-if="help && (help.discord || voiceText)" class="sh-contact">
                 <span v-if="help.discord" class="sh-discord">
@@ -110,6 +111,7 @@
 
           <div :id="`${titleId}-panel`" role="tabpanel" :aria-labelledby="`${titleId}-tab-${tab}`" class="sh-panel">
           <SheetHelp v-if="tab === 'help'" :profile="help" :state="helpState" :pseudo="member.pseudo" :mine="mine" @retry="loadHelp(true)" />
+          <SheetTaverne v-else-if="tab === 'taverne'" :data="taverneData" :state="taverneState" :pseudo="member.pseudo" :mine="mine" @retry="loadTaverne(true)" />
           <template v-else>
           <dl class="sh-facts">
             <div>
@@ -186,13 +188,15 @@ import SheetChronicle from './SheetChronicle.vue';
 import SheetManagement from './SheetManagement.vue';
 import SheetMules from './SheetMules.vue';
 import SheetHelp from './SheetHelp.vue';
+import SheetTaverne from './SheetTaverne.vue';
+import { rewards as rewardsApi } from '@/services/taverneApi';
 import DiscordMark from '@/components/profil/DiscordMark.vue';
 import { members as membersApi } from '@/services/profileApi';
 import { useAuthStore } from '@/stores/authStore';
 import { VOICE, labelOf } from '@/utils/helpVocabulary';
 import { REGISTRE_KEY } from '@/composables/useRegistreActions';
 import { pseudoOwner, pseudoTakenText } from '@/utils/registre';
-import { classFigure, FALLBACK_FIGURE } from '@/utils/classes';
+import { classFigure, FALLBACK_FIGURE, figurePosition } from '@/utils/classes';
 import { rankLogo } from '@/utils/rankTiers';
 import { formatDuration } from '@/utils/seniority';
 import { parseLocalDate } from '@/utils/dashboardFormat';
@@ -301,10 +305,11 @@ async function runConfirm() {
   if (ok) confirm.value = null;
 }
 
-// ── onglets : Entraide (par défaut) et Registre ─────────────────────────
+// ── onglets : Entraide (par défaut), Registre et Taverne ─────────────────────────
 const TABS = [
   { key: 'help', label: 'Entraide' },
   { key: 'registre', label: 'Registre' },
+  { key: 'taverne', label: 'Taverne' },
 ];
 const tab = ref('help');
 const tabEls = {};
@@ -345,6 +350,34 @@ async function loadHelp(force = false) {
     if (request === helpRequest) helpState.value = 'error';
   }
 }
+// ── Taverne (GET /members/{id}/taverne) : titre à côté de la classe, et l'onglet ──
+const taverneData = ref(null);
+const taverneState = ref('loading');
+const taverneCache = new Map();
+let taverneRequest = 0;
+async function loadTaverne(force = false) {
+  const id = props.member?.id;
+  if (!id) return;
+  if (!force && taverneCache.has(id)) {
+    taverneData.value = taverneCache.get(id);
+    taverneState.value = 'ready';
+    return;
+  }
+  const request = ++taverneRequest;
+  taverneData.value = null;
+  taverneState.value = 'loading';
+  try {
+    const data = await rewardsApi.member(id);
+    if (request !== taverneRequest) return;
+    taverneCache.set(id, data);
+    taverneData.value = data;
+    taverneState.value = 'ready';
+  } catch {
+    if (request === taverneRequest) taverneState.value = 'error';
+  }
+}
+const taverneTitle = computed(() => taverneData.value?.card?.title || '');
+
 const mine = computed(() => !!props.member && auth.user?.characterId === props.member.id);
 const voiceText = computed(() => {
   const h = help.value;
@@ -421,8 +454,8 @@ watch(() => props.member?.id, (id) => {
   classing.value = false;
   confirm.value = null;
   copied.value = '';
-  if (id) loadHelp();
-  else { helpCache.clear(); tab.value = 'help'; }
+  if (id) { loadHelp(); loadTaverne(); }
+  else { helpCache.clear(); taverneCache.clear(); tab.value = 'help'; }
 }, { immediate: true });
 
 watch(() => props.member, async (m, old) => {
@@ -576,6 +609,7 @@ function onKeydown(e) {
 .sh-id-text { min-width: 0; }
 .sh-pseudo { margin: 0; font-family: var(--er-font-display); font-size: 40px; line-height: 1.1; color: var(--er-ink); overflow-wrap: anywhere; }
 .sh-sub { margin: 4px 0 0; font-size: 17px; color: var(--er-ink-red); }
+.sh-taverne-title { font-style: italic; color: var(--er-ink-soft); }
 .sh-badge {
   display: inline-block;
   margin: 8px 0 0;
@@ -698,6 +732,9 @@ function onKeydown(e) {
   .sh-stage, .sh-fig { width: 110px; height: 246px; }
   .sh-halo, .sh-sparks { display: none; }
   .sh-pseudo { font-size: 30px; }
+  /* Trois onglets (Entraide, Registre, Taverne) sur la largeur d'un téléphone */
+  .sh-tabs { width: 100%; }
+  .sh-tab { flex: 1; padding: 8px 6px; font-size: 12px; letter-spacing: .06em; }
   .sh-portrait { width: 72px; height: 72px; }
   .sh-facts { grid-template-columns: 1fr; }
   .sh-ascent { grid-template-columns: repeat(8, 26px); gap: 6px; }

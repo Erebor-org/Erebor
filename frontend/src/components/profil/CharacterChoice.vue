@@ -20,7 +20,7 @@
           :aria-pressed="c.id === modelValue ? 'true' : 'false'"
           @click="$emit('update:modelValue', c.id)"
         >
-          <span class="pf-portrait pf-portrait--sm"><img :src="classIcon(c.class)" alt="" /></span>
+          <span class="pf-portrait pf-portrait--sm"><img :src="classIcon(c.class, c)" alt="" /></span>
           <span class="cc-text">
             <strong>{{ c.pseudo }}</strong>
             <span>{{ classLabel(c.class) }}</span>

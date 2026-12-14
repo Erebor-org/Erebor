@@ -13,6 +13,11 @@
         @input="onLevel($event.target.value)"
       />
     </label>
+    <div v-if="!hideSex" class="pfd-sex">
+      <span class="pfd-book-label">Portrait</span>
+      <SegmentedChoice :model-value="sexCode" :options="SEX_OPTIONS" :label="`Portrait de ${character.pseudo}`" @update:model-value="onSex" />
+      <span v-if="sexCode === null" class="pf-muted pfd-sex-hint">non choisi : le site en a tiré un au hasard</span>
+    </div>
     <ElementPicker v-if="!hideElements" :model-value="character.elements" :label="`Éléments de ${character.pseudo}`" @update:model-value="onElements" />
     <label v-if="!hideDofusbook" class="pfd-book">
       <span class="pfd-book-label">Dofusbook <span class="pf-muted">(facultatif)</span></span>
@@ -33,11 +38,13 @@
 <script setup>
 import { computed, ref } from 'vue';
 import ElementPicker from './ElementPicker.vue';
+import SegmentedChoice from './SegmentedChoice.vue';
 import { me } from '@/services/profileApi';
 import { isDofusbookUrl, parseLevel } from '@/utils/helpVocabulary';
 import { useProfileEditor } from '@/composables/useProfileEditor';
+import { useAuthStore } from '@/stores/authStore';
 
-// Niveau, éléments et lien Dofusbook d'un personnage joué (principal ou mule).
+// Niveau, éléments, lien Dofusbook et portrait (homme ou femme) d'un personnage joué (principal ou mule).
 // Enregistré à la modification ; une saisie invalide reste affichée et ne part pas.
 const props = defineProps({
   // Un personnage de profile.characters : on le retrouve dans le profil partagé pour le modifier.
@@ -46,10 +53,12 @@ const props = defineProps({
   hideLevel: { type: Boolean, default: false },
   hideElements: { type: Boolean, default: false },
   hideDofusbook: { type: Boolean, default: false },
+  hideSex: { type: Boolean, default: false },
   inline: { type: Boolean, default: false },
 });
 
 const editor = useProfileEditor();
+const auth = useAuthStore();
 const saver = props.saver ?? editor.saver;
 const target = () => editor.profile.value.characters.find((c) => c.type === props.character.type && c.id === props.character.id);
 
@@ -58,13 +67,22 @@ const bookDraft = ref(props.character.dofusbookUrl ?? '');
 const levelInvalid = computed(() => String(levelDraft.value).trim() !== '' && parseLevel(levelDraft.value) === null);
 const bookInvalid = computed(() => !isDofusbookUrl(bookDraft.value));
 
+// Portrait du jeu : 0 homme, 1 femme ; null tant que le membre n'a pas choisi (un second clic retire le choix).
+const SEX_OPTIONS = [{ code: 'm', label: 'Homme' }, { code: 'f', label: 'Femme' }];
+const sexCode = computed(() => ({ 0: 'm', 1: 'f' })[props.character.sex] ?? null);
+
 // Les valeurs valides vont aussitôt dans le profil partagé : deux champs du même personnage
 // (le niveau dans la ligne, les éléments dans le panneau « Modifier ») envoient le même état.
 function save(delay) {
   const c = target();
   saver.queue(`played:${c.type}:${c.id}`, async () => {
-    const result = await me.updatePlayed(c.type, c.id, { level: c.level, elements: c.elements, dofusbookUrl: c.dofusbookUrl });
+    const result = await me.updatePlayed(c.type, c.id, { level: c.level, elements: c.elements, dofusbookUrl: c.dofusbookUrl, sex: c.sex ?? null });
     c.level = result.level;
+    if ('sex' in result) c.sex = result.sex;
+    if ('displaySex' in result) c.displaySex = result.displaySex;
+    // Son propre personnage principal : le menu et « Mon personnage » suivent aussitôt.
+    const own = auth.user?.character;
+    if (c.type === 'character' && own && own.id === c.id && 'displaySex' in result) own.sex = result.displaySex;
     c.elements = result.elements ?? c.elements;
     c.dofusbookUrl = result.dofusbookUrl;
   }, delay);
@@ -80,6 +98,10 @@ function onElements(elements) {
   target().elements = elements;
   save(300);
 }
+function onSex(code) {
+  target().sex = code === 'f' ? 1 : code === 'm' ? 0 : null;
+  save(0);
+}
 function onBook(value) {
   bookDraft.value = value;
   if (bookInvalid.value) return;
@@ -94,6 +116,8 @@ function onBook(value) {
 .pfd-level-label { font-family: var(--er-font-display); font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--er-gold-light); }
 .pfd-book { grid-column: 1 / -1; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 12px; }
 .pfd-book-label { font-size: 14px; color: var(--er-text-soft); white-space: nowrap; }
+.pfd-sex { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.pfd-sex-hint { font-size: 13px; }
 .pfd-error { grid-column: 1 / -1; color: var(--er-gold-pale); }
 @media (max-width: 640px) {
   .pfd { grid-template-columns: 1fr; }

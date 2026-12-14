@@ -2,6 +2,7 @@
 
 namespace App\Entraide;
 
+use App\Dofus\DofusAssets;
 use App\Entity\Entraide\HelpRequest;
 use App\Entity\Entraide\HelpRequestMember;
 use App\Entity\Member\MemberProfile;
@@ -34,6 +35,7 @@ final class HelpRequestView
         private readonly HelpRequestService $service,
         private readonly HelpRequestQueries $queries,
         private readonly ClockInterface $clock,
+        private readonly DofusAssets $assets,
     ) {
     }
 
@@ -108,7 +110,7 @@ final class HelpRequestView
             'typeLabel' => V::TYPE_SHORT[$r->getType()],
             'title' => EntraideFormat::title($r),
             'subtitle' => $this->subtitle($r),
-            'image' => EntraideFormat::image($r),
+            'image' => EntraideFormat::image($r, $this->assets),
             'dungeonId' => $r->getDungeon()?->getId(),
             'jobId' => $r->getJob()?->getId(),
             'jobMinLevel' => $r->getJobMinLevel(),
@@ -159,7 +161,7 @@ final class HelpRequestView
             return null;
         }
 
-        return ['userId' => $card['userId'], 'characterId' => $card['characterId'], 'pseudo' => $card['pseudo'], 'class' => $card['class'], 'level' => $card['level']];
+        return ['userId' => $card['userId'], 'characterId' => $card['characterId'], 'pseudo' => $card['pseudo'], 'class' => $card['class'], 'sex' => $card['sex'], 'level' => $card['level']];
     }
 
     // ---------------------------------------------------------------- le détail

@@ -57,6 +57,9 @@ deployments:
           DISCORD_CLIENT_SECRET:
           DISCORD_GUILD_ID:
           DISCORD_REDIRECT_URI: "https://api.erebor-dofus.fr/auth/discord/callback"
+          # Lot 10 : rôle @Joueurs mentionné à l'ouverture des jeux sur #taverne
+          # (docs/discord-taverne.md). Vide : l'ouverture part sans mention.
+          DISCORD_TAVERNE_ROLE_ID:
         jwt_keys:
           JWT_PUBLIC_KEY_BASE64: 
           JWT_SECRET_KEY_BASE64: 
@@ -127,6 +130,17 @@ dofusdbSync:
 entraideEcheances:
   enabled: yes
   # default schedule is */5 * * * * (every 5 minutes)
+  schedule:
+
+# Lot 10 : la Taverne. Minuit toutes les 5 minutes (tirage, clôture, fin de saison), nuit une fois.
+taverneMinuit:
+  enabled: yes
+  # default schedule is */5 * * * * (every 5 minutes)
+  schedule:
+
+taverneNuit:
+  enabled: yes
+  # default schedule is 30 2 * * * (2:30 UTC)
   schedule:
 
 # optional cronjob to backup

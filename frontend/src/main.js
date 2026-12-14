@@ -16,6 +16,7 @@ import '@fontsource/alegreya-sans/latin-500.css'
 import '@fontsource/alegreya-sans/latin-700.css'
 import './index.css'
 import './config/axios' // ✅ Import axios configuration to add JWT token to requests
+import { probeDofusAssets } from './utils/dofusAssets'
 
 
 const app = createApp(App)
@@ -24,4 +25,5 @@ app.use(createPinia())
 useThemeStore().initializeTheme()
 app.use(router)
 
-app.mount('#app')
+// Les visuels du jeu sont-ils servis ? (une requête, 1,5 s au plus ; sinon images de secours)
+probeDofusAssets().finally(() => app.mount('#app'))

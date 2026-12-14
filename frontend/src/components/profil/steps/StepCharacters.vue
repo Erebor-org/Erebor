@@ -2,7 +2,7 @@
   <div class="sc">
     <article v-for="c in profile.characters" :key="`${c.type}:${c.id}`" class="sc-card pf-well">
       <header class="sc-head">
-        <span class="pf-portrait"><img :src="classIcon(c.class)" :alt="`Classe ${classLabel(c.class)}`" /></span>
+        <span class="pf-portrait"><img :src="classIcon(c.class, c)" :alt="`Classe ${classLabel(c.class)}`" /></span>
         <span class="sc-who">
           <strong>{{ c.pseudo }}</strong>
           <span>{{ classLabel(c.class) }} · {{ c.type === 'character' ? 'personnage principal' : 'mule' }}</span>

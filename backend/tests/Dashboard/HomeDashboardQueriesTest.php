@@ -346,7 +346,7 @@ class HomeDashboardQueriesTest extends DatabaseTestCase
         $this->assertSame(['Ancien', 'Sage'], array_column($council[1]['members'], 'pseudo'));
         $this->assertTrue($council[0]['lead']);
         $this->assertTrue($council[1]['lead']);
-        $this->assertSame(['characterId', 'pseudo', 'class'], array_keys($council[0]['members'][0]), 'aucune autre donnée');
+        $this->assertSame(['characterId', 'pseudo', 'class', 'sex'], array_keys($council[0]['members'][0]), 'aucune autre donnée');
         $this->assertSame('sacrieur', $council[0]['members'][0]['class']);
     }
 

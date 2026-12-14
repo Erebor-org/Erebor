@@ -2,6 +2,7 @@
 
 namespace App\Tests\Entraide;
 
+use App\Dofus\DofusAssets;
 use App\Entraide\EntraideFormat;
 
 /** Spec 09, § 3 « Création » et § 9 « Création et validation ». */
@@ -19,7 +20,7 @@ class HelpRequestCreationTest extends EntraideTestCase
         $this->assertTrue($request->hasVoice());
         $this->assertSame($this->main($author)->getId(), $request->getAuthorCharacter()?->getId(), 'le principal par défaut');
         $this->assertSame('Œil de Vortex', EntraideFormat::title($request));
-        $this->assertSame('/img/donjons/3000.png', EntraideFormat::image($request));
+        $this->assertSame('/img/donjons/3000.png', EntraideFormat::image($request, new DofusAssets(null)));
     }
 
     public function testRequiredFieldsDependOnTheType(): void
@@ -35,11 +36,11 @@ class HelpRequestCreationTest extends EntraideTestCase
 
         $job = $this->service->create($author, $base + ['type' => 'METIER', 'jobId' => self::COSTUMAGE, 'jobMinLevel' => 160, 'tags' => ['FORGEMAGIE', 'RESSOURCES']]);
         $this->assertSame('Costumage 160 et plus', EntraideFormat::title($job));
-        $this->assertSame('/img/metiers/27.png', EntraideFormat::image($job));
+        $this->assertSame('/img/metiers/27.png', EntraideFormat::image($job, new DofusAssets(null)));
 
         $quest = $this->service->create($author, $base + ['type' => 'QUETE', 'objective' => 'Dofus Vulbis', 'tags' => ['DECOUVERTE']]);
         $this->assertSame('Dofus Vulbis', EntraideFormat::title($quest));
-        $this->assertNull(EntraideFormat::image($quest));
+        $this->assertNull(EntraideFormat::image($quest, new DofusAssets(null)));
 
         $koli = $this->service->create($author, $base + ['type' => 'AUTRE', 'activity' => 'KOLIZEUM', 'objective' => 'Koli 3 contre 3', 'tags' => ['TRANQUILLE']]);
         $this->assertSame('KOLIZEUM', $koli->getActivity());

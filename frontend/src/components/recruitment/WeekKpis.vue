@@ -27,7 +27,7 @@
     <p v-if="!week.list.length" class="rc-empty">Aucune recrue cette semaine.</p>
     <ul v-else class="wk-list">
       <li v-for="r in week.list" :key="r.characterId" class="wk-row">
-        <img :src="classIcon(r.class)" alt="" width="38" height="38" class="rc-portrait" />
+        <img :src="classIcon(r.class, r)" alt="" width="38" height="38" class="rc-portrait" />
         <span class="wk-who">
           <strong>{{ r.pseudo }}</strong>
           <span>{{ weekday(r.recruitedAt) }}<template v-if="r.recruiter"> · recruté par {{ r.recruiter }}</template></span>

@@ -27,7 +27,7 @@ class CharactersApiSecurityTest extends DatabaseTestCase
 
         $this->assertSame(200, $this->client->getResponse()->getStatusCode());
         $this->assertSame(['LeadActif'], array_column($list, 'pseudo'));
-        $this->assertSame(['id', 'pseudo', 'class', 'rank'], array_keys($list[0]));
+        $this->assertSame(['id', 'pseudo', 'class', 'sex', 'rank'], array_keys($list[0]));
         $this->assertSame(['id' => $lead->getId(), 'name' => 'Bras droit'], $list[0]['rank']);
     }
 
@@ -50,7 +50,7 @@ class CharactersApiSecurityTest extends DatabaseTestCase
         $this->assertSame(200, $this->client->getResponse()->getStatusCode());
         $content = (string) $this->client->getResponse()->getContent();
         $this->assertSame([
-            ['id' => $free->getId(), 'pseudo' => 'Libre', 'class' => 'Iop'],
+            ['id' => $free->getId(), 'pseudo' => 'Libre', 'class' => 'Iop', 'sex' => $free->getDisplaySex()],
         ], json_decode($content, true));
         $this->assertStringNotContainsString('#0000', $content);
         $this->assertStringNotContainsString('note de gestion', $content);
@@ -80,6 +80,7 @@ class CharactersApiSecurityTest extends DatabaseTestCase
             'pseudo' => 'MuleUne',
             'ankamaPseudo' => 'MuleUne#0000',
             'class' => 'Cra',
+            'sex' => $mule->getDisplaySex(),
             'isArchived' => false,
         ], $byPseudo['MuleUne']);
         $this->assertTrue($byPseudo['MuleDeux']['isArchived']);

@@ -42,6 +42,19 @@ class DofusdbReplay
         return $this;
     }
 
+    /**
+     * Remplace (ou ajoute) toutes les entrées d'une ressource : les tests de la Taverne posent
+     * ainsi un petit bestiaire écrit à la main.
+     *
+     * @param array<array<string, mixed>> $items
+     */
+    public function with(string $resource, array $items): self
+    {
+        $this->data[$resource] = $this->index($items);
+
+        return $this;
+    }
+
     /** @param callable(array<string, mixed>): array<string, mixed> $change */
     public function change(string $resource, int $id, callable $change): self
     {

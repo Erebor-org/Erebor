@@ -9,7 +9,7 @@
     <p v-if="!items.length" class="rc-empty">Aucune recrue à surveiller. 👍</p>
     <ul v-else class="wl-list">
       <li v-for="r in items" :key="r.characterId" class="wl-card">
-        <img :src="classIcon(r.class)" alt="" width="44" height="44" class="rc-portrait" />
+        <img :src="classIcon(r.class, r)" alt="" width="44" height="44" class="rc-portrait" />
         <div class="wl-body">
           <p class="wl-who">
             <strong>{{ r.pseudo }}</strong>

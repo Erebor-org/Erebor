@@ -32,7 +32,7 @@
         <FramePanel v-if="character && !memberMode" as="section" variant="pierre" still class="mp-card" aria-labelledby="mp-perso">
           <h2 id="mp-perso" class="mp-h2">Mon personnage</h2>
           <div class="mp-perso">
-            <span class="pf-portrait mp-portrait"><img :src="classIcon(character.class)" alt="" /></span>
+            <span class="pf-portrait mp-portrait"><img :src="classIcon(character.class, character)" alt="" /></span>
             <p class="mp-perso-name">{{ character.pseudo }}</p>
             <p class="mp-perso-meta">
               {{ classLabel(character.class) }}<template v-if="character.rank"> · <span class="mp-rank"><RankBadge :rank="character.rank" size="sm" /></span></template>
@@ -94,6 +94,27 @@
           <h2 id="mp-perso" class="mp-h2">Mon personnage</h2>
           <p class="mp-empty">Aucun personnage principal n'est associé à ton compte.</p>
           <p class="pf-note">Un enrôleur doit d'abord t'inscrire au registre : demande-le dans le salon recrutement.</p>
+        </FramePanel>
+
+        <!-- Lot 10 : l'apparence de la Taverne (skin, titre, ornement au-dessus de la tête) -->
+        <FramePanel v-if="character && !memberMode && look?.card" as="section" variant="pierre" still class="mp-card" aria-labelledby="mp-look">
+          <h2 id="mp-look" class="mp-h2">Mon apparence</h2>
+          <div class="mp-look">
+            <StandingFigure
+              :pseudo="look.card.pseudo"
+              :title="look.card.title || ''"
+              :ornament="look.card.ornament"
+              :skin="look.card.skin"
+              :breed-id="look.card.breedId"
+              :sex="look.card.sex"
+              :width="260"
+              :ornament-width="260"
+              :figure-height="180"
+              compact
+            />
+          </div>
+          <p class="pf-note">Ton skin, ton titre et ton ornement s'affichent sur ta fiche, ici et dans les classements de la Taverne.</p>
+          <ButtonRoyal to="/taverne/apparence" block>Changer mon apparence</ButtonRoyal>
         </FramePanel>
 
         <FramePanel v-if="profile" as="section" variant="pierre" still class="mp-card" aria-labelledby="mp-avance">
@@ -325,6 +346,8 @@ import DmReminderSetting from '@/components/entraide/DmReminderSetting.vue';
 import InterestFields from '@/components/profil/InterestFields.vue';
 import HelpFields from '@/components/profil/HelpFields.vue';
 import MemberEditBanner from '@/components/profil/MemberEditBanner.vue';
+import StandingFigure from '@/components/taverne/StandingFigure.vue';
+import { appearance } from '@/services/taverneApi';
 import '@/components/profil/profil.css';
 import { useAuthStore } from '@/stores/authStore';
 import { useToasts } from '@/composables/useToasts';
@@ -355,6 +378,11 @@ const memberId = computed(() => {
   return id > 0 && id !== user.value?.characterId ? id : null;
 });
 const memberMode = computed(() => memberId.value !== null);
+// Mon apparence (lot 10) : lue une fois ; sans réponse, le bloc ne s'affiche pas.
+const look = ref(null);
+onMounted(async () => {
+  try { look.value = await appearance.get(); } catch { look.value = null; }
+});
 const journeyLink = (etape) => ({
   path: '/profil/parcours',
   query: { ...(etape ? { etape } : {}), ...(memberId.value ? { membre: memberId.value } : {}) },
@@ -635,6 +663,7 @@ watch(memberId, async () => {
 .mp { max-width: 1340px; margin: 0 auto; padding: 32px 40px 48px; }
 .mp-hero { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px 40px; margin-bottom: 26px; }
 .mp-hero-text { flex: 1 1 520px; max-width: 820px; }
+.mp-look { display: flex; justify-content: center; margin-bottom: 8px; }
 .mp-title { margin: 8px 0 10px; font-family: var(--er-font-display); font-size: clamp(36px, 4.6vw, 60px); font-weight: 600; line-height: 1.05; overflow-wrap: anywhere; }
 .mp-intro { margin: 0; font-size: 18px; line-height: 1.55; color: var(--er-text-soft); }
 .mp-hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }

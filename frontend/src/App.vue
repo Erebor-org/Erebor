@@ -2,11 +2,20 @@
 import { RouterView } from 'vue-router'
 import NavigationBar from './components/NavigationBar.vue'
 import AppFooter from './components/royaume/AppFooter.vue'
+import SealedNotice from './components/taverne/SealedNotice.vue'
 import { useAuthStore } from './stores/authStore'
-import { onMounted, onBeforeUnmount } from 'vue'
-import { startDisconnectPolling, stopDisconnectPolling } from './config/axios'
+import { computed, onMounted, onBeforeUnmount } from 'vue'
+import { useRoute } from 'vue-router'
+import { onSealed, startDisconnectPolling, stopDisconnectPolling } from './config/axios'
+import { setSealed } from './utils/taverneSeal'
 
 const authStore = useAuthStore()
+const route = useRoute()
+
+// Verrou d'Erebordle (lot 10) : un 423 « sealed » du serveur grise Membres et, sur les pages qui
+// montrent des membres (meta.sealed du routeur), l'avis remplace la page le temps de la partie.
+onSealed(setSealed)
+const sealedHere = computed(() => Boolean(authStore.user?.sealed && route.meta.sealed))
 
 onMounted(async () => {
   // Disable profile fetch on mount - it's causing logout issues
@@ -33,7 +42,8 @@ onBeforeUnmount(() => {
     <!-- Conteneur défilant de la page : le registre (/membres) le retrouve par cette classe. -->
     <div class="h-[calc(100vh-128px)] overflow-auto app-scroll">
       <div class="app-realm">
-        <RouterView class="app-page" />
+        <SealedNotice v-if="sealedHere" page class="app-page" />
+        <RouterView v-else class="app-page" />
         <AppFooter />
         <!-- Montagnes en illustration au bas de la page (thème Royaume, index.css) -->
         <div class="er-peaks-bottom" aria-hidden="true"></div>

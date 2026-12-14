@@ -2,6 +2,7 @@
 
 namespace App\Entraide;
 
+use App\Dofus\DofusAssets;
 use App\Entity\User;
 use App\Member\HelpVocabulary as H;
 use Doctrine\DBAL\ArrayParameterType;
@@ -26,6 +27,7 @@ final class DirectoryQueries
         private readonly Connection $db,
         private readonly EntraideMembers $members,
         private readonly ClockInterface $clock,
+        private readonly DofusAssets $assets,
     ) {
     }
 
@@ -82,7 +84,7 @@ final class DirectoryQueries
     public function job(int $jobId, int $minLevel, User $viewer, string $when): array
     {
         $rows = $this->db->fetchAllAssociative(<<<'SQL'
-            SELECT u.id AS user_id, j.level, COALESCE(c2.pseudo, m.pseudo) AS pseudo, COALESCE(c2.class, m.class) AS class,
+            SELECT u.id AS user_id, j.level, COALESCE(c2.pseudo, m.pseudo) AS pseudo, COALESCE(c2.class, m.class) AS class, COALESCE(c2.sex, m.sex, CASE WHEN COALESCE(c2.id, m.id) % 2 = 1 THEN 0 ELSE 1 END) AS sex,
                    CASE WHEN j.character_id IS NOT NULL THEN 'character' ELSE 'mule' END AS type, COALESCE(j.character_id, j.mule_id) AS id
             FROM character_job j
             LEFT JOIN characters c2 ON c2.id = j.character_id
@@ -103,7 +105,7 @@ final class DirectoryQueries
             if (isset($cards[$id])) {
                 $list[] = $this->item($cards[$id], $when) + [
                     'jobLevel' => (int) $row['level'],
-                    'jobCharacter' => ['type' => $row['type'], 'id' => (int) $row['id'], 'pseudo' => $row['pseudo'], 'class' => $row['class']],
+                    'jobCharacter' => ['type' => $row['type'], 'id' => (int) $row['id'], 'pseudo' => $row['pseudo'], 'class' => $row['class'], 'sex' => $row['sex']],
                 ];
             }
         }
@@ -296,7 +298,7 @@ final class DirectoryQueries
                 'level' => $row['optimal_level'] !== null ? (int) $row['optimal_level'] : null,
                 'area' => $row['area'],
                 'boss' => $row['boss_name'],
-                'image' => $row['boss_gfx_id'] !== null ? sprintf('/img/donjons/%d.png', $row['boss_gfx_id']) : null,
+                'image' => $this->assets->monster($row['boss_gfx_id'] !== null ? (int) $row['boss_gfx_id'] : null),
             ];
         }
 
@@ -321,6 +323,7 @@ final class DirectoryQueries
             'characterId' => $card['characterId'],
             'pseudo' => $card['pseudo'],
             'class' => $card['class'],
+            'sex' => $card['sex'],
             'level' => $card['level'],
             'rank' => $card['rank'],
             'availabilitySummary' => $card['availabilitySummary'],

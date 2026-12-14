@@ -115,7 +115,7 @@
                 <li v-for="a in achievements" :key="a.id">
                   <button type="button" role="checkbox" class="ep-ach" :aria-checked="form.achievementIds.includes(a.id)" :disabled="!!editId" @click="toggleAchievement(a.id)">
                     <span class="ep-ach-mark" aria-hidden="true"><StateIcon v-if="form.achievementIds.includes(a.id)" icon="check" :size="12" /></span>
-                    <strong class="ep-ach-name">{{ a.name }}</strong>
+                    <strong class="ep-ach-name"><img v-if="a.icon" :src="a.icon" alt="" width="24" height="24" loading="lazy" class="ep-ach-icon" />{{ a.name }}</strong>
                     <span class="ep-ach-desc">{{ a.description }}</span>
                     <span class="ep-ach-who">{{ counts.achievements[a.id] ? `${counts.achievements[a.id]} le vise${counts.achievements[a.id] > 1 ? 'nt' : ''}` : '' }}</span>
                   </button>
@@ -871,7 +871,7 @@ const blocker = computed(() => {
 .ep-drow:hover { border-color: var(--er-gold); }
 .ep-drow:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
 .ep-drow-img { display: grid; place-items: center; flex: none; width: 42px; height: 42px; }
-.ep-drow-img img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.ep-drow-img img { width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; }
 .ep-drow-text { display: flex; flex-direction: column; flex: 1; min-width: 0; font-size: 15px; }
 .ep-drow-text span { font-size: 14px; }
 .ep-drow-who { flex: none; font-size: 14px; color: var(--er-muted); }
@@ -879,6 +879,7 @@ const blocker = computed(() => {
 .ep-sub-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; margin: 10px 0 10px; }
 .ep-sub-head .en-h3 { margin: 0; }
 .ep-achs { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ep-ach-icon { display: inline-block; width: 24px; height: 24px; margin-right: 6px; vertical-align: -6px; }
 .ep-ach {
   display: grid;
   grid-template-columns: 24px 150px minmax(0, 1fr) auto;

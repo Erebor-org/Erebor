@@ -10,7 +10,7 @@
         :aria-selected="active === keyOf(c)"
         @click="active = keyOf(c)"
       >
-        <span class="pf-portrait pf-portrait--sm"><img :src="classIcon(c.class)" alt="" /></span>
+        <span class="pf-portrait pf-portrait--sm"><img :src="classIcon(c.class, c)" alt="" /></span>
         {{ c.pseudo }}
         <span class="sj-count" :aria-label="`${savedCount(c)} métier(s)`">{{ savedCount(c) }}</span>
       </button>

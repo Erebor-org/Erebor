@@ -137,6 +137,7 @@ class SpecialRankController extends AbstractController
             'pseudo' => $character->getPseudo(),
             'ankamaPseudo' => $character->getAnkamaPseudo(),
             'class' => $character->getClass(),
+            'sex' => $character->getDisplaySex(),
             'recruitedAt' => $character->getRecruitedAt()->format('Y-m-d'),
             'seniorityDays' => $days,
             'rank' => $this->formatRank($character->getRank()),

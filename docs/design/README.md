@@ -43,4 +43,4 @@ Le « voyage d'arrivée » (histoire au défilement) et la « salle du trône »
 
 ## Images et marques
 
-Les illustrations, icônes et sons de DOFUS appartiennent à Ankama. N'en ajouter aucun sans accord. Si des portraits ou icônes de classe existent déjà dans le dépôt, on les garde, et le footer mentionne « DOFUS et son univers © Ankama ».
+Les illustrations, icônes et sons de DOFUS appartiennent à Ankama. Depuis le lot 10 (14 décembre 2026), les visuels du jeu viennent **uniquement** du pack extrait du client Dofus 3 (`tools/dofus-assets/`, voir `assets/README.md`), jamais d'un autre site ; n'en ajouter aucun autrement. Le pied de page mentionne « Dofus et ses visuels © Ankama Games. Site de fans non officiel. »

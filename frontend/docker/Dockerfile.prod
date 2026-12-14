@@ -16,6 +16,9 @@ RUN npm run build
 # Production stage
 FROM nginx:stable-alpine AS production-stage
 
+# Visuels du jeu (tools/dofus-assets/fetch.sh --out build/dofus, fait par la CI) : une couche
+# à part, avant le site, qui reste en cache tant que le pack ne change pas.
+COPY ./build/dofus /usr/share/nginx/html/dofus
 COPY --from=build-stage /app/dist /usr/share/nginx/html
 COPY ./frontend/nginx /etc/nginx/
 

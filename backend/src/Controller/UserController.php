@@ -29,6 +29,7 @@ class UserController extends AbstractController
         CharactersRepository $charactersRepository,
         EffectiveRoles $effectiveRoles,
         \App\Member\MemberProfileService $memberProfiles,
+        \App\Taverne\Seal\SealGuard $seal,
         #[CurrentUser] \App\Entity\User $user
     ): JsonResponse {
         $character = null;
@@ -54,6 +55,7 @@ class UserController extends AbstractController
                         'pseudo' => $mule->getPseudo(),
                         'ankamaPseudo' => $mule->getAnkamaPseudo(),
                         'class' => $mule->getClass(),
+                        'sex' => $mule->getDisplaySex(),
                         'isArchived' => $mule->isArchived()
                     ];
                 }
@@ -70,6 +72,7 @@ class UserController extends AbstractController
                 'pseudo' => $character->getPseudo(),
                 'ankamaPseudo' => $character->getAnkamaPseudo(),
                 'class' => $character->getClass(),
+                'sex' => $character->getDisplaySex(),
                 'recruitedAt' => $character->getRecruitedAt()->format('Y-m-d'),
                 'mules' => $muleList,
                 'rank' => [
@@ -86,6 +89,8 @@ class UserController extends AbstractController
             'onboarding' => $memberProfiles->onboarding($user),
             'hasPassword' => $user->hasPassword(),
             'discordLinked' => $user->getDiscordId() !== null,
+            // Lot 10 : pendant une partie d'Erebordle, les pages des membres sont scellées.
+            'sealed' => $seal->isSealed($user->getId()),
         ];
 
         return new JsonResponse($userData);
@@ -118,6 +123,7 @@ class UserController extends AbstractController
                     'pseudo' => $character->getPseudo(),
                     'ankamaPseudo' => $character->getAnkamaPseudo(),
                     'class' => $character->getClass(),
+                    'sex' => $character->getDisplaySex(),
                 ] : null,
                 'forceDisconnectAt' => $user->getForceDisconnectAt()?->format('Y-m-d H:i:s'),
                 // Lot 08 : badge « Discord relié » et bouton « Délier » de la page Utilisateurs.
@@ -229,6 +235,7 @@ class UserController extends AbstractController
                     'pseudo' => $character->getPseudo(),
                     'ankamaPseudo' => $character->getAnkamaPseudo(),
                     'class' => $character->getClass(),
+                    'sex' => $character->getDisplaySex(),
                     'rank' => [
                         'id' => $character->getRank()->getId(),
                         'name' => $character->getRank()->getName(),

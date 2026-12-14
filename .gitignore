@@ -1,1 +1,6 @@
 .claude/
+
+# Visuels du jeu : dépliés par tools/dofus-assets/fetch.sh, jamais commités
+/frontend/public/dofus/
+/build/
+/*.zip

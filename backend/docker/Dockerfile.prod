@@ -28,14 +28,24 @@ FROM php:8.3-fpm-alpine
 RUN apk add --no-cache \
     icu-dev \
     libzip-dev \
-    postgresql-dev
+    postgresql-dev \
+    libwebp-dev \
+    libpng-dev \
+    libjpeg-turbo-dev \
+    freetype-dev
 
-# Install PHP extensions
-RUN docker-php-ext-install \
+# Install PHP extensions (GD avec WebP : images préparées par le serveur pour la Taverne)
+RUN docker-php-ext-configure gd --with-webp --with-jpeg --with-freetype \
+    && docker-php-ext-install \
     pdo_pgsql \
     intl \
     zip \
-    opcache
+    opcache \
+    gd
+
+# Visuels du jeu, en lecture seule (même liste blanche que le front)
+COPY ./build/dofus /var/www/dofus
+ENV DOFUS_ASSETS_DIR=/var/www/dofus
 
 # Configure opcache
 COPY ./backend/docker/php/opcache.ini /usr/local/etc/php/conf.d/opcache.ini

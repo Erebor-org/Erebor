@@ -1,6 +1,8 @@
 {{- if .Values.dofusdbSync.enabled -}}
 {{- $name := "dofusdb-sync" -}}
 # Lot 08 : copie mensuelle des référentiels Dofus 3 depuis dofusdb (métiers, donjons, succès).
+# Lot 10 : et ceux de la Taverne (bestiaire, classes et sorts, 20 000 objets, ornements), d'où
+# le délai d'une heure.
 # Sans les images : elles sont commitées dans le front (frontend/public/img), et téléchargées en
 # local avec `app:dofusdb:sync --only=images`. Voir docs/specs/08-profil-onboarding.md § 1.
 apiVersion: batch/v1
@@ -22,14 +24,14 @@ spec:
   jobTemplate:
     spec:
       backoffLimit: 2
-      activeDeadlineSeconds: 1800
+      activeDeadlineSeconds: 3600
       template:
         spec:
           containers:
             - name: {{ $name }}
               image: {{ include "erebor.symfonyImage.url" . }}
               imagePullPolicy: {{ default "Always" .Values.deployments.app.containers.symfony.imagePullPolicy }}
-              command: ["php", "bin/console", "--no-interaction", "app:dofusdb:sync", "--only=jobs,dungeons,achievements"]
+              command: ["php", "bin/console", "--no-interaction", "app:dofusdb:sync", "--only=jobs,dungeons,achievements,bestiary,breeds,items,ornaments"]
               envFrom:
                 - secretRef:
                     name: {{ include "erebor.fullname" . }}-symfony-config

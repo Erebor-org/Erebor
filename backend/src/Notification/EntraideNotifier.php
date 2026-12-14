@@ -2,6 +2,7 @@
 
 namespace App\Notification;
 
+use App\Dofus\DofusAssets;
 use App\Entity\Entraide\HelpRequest;
 use App\Entity\User;
 use App\Entraide\EntraideFormat;
@@ -26,6 +27,7 @@ final class EntraideNotifier
         private readonly DiscordPublisher $discord,
         private readonly NotificationService $notifications,
         private readonly DisplayNames $names,
+        private readonly DofusAssets $assets,
     ) {
     }
 
@@ -130,7 +132,7 @@ final class EntraideNotifier
     /** La vignette : image du boss ou icône du métier, en adresse complète (sinon rien). */
     private function thumbnail(HelpRequest $r): array
     {
-        $image = EntraideFormat::image($r);
+        $image = EntraideFormat::image($r, $this->assets);
         $url = $image !== null ? $this->discord->link($image) : null;
 
         return $url !== null ? ['thumbnail' => ['url' => $url]] : [];

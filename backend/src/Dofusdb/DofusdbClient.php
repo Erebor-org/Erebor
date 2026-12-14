@@ -34,15 +34,25 @@ class DofusdbClient
     /**
      * Toutes les entrées d'une ressource paginée (`/jobs`, `/dungeons`…), dans l'ordre de l'API.
      *
+     * @param string[] $fields les champs à lire en plus de `id` (tous si vide) : à donner pour
+     *                         les grosses ressources (monstres, objets), sinon chaque page pèse lourd
+     *
      * @return array<array<string, mixed>>
      */
-    public function all(string $resource): array
+    public function all(string $resource, array $fields = []): array
     {
         $items = [];
         $skip = 0;
+        $select = $fields === [] ? [] : array_map(fn (string $f) => ['$select[]', $f], array_merge(['id'], $fields));
+        $keep = $fields === [] ? null : array_flip(array_map(fn (string $f) => explode('.', $f)[0], array_merge(['id'], $fields)));
         do {
-            $page = $this->getJson($resource, [['$limit', (string) self::PAGE], ['$skip', (string) $skip]]);
+            $page = $this->getJson($resource, array_merge([['$limit', (string) self::PAGE], ['$skip', (string) $skip]], $select));
             $data = $page['data'] ?? [];
+            if ($keep !== null) {
+                // dofusdb joint parfois des objets entiers malgré $select (recettes) : on ne garde
+                // que les champs demandés, page par page, pour tenir en mémoire.
+                $data = array_map(fn (array $item) => array_intersect_key($item, $keep), $data);
+            }
             $items = array_merge($items, $data);
             $skip += self::PAGE;
             $total = (int) ($page['total'] ?? 0);

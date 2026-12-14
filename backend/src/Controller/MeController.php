@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Dofus\DofusAssets;
 use App\Entity\Characters;
 use App\Entity\User;
 use App\Member\HelpProfileError;
@@ -40,6 +41,7 @@ class MeController extends AbstractController
         private ProfileEditJournal $journal,
         private RecruitmentNotifier $recruitment,
         private DisplayNames $names,
+        private DofusAssets $assets,
     ) {
     }
 
@@ -88,6 +90,8 @@ class MeController extends AbstractController
                 'level' => $profile->getLevel(),
                 'elements' => $profile->getElements(),
                 'dofusbookUrl' => $profile->getDofusbookUrl(),
+                'sex' => ($profile->getCharacter() ?? $profile->getMule())?->getSex(),
+                'displaySex' => ($profile->getCharacter() ?? $profile->getMule())?->getDisplaySex(),
             ];
         });
     }
@@ -107,7 +111,7 @@ class MeController extends AbstractController
                 'name' => $j->getJob()->getName(),
                 'category' => $j->getJob()->getCategory(),
                 'level' => $j->getLevel(),
-                'icon' => sprintf('/img/metiers/%d.png', $j->getJob()->getId()),
+                'icon' => $this->assets->job($j->getJob()),
             ], $jobs);
             usort($list, fn ($a, $b) => [$b['level'], $a['name']] <=> [$a['level'], $b['name']]);
 

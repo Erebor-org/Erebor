@@ -1,0 +1,38 @@
+{{- if .Values.taverneNuit.enabled -}}
+{{- $name := "taverne-nuit" -}}
+# Lot 10 : la nuit de la Taverne (3 h 30 ou 4 h 30 à Paris) : récompenses de tous les membres
+# actifs, rareté réelle, progression de la veille. Idempotente. Voir docs/specs/10-mini-jeux.md § 11.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "erebor.fullname" . }}-{{ $name }}
+  namespace: {{ template "erebor.namespace" . }}
+  labels:
+    app.kubernetes.io/name: {{ $name }}
+    {{- (include "erebor.commonLabels" .) | nindent 4 }}
+  annotations:
+    {{- (include "erebor.globalAnnotations" . ) | nindent 4 }}
+spec:
+  schedule: {{ default "30 2 * * *" .Values.taverneNuit.schedule | quote }}
+  concurrencyPolicy: Forbid
+  # Un passage manqué est rattrapé dans la demi-heure ; sinon la nuit suivante fait le travail.
+  startingDeadlineSeconds: 1800
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 1800
+      template:
+        spec:
+          containers:
+            - name: {{ $name }}
+              image: {{ include "erebor.symfonyImage.url" . }}
+              imagePullPolicy: {{ default "Always" .Values.deployments.app.containers.symfony.imagePullPolicy }}
+              command: ["php", "bin/console", "--no-interaction", "app:taverne:nuit"]
+              envFrom:
+                - secretRef:
+                    name: {{ include "erebor.fullname" . }}-symfony-config
+          restartPolicy: OnFailure
+          {{- (include "erebor.imagePullSecrets" .) | nindent 10 }}
+{{- end -}}

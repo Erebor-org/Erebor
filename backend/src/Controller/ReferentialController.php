@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Dofus\DofusAssets;
 use App\Entity\Referential\DofusDungeon;
 use App\Entity\Referential\DofusJob;
 use App\Repository\Referential\DofusAchievementRepository;
@@ -19,13 +20,18 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
  * Les référentiels Dofus 3 (métiers, zones, donjons, succès), copiés depuis dofusdb par
  * `app:dofusdb:sync`. Lecture pour tout membre connecté (access_control `^/referentials`).
  * Ils ne changent qu'à la synchronisation : réponses avec ETag (304 si rien n'a bougé).
- * Les images sont des chemins du front (`/img/metiers/…`, `/img/donjons/…`).
+ * Les images sont des chemins du front : le pack des visuels du jeu (`/dofus/…`, voir
+ * App\Dofus\DofusAssets), sinon les images du dépôt (`/img/metiers/…`, `/img/donjons/…`).
  */
 #[IsGranted('ROLE_USER')]
 #[Route('/referentials')]
 class ReferentialController extends AbstractController
 {
     private const MAX_AGE = 3600;
+
+    public function __construct(private readonly DofusAssets $assets)
+    {
+    }
 
     #[Route('/jobs', name: 'referentials_jobs', methods: ['GET'])]
     public function jobs(Request $request, DofusJobRepository $jobs): Response
@@ -36,7 +42,7 @@ class ReferentialController extends AbstractController
             'category' => $j->getCategory(),
             'craftJobId' => $j->getCraftJob()?->getId(),
             'position' => $j->getPosition(),
-            'icon' => sprintf('/img/metiers/%d.png', $j->getId()),
+            'icon' => $this->assets->job($j),
         ], $jobs->findActive()));
     }
 
@@ -75,7 +81,7 @@ class ReferentialController extends AbstractController
                 'minLevel' => $d->getMinLevel(),
                 'area' => $d->getArea() ? ['id' => $d->getArea()->getId(), 'name' => $d->getArea()->getName()] : null,
                 'boss' => $d->getBossName() !== null ? ['id' => $d->getBossMonsterId(), 'name' => $d->getBossName()] : null,
-                'image' => $d->getBossGfxId() !== null ? sprintf('/img/donjons/%d.png', $d->getBossGfxId()) : null,
+                'image' => $this->assets->monster($d->getBossGfxId()),
                 'hasExpedition' => $d->hasExpedition(),
                 'achievementCount' => $row['achievementCount'],
             ];
@@ -96,6 +102,7 @@ class ReferentialController extends AbstractController
             'fullName' => $a->getName(),
             'description' => $a->getDescription(),
             'points' => $a->getPoints(),
+            'icon' => $this->assets->achievement($a->getIconId()),
         ], $achievements->findActiveForDungeon($dungeon)));
     }
 
@@ -120,7 +127,8 @@ class ReferentialController extends AbstractController
     private function cached(Request $request, string $key, ?\DateTimeImmutable $syncedAt, callable $build): Response
     {
         $response = new JsonResponse();
-        $response->setEtag(md5($key . '|' . ($syncedAt?->format(DATE_ATOM) ?? 'vide')));
+        // La version du pack fait partie de l'ETag : un nouveau pack change les chemins des images.
+        $response->setEtag(md5($key . '|' . ($syncedAt?->format(DATE_ATOM) ?? 'vide') . '|' . ($this->assets->version() ?? 'sans-pack')));
         $response->setPrivate();
         $response->setMaxAge(self::MAX_AGE);
         if ($response->isNotModified($request)) {

@@ -58,11 +58,13 @@ class MuleController extends AbstractController
                     'pseudo' => $mainCharacter->getPseudo(),
                     'ankamaPseudo' => $mainCharacter->getAnkamaPseudo(),
                     'class' => $mainCharacter->getClass(),
+                    'sex' => $mainCharacter->getDisplaySex(),
                     'isArchived' => $mainCharacter->isArchived(),
                 ],
                 'pseudo' => $mule->getPseudo(),
                 'ankamaPseudo' => $mule->getAnkamaPseudo(),
                 'class' => $mule->getClass(),
+                'sex' => $mule->getDisplaySex(),
                 'isArchived' => $mule->isArchived(),
             ];
         }, $mules);
@@ -86,11 +88,13 @@ class MuleController extends AbstractController
                 'pseudo' => $mule->getMainCharacter()->getPseudo(),
                 'ankamaPseudo' => $mule->getMainCharacter()->getAnkamaPseudo(),
                 'class' => $mule->getMainCharacter()->getClass(),
+                'sex' => $mule->getMainCharacter()->getDisplaySex(),
                 'isArchived' => $mule->getMainCharacter()->isArchived(),
             ],
             'pseudo' => $mule->getPseudo(),
             'ankamaPseudo' => $mule->getAnkamaPseudo(),
             'class' => $mule->getClass(),
+            'sex' => $mule->getDisplaySex(),
             'isArchived' => $mule->isArchived(),
         ]);
     }

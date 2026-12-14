@@ -1,6 +1,6 @@
 <template>
   <span class="mc" :class="{ 'mc--muted': muted }">
-    <img v-if="cls" :src="getClassIcon(cls)" alt="" class="mc-portrait" width="36" height="36" loading="lazy" />
+    <img v-if="cls" :src="getClassIcon(cls, who)" alt="" class="mc-portrait" width="36" height="36" loading="lazy" />
     <span v-else class="mc-portrait mc-portrait--unknown" aria-hidden="true">?</span>
     <span class="mc-text">
       <strong class="mc-name">{{ pseudo }}</strong>
@@ -23,6 +23,8 @@ import { getRankVisual } from '@/utils/rankTiers';
 const props = defineProps({
   pseudo: { type: String, required: true },
   cls: { type: String, default: '' },
+  // Personnage ou mule affiché ({ id, sex }) : portrait homme ou femme.
+  who: { type: Object, default: null },
   rank: { type: Object, default: null },
   muted: { type: Boolean, default: false },
 });

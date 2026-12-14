@@ -2,6 +2,7 @@
 
 namespace App\Entraide;
 
+use App\Dofus\DofusAssets;
 use App\Entity\Entraide\HelpRequest;
 use App\Entraide\EntraideVocabulary as V;
 
@@ -25,14 +26,14 @@ final class EntraideFormat
         };
     }
 
-    /** Image du boss ou icône du métier (chemins du front, comme ReferentialController). */
-    public static function image(HelpRequest $r): ?string
+    /** Image du boss ou icône du métier (chemins du front : pack des visuels du jeu, sinon dépôt). */
+    public static function image(HelpRequest $r, DofusAssets $assets): ?string
     {
         if ($r->getType() === V::DONJON && $r->getDungeon()?->getBossGfxId() !== null) {
-            return sprintf('/img/donjons/%d.png', $r->getDungeon()->getBossGfxId());
+            return $assets->monster($r->getDungeon()->getBossGfxId());
         }
         if ($r->getType() === V::METIER && $r->getJob() !== null) {
-            return sprintf('/img/metiers/%d.png', $r->getJob()->getId());
+            return $assets->job($r->getJob());
         }
 
         return null;

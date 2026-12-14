@@ -35,12 +35,12 @@
       <PlacesBar :accepted="request.slots.accepted" :total="request.slots.total" />
       <div class="en-card-people">
         <span v-if="request.author" class="en-card-author">
-          <span class="pf-portrait pf-portrait--sm"><img :src="classIcon(authorClass)" alt="" /></span>
+          <span class="pf-portrait pf-portrait--sm"><img :src="classIcon(authorClass, request.author?.character || request.author)" alt="" /></span>
           <span><strong>{{ authorName }}</strong><span class="en-muted"> · {{ classLevel(classLabel(authorClass), authorLevel) }}</span></span>
         </span>
         <span class="en-card-slots">
           <span v-if="request.members.length" class="en-avatars" aria-hidden="true">
-            <span v-for="m in request.members.slice(0, 4)" :key="m.userId" class="pf-portrait pf-portrait--sm"><img :src="classIcon(m.class)" alt="" /></span>
+            <span v-for="m in request.members.slice(0, 4)" :key="m.userId" class="pf-portrait pf-portrait--sm"><img :src="classIcon(m.class, m)" alt="" /></span>
           </span>
           {{ request.slots.accepted }} / {{ places(request.slots.total) }}
         </span>
@@ -131,7 +131,7 @@ const authorLevel = computed(() => props.request.author?.character?.level ?? pro
 
 .en-card-head { display: flex; gap: 14px; align-items: flex-start; }
 .en-card-visual { display: grid; place-items: center; flex: none; width: 60px; height: 60px; }
-.en-card-visual img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.en-card-visual img { width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; }
 .en-card-visual.is-icon { color: var(--er-gold-light); border: 1px solid var(--er-line); border-radius: 50%; }
 .en-card-titles { min-width: 0; }
 .en-card-kicker { display: block; font-family: var(--er-font-display); font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: var(--er-gold-light); }

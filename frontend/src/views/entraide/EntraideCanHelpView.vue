@@ -70,7 +70,7 @@
                 <p class="ch-seek-name"><strong>{{ s.dungeon.name }}</strong><span v-if="s.dungeon.level" class="en-muted"> niv. {{ s.dungeon.level }}</span></p>
                 <ul class="ch-people">
                   <li v-for="m in s.members" :key="m.userId" class="ch-person">
-                    <span class="pf-portrait pf-portrait--sm"><img :src="classIcon(m.class)" alt="" /></span>
+                    <span class="pf-portrait pf-portrait--sm"><img :src="classIcon(m.class, m)" alt="" /></span>
                     <span>{{ m.pseudo }}<span v-if="m.level" class="en-muted ch-lvl">niv. {{ m.level }}</span></span>
                     <span class="ch-dot" :class="{ 'is-on': m.availableTonight }" :title="m.availableTonight ? `Dispo ${moments.tonight}` : `Pas dispo ${moments.tonight}`">
                       <span class="pf-sr-only">{{ m.availableTonight ? `dispo ${moments.tonight}` : `pas dispo ${moments.tonight}` }}</span>
@@ -128,7 +128,7 @@
             </p>
             <ul v-if="data.needs.length" class="ch-list">
               <li v-for="m in data.needs" :key="m.userId" class="ch-need">
-                <span class="pf-portrait ch-need-face"><img :src="classIcon(m.class)" alt="" /></span>
+                <span class="pf-portrait ch-need-face"><img :src="classIcon(m.class, m)" alt="" /></span>
                 <div class="ch-seek-text">
                   <p class="ch-seek-name"><strong>{{ m.pseudo }}</strong><span class="en-muted"> · {{ classLevel(classLabel(m.class), m.level) }}</span></p>
                   <ul class="ch-chips">
@@ -282,7 +282,7 @@ async function offer(seek) {
 [data-theme='royaume'] .ch-req { background: var(--er-slab-tint), url('@/assets/textures/pierre.webp') 0 0 / 380px; border-color: var(--er-slab-line); box-shadow: var(--er-slab-shadow); }
 .ch-req:focus-within { outline: 2px solid var(--ring); outline-offset: 2px; }
 .ch-req-visual { display: grid; place-items: center; width: 56px; height: 56px; }
-.ch-req-visual img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.ch-req-visual img { width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; }
 .ch-req-visual.is-icon { color: var(--er-gold-light); border: 1px solid var(--er-line); border-radius: 50%; }
 .ch-req-text { min-width: 0; }
 .ch-req-title { margin: 6px 0 2px; font-family: var(--er-font-display); font-size: 18px; font-weight: 600; color: var(--er-gold-pale); overflow-wrap: anywhere; }
@@ -308,7 +308,7 @@ async function offer(seek) {
   border-top: 1px solid var(--er-line-soft);
 }
 .ch-seek-img { display: grid; place-items: center; width: 44px; height: 44px; }
-.ch-seek-img img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.ch-seek-img img { width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; }
 .ch-seek-text { min-width: 0; }
 .ch-seek-name { margin: 0; font-size: 16px; overflow-wrap: anywhere; }
 .ch-seek-name strong { font-weight: 700; color: var(--er-text); }

@@ -79,7 +79,7 @@ class MyEntraideController extends AbstractController
         }
         foreach ($invitations as $i => $p) {
             $inviter = $p->getInvitedBy() !== null ? ($inviters[$p->getInvitedBy()->getId()] ?? null) : null;
-            $invitationCards[$i]['invitedBy'] = $inviter !== null ? ['userId' => $inviter['userId'], 'pseudo' => $inviter['pseudo'], 'class' => $inviter['class']] : null;
+            $invitationCards[$i]['invitedBy'] = $inviter !== null ? ['userId' => $inviter['userId'], 'characterId' => $inviter['characterId'], 'pseudo' => $inviter['pseudo'], 'class' => $inviter['class'], 'sex' => $inviter['sex']] : null;
             $invitationCards[$i]['invitationMessage'] = $p->getMessage();
         }
 

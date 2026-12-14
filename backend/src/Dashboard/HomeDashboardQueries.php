@@ -32,7 +32,7 @@ class HomeDashboardQueries
     private const FEED_SQL = <<<'SQL'
         SELECT * FROM (
               SELECT 'joined' AS type, c.recruited_at AS occurred_at, c.id AS character_id,
-                     c.pseudo AS character_pseudo, c.class, NULL AS mule_pseudo,
+                     c.pseudo AS character_pseudo, c.class, COALESCE(c.sex, CASE WHEN c.id % 2 = 1 THEN 0 ELSE 1 END) AS sex, NULL AS mule_pseudo,
                      jsonb_build_object('recruiter', rec.pseudo) AS details
               FROM characters c
               LEFT JOIN characters rec ON rec.id = c.recruiter_id
@@ -40,7 +40,7 @@ class HomeDashboardQueries
               UNION ALL
 
               SELECT 'promoted', CAST(c.recruited_at::date + r.required_days AS timestamp), c.id,
-                     c.pseudo, c.class, NULL,
+                     c.pseudo, c.class, COALESCE(c.sex, CASE WHEN c.id % 2 = 1 THEN 0 ELSE 1 END), NULL,
                      jsonb_build_object('rank', r.name, 'requiredDays', r.required_days)
               FROM characters c
               JOIN ranks cur ON cur.id = c.rank_id AND cur.lead = false AND cur.required_days IS NOT NULL
@@ -51,7 +51,7 @@ class HomeDashboardQueries
 
               UNION ALL
 
-              SELECT e.type, e.occurred_at, e.character_id, e.character_pseudo, c.class, e.mule_pseudo, e.payload
+              SELECT e.type, e.occurred_at, e.character_id, e.character_pseudo, c.class, COALESCE(c.sex, CASE WHEN c.id % 2 = 1 THEN 0 ELSE 1 END), e.mule_pseudo, e.payload
               FROM guild_event e
               LEFT JOIN characters c ON c.id = e.character_id
         ) feed
@@ -273,7 +273,7 @@ class HomeDashboardQueries
     public function upcomingPromotions(\DateTimeImmutable $now, int $days = 7): array
     {
         $rows = $this->connection->fetchAllAssociative(<<<'SQL'
-            SELECT c.id, c.pseudo, c.class, r.name AS rank, r.required_days,
+            SELECT c.id, c.pseudo, c.class, COALESCE(c.sex, CASE WHEN c.id % 2 = 1 THEN 0 ELSE 1 END) AS sex, r.name AS rank, r.required_days,
                    (c.recruited_at::date + r.required_days) AS reached_on
             FROM characters c
             JOIN ranks cur ON cur.id = c.rank_id AND cur.lead = false AND cur.required_days IS NOT NULL
@@ -291,6 +291,7 @@ class HomeDashboardQueries
             'characterId' => (int) $r['id'],
             'pseudo' => $r['pseudo'],
             'class' => $r['class'],
+            'sex' => $r['sex'],
             'rank' => $r['rank'],
             'requiredDays' => (int) $r['required_days'],
             'date' => $r['reached_on'],
@@ -305,7 +306,7 @@ class HomeDashboardQueries
     {
         $rows = $this->connection->fetchAllAssociative(<<<'SQL'
             WITH p AS (SELECT CAST(:today AS date) AS today)
-            SELECT c.id, c.pseudo, c.class, c.recruited_at::date AS recruited_on,
+            SELECT c.id, c.pseudo, c.class, COALESCE(c.sex, CASE WHEN c.id % 2 = 1 THEN 0 ELSE 1 END) AS sex, c.recruited_at::date AS recruited_on,
                    (EXTRACT(YEAR FROM p.today) - EXTRACT(YEAR FROM c.recruited_at))::int AS years,
                    make_date(
                      EXTRACT(YEAR FROM p.today)::int,
@@ -328,6 +329,7 @@ class HomeDashboardQueries
             'characterId' => (int) $r['id'],
             'pseudo' => $r['pseudo'],
             'class' => $r['class'],
+            'sex' => $r['sex'],
             'years' => (int) $r['years'],
             'date' => $r['anniversary_on'],
             'isPast' => $r['anniversary_on'] < $today,
@@ -342,7 +344,7 @@ class HomeDashboardQueries
         }
 
         $row = $this->connection->fetchAssociative(sprintf(<<<'SQL'
-            SELECT c.id, c.pseudo, c.class, c.recruited_at::date AS recruited_on,
+            SELECT c.id, c.pseudo, c.class, COALESCE(c.sex, CASE WHEN c.id %% 2 = 1 THEN 0 ELSE 1 END) AS sex, c.recruited_at::date AS recruited_on,
                    st.name AS stored_rank, (st.lead OR st.required_days IS NULL) AS stored_rank_special,
                    d.days,
                    cur.name AS current_rank, cur.required_days AS current_days,
@@ -378,6 +380,7 @@ class HomeDashboardQueries
             'characterId' => (int) $row['id'],
             'pseudo' => $row['pseudo'],
             'class' => $row['class'],
+            'sex' => $row['sex'],
             'recruitedAt' => $row['recruited_on'],
             'seniorityDays' => $days,
             'storedRank' => $row['stored_rank'],
@@ -455,13 +458,13 @@ class HomeDashboardQueries
      * les autres rangs lead par nom. Enrôleur et Troubadour n'y siègent pas (décision de
      * Damien, 8 décembre 2026). Pseudo et classe seulement.
      *
-     * @return list<array{rank: string, lead: bool, recruiter: bool, members: list<array{characterId: int, pseudo: string, class: ?string}>}>
+     * @return list<array{rank: string, lead: bool, recruiter: bool, members: list<array{characterId: int, pseudo: string, class: ?string, sex: int}>}>
      */
     public function council(): array
     {
         $rows = $this->connection->fetchAllAssociative(<<<'SQL'
             SELECT r.id AS rank_id, r.name AS rank_name, r.lead, r.recruiter,
-                   c.id, c.pseudo, c.class
+                   c.id, c.pseudo, c.class, COALESCE(c.sex, CASE WHEN c.id % 2 = 1 THEN 0 ELSE 1 END) AS sex
             FROM characters c
             JOIN ranks r ON r.id = c.rank_id
             WHERE NOT c.is_archived
@@ -485,6 +488,7 @@ class HomeDashboardQueries
                 'characterId' => (int) $r['id'],
                 'pseudo' => $r['pseudo'],
                 'class' => $r['class'],
+                'sex' => $r['sex'],
             ];
         }
 
@@ -565,6 +569,7 @@ class HomeDashboardQueries
             'characterId' => $r['character_id'] !== null ? (int) $r['character_id'] : null,
             'pseudo' => $r['character_pseudo'],
             'class' => $r['class'],
+            'sex' => $r['sex'],
             'mulePseudo' => $r['mule_pseudo'],
             'details' => json_decode($r['details'] ?? '{}', true) ?: [],
         ];
@@ -574,7 +579,7 @@ class HomeDashboardQueries
     public function freshRecruits(\DateTimeImmutable $now, int $days = 30): array
     {
         $rows = $this->connection->fetchAllAssociative(<<<'SQL'
-            SELECT c.id, c.pseudo, c.class, c.recruited_at::date AS recruited_on,
+            SELECT c.id, c.pseudo, c.class, COALESCE(c.sex, CASE WHEN c.id % 2 = 1 THEN 0 ELSE 1 END) AS sex, c.recruited_at::date AS recruited_on,
                    (CAST(:today AS date) - c.recruited_at::date) AS days,
                    rec.pseudo AS recruiter,
                    (SELECT COUNT(*) FROM warnings w WHERE w.character_id = c.id) AS warnings,
@@ -596,6 +601,7 @@ class HomeDashboardQueries
             'characterId' => (int) $r['id'],
             'pseudo' => $r['pseudo'],
             'class' => $r['class'],
+            'sex' => $r['sex'],
             'recruitedAt' => $r['recruited_on'],
             'days' => (int) $r['days'],
             'recruiter' => $r['recruiter'],

@@ -73,7 +73,7 @@
         </template>
         <template #cell-character="{ row }">
           <span class="us-char" :class="{ 'is-none': !row.characterId }">
-            <img v-if="linked(row)" :src="getClassIcon(linked(row).class)" alt="" class="us-portrait" width="32" height="32" />
+            <img v-if="linked(row)" :src="getClassIcon(linked(row).class, linked(row))" alt="" class="us-portrait" width="32" height="32" />
             <span v-else class="us-portrait us-portrait--none" aria-hidden="true">?</span>
             <select
               class="er-stone-in tool-input us-select"

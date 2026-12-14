@@ -49,7 +49,7 @@
 
           <!-- Auteur et description -->
           <FramePanel v-if="r.author" as="section" variant="pierre" still class="er-card er-author er-o6" aria-label="Auteur">
-            <span class="pf-portrait er-author-portrait"><img :src="classIcon(authorChar.class)" alt="" /></span>
+            <span class="pf-portrait er-author-portrait"><img :src="classIcon(authorChar.class, authorChar)" alt="" /></span>
             <div class="er-author-text">
               <p class="er-author-name">
                 <strong>{{ authorChar.pseudo }}</strong>
@@ -71,7 +71,7 @@
             </div>
             <ul class="er-group">
               <li v-for="m in r.group" :key="m.userId" class="er-member">
-                <span class="pf-portrait pf-portrait--sm er-member-portrait"><img :src="classIcon(m.character?.class || m.class)" alt="" /></span>
+                <span class="pf-portrait pf-portrait--sm er-member-portrait"><img :src="classIcon(m.character?.class || m.class, m.character || m)" alt="" /></span>
                 <span class="er-member-text">
                   <strong>{{ m.character?.pseudo || m.pseudo }}<template v-if="m.userId === myUserId"> (toi)</template></strong>
                   <span class="en-muted">{{ classLevel(classLabel(m.character?.class || m.class), m.character?.level ?? m.level) }}</span>
@@ -155,7 +155,7 @@
                     :disabled="c.tooLow || c.levelUnknown"
                     @click="chosen = c"
                   >
-                    <span class="pf-portrait pf-portrait--sm"><img :src="classIcon(c.class)" alt="" /></span>
+                    <span class="pf-portrait pf-portrait--sm"><img :src="classIcon(c.class, c)" alt="" /></span>
                     <span class="er-char-text"><strong>{{ c.pseudo }}</strong><span class="en-muted"> · {{ classLevel(classLabel(c.class), c.level) }}</span></span>
                     <span v-if="c.tooLow" class="er-char-note">niveau trop bas</span>
                     <span v-else-if="c.levelUnknown" class="er-char-note">niveau à renseigner</span>
@@ -211,7 +211,7 @@
           <p v-if="!r.applications[appTab].length" class="en-note er-gap-sm">{{ appTabs.find((t) => t.key === appTab).empty }}</p>
           <ul class="er-apps" role="tabpanel">
             <li v-for="a in r.applications[appTab]" :key="a.userId" class="er-app">
-              <span class="pf-portrait er-app-portrait"><img :src="classIcon(a.character?.class || a.class)" alt="" /></span>
+              <span class="pf-portrait er-app-portrait"><img :src="classIcon(a.character?.class || a.class, a.character || a)" alt="" /></span>
               <div class="er-app-text">
                 <p class="er-app-name"><strong>{{ a.character?.pseudo || a.pseudo }}</strong><span class="en-muted"> · {{ classLevel(classLabel(a.character?.class || a.class), a.character?.level ?? a.level) }}</span></p>
                 <div class="er-app-meta">
@@ -245,7 +245,7 @@
             <p v-if="!r.matchingMembers.length" class="en-note er-gap-sm">Personne ne correspond pour l'instant d'après les fiches.</p>
             <ul class="er-apps">
               <li v-for="m in r.matchingMembers" :key="m.userId" class="er-app">
-                <span class="pf-portrait er-app-portrait"><img :src="classIcon(m.class)" alt="" /></span>
+                <span class="pf-portrait er-app-portrait"><img :src="classIcon(m.class, m)" alt="" /></span>
                 <div class="er-app-text">
                   <p class="er-app-name"><strong>{{ m.pseudo }}</strong><span class="en-muted"> · {{ classLevel(classLabel(m.class), m.level) }}</span></p>
                   <div class="er-app-meta">
@@ -433,7 +433,7 @@ const matchingIntro = computed(() => {
 /* En-tête */
 .er-head { display: flex; gap: 24px; padding: 28px; }
 .er-head-visual { display: grid; place-items: center; flex: none; width: 110px; height: 110px; }
-.er-head-visual img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.er-head-visual img { width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; }
 .er-head-visual.is-icon { width: 84px; height: 84px; color: var(--er-gold-light); border: 1px solid var(--er-line); border-radius: 50%; }
 .er-head-text { flex: 1; min-width: 0; }
 .er-head-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }

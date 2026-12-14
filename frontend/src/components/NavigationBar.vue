@@ -32,7 +32,9 @@
 
   // Rubriques de la barre (spec 06) : une seule source, utils/navigation.js, pour le bureau et le
   // mobile. Le serveur reste seul juge des droits : on ne fait que masquer.
-  const sections = computed(() => (isLoggedIn.value ? navFor(roles.value) : []));
+  // Pendant une partie d'Erebordle, Membres est grisé (le serveur scelle le registre : lot 10).
+  const sections = computed(() => (isLoggedIn.value ? navFor(roles.value, { sealed: Boolean(user.value?.sealed) }) : []));
+  const LOCKED_HINT = 'Scellé le temps de ta partie d’Erebordle';
   const isActive = (section) => isSectionActive(section, route.path);
   const isItemActive = (item) => matchesPath(item.to, route.path);
   const sectionTitle = (section) => (section.key === 'gw2' ? 'Guild Wars 2' : section.label);
@@ -108,7 +110,7 @@
 
   const characterIcon = computed(() => {
     if (user.value?.character?.class) {
-      return getClassIcon(user.value.character.class);
+      return getClassIcon(user.value.character.class, user.value.character);
     }
     return profile_icon;
   });
@@ -159,8 +161,19 @@
         <!-- The GW2 menu (ROLE_DAMS only) adds an entry: tighter spacing so the bar still fits at 1024px -->
         <div class="hidden lg:flex items-center" :class="isDams ? 'gap-3 xl:gap-6' : 'gap-4 xl:gap-7'">
           <template v-for="section in sections" :key="section.key">
+            <span
+              v-if="section.locked"
+              class="nav-link nav-link-locked"
+              role="link"
+              aria-disabled="true"
+              :title="LOCKED_HINT"
+              :aria-label="`${section.label} : ${LOCKED_HINT}`"
+            >
+              <svg class="nav-lock" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
+              {{ section.label }}
+            </span>
             <RouterLink
-              v-if="!section.groups"
+              v-else-if="!section.groups"
               :to="section.to"
               class="nav-link"
               :class="{ 'nav-link-active': isActive(section) }"
@@ -315,8 +328,12 @@
     >
       <div class="px-4 py-5">
         <template v-for="section in sections" :key="section.key">
+          <span v-if="section.locked" class="mobile-nav-link nav-link-locked" role="link" aria-disabled="true">
+            <svg class="nav-lock" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
+            {{ section.label }} <span class="nav-locked-hint">· {{ LOCKED_HINT }}</span>
+          </span>
           <RouterLink
-            v-if="!section.groups"
+            v-else-if="!section.groups"
             :to="section.to"
             class="mobile-nav-link"
             :class="{ 'mobile-nav-link-active': isActive(section) }"
@@ -646,6 +663,12 @@ a.brand:focus-visible { outline: 2px solid var(--ring); outline-offset: 4px; }
   text-transform: uppercase;
   color: var(--er-gold-light);
 }
+/* Membres scellé pendant une partie d'Erebordle (lot 10) : grisé, avec un cadenas */
+.nav-link-locked { gap: 6px; color: var(--er-faint); cursor: not-allowed; }
+.nav-link-locked::after { display: none; }
+.nav-lock { width: 13px; height: 13px; flex: none; }
+.mobile-nav-link.nav-link-locked { display: flex; align-items: center; }
+.nav-locked-hint { font-family: var(--er-font-body); font-size: 13px; letter-spacing: 0; }
 .mobile-nav-link {
   display: block;
   padding: 0.75rem 1rem;

@@ -56,14 +56,14 @@
             <div class="wn-pick">
               <label for="wn-member" class="tool-field">Membre *</label>
               <div v-if="form.character" class="wn-picked">
-                <MemberCell :pseudo="form.character.pseudo" :cls="form.character.class" :rank="form.character.rank" />
+                <MemberCell :pseudo="form.character.pseudo" :cls="form.character.class" :who="form.character" :rank="form.character.rank" />
                 <button type="button" class="tool-chip-x" aria-label="Changer de membre" @click="form.character = null">×</button>
               </div>
               <template v-else>
                 <input id="wn-member" v-model="form.memberQuery" class="er-stone-in tool-input" autocomplete="off" placeholder="Rechercher un pseudo…" />
                 <ul v-if="form.memberQuery.trim()" class="wn-suggest">
                   <li v-for="c in memberSuggestions" :key="c.id">
-                    <button type="button" @click="pickMember(c)"><MemberCell :pseudo="c.pseudo" :cls="c.class" :rank="c.rank" /></button>
+                    <button type="button" @click="pickMember(c)"><MemberCell :pseudo="c.pseudo" :cls="c.class" :who="c" :rank="c.rank" /></button>
                   </li>
                   <li v-if="!memberSuggestions.length" class="tool-muted">Aucun membre correspondant</li>
                 </ul>
@@ -112,7 +112,7 @@
           <span class="tool-soft">{{ formatDay(row.createdAt) }}</span>
         </template>
         <template #cell-member="{ row }">
-          <MemberCell :pseudo="row.character.pseudo" :cls="row.character.class" :rank="rankOf(row.character.id)">
+          <MemberCell :pseudo="row.character.pseudo" :cls="row.character.class" :who="row.character" :rank="rankOf(row.character.id)">
             <span v-if="countFor(row.character.id) > 1" class="tool-muted">{{ countFor(row.character.id) }} au total</span>
           </MemberCell>
         </template>

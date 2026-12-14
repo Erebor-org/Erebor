@@ -59,6 +59,11 @@
 - [ ] 4.1 Titres de guilde
 - [ ] 4.2 Classements bienveillants
 - [ ] 4.3 Titres débloqués (parcours, participation)
+- [ ] 4.4 **La Taverne** (lot 10, spec `docs/specs/10-mini-jeux.md`), en quatre PR :
+  - [x] **10a, le socle** : visuels du jeu depuis le pack d'images (`tools/dofus-assets/`), Dofusdle (Normal et Expert, mode libre) et Erebordle, sceau anti-triche, Renommée et classements (jour, semaine, saison, entraide), récompenses (titres et ornements, rareté, séries), Apparence, onglet Taverne de la fiche, carte de l'accueil, cloche « Récompense » et salon #taverne par n8n (ouverture avec le rôle @Joueurs, récap, récompenses rares, podium du mois). Flux n8n `taverne`, rôle @Joueurs et variable `DISCORD_TAVERNE_ROLE_ID` à créer : `docs/discord-taverne.md` (14 décembre 2026)
+  - [x] **10b, les autres jeux** : Sortdle (classe puis sort en bonus, icône floutée par le serveur), Fragment (cadre qui s'élargit), Panoplie (pièces dans leurs emplacements), Chaîne d'artisan (ressources communes de trois maillons), Avis de recherche (affiche sans prime), tous à 15 essais ratés et indices après 4, 8 et 12 ; mode libre des 7 jeux avec records par jeu et difficulté (Sortdle Facile, Difficile, Expert ; Fragment Normal, Expert) ; récap #taverne sur les 7 jeux. À la mise en ligne : migration `Version20261215090000`, puis une fois à la main la synchro dofusdb complète (objets, panoplies, recettes, détails des sorts) ; le pack reste celui de la 10a. Résumé : `docs/audits/taverne-jeux-pr.md` (14 décembre 2026)
+  - [ ] 10c, les duels : Mêlée de sorts, Chaîne de zone, Elo et ligues
+  - [ ] 10d, les skins animés (si l'étude aboutit)
 
 ## Phase 5 : vitrine et immersion (en pause)
 

@@ -2,7 +2,7 @@
   <div class="th">
     <ol class="th-list">
       <li v-for="entry in thread" :key="`${entry.kind}-${entry.id}`" class="th-entry" :class="`th-entry--${entry.kind}`">
-        <img v-if="entry.author.class" :src="getClassIcon(entry.author.class)" alt="" class="th-avatar" />
+        <img v-if="entry.author.class" :src="getClassIcon(entry.author.class, entry.author)" alt="" class="th-avatar" />
         <span v-else class="th-avatar th-avatar--blank"></span>
         <div class="th-body">
           <p class="th-head">

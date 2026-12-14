@@ -1,7 +1,7 @@
 import { computed, ref, shallowRef } from 'vue';
 import { useAuthStore } from '@/stores/authStore';
 import { classicRanks } from '@/utils/seniority';
-import { buildMember } from '@/utils/registre';
+import { buildMember, rankHierarchy } from '@/utils/registre';
 import { fetchCharacters, fetchCurrentGhostRound, fetchGhostTotals, fetchRanks, fetchWarningCounts } from '@/services/registreApi';
 
 // Données du registre : personnages (avec mules), rangs, et selon le rôle les compteurs
@@ -33,7 +33,8 @@ export function useRegistre() {
   });
   const active = computed(() => members.value.filter((m) => !m.isArchived));
   const archived = computed(() => members.value.filter((m) => m.isArchived));
-  const rankOrder = computed(() => ranks.value.map((r) => r.name));
+  // L'ordre du tri par défaut : la direction, Enrôleur, Troubadour, puis Légende → Néophyte.
+  const rankOrder = computed(() => rankHierarchy(ranks.value));
 
   const optional = (ok, call, target) => (ok ? call().then((v) => { target.value = v; }).catch(() => { target.value = null; }) : Promise.resolve());
 

@@ -2,6 +2,7 @@
 
 namespace App\Controller\Entraide;
 
+use App\Dofus\DofusAssets;
 use App\Entity\Entraide\HelpRequest;
 use App\Entity\Referential\DofusAchievement;
 use App\Entity\Referential\DofusJob;
@@ -39,6 +40,7 @@ class DirectoryController extends AbstractController
         private readonly HelpRequestView $view,
         private readonly HelpRequestService $service,
         private readonly EntityManagerInterface $em,
+        private readonly DofusAssets $assets,
     ) {
     }
 
@@ -77,7 +79,7 @@ class DirectoryController extends AbstractController
             $when = $this->when($request, DirectoryQueries::WHEN);
 
             return [
-                'achievement' => ['id' => $id, 'name' => $achievement->getShortName(), 'description' => $achievement->getDescription(), 'points' => $achievement->getPoints()],
+                'achievement' => ['id' => $id, 'name' => $achievement->getShortName(), 'description' => $achievement->getDescription(), 'points' => $achievement->getPoints(), 'icon' => $this->assets->achievement($achievement->getIconId())],
                 'dungeon' => $this->directory->dungeonSummaries([$dungeonId])[$dungeonId] ?? null,
                 'when' => $when,
             ]
@@ -95,7 +97,7 @@ class DirectoryController extends AbstractController
             $when = $this->when($request, DirectoryQueries::WHEN);
 
             return [
-                'job' => ['id' => $id, 'name' => $job->getName(), 'image' => sprintf('/img/metiers/%d.png', $id)],
+                'job' => ['id' => $id, 'name' => $job->getName(), 'image' => $this->assets->job($job)],
                 'minLevel' => $minLevel,
                 'when' => $when,
                 'items' => $this->directory->job($id, $minLevel, $user, $when),

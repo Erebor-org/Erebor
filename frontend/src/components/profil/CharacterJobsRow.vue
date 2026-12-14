@@ -1,12 +1,12 @@
 <template>
   <article class="cjr" :class="{ 'cjr--open': open }">
     <div class="cjr-head">
-      <span class="pf-portrait"><img :src="classIcon(character.class)" alt="" /></span>
+      <span class="pf-portrait"><img :src="classIcon(character.class, character)" alt="" /></span>
       <div class="cjr-name">
         <strong>{{ character.pseudo }}</strong>
         <span>{{ classLabel(character.class) }} · {{ character.type === 'character' ? 'principal' : 'mule' }}</span>
       </div>
-      <PlayedFields :character="character" :saver="saver" hide-elements hide-dofusbook inline class="cjr-level" />
+      <PlayedFields :character="character" :saver="saver" hide-elements hide-dofusbook hide-sex inline class="cjr-level" />
       <ElementDots :model-value="character.elements" class="cjr-dots" />
       <button type="button" class="pf-btn pf-btn--sm cjr-toggle" :aria-expanded="open ? 'true' : 'false'" :aria-controls="panelId" @click="$emit('toggle')">
         {{ open ? 'Terminer' : 'Modifier' }}<span class="pf-sr-only"> {{ character.pseudo }}</span>

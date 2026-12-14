@@ -77,7 +77,7 @@ class RecruitmentQueries
         SQL, $params);
 
         $list = $this->connection->fetchAllAssociative(<<<'SQL'
-            SELECT c.id, c.pseudo, c.class, c.recruited_at::date AS recruited_on, c.is_archived,
+            SELECT c.id, c.pseudo, c.class, COALESCE(c.sex, CASE WHEN c.id % 2 = 1 THEN 0 ELSE 1 END) AS sex, c.recruited_at::date AS recruited_on, c.is_archived,
                    c.archived_at::date AS archived_on, rec.pseudo AS recruiter
             FROM characters c
             LEFT JOIN characters rec ON rec.id = c.recruiter_id
@@ -109,6 +109,7 @@ class RecruitmentQueries
                 'characterId' => (int) $r['id'],
                 'pseudo' => $r['pseudo'],
                 'class' => $r['class'],
+                'sex' => $r['sex'],
                 'recruitedAt' => $r['recruited_on'],
                 'recruiter' => $r['recruiter'],
                 'stillHere' => !$r['is_archived'],
@@ -173,7 +174,7 @@ class RecruitmentQueries
                      COUNT(*) OVER ()                       AS total_recruiters
               FROM stats s
             )
-            SELECT ranked.*, rec.pseudo, rec.class, rec.is_archived AS recruiter_archived
+            SELECT ranked.*, rec.pseudo, rec.class, COALESCE(rec.sex, CASE WHEN rec.id % 2 = 1 THEN 0 ELSE 1 END) AS sex, rec.is_archived AS recruiter_archived
             FROM ranked
             JOIN characters rec ON rec.id = ranked.recruiter_id
             WHERE CAST(:rid AS int) IS NULL OR ranked.recruiter_id = CAST(:rid AS int)
@@ -196,6 +197,7 @@ class RecruitmentQueries
                 'recruiterId' => (int) $r['recruiter_id'],
                 'pseudo' => $r['pseudo'],
                 'class' => $r['class'],
+                'sex' => $r['sex'],
                 'recruiterArchived' => (bool) $r['recruiter_archived'],
                 'volume' => (int) $r['volume'],
                 'stillHere' => (int) $r['still_here'],
@@ -215,7 +217,7 @@ class RecruitmentQueries
     {
         $rows = $this->connection->fetchAllAssociative(<<<'SQL'
             SELECT * FROM (
-              SELECT c.id, c.pseudo, c.class, c.recruited_at::date AS recruited_on,
+              SELECT c.id, c.pseudo, c.class, COALESCE(c.sex, CASE WHEN c.id % 2 = 1 THEN 0 ELSE 1 END) AS sex, c.recruited_at::date AS recruited_on,
                      (CAST(:today AS date) - c.recruited_at::date) AS days,
                      rec.pseudo AS recruiter,
                      (SELECT COUNT(*) FROM warnings w WHERE w.character_id = c.id) AS warnings,
@@ -242,6 +244,7 @@ class RecruitmentQueries
             'characterId' => (int) $r['id'],
             'pseudo' => $r['pseudo'],
             'class' => $r['class'],
+            'sex' => $r['sex'],
             'recruitedAt' => $r['recruited_on'],
             'days' => (int) $r['days'],
             'recruiter' => $r['recruiter'],

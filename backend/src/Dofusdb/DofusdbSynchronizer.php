@@ -2,6 +2,7 @@
 
 namespace App\Dofusdb;
 
+use App\Dofus\DofusAssets;
 use App\Entity\Referential\DofusAchievement;
 use App\Entity\Referential\DofusArea;
 use App\Entity\Referential\DofusDungeon;
@@ -19,7 +20,12 @@ class DofusdbSynchronizer
     public const DUNGEONS = 'dungeons';
     public const ACHIEVEMENTS = 'achievements';
     public const IMAGES = 'images';
-    public const PARTS = [self::JOBS, self::DUNGEONS, self::ACHIEVEMENTS, self::IMAGES];
+    // La Taverne (lot 10) : bestiaire, classes et sorts, objets (panoplies, recettes), ornements.
+    public const BESTIARY = 'bestiary';
+    public const BREEDS = 'breeds';
+    public const ITEMS = 'items';
+    public const ORNAMENTS = 'ornaments';
+    public const PARTS = [self::JOBS, self::DUNGEONS, self::ACHIEVEMENTS, self::BESTIARY, self::BREEDS, self::ITEMS, self::ORNAMENTS, self::IMAGES];
 
     /** @var array<array<string, mixed>>|null donjons bruts, lus une fois par exécution */
     private ?array $rawDungeons = null;
@@ -29,6 +35,8 @@ class DofusdbSynchronizer
     public function __construct(
         private EntityManagerInterface $em,
         private DofusdbClient $client,
+        private DofusAssets $assets,
+        private TaverneReferentials $taverne,
     ) {
     }
 
@@ -57,6 +65,19 @@ class DofusdbSynchronizer
                 $this->syncAchievements($report);
             }
             $this->em->flush();
+            // Les référentiels de la Taverne s'écrivent en lot (DBAL), après les donjons.
+            if (in_array(self::BESTIARY, $parts, true)) {
+                $this->taverne->bestiary($report, $this->now, $this->rawDungeons());
+            }
+            if (in_array(self::BREEDS, $parts, true)) {
+                $this->taverne->breeds($report, $this->now);
+            }
+            if (in_array(self::ITEMS, $parts, true)) {
+                $this->taverne->items($report, $this->now);
+            }
+            if (in_array(self::ORNAMENTS, $parts, true)) {
+                $this->taverne->ornaments($report, $this->now);
+            }
             $dryRun ? $connection->rollBack() : $connection->commit();
         } catch (\Throwable $e) {
             $connection->rollBack();
@@ -265,7 +286,7 @@ class DofusdbSynchronizer
             throw new \RuntimeException('Des donjons classiques manquent en base : lancer d\'abord la synchronisation des donjons (--only=dungeons).');
         }
 
-        $rawAchievements = $this->client->byIds('achievements', array_merge(...array_values($lists)), ['name', 'description', 'points', 'order']);
+        $rawAchievements = $this->client->byIds('achievements', array_merge(...array_values($lists)), ['name', 'description', 'points', 'order', 'iconId']);
         $kept = AchievementRules::assign($lists, $rawAchievements);
 
         $challengeIds = [];
@@ -319,6 +340,7 @@ class DofusdbSynchronizer
                     [fn () => $a->getDescription(), $description, fn ($v) => $a->setDescription($v)],
                     [fn () => $a->getChallengeId(), $challenge !== null ? $challengeId : null, fn ($v) => $a->setChallengeId($v)],
                     [fn () => $a->getPoints(), (int) ($item['points'] ?? 0), fn ($v) => $a->setPoints($v)],
+                    [fn () => $a->getIconId(), isset($item['iconId']) ? (int) $item['iconId'] : null, fn ($v) => $a->setIconId($v)],
                     [fn () => $a->getPosition(), $position + 1, fn ($v) => $a->setPosition($v)],
                     [fn () => $a->isActive(), true, fn ($v) => $a->setIsActive($v)],
                 ]);
@@ -341,11 +363,20 @@ class DofusdbSynchronizer
         $report->fact('Donjons classiques sans succès', $empty);
     }
 
+    /**
+     * Images de secours (lot 10) : les visuels viennent du pack dofus-assets. On ne télécharge
+     * depuis dofusdb que ce qui manque au pack (nouveau métier, nouveau boss), dans public/img.
+     */
     private function syncImages(SyncReport $report, string $imagesDir): void
     {
+        if ($this->assets->version() === null) {
+            $report->warn('Pack des visuels du jeu absent (make dofus-assets) : toutes les images de secours sont vérifiées.');
+        }
         $jobs = $this->em->getRepository(DofusJob::class)->findBy(['isActive' => true]);
         foreach ($jobs as $job) {
-            if ($job->getIconId() !== null) {
+            if ($job->getIconId() !== null && $this->assets->has(sprintf('images/jobs/%d.webp', $job->getIconId()))) {
+                $report->image('metiers', 'dans le pack');
+            } elseif ($job->getIconId() !== null) {
                 $this->download($report, 'metiers', sprintf('jobs/%d.png', $job->getIconId()), $imagesDir, sprintf('%d.png', $job->getId()));
             }
         }
@@ -354,6 +385,10 @@ class DofusdbSynchronizer
         $gfxIds = array_unique(array_filter(array_map(fn (DofusDungeon $d) => $d->getBossGfxId(), $dungeons)));
         sort($gfxIds);
         foreach ($gfxIds as $gfxId) {
+            if ($this->assets->has(sprintf('images/monsters/%d.webp', $gfxId))) {
+                $report->image('donjons', 'dans le pack');
+                continue;
+            }
             $this->download($report, 'donjons', sprintf('monsters/%d.png', $gfxId), $imagesDir, sprintf('%d.png', $gfxId));
         }
     }

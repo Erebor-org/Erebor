@@ -235,7 +235,7 @@ const answer = (r, accept) => act(
 }
 .em-row:last-child { border-bottom: 0; }
 .em-visual { display: grid; place-items: center; width: 54px; height: 54px; }
-.em-visual img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.em-visual img { width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; }
 .em-visual.is-icon { color: var(--er-gold-light); border: 1px solid var(--er-line); border-radius: 50%; }
 .em-text { min-width: 0; }
 .em-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0; }

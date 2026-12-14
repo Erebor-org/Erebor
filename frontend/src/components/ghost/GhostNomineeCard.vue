@@ -1,7 +1,7 @@
 <template>
   <FramePanel as="article" variant="pierre" still class="gn" :aria-labelledby="`gn-${nominee.id}`">
     <div class="gn-top">
-      <img :src="getClassIcon(nominee.class)" alt="" class="gn-portrait" width="64" height="64" />
+      <img :src="getClassIcon(nominee.class, nominee)" alt="" class="gn-portrait" width="64" height="64" />
       <div class="gn-id">
         <h3 :id="`gn-${nominee.id}`" class="gn-name">{{ nominee.pseudo }}</h3>
         <p class="gn-meta">

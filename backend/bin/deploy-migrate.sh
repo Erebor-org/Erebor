@@ -32,8 +32,17 @@ done
 console doctrine:migrations:migrate --allow-no-migration
 console doctrine:migrations:status | tail -n 20
 
+# Catalogue des récompenses de la Taverne (lot 10) : idempotent, réécrit à chaque déploiement.
+console app:taverne:catalogue
+
 # Référentiels dofusdb (lot 08) : remplis ici au premier déploiement seulement, ensuite par le
 # CronJob mensuel (ops/helm/templates/cronjobs/dofusdb-sync.yaml). Sans les images, commitées
 # dans le front. Un échec (dofusdb injoignable) ne bloque jamais le démarrage du pod.
 console app:dofusdb:sync --only=jobs,dungeons,achievements --if-empty \
     || echo "Avertissement : synchronisation dofusdb échouée, le CronJob mensuel réessaiera." >&2
+
+# Référentiels de la Taverne (lot 10) : bestiaire, classes et sorts, ornements, une fois (une
+# minute environ). Les objets, plus longs à lire (20 000), viennent du CronJob mensuel : ils ne
+# servent qu'aux jeux de la PR 10b.
+console app:dofusdb:sync --only=bestiary,breeds,ornaments --if-empty \
+    || echo "Avertissement : synchronisation dofusdb (Taverne) échouée, le CronJob mensuel réessaiera." >&2

@@ -173,6 +173,16 @@
 /* Communs à tous les thèmes */
 :root {
   --er-on-red: #f1e6d2; /* texte sur rouge Erebor, dans tous les thèmes */
+  /* La Taverne (lot 10, docs/design/tokens.md) : cases des essais (texte --er-on-red, 4,5:1 au
+     moins ; « proche » : or et --er-on-gold) et pastilles de rareté (toujours avec leur nom). */
+  --er-guess-good: #2a6e41;
+  --er-guess-good-deep: #1d4d2d;
+  --er-guess-bad: #a3233a;
+  --er-guess-bad-deep: #7a1626;
+  --er-rarity-commun: #c9c2b4;
+  --er-rarity-rare: #6fa8dc;
+  --er-rarity-epique: #b48ad8;
+  --er-rarity-legendaire: #e8c46a;
   --er-ember: #ffb070;
   --er-ember-glow: #e8622c;
   --er-shadow-panel: 0 30px 60px rgba(0, 0, 0, .45);

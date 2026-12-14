@@ -66,7 +66,7 @@
           <div>
             <span id="rp-char-label" class="pf-label">Ton personnage principal</span>
             <div v-if="selectedCharacter && !showCharacterList" class="rp-chosen">
-              <span class="pf-portrait pf-portrait--sm"><img :src="classIcon(selectedCharacter.class)" alt="" /></span>
+              <span class="pf-portrait pf-portrait--sm"><img :src="classIcon(selectedCharacter.class, selectedCharacter)" alt="" /></span>
               <span class="rp-chosen-name">{{ selectedCharacter.pseudo }} <small>{{ classLabel(selectedCharacter.class) }}</small></span>
               <button type="button" class="pf-btn pf-btn--sm" @click="showCharacterList = true">Modifier</button>
             </div>

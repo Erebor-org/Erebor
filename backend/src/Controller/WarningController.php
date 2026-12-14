@@ -46,11 +46,13 @@ class WarningController extends AbstractController
                     'id' => $warning->getCharacter()->getId(),
                     'pseudo' => $warning->getCharacter()->getPseudo(),
                     'class' => $warning->getCharacter()->getClass(),
+                    'sex' => $warning->getCharacter()->getDisplaySex(),
                 ],
                 'authorCharacter' => $warning->getAuthorCharacter() ? [
                     'id' => $warning->getAuthorCharacter()->getId(),
                     'pseudo' => $warning->getAuthorCharacter()->getPseudo(),
                     'class' => $warning->getAuthorCharacter()->getClass(),
+                    'sex' => $warning->getAuthorCharacter()->getDisplaySex(),
                 ] : null,
             ];
         }, $warnings);
@@ -95,6 +97,7 @@ class WarningController extends AbstractController
                 'id' => $character->getId(),
                 'pseudo' => $character->getPseudo(),
                 'class' => $character->getClass(),
+                'sex' => $character->getDisplaySex(),
                 'rank' => [
                     'id' => $character->getRank()->getId(),
                     'name' => $character->getRank()->getName(),
@@ -132,6 +135,7 @@ class WarningController extends AbstractController
                     'id' => $warning->getAuthorCharacter()->getId(),
                     'pseudo' => $warning->getAuthorCharacter()->getPseudo(),
                     'class' => $warning->getAuthorCharacter()->getClass(),
+                    'sex' => $warning->getAuthorCharacter()->getDisplaySex(),
                 ] : null,
             ];
         }, $warnings);
@@ -215,6 +219,7 @@ class WarningController extends AbstractController
                 'id' => $warning->getAuthorCharacter()->getId(),
                 'pseudo' => $warning->getAuthorCharacter()->getPseudo(),
                 'class' => $warning->getAuthorCharacter()->getClass(),
+                'sex' => $warning->getAuthorCharacter()->getDisplaySex(),
             ] : null,
         ], 201);
     }
@@ -271,6 +276,7 @@ class WarningController extends AbstractController
                 'id' => $warning->getAuthorCharacter()->getId(),
                 'pseudo' => $warning->getAuthorCharacter()->getPseudo(),
                 'class' => $warning->getAuthorCharacter()->getClass(),
+                'sex' => $warning->getAuthorCharacter()->getDisplaySex(),
             ] : null,
         ]);
     }

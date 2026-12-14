@@ -119,6 +119,9 @@ class MemberProfileService
         $level = array_key_exists('level', $data) ? $this->level($data['level'], 'Le niveau', true) : null;
         $elements = array_key_exists('elements', $data) ? $this->elements($data['elements']) : null;
         $url = array_key_exists('dofusbookUrl', $data) ? $this->dofusbookUrl($data['dofusbookUrl']) : null;
+        if (array_key_exists('sex', $data) && !in_array($data['sex'], [null, 0, 1], true)) {
+            throw HelpProfileError::invalid('Le sexe est 0 (homme), 1 (femme) ou null (non choisi).');
+        }
 
         $profile = $this->playedProfile($owner, true);
         if (array_key_exists('level', $data)) {
@@ -129,6 +132,10 @@ class MemberProfileService
         }
         if (array_key_exists('dofusbookUrl', $data)) {
             $profile->setDofusbookUrl($url);
+        }
+        if (array_key_exists('sex', $data)) {
+            // Porté par le personnage lui-même (portraits partout sur le site), pas par le profil joué.
+            $owner->setSex($data['sex']);
         }
         $this->em->flush();
 

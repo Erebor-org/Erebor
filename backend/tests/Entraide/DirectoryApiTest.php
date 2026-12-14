@@ -108,7 +108,7 @@ class DirectoryApiTest extends EntraideApiTestCase
         $this->assertSame('/img/metiers/27.png', $view['job']['image']);
         $this->assertSame(['Bob'], array_column($view['items'], 'pseudo'));
         $this->assertSame(200, $view['items'][0]['jobLevel']);
-        $this->assertSame(['type' => 'mule', 'id' => $mule->getId(), 'pseudo' => 'Bobette', 'class' => $mule->getClass()], $view['items'][0]['jobCharacter']);
+        $this->assertSame(['type' => 'mule', 'id' => $mule->getId(), 'pseudo' => 'Bobette', 'class' => $mule->getClass(), 'sex' => $mule->getDisplaySex()], $view['items'][0]['jobCharacter']);
 
         $all = $this->requestAs($this->me, 'GET', '/directory/jobs/' . self::COSTUMAGE);
         $this->assertSame(['Bob', 'Carol'], array_column($all['items'], 'pseudo'));
