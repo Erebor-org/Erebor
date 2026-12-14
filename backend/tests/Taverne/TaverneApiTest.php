@@ -25,6 +25,10 @@ class TaverneApiTest extends TaverneTestCase
         $this->fullMonster(4, 'Bouftou', V::MONSTER_MONSTRE, 10, 101, 1, [1], [11, 12]);
         $this->fullMonster(5, 'Wa Wabbit', V::MONSTER_BOSS, 80, 102, 1, [2], [21]);
         $this->fullMonster(6, 'Kardorim', V::MONSTER_AVIS, 30, 201, 2, [2], [21]);
+        // Huit boss de plus, pour aller jusqu'à 12 essais ratés (le 3e indice).
+        foreach (range(1, 8) as $i) {
+            $this->fullMonster(10 + $i, 'Boss d\'essai ' . $i, V::MONSTER_BOSS, 50 + $i, 102, 1, [2], [21]);
+        }
         $this->player = $this->member('Siisko');
         $this->setPuzzle(V::DOFUSDLE, V::LEVEL_NORMAL, 1, '2026-12-14', true);
         $this->setPuzzle(V::DOFUSDLE, V::LEVEL_EXPERT, 4);
@@ -76,13 +80,23 @@ class TaverneApiTest extends TaverneTestCase
         $this->requestAs($this->player, 'POST', '/taverne/dofusdle/daily/guess', ['value' => 'Tofu Royal', 'level' => 'NORMAL']);
         $this->assertSame([400, 'Déjà proposé.'], [$this->status(), json_decode($this->raw(), true)['message']]);
 
-        foreach (['Dragoeuf Ardoise', 'Wa Wabbit', 'Kardorim'] as $miss) {
-            $this->requestAs($this->player, 'POST', '/taverne/dofusdle/daily/guess', ['value' => $miss, 'level' => 'NORMAL']);
-            $this->assertSame(200, $this->status());
-        }
+        $miss = function (array $names): void {
+            foreach ($names as $name) {
+                $this->requestAs($this->player, 'POST', '/taverne/dofusdle/daily/guess', ['value' => $name, 'level' => 'NORMAL']);
+                $this->assertSame(200, $this->status(), $name);
+            }
+        };
+        // Première lettre (4 essais ratés), zone exacte (8), silhouette (12).
+        $miss(['Dragoeuf Ardoise', 'Wa Wabbit', 'Kardorim']);
         $h = $this->requestAs($this->player, 'POST', '/taverne/dofusdle/daily/hint', ['level' => 'NORMAL']);
-        $this->assertSame('silhouette', $h['hints'][0]['kind']);
-        $image = $h['hints'][0]['image'];
+        $this->assertSame(['letter', 'B'], [$h['hints'][0]['kind'], $h['hints'][0]['value']]);
+        $miss(['Boss d\'essai 1', 'Boss d\'essai 2', 'Boss d\'essai 3', 'Boss d\'essai 4']);
+        $h = $this->requestAs($this->player, 'POST', '/taverne/dofusdle/daily/hint', ['level' => 'NORMAL']);
+        $this->assertSame('zone', $h['hints'][1]['kind']);
+        $miss(['Boss d\'essai 5', 'Boss d\'essai 6', 'Boss d\'essai 7', 'Boss d\'essai 8']);
+        $h = $this->requestAs($this->player, 'POST', '/taverne/dofusdle/daily/hint', ['level' => 'NORMAL']);
+        $this->assertSame('silhouette', $h['hints'][2]['kind']);
+        $image = $h['hints'][2]['image'];
         $this->assertMatchesRegularExpression('#^/taverne/dofusdle/image/[A-Za-z0-9_\-.]+$#', $image);
         foreach (['Bouftou Royal', '99001', '/dofus/images/monsters'] as $secret) {
             $this->assertStringNotContainsString($secret, json_encode($h['hints']), 'ni nom ni fichier');
@@ -96,7 +110,7 @@ class TaverneApiTest extends TaverneTestCase
         $this->assertNull($this->client->getResponse()->headers->get('Content-Disposition'));
 
         $win = $this->requestAs($this->player, 'POST', '/taverne/dofusdle/daily/guess', ['value' => 1, 'level' => 'NORMAL']);
-        $this->assertSame([V::STATUS_WON, 30, 60], [$win['status'], $win['score'], $win['renown']], '50 − 4 × 5 (indice gratuit), ×2');
+        $this->assertSame([V::STATUS_WON, 10, 20], [$win['status'], $win['score'], $win['renown']], '13e essai : le plancher, 10 ; indices gratuits ; ×2');
         $this->assertSame('Bouftou Royal', $win['answer']['name'], 'la réponse, une fois la partie finie');
 
         $this->requestAs($this->player, 'POST', '/taverne/dofusdle/daily/guess', ['value' => 'Bouftou', 'level' => 'NORMAL']);
@@ -106,7 +120,7 @@ class TaverneApiTest extends TaverneTestCase
         $expert = $this->requestAs($this->player, 'GET', '/taverne/dofusdle/daily?level=EXPERT');
         $this->assertSame([null, 75, [4, 8, 12]], [$expert['status'], $expert['maxScore'], $expert['hintUnlocks']]);
         $today = $this->requestAs($this->player, 'GET', '/taverne/today');
-        $this->assertSame(60, $today['renownToday']);
+        $this->assertSame(20, $today['renownToday']);
         $this->assertSame('Siisko', $today['dayLadder']['podium'][0]['pseudo']);
     }
 
@@ -128,8 +142,15 @@ class TaverneApiTest extends TaverneTestCase
         $this->requestAs($this->player, 'GET', '/taverne/dofusdle/image/' . $tokens->sign($this->player->getId(), $playId, 'silhouette'));
         $this->assertSame(404, $this->status(), 'pas d\'indice pris : pas de silhouette');
 
-        $this->requestAs($this->player, 'POST', '/taverne/dofusdle/daily/hint', ['level' => 'NORMAL']);
+        // Les deux premiers indices (lettre, zone) ne donnent pas la silhouette ; le troisième, si.
+        $this->db->executeStatement('UPDATE taverne_play SET hints_used = 2 WHERE id = ?', [$playId]);
         $token = $tokens->sign($this->player->getId(), $playId, 'silhouette');
+        $this->requestAs($this->player, 'GET', '/taverne/dofusdle/image/' . $token);
+        $this->assertSame(404, $this->status(), 'lettre et zone prises : toujours pas de silhouette');
+        $this->db->executeStatement('UPDATE taverne_play SET hints_used = 3 WHERE id = ?', [$playId]);
+        $this->requestAs($this->player, 'GET', '/taverne/dofusdle/image/' . $token);
+        $this->assertSame(200, $this->status(), 'silhouette prise');
+
         $this->requestAs($other, 'GET', '/taverne/dofusdle/image/' . $token);
         $this->assertSame(404, $this->status(), 'le jeton d\'un autre membre');
         $this->requestAs($this->player, 'GET', '/taverne/dofusdle/image/' . substr($token, 0, -2) . 'xx');

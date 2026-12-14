@@ -54,7 +54,7 @@ export const COLUMNS = {
 
 /** Les indices de chaque jeu, dans l'ordre où le serveur les donne. */
 export const HINT_LABELS = {
-  DOFUSDLE: ['Silhouette', 'Première lettre', 'Zone exacte'],
+  DOFUSDLE: ['Première lettre', 'Zone exacte', 'Silhouette'],
   EREBORDLE: ['Classe', 'Recruteur', 'Première lettre'],
 };
 

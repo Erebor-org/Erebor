@@ -13,8 +13,8 @@ use Doctrine\DBAL\Connection;
 /**
  * Dofusdle (spec 10, § 5 ; plan, § 3.6) : deviner un monstre. Colonnes Région, Zone (vert :
  * mêmes ensembles, orange : au moins une en commun), Niveau (↑↓ sur le niveau du plus petit
- * grade), Famille (orange : même super-famille), Type. Indices : silhouette, première lettre,
- * zone exacte. 15 essais ;
+ * grade), Famille (orange : même super-famille), Type. Indices : première lettre, zone exacte,
+ * silhouette (ordre du 14 déc. 2026). 15 essais ;
  * en partie du jour, un indice gratuit s'ouvre tous les 4 essais ratés (décision du 14 déc. 2026).
  *
  * Un essai est un monstre **du vivier du niveau** (Normal : boss et recherchés seulement), donné
@@ -83,10 +83,10 @@ final class DofusdleRules implements GameRules
         $answer = $this->monster($puzzle['answer_ref']);
 
         return match ($n) {
-            1 => ['kind' => 'silhouette', 'label' => 'Silhouette'],
-            2 => ['kind' => 'letter', 'label' => 'Première lettre', 'value' => Feedback::firstLetter($answer['name'])],
-            default => ['kind' => 'zone', 'label' => 'Zone exacte', 'value' => array_slice($answer['subareas'], 0, self::ZONES_SHOWN), 'more' => max(0, count($answer['subareas']) - self::ZONES_SHOWN),
+            1 => ['kind' => 'letter', 'label' => 'Première lettre', 'value' => Feedback::firstLetter($answer['name'])],
+            2 => ['kind' => 'zone', 'label' => 'Zone exacte', 'value' => array_slice($answer['subareas'], 0, self::ZONES_SHOWN), 'more' => max(0, count($answer['subareas']) - self::ZONES_SHOWN),
                 'empty' => $answer['subareas'] === [] ? 'Ce monstre n\'a pas de zone connue.' : null],
+            default => ['kind' => 'silhouette', 'label' => 'Silhouette'],
         };
     }
 

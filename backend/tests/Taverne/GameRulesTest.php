@@ -93,14 +93,14 @@ class GameRulesTest extends TaverneTestCase
         $this->monsters();
         $puzzle = $this->setPuzzle(V::DOFUSDLE, V::LEVEL_EXPERT, 1);
         $rules = $this->dofusdle();
-        $this->assertSame('silhouette', $rules->hint($puzzle, 1)['kind']);
-        $this->assertArrayNotHasKey('image', $rules->hint($puzzle, 1), 'l\'adresse vient du jeton, jamais du pack');
-        $this->assertSame('B', $rules->hint($puzzle, 2)['value']);
-        $this->assertSame(['Champs de Cania', 'Coin des Bouftous'], $rules->hint($puzzle, 3)['value']);
+        $this->assertSame(['letter', 'zone', 'silhouette'], array_map(fn ($n) => $rules->hint($puzzle, $n)['kind'], [1, 2, 3]), 'première lettre, zone, puis silhouette');
+        $this->assertSame('B', $rules->hint($puzzle, 1)['value']);
+        $this->assertSame(['Champs de Cania', 'Coin des Bouftous'], $rules->hint($puzzle, 2)['value']);
+        $this->assertArrayNotHasKey('image', $rules->hint($puzzle, 3), 'l\'adresse vient du jeton, jamais du pack');
         $this->assertSame('images/monsters/1.webp', $rules->silhouetteSource($puzzle));
 
         $kwak = $this->setPuzzle(V::DOFUSDLE, V::LEVEL_EXPERT, 6, '2026-12-15');
-        $this->assertSame('Ce monstre n\'a pas de zone connue.', $rules->hint($kwak, 3)['empty']);
+        $this->assertSame('Ce monstre n\'a pas de zone connue.', $rules->hint($kwak, 2)['empty']);
     }
 
     public function testErebordleColumns(): void

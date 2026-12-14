@@ -107,7 +107,8 @@ class TaverneController extends AbstractController
 
     /**
      * Une image préparée par le serveur (silhouette), par jeton : 10 minutes, ce membre, cette
-     * partie, et seulement si l'indice a été pris. Ni le nom du fichier ni l'image d'origine.
+     * partie, et seulement si l'indice silhouette lui-même a été pris (quel que soit son rang dans
+     * l'ordre des indices du jeu). Ni le nom du fichier ni l'image d'origine.
      */
     #[Route('/{game}/image/{token}', name: 'taverne_image', methods: ['GET'], requirements: ['game' => '[a-z]+', 'token' => '[A-Za-z0-9_\-.]+'])]
     public function image(string $game, string $token, #[CurrentUser] User $user, ImageToken $tokens, ImagePreparer $images, FreeRunService $freeRuns, Connection $db): Response
@@ -122,15 +123,21 @@ class TaverneController extends AbstractController
             $rules = $this->plays->rulesOf($row['game']);
             if ($row['mode'] === V::MODE_FREE) {
                 $play = $freeRuns->own($userId, (int) $row['id']);
-                if ((int) ($play['state']['round'] ?? 0) !== $data['round'] || (int) ($play['state']['roundHints'] ?? 0) < 1) {
+                if ((int) ($play['state']['round'] ?? 0) !== $data['round']) {
                     throw TaverneError::notFound('Image introuvable.');
                 }
                 $puzzle = $freeRuns->puzzle($play);
+                $opened = (int) ($play['state']['roundHints'] ?? 0);
             } else {
-                if ((int) $row['hints_used'] < 1) {
-                    throw TaverneError::notFound('Image introuvable.');
-                }
                 $puzzle = $this->plays->puzzleById((int) $row['puzzle_id']);
+                $opened = (int) $row['hints_used'];
+            }
+            $taken = false;
+            for ($n = 1; $n <= $opened && !$taken; $n++) {
+                $taken = ($rules->hint($puzzle, $n)['kind'] ?? null) === 'silhouette';
+            }
+            if (!$taken) {
+                throw TaverneError::notFound('Image introuvable.');
             }
             $source = $rules->silhouetteSource($puzzle);
             $png = $source !== null ? $images->silhouette($source) : null;
