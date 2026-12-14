@@ -79,6 +79,13 @@ export function stopDisconnectPolling() {
   }
 }
 
+// Verrou d'Erebordle (lot 10) : pendant sa partie, le serveur répond 423 « sealed » au joueur sur
+// les pages qui montrent des membres. App.vue s'abonne ici pour griser le menu et afficher l'avis.
+let sealedHandler = null;
+export function onSealed(handler) {
+  sealedHandler = handler;
+}
+
 // Configure axios to add JWT token to all requests
 axios.interceptors.request.use(
   (config) => {
@@ -106,6 +113,9 @@ axios.interceptors.response.use(
     return response;
   },
   (error) => {
+    if (error.response?.status === 423 && error.response.data?.error === 'sealed') {
+      sealedHandler?.(true);
+    }
     if (error.response?.status === 401) {
       // Don't redirect on 401 for profile endpoint on initial page load (refresh)
       // This allows the app to gracefully handle expired tokens without forcing logout

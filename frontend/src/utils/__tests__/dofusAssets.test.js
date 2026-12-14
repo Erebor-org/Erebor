@@ -10,6 +10,7 @@ import {
 } from '../dofusAssets';
 
 // Le pack déplié en local (make dofus-assets) ; absent en CI : on vérifie alors l'échantillon.
+// eslint-disable-next-line no-undef -- vitest fournit __dirname (import.meta.url casse sa transformation ici)
 const PACK_DIR = resolve(__dirname, '../../../public/dofus');
 const HAS_PACK = existsSync(resolve(PACK_DIR, 'VERSION'));
 const SAMPLE = new Set(sample.paths);

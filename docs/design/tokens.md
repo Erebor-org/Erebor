@@ -94,6 +94,19 @@ Le fond de page et les cartes « dalle » ne s'appliquent **qu'en thème Royaume
 - **Carte dalle** : `FramePanel variant="pierre"`. Double équerre dorée aux **4 angles** (au lieu de 2 pour les autres variantes). Combinable avec `lift` sur les vitrines. Hors Royaume, elle s'affiche comme `variant="gradient"`.
 - **Textures** : `frontend/src/assets/textures/` (`pierre-sombre.webp` 9 Ko, `pierre.webp` 20 Ko, `montagnes.webp` 27 Ko).
 
+## La Taverne (lot 10)
+
+Déclarées dans `:root`, communes à tous les thèmes.
+
+| Rôle | Variable | Valeur |
+|---|---|---|
+| Case « identique » (dégradé) | `--er-guess-good` → `--er-guess-good-deep` | `#2a6e41` → `#1d4d2d`, texte `--er-on-red` (4,9:1) |
+| Case « différent » (dégradé) | `--er-guess-bad` → `--er-guess-bad-deep` | `#a3233a` → `#7a1626`, texte `--er-on-red` |
+| Case « proche » | `--er-gold-light` → `--er-gold` | texte `--er-on-gold` |
+| Rareté Commun, Rare, Épique, Légendaire | `--er-rarity-commun`, `-rare`, `-epique`, `-legendaire` | `#c9c2b4`, `#6fa8dc`, `#b48ad8`, `#e8c46a` : pastilles seulement, toujours suivies du nom |
+
+Les cases des essais ne se distinguent jamais par la couleur seule : chaque case porte aussi ✓, ≈ ou ×, et les flèches disent de quel côté est la réponse. Sur la fiche (parchemin), la courbe de la Renommée des jeux est en `--er-ink-red` et celle de l'entraide en `--er-ink-partant`, en pointillés.
+
 ## Profil d'entraide (lot 08)
 
 **Les trois états d'un donjon** se distinguent par la teinte, **la clarté** et l'icône, jamais par la teinte seule. Bouton actif : fond de l'état et texte `--er-on-state`.
