@@ -9,7 +9,6 @@
         <template v-if="mode === 'libre'">Les mêmes viviers que les énigmes du jour, sans jamais l’énigme du jour elle-même.</template>
         <template v-else>
           Chaque jour, une énigme Normal et une énigme Expert (points ×1,5), chacune jouable une fois.
-          Chaque essai colore ses traits. Vert : identique · Or : proche · Rouge : différent.
         </template>
       </p>
       <GameModeBar :mode="mode" :levels="levelOptions" :level="level" :locked="running" @mode="setMode" @level="setLevel" />

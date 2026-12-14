@@ -8,6 +8,27 @@
         {{ error }} <button type="button" class="tv-link" @click="load">Réessayer</button>
       </p>
 
+      <!-- Écran de départ : tant que la partie n'est pas commencée, un seul geste, « Jouer » -->
+      <FramePanel v-else-if="view && showIntro" class="dp-intro" variant="pierre" still>
+        <Kicker size="sm">{{ introKicker }}</Kicker>
+        <h2 class="dp-intro-title">{{ kind === 'members' ? 'Trouve le membre du jour' : 'Trouve le monstre du jour' }}</h2>
+        <ul class="dp-intro-facts">
+          <li><strong>{{ view.maxGuesses }}</strong> essais pour trouver</li>
+          <li>Jusqu’à <strong>{{ fmt(view.maxScore * (view.x2 ? 2 : 1)) }}</strong> de Renommée<template v-if="view.x2"> (×2 aujourd’hui)</template></li>
+          <li>Indices <strong>gratuits</strong>{{ unlockText }}</li>
+        </ul>
+        <div class="dp-intro-how">
+          <span class="tv-note">Chaque essai colore ses traits :</span>
+          <span class="dp-swatch dp-swatch--good">✓ identique</span>
+          <span class="dp-swatch dp-swatch--near">≈ proche</span>
+          <span class="dp-swatch dp-swatch--bad">× différent</span>
+        </div>
+        <div class="dp-intro-actions">
+          <ButtonRoyal size="lg" class="dp-play" @click="play">Jouer</ButtonRoyal>
+          <p class="tv-note">Une seule partie par jour. Elle ne démarre qu’à ton premier essai.</p>
+        </div>
+      </FramePanel>
+
       <template v-else-if="view">
         <div class="tv-figures">
           <div class="tv-figure">
@@ -103,16 +124,17 @@
 <script setup>
 // Une partie du jour (maquettes N2, N3) : chiffres, saisie, grille des essais, indices, fin de
 // partie avec la réponse. Le serveur décide de tout ; la réponse n'arrive qu'à la fin.
-import { computed, ref, toRef, watch } from 'vue';
+import { computed, nextTick, ref, toRef, watch } from 'vue';
 import FramePanel from '@/components/royaume/FramePanel.vue';
 import Kicker from '@/components/royaume/Kicker.vue';
+import ButtonRoyal from '@/components/royaume/ButtonRoyal.vue';
 import DofusImage from '@/components/dofus/DofusImage.vue';
 import GuessInput from './GuessInput.vue';
 import GuessGrid from './GuessGrid.vue';
 import HintBar from './HintBar.vue';
 import TaverneHead from './TaverneHead.vue';
 import { useDailyGame } from '@/composables/useTaverneGame';
-import { HINT_LABELS, fmt, serverImg } from '@/utils/taverne';
+import { HINT_LABELS, LEVELS, fmt, serverImg } from '@/utils/taverne';
 import './taverne.css';
 
 const props = defineProps({
@@ -127,8 +149,25 @@ const emit = defineEmits(['update']);
 const { view, loading, error, message, busy, animate, rewards, finished, playing, ifFound, load, guess, hint, giveUp } = useDailyGame(props.slug, toRef(props, 'level'));
 const inputRef = ref(null);
 
+// L'écran de départ : partie ni commencée ni finie, et « Jouer » pas encore cliqué. Cliquer ne
+// commence rien côté serveur : la partie démarre au premier essai.
+const ready = ref(false);
+const showIntro = computed(() => !ready.value && !view.value?.started && !finished.value);
+const introKicker = computed(() => (props.game === 'DOFUSDLE' ? `Énigme du jour · ${LEVELS[props.level]?.label || ''}` : 'Énigme du jour'));
+const unlockText = computed(() => {
+  const u = view.value?.hintUnlocks || [];
+  if (!u.length) return '';
+  return ` après ${u.length > 1 ? `${u.slice(0, -1).join(', ')} puis ${u[u.length - 1]}` : u[0]} essais ratés`;
+});
+async function play() {
+  ready.value = true;
+  await nextTick();
+  inputRef.value?.focus();
+}
+
 watch(() => props.level, () => {
   rewards.value = [];
+  ready.value = false;
   load();
 }, { immediate: true });
 watch(view, (v) => emit('update', v));
@@ -164,6 +203,18 @@ defineExpose({ reload: load });
 .dp-giveup { min-height: 52px; }
 .dp-confirm { display: inline-flex; gap: 8px; }
 .dp-hint-note { margin-top: 12px; }
+.dp-intro { display: flex; flex-direction: column; gap: 16px; }
+.dp-intro-title { margin: 0; font-family: var(--er-font-display); font-size: 30px; font-weight: 700; color: var(--er-gold-pale); }
+.dp-intro-facts { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 0; padding: 0; list-style: none; font-size: 17px; color: var(--er-text-soft); }
+.dp-intro-facts strong { color: var(--er-gold-pale); }
+.dp-intro-how { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.dp-swatch { padding: 4px 10px; font-size: 14px; font-weight: 600; }
+.dp-swatch--good { color: var(--er-on-red); background: linear-gradient(180deg, var(--er-guess-good), var(--er-guess-good-deep)); }
+.dp-swatch--near { color: var(--er-on-gold); background: linear-gradient(180deg, var(--er-gold-light), var(--er-gold)); }
+.dp-swatch--bad { color: var(--er-on-red); background: linear-gradient(180deg, var(--er-guess-bad), var(--er-guess-bad-deep)); }
+.dp-intro-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+.dp-intro-actions .tv-note { margin: 0; }
+.dp-play { min-width: 240px; font-size: 18px; }
 .dp-start { margin: 0; padding: 12px 14px; font-size: 16px; color: var(--er-text-soft); border-left: 3px solid var(--er-gold); background: color-mix(in srgb, var(--er-gold) 8%, transparent); }
 .dp-start strong { color: var(--er-gold-pale); }
 .dp-end { display: flex; flex-direction: column; gap: 12px; }
@@ -178,5 +229,8 @@ defineExpose({ reload: load });
 .dp-end-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 @media (max-width: 640px) {
   .dp-giveup { flex: 1; min-height: 46px; }
+  .dp-intro-title { font-size: 24px; }
+  .dp-intro-facts { flex-direction: column; }
+  .dp-play { flex: 1 1 100%; }
 }
 </style>
