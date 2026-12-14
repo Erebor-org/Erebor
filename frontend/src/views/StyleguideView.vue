@@ -189,6 +189,21 @@
         </FramePanel>
       </section>
 
+      <!-- Ornements du jeu (lot 10) -->
+      <section class="sg-section" aria-labelledby="sg-ornaments">
+        <SectionTitle id="sg-ornaments">Ornements du jeu</SectionTitle>
+        <p class="sg-note">
+          <code>DofusOrnament</code> : plaque et ornement montés comme en jeu depuis le pack (<code>ornaments/ornaments.json</code>).
+          La plaque garde 62 % de la largeur, les ailes débordent ; les ornements animés s'arrêtent si le mouvement est réduit.
+        </p>
+        <div class="sg-ornaments">
+          <figure v-for="o in ornaments" :key="o.id" class="sg-ornament">
+            <DofusOrnament :asset-id="o.id" :pseudo="ornamentPseudo" :titre="o.name" :width="300" />
+            <figcaption><code>{{ o.id }}</code> {{ o.name }}<span v-if="o.animated"> · animé</span></figcaption>
+          </figure>
+        </div>
+      </section>
+
       <!-- Icônes -->
       <section class="sg-section" aria-labelledby="sg-icons">
         <SectionTitle id="sg-icons">Icônes isométriques</SectionTitle>
@@ -217,11 +232,26 @@ import WeekCard from '@/components/royaume/WeekCard.vue';
 import ComingSoonCard from '@/components/royaume/ComingSoonCard.vue';
 import RankStaircase from '@/components/royaume/RankStaircase.vue';
 import RankBadge from '@/components/RankBadge.vue';
+import DofusOrnament from '@/components/dofus/DofusOrnament.vue';
+import { useAuthStore } from '@/stores/authStore';
 import { rankLogo } from '@/utils/rankTiers';
 // Chargée à la demande : Three.js n'est téléchargé que si la section est affichée.
 const Mountain3D = defineAsyncComponent(() => import('@/components/royaume/Mountain3D.vue'));
 
 const themeStore = useThemeStore();
+const authStore = useAuthStore();
+
+// Ornements du catalogue (spec 10, § 6 ; numéro = assetId du pack) : les 12 de la maquette,
+// puis trois des cinq animés. Le pseudo est celui du compte connecté.
+const ornaments = [
+  { id: 4, name: 'Honorable' }, { id: 48, name: 'Remarquable' }, { id: 57, name: 'Vénérable' },
+  { id: 58, name: 'Glorieux' }, { id: 129, name: 'Or' }, { id: 170, name: 'Gargandyas #1' },
+  { id: 174, name: 'Draconiros' }, { id: 110, name: 'Omega 25' }, { id: 151, name: 'Songeur 13' },
+  { id: 177, name: 'Recrue' }, { id: 179, name: 'Vétéran' }, { id: 180, name: 'Héros de guilde' },
+  { id: 158, name: 'Vertigineux', animated: true }, { id: 176, name: 'Extraordinaire', animated: true },
+  { id: 159, name: 'Eliocalypse', animated: true },
+];
+const ornamentPseudo = computed(() => authStore.user?.character?.pseudo || authStore.user?.username || 'Pseudo');
 // Lien direct vers une section (/styleguide#sg-mountain) : la page défile dans le conteneur
 // de l'application, il faut donc amener la section à l'écran nous-mêmes.
 onMounted(async () => {
@@ -327,6 +357,10 @@ const colors = [
 .sg-gold { color: var(--er-gold-light); }
 .sg-themes, .sg-row { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
 .sg-section { display: flex; flex-direction: column; gap: 22px; }
+.sg-note { margin: 0; color: var(--er-text-soft); }
+.sg-ornaments { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr)); gap: 48px 24px; padding: 24px 0; }
+.sg-ornament { margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 10px; min-width: 0; }
+.sg-ornament figcaption { font-size: 13px; color: var(--er-muted); }
 .sg-stack { display: flex; flex-direction: column; gap: 16px; }
 .sg-inline { display: inline-flex; align-items: center; gap: 10px; }
 .sg-select {
