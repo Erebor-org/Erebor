@@ -44,10 +44,41 @@ Lot 10 (spec `docs/specs/10-mini-jeux.md`, plan et décisions `docs/audits/taver
 
 ## À configurer à la mise en ligne
 
-1. **Release du pack** avec la liste blanche étendue (icônes des sorts et des objets, illustrations de classe) : `frontend/src/data/dofus-assets.json`, voir `tools/dofus-assets/README.md`. En dev, relancer `fetch.sh` puis **redémarrer les conteneurs backend et frontend** (sinon Vite répond aux nouveaux fichiers par la page HTML).
-2. Migration : `php bin/console doctrine:migrations:migrate` (jamais `doctrine:schema:update --force` : des tables non mappées contiennent des données).
-3. Synchro : `php bin/console app:dofusdb:sync`, pour les PA, éléments et rangs des sorts et les types d'objets.
-4. Toujours en attente de la 10a : le salon #taverne, le flux n8n `taverne`, le rôle @Joueurs et `DISCORD_TAVERNE_ROLE_ID` (`docs/discord-taverne.md`).
+### Damien (GitHub, Discord, n8n)
+
+1. **Release du pack** : vérifier que la Release `dofus-assets-2026-12-14` existe sur le dépôt, avec le fichier `dofus-assets-2026-12-14.zip` (empreinte dans `frontend/src/data/dofus-assets.json`). C'est le zip de la 10a : la 10b n'y ajoute rien, elle sert seulement plus de dossiers du même pack (icônes des sorts et des objets, illustrations de classe). Sans elle, la CI échoue à l'étape « Fetch the Dofus visuals pack ».
+2. **Ordre des fusions** : la 10a (`feature/taverne-socle`) avant cette PR, ou cette PR seule, qui la contient.
+3. **Discord et n8n**, en attente depuis la 10a (`docs/discord-taverne.md`) : le salon #taverne, le rôle @Joueurs, son id dans la variable GitHub Actions `DISCORD_TAVERNE_ROLE_ID`, et le flux n8n `https://n8n.neitosden.fr/webhook/taverne`. Sans eux, les jeux marchent ; seuls les messages Discord ne partent pas.
+
+### Hébergement (runner, registre, Kubernetes)
+
+Rien à changer dans Helm : les CronJobs `taverne-minuit`, `taverne-nuit` et `dofusdb-sync` sont activés dans `ops/helm/values.prod.yaml`, les migrations passent dans l'initContainer `db-migrate` (`bin/deploy-migrate.sh`, jamais `doctrine:schema:update --force`), et le catalogue des récompenses est réécrit à chaque déploiement.
+
+- **Runner auto-hébergé** : `curl` et `unzip` sont nécessaires à `tools/dofus-assets/fetch.sh`.
+- **Registre** : les images nginx et symfony prennent chacune environ **156 Mo** de plus (près de 20 000 fichiers WebP) ; les pods mettent un peu plus de temps à tirer l'image.
+- **Réseau sortant des pods** : `api.dofusdb.fr` (synchro) et `n8n.neitosden.fr` (messages #taverne).
+- **Une fois, après le premier déploiement : la synchro dofusdb complète.** `bin/deploy-migrate.sh` ne remplit que des tables vides et ne lit jamais les objets, panoplies et recettes : sans ce passage, **Panoplie et la Chaîne d'artisan n'ont pas de données jusqu'au 1er du mois suivant** (4 h UTC), et si la 10a est déjà en prod, les PA, niveaux et rangs des sorts (Sortdle Facile et ses indices) restent vides.
+  ```
+  kubectl -n erebor get cronjobs     # nom exact, probablement erebor-dofusdb-sync
+  kubectl -n erebor create job --from=cronjob/erebor-dofusdb-sync dofusdb-sync-initial
+  ```
+  Aucun redémarrage ensuite : un jeu sans énigme est tiré quand un membre l'ouvre, et le cache des recettes suit les données.
+
+### Vérifier après le déploiement
+
+- `https://erebor-dofus.fr/dofus/VERSION` répond `2026-12-14` (et non la page HTML du site : le pack serait absent de l'image).
+- Sortdle montre une icône floue, Fragment un morceau d'image : ces images sont faites par PHP (GD avec WebP, déjà dans l'image de prod) et mises en cache dans `var/cache`. Leurs jetons sont signés : ils marchent quel que soit le nombre de pods.
+- `kubectl -n erebor get jobs` : un `taverne-minuit` toutes les 5 minutes, un `taverne-nuit` par nuit.
+
+### Le passage d'un jour à l'autre
+
+- Tout est à l'heure de **Paris**, calculée par le code (heure d'été comprise), pas par le fuseau du cluster.
+- Les énigmes sont tirées **la veille** : à 00 h 00 pile, le site montre celles du nouveau jour, sans attendre le CronJob.
+- `taverne-minuit` (toutes les 5 minutes) : au premier passage du jour, il clôt en « perdue » les parties de la veille restées en cours, tire le lendemain, clôt la saison le 1er du mois, puis envoie le récap et l'ouverture sur #taverne. Chaque étape n'est faite qu'une fois par jour (table `taverne_run`) ; passé 1 h du matin, l'ouverture n'est plus envoyée.
+- `taverne-nuit` (2 h 30 UTC, soit 3 h 30 l'hiver et 4 h 30 l'été) : récompenses, rareté, progression de la veille.
+- Si les CronJobs ne tournent pas, les jeux s'affichent quand même (tirage à la demande), mais les parties de la veille ne sont pas closes, aucun message ne part et les récompenses attendent.
+
+En dev, après `fetch.sh`, **redémarrer les conteneurs backend et frontend** : sinon Vite répond aux nouveaux fichiers par la page HTML.
 
 ## Ce qui reste ouvert
 
