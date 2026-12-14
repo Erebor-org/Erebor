@@ -20,6 +20,8 @@ class CommandsTest extends TaverneTestCase
         parent::setUp();
         $this->monster(1, 'Bouftou Royal', V::MONSTER_BOSS);
         $this->monster(2, 'Kwak', V::MONSTER_MONSTRE);
+        // Une zone connue : l'Avis de recherche ne tire que des cibles qu'il peut situer.
+        $this->db->executeStatement("UPDATE dofus_monster SET subarea_ids = '[11]' WHERE id = 1");
     }
 
     private function runCommand(string $command, array $options = []): string

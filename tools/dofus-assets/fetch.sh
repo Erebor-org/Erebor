@@ -74,8 +74,10 @@ fi
 if command -v sha256sum >/dev/null; then GOT=$(sha256sum "$ZIP" | cut -d' ' -f1); else GOT=$(shasum -a 256 "$ZIP" | cut -d' ' -f1); fi
 [ "$GOT" = "$SHA" ] || { echo "Empreinte inattendue : $GOT (attendu $SHA). Mets à jour dofus-assets.json si le pack a changé." >&2; exit 1; }
 
-rm -rf "$OUT"
+# On vide le dossier sans le supprimer : le backend le monte (docker-compose, /dofus) ; un dossier
+# recréé laisserait le conteneur sur l'ancien, vide, jusqu'à son redémarrage.
 mkdir -p "$OUT"
+find "$OUT" -mindepth 1 -delete
 # shellcheck disable=SC2086
 set -f
 PATTERNS=""

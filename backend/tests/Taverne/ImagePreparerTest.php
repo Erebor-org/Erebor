@@ -66,8 +66,9 @@ class ImagePreparerTest extends TestCase
         $this->assertNotSame($p->render($path, 'distort', ['seed' => 3]), $p->render($path, 'distort', ['seed' => 200]), 'la graine change la déformation');
 
         $crop = self::gd($p->render($path, 'crop', ['x' => 0.9, 'y' => 0.1, 'size' => 0.25]));
-        $this->assertSame(480, imagesx($crop), 'un cadre est agrandi à 480 de large');
-        $this->assertSame(360, imagesy($crop), 'aux proportions de l\'image');
+        $this->assertSame(48, imagesx($crop), 'un cadre de 16 px agrandi 3 fois, pas plus');
+        $this->assertSame(36, imagesy($crop), 'aux proportions de l\'image');
+        $this->assertNotSame($p->render($path, 'crop', ['seed' => 1, 'size' => 0.25]), $p->render($path, 'crop', ['seed' => 2, 'size' => 0.25]), 'la graine choisit le point');
 
         $this->assertNull($p->render('images/spells/absent.webp', 'blur', ['step' => 0, 'steps' => 15]), 'image absente du pack');
     }

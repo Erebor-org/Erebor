@@ -57,11 +57,14 @@ class AvisFragmentTest extends TaverneTestCase
     public function testPoolsOfBothGames(): void
     {
         $c = static::getContainer();
-        $this->assertSame([1, 2, 3], $c->get(AvisPool::class)->candidates(V::LEVEL_NORMAL), 'recherchés et boss, pas les monstres');
         $fragment = $c->get(FragmentPool::class)->candidates(V::LEVEL_NORMAL);
         $this->assertContains(-8, $fragment, 'le Iop a son illustration');
         $this->assertNotContains(-9, $fragment, 'le Crâ n\'en a pas dans le pack de test');
         $this->assertSame([1, 2], array_values(array_filter($fragment, fn ($id) => $id > 0)), 'les boss seulement');
+
+        $this->fullMonster(7, 'Boss sans zone', V::MONSTER_BOSS, 70, 102, 1, [], []);
+        $this->assertSame([1, 2, 3], $c->get(AvisPool::class)->candidates(V::LEVEL_NORMAL), 'recherchés et boss avec une zone, pas les monstres');
+        $this->assertContains(7, $c->get(FragmentPool::class)->candidates(V::LEVEL_NORMAL), 'Fragment n\'a pas besoin de zone');
     }
 
     public function testAWantedPosterThroughTheApi(): void
@@ -106,7 +109,7 @@ class AvisFragmentTest extends TaverneTestCase
         $this->assertSame([200, 'image/png'], [$this->status(), $this->client->getResponse()->headers->get('Content-Type')]);
         $this->assertStringContainsString('no-store', (string) $this->client->getResponse()->headers->get('Cache-Control'));
         $first = $this->raw();
-        $this->assertSame(480, imagesx(imagecreatefromstring($first)), 'un cadre agrandi à 480 de large');
+        $this->assertSame(120, imagesx(imagecreatefromstring($first)), 'un cadre de 40 px (10 % de 400) agrandi 3 fois');
 
         $search = $this->requestAs($this->player, 'GET', '/taverne/search/fragment?q=io');
         $this->assertSame([['id' => -8, 'name' => 'Iop']], $search['items'], 'les classes, sans image');

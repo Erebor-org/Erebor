@@ -22,21 +22,23 @@ final class MonsterCatalog
     }
 
     /**
-     * Les représentants (un par nom) des monstres de ces types.
+     * Les représentants (un par nom) des monstres de ces types ; avec $withZone, seulement ceux
+     * dont on connaît au moins une zone (l'affiche de l'Avis de recherche en a besoin).
      *
      * @param string[] $types
      *
      * @return int[]
      */
-    public function pool(array $types): array
+    public function pool(array $types, bool $withZone = false): array
     {
         if ($types === []) {
             return [];
         }
+        $zone = $withZone ? "AND (subarea_ids <> '[]' OR area_ids <> '[]')" : '';
 
-        return array_map('intval', $this->db->fetchFirstColumn(<<<'SQL'
+        return array_map('intval', $this->db->fetchFirstColumn(<<<SQL
             SELECT min(id) FROM dofus_monster
-            WHERE is_active AND is_visible AND type IN (:types)
+            WHERE is_active AND is_visible AND type IN (:types) $zone
             GROUP BY lower(name)
             ORDER BY 1
             SQL, ['types' => $types], ['types' => ArrayParameterType::STRING]));

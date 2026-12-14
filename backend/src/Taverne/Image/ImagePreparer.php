@@ -20,6 +20,8 @@ final class ImagePreparer
 {
     public const EFFECTS = ['silhouette', 'blur', 'distort', 'crop'];
     private const CROP_WIDTH = 480;
+    /** À changer quand un effet change : les images en cache sous l'ancienne clé ne servent plus. */
+    private const RENDER = 2;
 
     public function __construct(
         private readonly DofusAssets $assets,
@@ -48,7 +50,7 @@ final class ImagePreparer
             return null;
         }
         ksort($params);
-        $key = $effect === 'silhouette' ? 'silhouette|' . $packPath : $effect . '|' . $packPath . '|' . json_encode($params);
+        $key = $effect === 'silhouette' ? 'silhouette|' . $packPath : sprintf('%s|%s|%s|r%d', $effect, $packPath, json_encode($params), self::RENDER);
         $cached = sprintf('%s/%s.png', $this->cacheDir, hash('sha256', $key . '|' . $this->assets->version()));
         if (is_file($cached)) {
             return (string) file_get_contents($cached);
@@ -182,7 +184,11 @@ final class ImagePreparer
         return [0.5, 0.5];
     }
 
-    /** Un cadre de la fraction `size` de l'image, centré en (x, y) et gardé dans l'image, agrandi à 480 de large. */
+    /**
+     * Un cadre de la fraction `size` de l'image, centré en (x, y) et gardé dans l'image, agrandi
+     * à 480 de large au plus, et jamais plus de 3 fois : au-delà, GD fait des pavés, alors que le
+     * navigateur, qui l'affiche à la largeur du plateau, lisse l'agrandissement.
+     */
     private static function crop(\GdImage $image, float $x, float $y, float $size): \GdImage
     {
         $w = imagesx($image);
@@ -192,9 +198,10 @@ final class ImagePreparer
         $ch = max(1, (int) round($h * $size));
         $left = (int) round(min(max(0, $x * $w - $cw / 2), $w - $cw));
         $top = (int) round(min(max(0, $y * $h - $ch / 2), $h - $ch));
-        $outH = max(1, (int) round(self::CROP_WIDTH * $ch / $cw));
-        $out = self::canvas(self::CROP_WIDTH, $outH);
-        imagecopyresampled($out, $image, 0, 0, $left, $top, self::CROP_WIDTH, $outH, $cw, $ch);
+        $outW = min(self::CROP_WIDTH, $cw * 3);
+        $outH = max(1, (int) round($outW * $ch / $cw));
+        $out = self::canvas($outW, $outH);
+        imagecopyresampled($out, $image, 0, 0, $left, $top, $outW, $outH, $cw, $ch);
         imagedestroy($image);
 
         return $out;
