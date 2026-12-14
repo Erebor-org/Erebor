@@ -2,6 +2,7 @@
 
 namespace App\Tests\Dofusdb;
 
+use App\Dofus\DofusAssets;
 use App\Dofusdb\DofusdbClient;
 use App\Dofusdb\DofusdbSynchronizer;
 use App\Dofusdb\SyncReport;
@@ -38,7 +39,7 @@ class DofusdbSyncTest extends DatabaseTestCase
 
     private function sync(DofusdbReplay $replay, array $parts = self::DATA, bool $dryRun = false): SyncReport
     {
-        $synchronizer = new DofusdbSynchronizer($this->em, new DofusdbClient($replay->client(), 0));
+        $synchronizer = new DofusdbSynchronizer($this->em, new DofusdbClient($replay->client(), 0), new DofusAssets(null));
         $report = $synchronizer->run($parts, $dryRun, $this->imagesDir);
         $this->em->clear();
 

@@ -24,8 +24,9 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  *   php bin/console app:dofusdb:sync --only=… --if-empty              # seulement si la base est vide
  *                                                                      (bin/deploy-migrate.sh)
  *
- * Les images sont commitées dans frontend/public/img/metiers/ et frontend/public/img/donjons/ :
- * on les télécharge en local, jamais en production (le front y est une image nginx à part).
+ * Les visuels viennent du pack dofus-assets (lot 10, tools/dofus-assets/) : --only=images ne
+ * télécharge plus que les images qui lui manquent, en secours, dans frontend/public/img/metiers/
+ * et frontend/public/img/donjons/ (commitées). En local seulement, jamais en production.
  */
 #[AsCommand(name: 'app:dofusdb:sync', description: 'Synchronise les référentiels Dofus 3 (métiers, donjons, succès, images) depuis dofusdb')]
 class DofusdbSyncCommand extends Command

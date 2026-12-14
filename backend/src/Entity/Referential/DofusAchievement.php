@@ -40,6 +40,10 @@ class DofusAchievement
     #[ORM\Column(type: 'smallint')]
     private int $points = 0;
 
+    /** Icône du jeu : images/achievements/{iconId}.webp du pack dofus-assets. */
+    #[ORM\Column(type: 'integer', nullable: true)]
+    private ?int $iconId = null;
+
     #[ORM\Column(type: 'smallint')]
     private int $position = 0;
 
@@ -75,6 +79,9 @@ class DofusAchievement
 
     public function getPoints(): int { return $this->points; }
     public function setPoints(int $points): self { $this->points = $points; return $this; }
+
+    public function getIconId(): ?int { return $this->iconId; }
+    public function setIconId(?int $iconId): self { $this->iconId = $iconId; return $this; }
 
     public function getPosition(): int { return $this->position; }
     public function setPosition(int $position): self { $this->position = $position; return $this; }

@@ -2,6 +2,7 @@
 
 namespace App\Tests\Controller;
 
+use App\Dofus\DofusAssets;
 use App\Dofusdb\DofusdbClient;
 use App\Dofusdb\DofusdbSynchronizer;
 use App\Entity\User;
@@ -16,7 +17,7 @@ class ReferentialApiTest extends DatabaseTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        (new DofusdbSynchronizer($this->em, new DofusdbClient((new DofusdbReplay())->client(), 0)))
+        (new DofusdbSynchronizer($this->em, new DofusdbClient((new DofusdbReplay())->client(), 0), new DofusAssets(null)))
             ->run([DofusdbSynchronizer::JOBS, DofusdbSynchronizer::DUNGEONS, DofusdbSynchronizer::ACHIEVEMENTS], false, sys_get_temp_dir());
         $this->member = $this->makeUser('membre', ['ROLE_USER']);
         $this->em->flush();

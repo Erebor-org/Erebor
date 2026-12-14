@@ -2,7 +2,7 @@
   <footer class="app-footer">
     <div class="app-footer-inner">
       <span class="app-footer-brand">Erebor</span>
-      <span class="app-footer-note">Dofus et les illustrations de classes, de métiers et de boss © Ankama Games. Site de fans non officiel.</span>
+      <span class="app-footer-note">Dofus et ses visuels © Ankama Games. Site de fans non officiel.</span>
     </div>
   </footer>
 </template>

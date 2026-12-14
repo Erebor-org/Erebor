@@ -72,7 +72,7 @@ Le pack **n'est pas commité** (décision du 14 décembre 2026, option A de la s
 
 - `frontend/src/data/dofus-assets.json` : la version du pack, le nom de la Release et de son fichier, l'empreinte sha256 et la liste blanche (`include`). Une clé par ligne : `fetch.sh` le lit avec `sed`.
 - `tools/dofus-assets/fetch.sh` : vérifie l'empreinte et déplie la liste blanche (en gardant l'arborescence du pack : `images/…`, `ornaments/…`).
-  - En local : `make dofus-assets ZIP="Dofus 3 visuels Erebor.zip"` → `frontend/public/dofus/` (ignoré par git), servi par Vite sous `/dofus/` et monté dans le conteneur backend sur `/dofus` (`DOFUS_ASSETS_DIR`).
+  - En local : `make dofus-assets ZIP="Dofus 3 visuels Erebor.zip"` → `frontend/public/dofus/` (ignoré par git), servi par Vite sous `/dofus/` et monté dans le conteneur backend sur `/dofus` (`DOFUS_ASSETS_DIR`). **Redémarrer ensuite le conteneur du front** (`docker restart erebor-frontend-1`) : Vite ne voit pas les fichiers ajoutés dans `public/` pendant qu'il tourne et renverrait la page HTML pour `/dofus/VERSION`, et le site prendrait alors les images de secours.
   - En CI (`build.yml`) : `fetch.sh --out build/dofus` télécharge le fichier de la Release avec `GITHUB_TOKEN`. Les deux Dockerfiles copient `build/dofus` : nginx le sert sous `/dofus/` (cache 30 jours, jamais d'`index.html` en secours), PHP le lit dans `/var/www/dofus`.
 - Côté site, les adresses passent **toutes** par `frontend/src/utils/dofusAssets.js` (avec une image de secours) ; côté serveur, par le service `App\Dofus\DofusAssets`. Le backend n'expose que des identifiants (`gfxId`, `iconId`, `assetId`, `breedId`), jamais une adresse dofusdb.
 

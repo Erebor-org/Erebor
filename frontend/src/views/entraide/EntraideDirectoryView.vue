@@ -44,7 +44,7 @@
             <ul v-else-if="achievements.length" class="ed-alist">
               <li v-for="a in achievements" :key="a.id">
                 <button type="button" class="ed-arow" :aria-pressed="achievementId === a.id" @click="chooseAchievement(a.id)">
-                  <span class="ed-arow-name"><span aria-hidden="true">★</span> {{ a.name }}</span>
+                  <span class="ed-arow-name"><img v-if="a.icon" :src="a.icon" alt="" width="24" height="24" loading="lazy" class="ed-arow-icon" /><span v-else aria-hidden="true">★</span> {{ a.name }}</span>
                   <span class="ed-drow-count">{{ targetCount(counts.achievements[a.id]) }}</span>
                 </button>
               </li>
@@ -431,6 +431,7 @@ const inviteContext = computed(() => {
 .ed-drow-img { display: grid; place-items: center; flex: none; width: 32px; height: 32px; }
 .ed-drow-img img { max-width: 100%; max-height: 100%; object-fit: contain; }
 .ed-drow-name, .ed-arow-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.ed-arow-icon { width: 24px; height: 24px; vertical-align: -6px; }
 .ed-drow-count { flex: none; font-size: 13px; color: var(--er-muted); }
 .ed-jobs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 .ed-job {

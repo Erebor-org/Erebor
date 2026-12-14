@@ -59,7 +59,7 @@ class DofusDungeon
     #[ORM\Column(type: 'string', length: 150, nullable: true)]
     private ?string $bossName = null;
 
-    /** Image du boss : frontend/public/img/donjons/{bossGfxId}.png */
+    /** Image du boss : images/monsters/{bossGfxId}.webp du pack (secours : frontend/public/img/donjons/{bossGfxId}.png). */
     #[ORM\Column(type: 'integer', nullable: true)]
     private ?int $bossGfxId = null;
 
