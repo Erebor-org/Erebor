@@ -35,7 +35,7 @@ Un seul webhook : `https://n8n.neitosden.fr/webhook/taverne`, en `POST`, avec ce
 ### Ce que disent les messages
 
 - **Ouverture** : les jeux du jour (Dofusdle en Normal et Expert, Erebordle), lequel compte double, et un lien vers `/taverne`. Aucune réponse.
-- **Récap** : pour chaque énigme de la veille, le nombre de joueurs et de trouvés, le plus rapide (temps et nombre d'essais) et la réponse, cachée sous une balise spoiler (`||…||`). La journée est close : sa réponse est déjà affichée sur le site. Puis les séries qui atteignent un palier du Songeur (3, 7, 30 jours…).
+- **Récap** : pour chaque énigme de la veille, le nombre de joueurs et de trouvés, le meilleur (le moins d'essais, le temps ne servant qu'à départager) et la réponse, cachée sous une balise spoiler (`||…||`). La journée est close : sa réponse est déjà affichée sur le site. Puis les séries qui atteignent un palier du Songeur (3, 7, 30 jours…).
 - **Récompense rare** : « Bravo Mirelune : Score glorieux », la condition, « Obtenu par 9 % de la guilde » (pourcentage des membres actifs au moment de l'annonce) et l'ornement en vignette. Le titre suit l'accord choisi par le membre dans Apparence. Pour un haut fait caché, ni son nom ni son ornement : « un haut fait caché ».
   - Quand un même passage donne **4 récompenses rares ou plus** (la première nuit, quand les récompenses de rang sont données d'un coup), elles partent en **un seul message** (`taverne_rewards`) qui les liste.
   - Les récompenses de fin de saison (Gargandyas #1 à #3) ne sont pas annoncées une à une : le message du podium les annonce.
@@ -47,7 +47,7 @@ Partout, **un membre qui a masqué son pseudo dans les classements** (Apparence)
 
 - L'ouverture, le récap et le podium sont envoyés par `app:taverne:minuit` (CronJob Helm `taverne-minuit`, toutes les 5 minutes ; c'est le premier passage après minuit, heure de Paris, qui envoie). Chaque message est noté dans la table `taverne_run` **avant** d'être envoyé : il ne part qu'une fois, même si la commande est relancée.
 - **L'ouverture n'est envoyée qu'avant 1 h du matin.** Si le CronJob reprend plus tard (panne, premier déploiement en journée), elle est notée sans être envoyée, pour ne pas sonner les joueurs en pleine journée.
-- Les récompenses sont annoncées juste après la réponse du site (fin de partie, course libre…), et à la fin des commandes `app:taverne:minuit` et `app:taverne:nuit` (récompenses de rang, d'entraide, de série). Une récompense n'est annoncée qu'une fois.
+- Les récompenses sont annoncées juste après la réponse du site (fin de partie, partie libre…), et à la fin des commandes `app:taverne:minuit` et `app:taverne:nuit` (récompenses de rang, d'entraide, de série). Une récompense n'est annoncée qu'une fois.
 
 ### La vignette de l'ornement
 

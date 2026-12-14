@@ -29,9 +29,9 @@
 |---|---|
 | Nom | La section s'appelle **« La Taverne »** (`/taverne`), entrée de menu entre Entraide et Outils. |
 | Jeux solo | **7 jeux** : Dofusdle, Sortdle, Fragment, Panoplie, Chaîne d'artisan, Erebordle, Avis de recherche. Pas de Dofuxiflaire. |
-| Modes | Chaque jeu a un **mode du jour** (une énigme, la même pour tous, notée sur 50, une seule partie) et un **mode libre** (course de 90 s à volonté, records par difficulté, **aucune Renommée**). |
+| Modes | Chaque jeu a un **mode du jour** (une énigme, la même pour tous, notée sur 50, une seule partie) et un **mode libre** (partie de 90 s à volonté, records par difficulté, **aucune Renommée**). |
 | Duels | **Mêlée de sorts** et **Chaîne de zone**, en temps réel, cote Elo. |
-| Barème | Selon le **nombre d'essais** et les **indices** : 50 au premier essai, −5 par essai de plus, −10 par indice, 10 au minimum si trouvé, 0 si abandon. |
+| Barème | Selon le **nombre d'essais** seulement : 50 au premier essai, −5 par essai de plus, 10 au minimum si trouvé, 0 si abandon. **Les essais priment sur le temps** (14 décembre) : indices gratuits, ouverts par les essais ratés ; records libres et récap départagés au moins d'essais. |
 | Renommée | Les **7 jeux du jour** rapportent la Renommée des jeux. **Un jeu tiré chaque jour est « Renommée ×2 ».** |
 | Classements | **Deux classements séparés** : les jeux, et l'entraide (Renommée gagnée par les sorties réalisées, lot 09). Elles ne se mélangent jamais. |
 | Saison | **Un mois** (du 1er à 00 h 00 au dernier jour à 23 h 59, heure de Paris). |
@@ -42,7 +42,8 @@
 | Skin | Dépend de la **classe du personnage principal** ; au plus près de xel.gg : socle en 3D, personnage qui bouge (v1 : images du jeu animées en douceur ; v2 : animations du jeu, PR 10d). |
 | Erebordle | Tous les membres par défaut, **personnages principaux seulement** ; indices ; **la page Membres (et les pages qui montrent les membres) est fermée au joueur jusqu'à la fin de sa partie, vérifié côté serveur**. |
 | Dofusdle | **Deux modes, deux énigmes par jour** : **Normal** = les boss de donjon et les monstres recherchés (avis de recherche) ; **Expert** = tous les monstres du jeu, archimonstres et monstres de quête compris, **points ×1,5** (75 au plus). Colonne **Type** (monstre, monstre de quête, boss de donjon, archimonstre, avis de recherche). |
-| Discord | Salon **#taverne** via n8n : ouverture à minuit avec mention du rôle **@Joueurs** (sur inscription), récap du jour, plus rapide du jour, récompenses rares, podium du mois. |
+| Discord | Salon **#taverne** via n8n : ouverture à minuit avec mention du rôle **@Joueurs** (sur inscription), récap du jour, meilleur du jour (le moins d'essais), récompenses rares, podium du mois. |
+| Essais et indices (14 décembre) | Dofusdle et Erebordle : **15 essais** au plus. En partie du jour, les **indices sont gratuits** et s'ouvrent après **4, 8 puis 12 essais ratés**. Le mode libre garde ses **90 s** (un indice y coûte 5 s), mais à bonnes réponses égales **le moins d'essais l'emporte**, puis la durée. Les jeux de la 10b (6 essais au plus) auront leurs propres paliers, à décider avec la 10b. |
 | Visuels | **Tous les visuels liés à Dofus sur le site viennent du client Dofus 3** (classes, monstres, sorts, métiers, objets, ornements, succès…). Mention « © Ankama Games ». Damien les retirera si Ankama le demande. |
 
 ## 1. Le vocabulaire
@@ -134,21 +135,21 @@ Toutes côté serveur, dans `src/Taverne/` (services par responsabilité : tirag
 - Le tirage évite de reprendre une cible déjà sortie dans les **N derniers jours** (paramètre `app.taverne.no_repeat_days`, 120 par défaut ; Erebordle : 30 jours ou tant qu'il reste des membres non tirés).
 
 ### Une partie du jour
-- **Une seule partie par membre, par énigme et par jour** (Dofusdle : une en Normal et une en Expert, indépendantes). Elle commence au premier essai ou au premier indice (pas à l'ouverture de la page) et se termine quand la réponse est trouvée, à l'abandon, ou au nombre maximal d'essais du jeu.
-- **Barème** (paramètres) : `50 − 5 × (essais − 1) − 10 × indices`, au minimum 10 si trouvé, 0 sinon. Le premier essai réussi sans indice vaut 50.
-- **Dofusdle Expert** : le même barème **multiplié par 1,5** (paramètre `app.taverne.expert_weight`), arrondi à l'unité : 75 au premier essai, 15 au minimum ; un indice y coûte donc 15. Le Normal reste sur 50. Au plus 50 + 75 = 125 par jour pour Dofusdle, ~425 pour les 7 jeux (avant le ×2).
+- **Une seule partie par membre, par énigme et par jour** (Dofusdle : une en Normal et une en Expert, indépendantes). Elle commence au premier essai (pas à l'ouverture de la page ; un indice ne s'ouvre qu'après des essais ratés) et se termine quand la réponse est trouvée, à l'abandon, ou au nombre maximal d'essais du jeu.
+- **Barème** (paramètres) : `50 − 5 × (essais − 1)`, au minimum 10 si trouvé (atteint au 9e essai), 0 sinon. Le premier essai réussi vaut 50. Les indices ne coûtent rien (décision du 14 décembre).
+- **Dofusdle Expert** : le même barème **multiplié par 1,5** (paramètre `app.taverne.expert_weight`), arrondi à l'unité : 75 au premier essai, 15 au minimum. Le Normal reste sur 50. Au plus 50 + 75 = 125 par jour pour Dofusdle, ~425 pour les 7 jeux (avant le ×2).
 - **Renommée** : le score est inscrit dans `renown_entry` (`JEUX`, `DAILY`) à la fin de la partie ; si le jeu est ×2, une deuxième ligne `X2` de même valeur (pour Dofusdle, sur les deux énigmes).
-- Les **indices** sont débloqués un par un, dans un ordre fixe par jeu (§ 5). Un indice débloqué reste acquis et coûte même si l'on abandonne.
+- Les **indices** sont débloqués un par un, dans un ordre fixe par jeu (§ 5), **après 4, 8 puis 12 essais ratés** (Dofusdle et Erebordle ; vérifié par le serveur, refus `hint_locked` sinon). Ils sont gratuits et restent acquis.
 - Les réponses des jours passés sont visibles (« Réponses d'hier »), jamais celles du jour tant que le membre n'a pas fini.
 
 ### Le mode libre
-- Une **course de 90 s** : enchaîner le plus de bonnes réponses ; un indice coûte 5 s ; une erreur ne coûte rien sauf le temps. Score = bonnes réponses, départagées par la durée.
+- Une **partie de 90 s** (« Lancer le jeu ») : enchaîner le plus de bonnes réponses ; un indice coûte 5 s ; une erreur ne coûte rien sauf le temps. Score = bonnes réponses, départagées par le **nombre d'essais** de la partie, puis par la durée.
 - **Aucune Renommée.** Records par jeu et difficulté (meilleur score de chaque membre), classements du mois et de toujours.
 - Le serveur tire chaque énigme une à une et chronomètre lui-même (début et fin côté serveur, tolérance réseau 2 s).
 
 ### Erebordle et le verrou des pages
 - Vivier : les **membres actifs** (ni archivés, ni blacklist), **leur personnage principal seulement**. Option du membre pour sortir du vivier ? **Non, tous par défaut** (décision) : à revoir si un membre le demande.
-- **Pendant une partie Erebordle en cours** (mode du jour ou course libre), les API qui montrent des membres répondent **423 `sealed`** à ce membre : le registre et les fiches (`/members…`, `/characters…` publics), les statistiques, la roue des membres, l'annuaire d'entraide (§ 8, liste exacte au plan). L'interface affiche « Les registres sont scellés le temps de ta partie » et l'entrée Membres est grisée. Le verrou tombe à la fin de la partie (trouvé, abandon, essais épuisés, fin du chrono) ; une partie du jour non finie à minuit se termine en `PERDUE`. Le verrou ne touche **que** le joueur, jamais les autres.
+- **Pendant une partie Erebordle en cours** (mode du jour ou partie libre), les API qui montrent des membres répondent **423 `sealed`** à ce membre : le registre et les fiches (`/members…`, `/characters…` publics), les statistiques, la roue des membres, l'annuaire d'entraide (§ 8, liste exacte au plan). L'interface affiche « Les registres sont scellés le temps de ta partie » et l'entrée Membres est grisée. Le verrou tombe à la fin de la partie (trouvé, abandon, essais épuisés, fin du chrono) ; une partie du jour non finie à minuit se termine en `PERDUE`. Le verrou ne touche **que** le joueur, jamais les autres.
 - Les droits de la table ronde ne lèvent pas le verrou pendant sa propre partie (sinon le jeu perd son sens) ; elle peut abandonner pour retrouver l'accès.
 
 ### Les saisons
@@ -172,12 +173,12 @@ Les essais et retours ne contiennent **jamais** la réponse ; les comparaisons s
 
 | Jeu | Cible | Essai | Retour par essai | Indices (ordre) | Essais max |
 |---|---|---|---|---|---|
-| **Dofusdle** | deux monstres par jour : **Normal** (boss de donjon `BOSS` et recherchés `AVIS`) et **Expert** (tout le bestiaire visible, archimonstres et monstres de quête compris), points ×1,5 | un nom de monstre (autocomplétion **limitée au vivier du niveau** : en Normal, seuls les boss et les recherchés sont proposés et acceptés) | colonnes **Région, Zone, Niveau (↑↓), Famille, Type** : vert (identique), orange (partiel : une zone commune, même super-famille…), rouge | 1 silhouette (image du jeu en noir), 2 première lettre, 3 zone exacte | 10 |
+| **Dofusdle** | deux monstres par jour : **Normal** (boss de donjon `BOSS` et recherchés `AVIS`) et **Expert** (tout le bestiaire visible, archimonstres et monstres de quête compris), points ×1,5 | un nom de monstre (autocomplétion **limitée au vivier du niveau** : en Normal, seuls les boss et les recherchés sont proposés et acceptés) | colonnes **Région, Zone, Niveau (↑↓), Famille, Type** : vert (identique), orange (partiel : une zone commune, même super-famille…), rouge | 1 silhouette (image du jeu en noir), 2 première lettre, 3 zone exacte (après 4, 8, 12 essais ratés) | 15 |
 | **Sortdle** | un sort de classe | étape 1 : la classe (grille des 20 portraits) ; étape 2 (bonus) : le nom du sort | classe juste ou non ; l'icône se précise à chaque erreur (flou décroissant, fait par le serveur) | 1 élément du sort, 2 PA, 3 première lettre | 6 (classe) + 3 (sort, bonus +10 sans dépasser 50) |
 | **Fragment** | un monstre (boss) ou une illustration de classe | un nom | juste ou non ; le cadre s'élargit à chaque erreur | 1 famille ou classe, 2 zone, 3 silhouette | 6 |
 | **Panoplie** | une panoplie | les pièces, une à une (autocomplétion sur les objets) | pièce dans la panoplie ou non ; nombre de pièces trouvées / total | 1 niveau, 2 un type de pièce, 3 le nom de la panoplie barré | pièces + 4 erreurs |
 | **Chaîne d'artisan** | deux objets reliés par des ressources communes de leurs recettes | une ressource | juste si elle est dans les deux recettes ; chaîne de 3 maillons | 1 métier, 2 quantité, 3 première lettre | 8 |
-| **Erebordle** | un membre (personnage principal) | un pseudo (autocomplétion sur les membres actifs **sans** donner d'infos) | colonnes **Classe, Rang, Arrivée (↑↓ mois), Recruteur, Métiers (communs), Mules (↑↓)** | 1 classe, 2 recruteur, 3 première lettre | 10 |
+| **Erebordle** | un membre (personnage principal) | un pseudo (autocomplétion sur les membres actifs **sans** donner d'infos) | colonnes **Classe, Rang, Arrivée (↑↓ mois), Recruteur, Métiers (communs), Mules (↑↓)** | 1 classe, 2 recruteur, 3 première lettre (après 4, 8, 12 essais ratés) | 15 |
 | **Avis de recherche** | un monstre `AVIS` ou un boss | un nom | juste ou non ; un indice de l'affiche se dévoile à chaque erreur | l'affiche dévoile dans l'ordre : zone, niveau, famille, butin (un objet du jeu), silhouette, prime | 6 |
 
 Mode libre par difficulté :
@@ -280,7 +281,7 @@ Préfixes à harmoniser avec l'existant. Réponses JSON, erreurs `{ "error": cod
 
 Nouveau webhook n8n `taverne` dans `NotificationService`, messages construits par `src/Notification/TaverneNotifier.php` avec `DiscordPublisher` (modèle : `RecruitmentNotifier`, `EntraideNotifier`) :
 - **00 h 00** : « Les jeux du jour sont ouverts », le jeu ×2, lien vers `/taverne`, **mention du rôle @Joueurs** (id du rôle en configuration ; jamais `@everyone` ni `@here`).
-- **Récap** (à 23 h 59 ou au minuit suivant, avant l'ouverture) : nombre de joueurs par jeu, **le plus rapide de chaque jeu** (sans spoiler la réponse du jour en cours), jalons de série (Songeur).
+- **Récap** (à 23 h 59 ou au minuit suivant, avant l'ouverture) : nombre de joueurs par jeu, **le meilleur de chaque jeu : le moins d'essais, puis le plus rapide** (sans spoiler la réponse du jour en cours), jalons de série (Songeur).
 - **Récompense Rare ou plus rare** : « Bravo Mirelune : Score glorieux, 8 000 de Renommée des jeux. Obtenu par 9 % de la guilde », avec l'image de l'ornement (servie par le site).
 - **Fin de saison** (1er du mois) : podium des jeux, de l'entraide et des duels.
 - Aucun autre message. Les pseudos masqués restent masqués.
@@ -294,7 +295,7 @@ Style Royaume, composants existants. Les maquettes donnent textes, états et cou
 | Maquette | Route | Contenu |
 |---|---|---|
 | **N1** `mini-jeux-taverne` | `/taverne` | Les 7 cartes du jour (illustration, statut fait / à faire, score, ×2), les duels, « Ma journée » (Renommée du jour, prochaine récompense), classement du jour, réponses d'hier (repliées). |
-| **N2** `mini-jeux-dofusdle` | `/taverne/dofusdle` | Bascule **Normal** (boss et recherchés, 50 max) / **Expert** (tout le bestiaire, ×1,5, 75 max) avec l'état de chaque énigme ; saisie avec autocomplétion limitée au vivier ; grille des essais (Région, Zone, Niveau, Famille, Type) avec retournement des cases ; indices (−10, −15 en Expert) ; fin de partie avec « Tenter l'Expert » ; onglet mode libre. |
+| **N2** `mini-jeux-dofusdle` | `/taverne/dofusdle` | Bascule **Normal** (boss et recherchés, 50 max) / **Expert** (tout le bestiaire, ×1,5, 75 max) avec l'état de chaque énigme ; saisie avec autocomplétion limitée au vivier ; grille des essais (Région, Zone, Niveau, Famille, Type) avec retournement des cases ; indices gratuits ouverts par les essais ratés ; fin de partie avec « Tenter l'Expert » ; mode (du jour / libre) et niveau choisis en haut de page. |
 | **N3** `mini-jeux-erebordle` | `/taverne/erebordle` | Même principe sur les membres (Classe, Rang, Arrivée, Recruteur, Métiers, Mules) ; bandeau « registres scellés » ; entrée Membres grisée pendant la partie. |
 | **N4** `mini-jeux-jeux` | `/taverne/sortdle`, `/fragment`, `/panoplie`, `/artisan`, `/avis` | Sortdle (icône floutée, grille des classes, nom du sort), Fragment (extrait d'image), Panoplie (emplacements), Chaîne d'artisan, Avis de recherche (affiche). |
 | **N5** `mini-jeux-libre-duels` | `/taverne/libre`, `/taverne/duels` | Course de 90 s et records ; Mêlée de sorts (20 icônes, deux joueurs, manches) ; Chaîne de zone. |
@@ -320,7 +321,7 @@ Accueil : une carte « La Taverne » (jeux faits / à faire, jeu ×2, prochaine 
 
 PHPUnit, avec `HttpRecorder`, `FakeDiscordGateway` et une horloge pilotable (`ClockInterface`).
 - **Tirage** : un tirage par jeu et par jour, idempotent ; pas de répétition dans la fenêtre ; ×2 différent de la veille ; Erebordle ne tire que des principaux actifs.
-- **Barème** : 50 au premier essai ; −5, −10 ; plancher 10 ; 0 à l'abandon ; ×2 double ; une seule partie par énigme du jour. Dofusdle Expert ×1,5 (75, plancher 15) ; Dofusdle Normal refuse un monstre hors des boss et des recherchés ; les deux énigmes de Dofusdle sont indépendantes.
+- **Barème** : 50 au premier essai ; −5 par essai ; indices gratuits après 4, 8, 12 essais ratés ; 15 essais ; plancher 10 ; 0 à l'abandon ; ×2 double ; une seule partie par énigme du jour. Dofusdle Expert ×1,5 (75, plancher 15) ; Dofusdle Normal refuse un monstre hors des boss et des recherchés ; les deux énigmes de Dofusdle sont indépendantes.
 - **Chaque jeu** : retours des colonnes (vert, orange, rouge, flèches) sur des cas connus ; aucune réponse dans les retours ni dans les images servies.
 - **Mode libre** : chrono serveur, records, aucune Renommée.
 - **Verrou Erebordle** : 423 sur chaque route listée pendant la partie, accès rétabli à la fin, aucun effet sur un autre membre.
