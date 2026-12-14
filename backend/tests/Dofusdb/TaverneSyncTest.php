@@ -73,8 +73,17 @@ class TaverneSyncTest extends DatabaseTestCase
             ])
             ->with('breeds', [['id' => 1, 'shortName' => $name('Féca'), 'breedSpellsId' => [12983, 12978]]])
             ->with('spells', [
-                ['id' => 12983, 'name' => $name('Retour du Bâton'), 'iconId' => 12145, 'description' => $name('Retire de la Force.')],
-                ['id' => 12978, 'name' => $name('Glyphe Agressif'), 'iconId' => 12140, 'description' => $name('')],
+                ['id' => 12983, 'name' => $name('Retour du Bâton'), 'iconId' => 12145, 'description' => $name('Retire de la Force.'), 'order' => 1, 'spellLevels' => [41001, 41002]],
+                ['id' => 12978, 'name' => $name('Glyphe Agressif'), 'iconId' => 12140, 'description' => $name(''), 'order' => 12, 'spellLevels' => [41010]],
+            ])
+            // Grade 1 : PA, niveau, effets (97 dommages Terre, 94 vol de vie Feu ; 145 n'est pas un élément).
+            ->with('spell-levels', [
+                ['id' => 41001, 'spellId' => 12983, 'apCost' => 3, 'minPlayerLevel' => 1, 'effects' => [['effectId' => 145], ['effectId' => 97], ['effectId' => 94]]],
+                ['id' => 41010, 'spellId' => 12978, 'apCost' => 2, 'minPlayerLevel' => 40, 'effects' => []],
+            ])
+            ->with('item-types', [
+                ['id' => 1, 'superTypeId' => 1, 'name' => $name('Amulette')],
+                ['id' => 16, 'superTypeId' => 10, 'name' => $name('Chapeau')],
             ])
             ->with('items', [
                 ['id' => 2411, 'name' => $name('Amulette du Bouftou'), 'iconId' => 1, 'typeId' => 1, 'level' => 20, 'itemSetId' => 1],
@@ -183,6 +192,9 @@ class TaverneSyncTest extends DatabaseTestCase
         $this->assertSame([12983, 12978], json_decode((string) $db->fetchOne('SELECT spell_ids FROM dofus_breed WHERE id = 1'), true));
         $this->assertSame(['Retour du Bâton', '12145', '1', 'Retire de la Force.'], array_map('strval', array_values($db->fetchAssociative('SELECT name, icon_id, breed_id, description FROM dofus_spell WHERE id = 12983'))));
         $this->assertNull($db->fetchOne('SELECT description FROM dofus_spell WHERE id = 12978'), 'description vide = nulle');
+        $this->assertSame(['3', '1', '1', '["Terre", "Feu"]'], array_map('strval', array_values($db->fetchAssociative('SELECT ap_cost, min_level, spell_order, elements FROM dofus_spell WHERE id = 12983'))), 'grade 1 : PA, niveau, rang, éléments dans l\'ordre du jeu');
+        $this->assertSame(['2', '40', '12', '[]'], array_map('strval', array_values($db->fetchAssociative('SELECT ap_cost, min_level, spell_order, elements FROM dofus_spell WHERE id = 12978'))), 'sans dommages : aucun élément');
+        $this->assertSame(['Chapeau', '10'], array_map('strval', array_values($db->fetchAssociative('SELECT name, super_type_id FROM dofus_item_type WHERE id = 16'))));
 
         $this->assertSame([2411, 2414], json_decode((string) $db->fetchOne('SELECT item_ids FROM dofus_item_set WHERE id = 1'), true), 'pièces lues sur les objets');
         $this->assertNull($db->fetchOne('SELECT set_id FROM dofus_item WHERE id = 300'), 'itemSetId -1 = sans panoplie');

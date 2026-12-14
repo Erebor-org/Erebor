@@ -29,6 +29,22 @@ class DofusSpell
     #[ORM\Column(name: 'description', type: 'text', nullable: true)]
     private ?string $description = null;
 
+    /** Au grade 1 : le coût en PA (indice de Sortdle). */
+    #[ORM\Column(name: 'ap_cost', type: 'smallint', nullable: true)]
+    private ?int $apCost = null;
+
+    /** Le niveau du personnage auquel le sort s'obtient. */
+    #[ORM\Column(name: 'min_level', type: 'smallint', nullable: true)]
+    private ?int $minLevel = null;
+
+    /** Le rang du sort dans sa classe (1 à 22) : Sortdle Facile prend les 11 premiers. */
+    #[ORM\Column(name: 'spell_order', type: 'smallint', nullable: true)]
+    private ?int $spellOrder = null;
+
+    /** Les éléments de dommages au grade 1 (« Terre », « Feu »…), vide pour un sort sans dommages. */
+    #[ORM\Column(name: 'elements', type: 'json', options: ['jsonb' => true, 'default' => '[]'])]
+    private array $elements = [];
+
     #[ORM\Column(name: 'is_active', type: 'boolean', options: ['default' => true])]
     private bool $isActive;
 
@@ -94,6 +110,27 @@ class DofusSpell
         $this->description = $description;
 
         return $this;
+    }
+
+    public function getApCost(): ?int
+    {
+        return $this->apCost;
+    }
+
+    public function getMinLevel(): ?int
+    {
+        return $this->minLevel;
+    }
+
+    public function getSpellOrder(): ?int
+    {
+        return $this->spellOrder;
+    }
+
+    /** @return string[] */
+    public function getElements(): array
+    {
+        return $this->elements;
     }
 
     public function isActive(): bool

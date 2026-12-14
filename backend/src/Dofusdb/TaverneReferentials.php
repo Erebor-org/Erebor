@@ -121,22 +121,68 @@ final class TaverneReferentials
         }
         $this->upsert->run($report, 'dofus_breed', 'id', ['name' => 'text', 'short_name' => 'text', 'spell_ids' => 'jsonb'], $breeds, $now);
 
+        $raw = $this->client->byIds('spells', array_keys($spellBreed), ['name', 'iconId', 'description', 'order', 'spellLevels']);
+        // Le grade 1 de chaque sort : coût en PA, niveau d'obtention, éléments de dommages.
+        $firstLevel = [];
+        foreach ($raw as $id => $s) {
+            if (isset($s['spellLevels'][0])) {
+                $firstLevel[(int) $s['spellLevels'][0]] = $id;
+            }
+        }
+        $grades = [];
+        foreach ($this->client->byIds('spell-levels', array_keys($firstLevel), ['spellId', 'apCost', 'minPlayerLevel', 'effects']) as $levelId => $l) {
+            $grades[$firstLevel[$levelId]] = $l;
+        }
         $spells = [];
-        foreach ($this->client->byIds('spells', array_keys($spellBreed), ['name', 'iconId', 'description']) as $id => $s) {
+        foreach ($raw as $id => $s) {
+            $g = $grades[$id] ?? [];
             $spells[$id] = [
                 'name' => self::fr($s['name'] ?? null),
                 'icon_id' => isset($s['iconId']) ? (int) $s['iconId'] : null,
                 'breed_id' => $spellBreed[$id],
                 'description' => self::fr($s['description'] ?? null) ?: null,
+                'ap_cost' => isset($g['apCost']) ? (int) $g['apCost'] : null,
+                'min_level' => isset($g['minPlayerLevel']) ? (int) $g['minPlayerLevel'] : null,
+                'spell_order' => isset($s['order']) ? (int) $s['order'] : null,
+                'elements' => self::elements($g['effects'] ?? []),
             ];
         }
-        $this->upsert->run($report, 'dofus_spell', 'id', ['name' => 'text', 'icon_id' => 'int', 'breed_id' => 'int', 'description' => 'text'], $spells, $now);
+        $this->upsert->run($report, 'dofus_spell', 'id', ['name' => 'text', 'icon_id' => 'int', 'breed_id' => 'int', 'description' => 'text', 'ap_cost' => 'smallint', 'min_level' => 'smallint', 'spell_order' => 'smallint', 'elements' => 'jsonb'], $spells, $now);
         $report->fact('Sorts de classe', count($spells));
     }
 
-    /** Les objets, les panoplies (leurs pièces se lisent sur les objets) et les recettes. */
+    /**
+     * Les éléments de dommages d'un grade de sort, dans l'ordre du jeu : effets « dommages » (96 à
+     * 100) et « vol de vie » (91 à 95), Eau, Terre, Air, Feu, Neutre.
+     *
+     * @param array<int, array<string, mixed>> $effects
+     *
+     * @return string[]
+     */
+    public static function elements(array $effects): array
+    {
+        $names = [0 => 'Eau', 1 => 'Terre', 2 => 'Air', 3 => 'Feu', 4 => 'Neutre'];
+        $found = [];
+        foreach ($effects as $e) {
+            $id = (int) ($e['effectId'] ?? 0);
+            if ($id >= 91 && $id <= 100) {
+                $found[($id - 91) % 5] = true;
+            }
+        }
+        ksort($found);
+
+        return array_values(array_map(fn ($k) => $names[$k], array_keys($found)));
+    }
+
+    /** Les objets, leurs types, les panoplies (leurs pièces se lisent sur les objets) et les recettes. */
     public function items(SyncReport $report, \DateTimeImmutable $now): void
     {
+        $types = [];
+        foreach ($this->client->all('item-types', ['name', 'superTypeId']) as $t) {
+            $types[(int) $t['id']] = ['name' => self::fr($t['name'] ?? null), 'super_type_id' => isset($t['superTypeId']) ? (int) $t['superTypeId'] : null];
+        }
+        $this->upsert->run($report, 'dofus_item_type', 'id', ['name' => 'text', 'super_type_id' => 'int'], $types, $now);
+
         $items = [];
         $setItems = [];
         foreach ($this->client->all('items', ['name', 'iconId', 'typeId', 'level', 'itemSetId']) as $i) {
