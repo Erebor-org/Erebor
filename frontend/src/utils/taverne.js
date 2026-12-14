@@ -27,7 +27,10 @@ export const GAMES = {
     slug: 'panoplie', label: 'Panoplie', to: '/taverne/panoplie', ready: true, free: false, sub: 'Niveau 100 à 200',
     blurb: 'Le nom d’une panoplie et ses emplacements vides : retrouve toutes les pièces.',
   },
-  ARTISAN: { slug: 'artisan', label: 'Chaîne d’artisan', ready: false, sub: 'Facile', blurb: 'Relie deux objets par les ressources de leurs recettes, en un minimum de maillons.' },
+  ARTISAN: {
+    slug: 'artisan', label: 'Chaîne d’artisan', to: '/taverne/artisan', ready: true, free: false, sub: 'Facile',
+    blurb: 'Quatre objets, trois maillons : nomme une ressource commune aux recettes de deux objets voisins.',
+  },
   AVIS: {
     slug: 'avis', label: 'Avis de recherche', to: '/taverne/avis', ready: true, free: false, sub: 'Recherchés et boss',
     blurb: 'Une affiche « Recherché » : la zone et le niveau d’abord, puis la famille, le butin et la silhouette. Qui est la cible ?',
@@ -74,6 +77,7 @@ export const HINT_LABELS = {
   SORTDLE: ['Élément', 'Coût en PA', 'Première lettre'],
   FRAGMENT: ['Famille', 'Première lettre', 'Silhouette'],
   PANOPLIE: ['Niveau', 'Les emplacements', 'Premières lettres'],
+  ARTISAN: ['Métiers', 'Quantités', 'Premières lettres'],
   AVIS: ['Famille', 'Butin', 'Silhouette'],
 };
 

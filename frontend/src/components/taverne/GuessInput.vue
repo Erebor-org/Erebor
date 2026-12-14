@@ -61,7 +61,7 @@ import { taverne } from '@/services/taverneApi';
 import { serverImg } from '@/utils/taverne';
 
 const props = defineProps({
-  kind: { type: String, required: true, validator: (v) => ['monsters', 'members', 'fragment', 'items'].includes(v) },
+  kind: { type: String, required: true, validator: (v) => ['monsters', 'members', 'fragment', 'items', 'resources'].includes(v) },
   level: { type: String, default: null },
   placeholder: { type: String, default: '' },
   disabled: { type: Boolean, default: false },
@@ -73,7 +73,7 @@ const emit = defineEmits(['submit']);
 const uid = useId();
 const inputId = `gi-${uid}`;
 const listId = `gi-list-${uid}`;
-const listLabel = computed(() => ({ monsters: 'Monstres', members: 'Membres', fragment: 'Boss et classes', items: 'Pièces de panoplie' }[props.kind]));
+const listLabel = computed(() => ({ monsters: 'Monstres', members: 'Membres', fragment: 'Boss et classes', items: 'Pièces de panoplie', resources: 'Ressources' }[props.kind]));
 
 const input = ref(null);
 const text = ref('');
