@@ -1,0 +1,59 @@
+{
+    "170": {
+        "id": 170,
+        "padding": [
+            5,
+            5,
+            5,
+            5
+        ],
+        "parts": {
+            "bg": {
+                "file": "ornaments\/170\/bg.webp",
+                "w": 40,
+                "h": 20,
+                "frames": 1,
+                "border": [
+                    6,
+                    6,
+                    6,
+                    6
+                ]
+            },
+            "top": {
+                "file": "ornaments\/170\/top.webp",
+                "w": 30,
+                "h": 16,
+                "frames": 1,
+                "dx": 0,
+                "dy": 4
+            },
+            "bottom": {
+                "file": "ornaments\/170\/bottom.webp",
+                "w": 50,
+                "h": 12,
+                "frames": 1,
+                "dx": 0,
+                "dy": -3
+            },
+            "left": {
+                "file": "ornaments\/170\/left.webp",
+                "w": 10,
+                "h": 18,
+                "frames": 1,
+                "dx": 2,
+                "dy": 0,
+                "anchor": 1
+            },
+            "right": {
+                "file": "ornaments\/170\/right.webp",
+                "w": 10,
+                "h": 18,
+                "frames": 1,
+                "dx": -2,
+                "dy": 0,
+                "anchor": 1
+            }
+        }
+    }
+}

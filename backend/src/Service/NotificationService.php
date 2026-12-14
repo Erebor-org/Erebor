@@ -32,6 +32,9 @@ class NotificationService
         // bot Discord, dont le jeton vit dans n8n (App\Notification\EntraideNotifier).
         'entraide' => 'https://n8n.neitosden.fr/webhook/entraide',
         'entraide_dm' => 'https://n8n.neitosden.fr/webhook/entraide_dm',
+        // Lot 10 : salon #taverne (ouverture des jeux, récap, récompenses rares, podium du mois),
+        // messages construits par App\Notification\TaverneNotifier (docs/discord-taverne.md).
+        'taverne' => 'https://n8n.neitosden.fr/webhook/taverne',
     ];
 
     public function __construct(HttpClientInterface $httpClient, ?LoggerInterface $logger = null)
@@ -87,7 +90,7 @@ class NotificationService
                 'embeds' => [$this->buildSwitchMainEmbed($data)],
             ],
             // Message déjà construit par App\Ghost\GhostNotifier.
-            'ghost', 'au_revoir', 'site_web', 'recrutement', 'entraide', 'entraide_dm' => $data,
+            'ghost', 'au_revoir', 'site_web', 'recrutement', 'entraide', 'entraide_dm', 'taverne' => $data,
             default => throw new \InvalidArgumentException(sprintf('Unsupported event type: %s', $eventType)),
         };
     }
