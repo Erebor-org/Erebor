@@ -13,7 +13,9 @@ use Doctrine\DBAL\Connection;
  * GET /taverne/today (spec 10, § 8 ; écran N1) : les 7 jeux du jour (les deux énigmes de
  * Dofusdle ; les jeux de la 10b marqués « bientôt »), mon statut et mon score, le nombre de
  * joueurs, ma Renommée du jour, le classement du jour (top 5 et ma ligne), les réponses d'hier,
- * la prochaine récompense de la série Score, et l'état du verrou d'Erebordle.
+ * la prochaine récompense de la série Score, et l'état du verrou d'Erebordle. Chaque énigme dit
+ * aussi la Renommée gagnée (partie finie) et la Renommée maximale, ×2 du jour compris (récap
+ * « Ma journée » et colonne des jeux, 14 déc. 2026) : des chiffres seulement, jamais la réponse.
  */
 final class TodayView
 {
@@ -24,6 +26,7 @@ final class TodayView
         private readonly LadderView $ladders,
         private readonly RewardView $rewards,
         private readonly SealGuard $seal,
+        private readonly Scoring $scoring,
     ) {
     }
 
@@ -43,16 +46,21 @@ final class TodayView
                     $puzzle = $this->plays->todayPuzzle($game, $level);
                 } catch (TaverneError) {
                     // Vivier vide (référentiel pas encore synchronisé) : ce jeu attend, les autres jouent.
-                    $puzzles[] = ['level' => $level, 'ready' => false, 'status' => null, 'score' => null, 'players' => 0];
+                    $puzzles[] = ['level' => $level, 'ready' => false, 'status' => null, 'score' => null, 'players' => 0, 'x2' => false, 'renown' => null, 'maxRenown' => 0];
                     continue;
                 }
                 $x2 = $x2 || $puzzle['x2'];
                 $play = $this->plays->playOf($userId, $puzzle['id']);
+                $finished = $play !== null && $play['status'] !== V::STATUS_PLAYING;
+                $factor = $puzzle['x2'] ? 2 : 1;
                 $puzzles[] = [
                     'level' => $level,
                     'ready' => true,
                     'status' => $play['status'] ?? null,
-                    'score' => $play !== null && $play['status'] !== V::STATUS_PLAYING ? $play['score'] : null,
+                    'score' => $finished ? $play['score'] : null,
+                    'x2' => (bool) $puzzle['x2'],
+                    'renown' => $finished ? (int) $play['score'] * $factor : null,
+                    'maxRenown' => $this->scoring->max($game, $level) * $factor,
                     'players' => (int) $this->db->fetchOne('SELECT count(*) FROM taverne_play WHERE puzzle_id = ?', [$puzzle['id']]),
                 ];
             }

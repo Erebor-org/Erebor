@@ -55,6 +55,9 @@ class TaverneApiTest extends TaverneTestCase
         $this->assertSame(['DOFUSDLE', 'EREBORDLE'], array_column($available, 'game'));
         $this->assertSame(['NORMAL', 'EXPERT'], array_column($available[0]['puzzles'], 'level'));
         $this->assertTrue($available[0]['x2']);
+        $dofusdle = $available[0]['puzzles'];
+        $this->assertSame([[true, null, 100], [false, null, 75]], array_map(fn ($p) => [$p['x2'], $p['renown'], $p['maxRenown']], $dofusdle), 'Renommée maximale, ×2 compris');
+        $this->assertSame([false, null, 50], [$available[1]['puzzles'][0]['x2'], $available[1]['puzzles'][0]['renown'], $available[1]['puzzles'][0]['maxRenown']]);
         $this->assertFalse($today['sealed']);
         $this->assertSame(0, $today['renownToday']);
         $this->assertNotNull($today['nextReward']);
@@ -121,6 +124,8 @@ class TaverneApiTest extends TaverneTestCase
         $this->assertSame([null, 75, [4, 8, 12]], [$expert['status'], $expert['maxScore'], $expert['hintUnlocks']]);
         $today = $this->requestAs($this->player, 'GET', '/taverne/today');
         $this->assertSame(20, $today['renownToday']);
+        $this->assertSame([20, 100], [$today['games'][0]['puzzles'][0]['renown'], $today['games'][0]['puzzles'][0]['maxRenown']], 'Normal trouvé : 10 × 2 sur 100');
+        $this->assertNull($today['games'][0]['puzzles'][1]['renown'], 'Expert pas joué');
         $this->assertSame('Siisko', $today['dayLadder']['podium'][0]['pseudo']);
     }
 
