@@ -5,6 +5,7 @@ namespace App\Taverne\Search;
 use App\Dofus\DofusAssets;
 use App\Taverne\Game\Feedback;
 use App\Taverne\Game\FragmentRules;
+use App\Taverne\Game\PanoplieRules;
 use App\Taverne\TaverneError;
 use App\Taverne\TaverneVocabulary as V;
 use Doctrine\DBAL\ArrayParameterType;
@@ -16,6 +17,7 @@ use Doctrine\DBAL\Connection;
  *   par nom, avec son image (celle d'un essai, jamais une réponse) ;
  * - `fragment` : les boss de donjon et les classes de Fragment, **sans image** (une vignette
  *   se comparerait au cadre et donnerait la réponse) ; une classe a l'id opposé du sien ;
+ * - `items` : les pièces de panoplie hors apparat (Panoplie), avec leur icône et leur type ;
  * - `members` : le pseudo seul des principaux actifs (décision du 14 décembre : aucun portrait,
  *   aucune autre information).
  * Les noms qui commencent par la saisie passent devant ; accents ignorés.
@@ -45,6 +47,7 @@ final class TaverneSearch
             'monsters' => $this->monsters($like, $prefix, $level ?? V::LEVEL_NORMAL),
             'members' => $this->members($like, $prefix),
             'fragment' => $this->fragment($like, $prefix, Feedback::fold($q)),
+            'items' => $this->items($like, $prefix),
             default => throw TaverneError::notFound('Recherche inconnue.'),
         };
     }
@@ -84,6 +87,27 @@ final class TaverneSearch
         usort($all, fn (array $a, array $b) => [$b['prefix'], $a['name']] <=> [$a['prefix'], $b['name']]);
 
         return array_map(fn (array $r) => ['id' => $r['id'], 'name' => $r['name']], array_slice($all, 0, self::LIMIT));
+    }
+
+    private function items(string $like, string $prefix): array
+    {
+        $fold = Feedback::foldSql('i.name');
+        $rows = $this->db->fetchAllAssociative(sprintf(<<<'SQL'
+            SELECT i.id, i.name, i.icon_id, t.name AS type
+            FROM dofus_item i
+            JOIN dofus_item_set s ON s.id = i.set_id AND s.is_active
+            LEFT JOIN dofus_item_type t ON t.id = i.type_id
+            WHERE i.is_active AND coalesce(t.super_type_id, 0) NOT IN (:cosmetic) AND %1$s LIKE :like
+            ORDER BY (%1$s LIKE :prefix) DESC, i.name ASC, i.id ASC
+            LIMIT %2$d
+            SQL, $fold, self::LIMIT), ['like' => $like, 'prefix' => $prefix, 'cosmetic' => PanoplieRules::COSMETIC_SUPER_TYPES], ['cosmetic' => ArrayParameterType::INTEGER]);
+
+        return array_map(fn (array $r) => [
+            'id' => (int) $r['id'],
+            'name' => $r['name'],
+            'image' => $r['icon_id'] !== null ? $this->assets->path(PanoplieRules::icon((int) $r['icon_id'])) : null,
+            'sub' => $r['type'],
+        ], $rows);
     }
 
     private function members(string $like, string $prefix): array
