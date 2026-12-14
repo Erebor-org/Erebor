@@ -15,6 +15,8 @@ export const taverne = {
   /** Ma partie du jour (level : NORMAL ou EXPERT pour Dofusdle). */
   daily: (slug, level) => get(`/taverne/${slug}/daily`, level ? { level } : undefined),
   guess: (slug, value, level) => post(`/taverne/${slug}/daily/guess`, { value, level }),
+  /** Démarrer la partie d'un jeu à image (le plateau se voit avant le premier essai). */
+  start: (slug, level) => post(`/taverne/${slug}/daily/start`, { level }),
   hint: (slug, level) => post(`/taverne/${slug}/daily/hint`, { level }),
   giveUp: (slug, level) => post(`/taverne/${slug}/daily/give-up`, { level }),
   /** Autocomplétion : kind = monsters (level) ou members (pseudo seul). */

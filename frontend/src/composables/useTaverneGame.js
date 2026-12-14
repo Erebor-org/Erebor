@@ -31,13 +31,15 @@ export function useDailyGame(slug, level) {
   const finished = computed(() => isFinished(view.value?.status));
   const playing = computed(() => view.value?.status === 'EN_COURS');
 
+  /** Les essais ratés (barème, indices, fin de partie) : un essai qui avance sans gagner n'en est pas un. */
+  const misses = computed(() => view.value?.misses ?? view.value?.guesses.length ?? 0);
+
   /** Ce que rapporterait une bonne réponse au prochain essai (affichage seulement ; les indices sont gratuits). */
   const ifFound = computed(() => {
     const v = view.value;
     if (!v || finished.value) return null;
     const w = v.maxScore / 50;
-    const n = v.guesses.length;
-    return Math.max(Math.round(10 * w), Math.round((50 - 5 * n) * w));
+    return Math.max(Math.round(10 * w), Math.round((50 - 5 * misses.value) * w));
   });
 
   async function load() {
@@ -78,10 +80,11 @@ export function useDailyGame(slug, level) {
     animate.value = true;
     return act(() => taverne.guess(slug, value, level.value));
   };
+  const start = () => act(() => taverne.start(slug, level.value));
   const hint = () => act(() => taverne.hint(slug, level.value));
   const giveUp = () => act(() => taverne.giveUp(slug, level.value));
 
-  return { view, loading, error, message, busy, animate, rewards, finished, playing, ifFound, load, guess, hint, giveUp };
+  return { view, loading, error, message, busy, animate, rewards, finished, playing, misses, ifFound, load, guess, start, hint, giveUp };
 }
 
 const STORE_KEY = (slug) => `taverne-free-${slug}`;

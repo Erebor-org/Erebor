@@ -11,32 +11,33 @@
       <!-- Écran de départ : tant que la partie n'est pas commencée, un seul geste, « Jouer » -->
       <FramePanel v-else-if="view && showIntro" class="dp-intro" variant="pierre" still>
         <Kicker size="sm">{{ introKicker }}</Kicker>
-        <h2 class="dp-intro-title">{{ kind === 'members' ? 'Trouve le membre du jour' : 'Trouve le monstre du jour' }}</h2>
+        <h2 class="dp-intro-title">{{ introTitle || (kind === 'members' ? 'Trouve le membre du jour' : 'Trouve le monstre du jour') }}</h2>
         <ul class="dp-intro-facts">
-          <li><strong>{{ view.maxGuesses }}</strong> essais pour trouver</li>
+          <slot name="intro-facts" :view="view" />
+          <li><strong>{{ view.maxGuesses }}</strong> essais ratés au plus</li>
           <li>
-            Jusqu’à <strong>{{ fmt(view.maxScore) }}</strong> points si tu trouves au premier essai, un peu moins à chaque essai de plus
+            Jusqu’à <strong>{{ fmt(view.maxScore) }}</strong> points sans essai raté, un peu moins à chaque essai raté
             <template v-if="view.x2"> (×2 aujourd’hui : jusqu’à <strong>{{ fmt(view.maxScore * 2) }}</strong> de Renommée)</template>
           </li>
           <li>Indices <strong>gratuits</strong>{{ unlockText }}</li>
         </ul>
-        <div class="dp-intro-how">
+        <div v-if="swatches" class="dp-intro-how">
           <span class="tv-note">Chaque essai colore ses traits :</span>
           <span class="dp-swatch dp-swatch--good">✓ identique</span>
           <span class="dp-swatch dp-swatch--near">≈ proche</span>
           <span class="dp-swatch dp-swatch--bad">× différent</span>
         </div>
         <div class="dp-intro-actions">
-          <ButtonRoyal size="lg" class="dp-play" @click="play">Jouer</ButtonRoyal>
-          <p class="tv-note">Une seule partie par jour. Elle ne démarre qu’à ton premier essai.</p>
+          <ButtonRoyal size="lg" class="dp-play" :disabled="busy" @click="play">Jouer</ButtonRoyal>
+          <p class="tv-note">Une seule partie par jour. {{ startOnPlay ? 'Elle démarre dès que tu cliques : l’image apparaît.' : 'Elle ne démarre qu’à ton premier essai.' }}</p>
         </div>
       </FramePanel>
 
       <template v-else-if="view">
         <div class="tv-figures">
           <div class="tv-figure">
-            <span class="tv-figure-label">Essais</span>
-            <span class="tv-figure-value">{{ view.guesses.length }}<small class="dp-of">/{{ view.maxGuesses }}</small></span>
+            <span class="tv-figure-label">Essais ratés</span>
+            <span class="tv-figure-value">{{ misses }}<small class="dp-of">/{{ view.maxGuesses }}</small></span>
           </div>
           <div v-if="!finished" class="tv-figure">
             <span class="tv-figure-label">Si tu trouves</span>
@@ -53,6 +54,7 @@
         <!-- Fin de partie : la réponse n'arrive qu'ici -->
         <FramePanel v-if="finished" class="dp-end" variant="pierre" still role="status" aria-live="polite">
           <div class="dp-end-answer">
+            <slot name="answer" :answer="view.answer">
             <DofusImage v-if="game === 'DOFUSDLE' && view.answer?.image" :src="serverImg(view.answer.image)" alt="" width="96" height="96" class="dp-end-img" />
             <TaverneHead v-else-if="game === 'EREBORDLE' && view.answer" class="dp-end-head" :breed-id="view.answer.breedId" :sex="view.answer.sex" :cls="view.answer.class" :pseudo="view.answer.name" />
             <div>
@@ -60,6 +62,7 @@
               <p class="dp-end-name">{{ view.answer?.name }}</p>
               <p v-if="game === 'DOFUSDLE' && view.answer" class="tv-note">{{ view.answer.type }} · niveau {{ view.answer.level }}</p>
             </div>
+            </slot>
           </div>
           <p class="dp-end-done">{{ doneLine }} La prochaine arrive à minuit.</p>
           <p class="dp-end-score">
@@ -80,36 +83,57 @@
         </FramePanel>
 
         <p v-if="!finished && !view.guesses.length" class="dp-start">
-          <strong>Écris {{ kind === 'members' ? 'le pseudo d’un membre' : 'un monstre' }} pour commencer</strong> : la partie démarre à ton premier essai.
-          Moins tu fais d’essais, plus tu marques.
+          <slot name="start" :view="view">
+            <strong>Écris {{ kind === 'members' ? 'le pseudo d’un membre' : 'un monstre' }} pour commencer</strong> : la partie démarre à ton premier essai.
+            Moins tu fais d’essais, plus tu marques.
+          </slot>
         </p>
 
-        <GuessInput
-          v-if="!finished"
-          ref="inputRef"
-          :kind="kind"
-          :level="level"
-          :placeholder="placeholder"
-          :disabled="busy"
-          :message="message"
-          @submit="onGuess"
-        >
-          <template #after>
-            <button v-if="playing && !confirming" type="button" class="pf-btn dp-giveup" :disabled="busy" @click="confirming = true">Abandonner</button>
-            <span v-else-if="playing" class="dp-confirm" role="group" aria-label="Confirmer l’abandon">
+        <!-- Le plateau propre au jeu, au-dessus de la saisie : une image (Sortdle, Fragment), une affiche… -->
+        <slot name="board-top" :view="view" />
+
+        <!-- La saisie : par défaut l'autocomplétion ; un jeu peut la remplacer (portraits de classe…) -->
+        <template v-if="!finished">
+          <slot name="input" :view="view" :busy="busy" :message="message" :submit="onGuess">
+            <GuessInput
+              ref="inputRef"
+              :kind="kind"
+              :level="level"
+              :placeholder="placeholder"
+              :disabled="busy"
+              :message="message"
+              @submit="onGuess"
+            >
+              <template #after>
+                <span class="dp-giveup-wrap">
+                  <button v-if="playing && !confirming" type="button" class="pf-btn dp-giveup" :disabled="busy" @click="confirming = true">Abandonner</button>
+                  <span v-else-if="playing" class="dp-confirm" role="group" aria-label="Confirmer l’abandon">
+                    <button type="button" class="pf-btn dp-giveup" :disabled="busy" @click="doGiveUp">Oui, abandonner</button>
+                    <button type="button" class="pf-btn dp-giveup" @click="confirming = false">Non</button>
+                  </span>
+                </span>
+              </template>
+            </GuessInput>
+          </slot>
+          <div v-if="$slots.input && playing" class="dp-giveup-row">
+            <button v-if="!confirming" type="button" class="pf-btn dp-giveup" :disabled="busy" @click="confirming = true">Abandonner</button>
+            <span v-else class="dp-confirm" role="group" aria-label="Confirmer l’abandon">
               <button type="button" class="pf-btn dp-giveup" :disabled="busy" @click="doGiveUp">Oui, abandonner</button>
               <button type="button" class="pf-btn dp-giveup" @click="confirming = false">Non</button>
             </span>
-          </template>
-        </GuessInput>
+          </div>
+        </template>
 
-        <FramePanel v-if="view.guesses.length" class="dp-grid" variant="gradient" flush>
-          <GuessGrid :game="game" :guesses="view.guesses" :animate="animate" />
-        </FramePanel>
-        <p class="tv-note">
-          Les symboles doublent les couleurs : ✓ identique, ≈ proche, × différent ; ↑ ↓ disent de quel côté est la réponse.
-          <slot name="legend" />
-        </p>
+        <!-- Les essais : par défaut la grille colorée de Dofusdle et Erebordle -->
+        <slot name="board" :view="view" :animate="animate">
+          <FramePanel v-if="view.guesses.length" class="dp-grid" variant="gradient" flush>
+            <GuessGrid :game="game" :guesses="view.guesses" :animate="animate" />
+          </FramePanel>
+          <p class="tv-note">
+            Les symboles doublent les couleurs : ✓ identique, ≈ proche, × différent ; ↑ ↓ disent de quel côté est la réponse.
+            <slot name="legend" />
+          </p>
+        </slot>
       </template>
     </div>
 
@@ -117,7 +141,7 @@
       <slot name="side-top" :view="view" />
       <FramePanel v-if="view" variant="gradient">
         <h2 class="tv-h2 tv-h2--row">Indices <span class="tv-tag">Gratuits</span></h2>
-        <HintBar :labels="HINT_LABELS[game]" :hints="view.hints" :unlocks="view.hintUnlocks || []" :misses="view.guesses.length" :disabled="busy" :finished="finished" @take="hint" />
+        <HintBar :labels="HINT_LABELS[game]" :hints="view.hints" :unlocks="view.hintUnlocks || []" :misses="misses" :disabled="busy" :finished="finished" @take="hint" />
         <p class="tv-note dp-hint-note">{{ hintRule }}</p>
       </FramePanel>
       <slot name="side" :view="view" />
@@ -126,8 +150,10 @@
 </template>
 
 <script setup>
-// Une partie du jour (maquettes N2, N3) : chiffres, saisie, grille des essais, indices, fin de
-// partie avec la réponse. Le serveur décide de tout ; la réponse n'arrive qu'à la fin.
+// Une partie du jour (maquettes N2, N3), le cadre commun des 7 jeux : carte « Jouer », chiffres,
+// saisie, plateau, indices, fin de partie avec la réponse. Chaque jeu peut remplacer le plateau
+// (slots board-top et board), la saisie (input) et la réponse (answer). Le serveur décide de
+// tout ; la réponse n'arrive qu'à la fin.
 import { computed, nextTick, ref, toRef, watch } from 'vue';
 import FramePanel from '@/components/royaume/FramePanel.vue';
 import Kicker from '@/components/royaume/Kicker.vue';
@@ -147,14 +173,21 @@ const props = defineProps({
   kind: { type: String, required: true },
   level: { type: String, default: 'NORMAL' },
   placeholder: { type: String, default: '' },
+  /** Le titre de la carte « Jouer » (par défaut : le monstre ou le membre du jour). */
+  introTitle: { type: String, default: '' },
+  /** Les pastilles ✓ ≈ × de la carte « Jouer » (jeux à grille seulement). */
+  swatches: { type: Boolean, default: true },
+  /** Jeux à image : « Jouer » démarre la partie côté serveur, pour afficher le plateau. */
+  startOnPlay: { type: Boolean, default: false },
 });
 const emit = defineEmits(['update']);
 
-const { view, loading, error, message, busy, animate, rewards, finished, playing, ifFound, load, guess, hint, giveUp } = useDailyGame(props.slug, toRef(props, 'level'));
+const { view, loading, error, message, busy, animate, rewards, finished, playing, misses, ifFound, load, guess, start, hint, giveUp } = useDailyGame(props.slug, toRef(props, 'level'));
 const inputRef = ref(null);
 
-// L'écran de départ : partie ni commencée ni finie, et « Jouer » pas encore cliqué. Cliquer ne
-// commence rien côté serveur : la partie démarre au premier essai.
+// L'écran de départ : partie ni commencée ni finie, et « Jouer » pas encore cliqué. Pour un jeu à
+// grille, cliquer ne commence rien côté serveur (la partie démarre au premier essai) ; pour un jeu
+// à image (startOnPlay), la partie démarre au clic, pour montrer le plateau.
 const ready = ref(false);
 const showIntro = computed(() => !ready.value && !view.value?.started && !finished.value);
 const introKicker = computed(() => (props.game === 'DOFUSDLE' ? `Énigme du jour · ${LEVELS[props.level]?.label || ''}` : 'Énigme du jour'));
@@ -164,6 +197,7 @@ const unlockText = computed(() => {
   return ` après ${u.length > 1 ? `${u.slice(0, -1).join(', ')} puis ${u[u.length - 1]}` : u[0]} essais ratés`;
 });
 async function play() {
+  if (props.startOnPlay && !view.value?.started && !(await start())) return;
   ready.value = true;
   await nextTick();
   inputRef.value?.focus();
@@ -199,13 +233,15 @@ async function doGiveUp() {
   confirming.value = false;
 }
 
-defineExpose({ reload: load });
+defineExpose({ reload: load, guess: onGuess });
 </script>
 
 <style scoped>
 .dp-of { font-size: 16px; color: var(--er-muted); }
 .dp-grid { padding: 8px 10px 10px; }
 .dp-giveup { min-height: 52px; }
+.dp-giveup-wrap { display: contents; }
+.dp-giveup-row { display: flex; justify-content: flex-end; gap: 8px; }
 .dp-confirm { display: inline-flex; gap: 8px; }
 .dp-hint-note { margin-top: 12px; }
 .dp-intro { display: flex; flex-direction: column; gap: 16px; }
