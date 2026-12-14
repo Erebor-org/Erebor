@@ -2,7 +2,7 @@
 {{- $name := "taverne-minuit" -}}
 # Lot 10 : le minuit de la Taverne, toutes les 5 minutes (heure de Paris calculée par la commande,
 # heure d'été comprise) : clôture des parties de la veille, tirage du jour et du lendemain, fin de
-# saison le 1er du mois (et les messages #taverne à l'étape 5). Chaque étape n'est faite qu'une fois
+# saison le 1er du mois, puis les messages #taverne (docs/discord-taverne.md). Chaque étape n'est faite qu'une fois
 # par jour (table taverne_run). Voir docs/specs/10-mini-jeux.md § 11.
 apiVersion: batch/v1
 kind: CronJob

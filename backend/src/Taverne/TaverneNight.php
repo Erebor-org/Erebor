@@ -4,6 +4,7 @@ namespace App\Taverne;
 
 use App\Taverne\Progress\ProgressService;
 use App\Taverne\Reward\RarityService;
+use App\Taverne\Reward\RewardAnnouncer;
 use App\Taverne\Reward\RewardService;
 
 /**
@@ -24,6 +25,7 @@ final class TaverneNight
         private readonly RewardService $rewards,
         private readonly RarityService $rarity,
         private readonly ProgressService $progress,
+        private readonly RewardAnnouncer $announcer,
     ) {
     }
 
@@ -46,6 +48,8 @@ final class TaverneNight
             $report['progress'] = $this->progress->snapshot($yesterday);
             $this->log->markDone(self::PROGRESS, $yesterday);
         }
+        // Après la rareté : « Obtenu par x % » est à jour.
+        $report['announced'] = $this->announcer->flush();
 
         return $report;
     }

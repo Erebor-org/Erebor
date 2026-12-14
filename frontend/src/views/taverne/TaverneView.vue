@@ -28,6 +28,9 @@
                 Le jeu ×2 double tout. En Dofusdle Expert, tout compte ×1,5.
               </p>
               <p class="tv-note tv-how-text">Le mode libre ne rapporte pas de Renommée : il a ses propres records.</p>
+              <p class="tv-note tv-how-text">
+                Pour être prévenu à minuit sur Discord, prends le rôle <strong>@Joueurs</strong> en réagissant au message épinglé du salon #taverne.
+              </p>
               <RouterLink to="/taverne/classements" class="tv-link">Voir les classements →</RouterLink>
             </FramePanel>
           </section>

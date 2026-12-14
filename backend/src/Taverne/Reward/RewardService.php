@@ -11,11 +11,15 @@ use Doctrine\DBAL\Connection;
  * (fin de partie, sortie confirmée) et chaque nuit pour tous. Idempotent : une récompense déjà
  * obtenue ne l'est pas deux fois (unique membre, code, saison).
  *
- * Rend les récompenses nouvellement obtenues : la cloche et #taverne (étape 5) annoncent celles
- * qui sont Rares ou plus rares.
+ * Rend les récompenses nouvellement obtenues, et les garde aussi en mémoire jusqu'à ce que
+ * RewardAnnouncer les annonce (cloche et #taverne pour les Rares ou plus rares), une fois la
+ * réponse partie ou à la fin des commandes.
  */
 final class RewardService
 {
+    /** @var array<array{userId: int, code: string, season: string}> données, pas encore annoncées */
+    private array $unannounced = [];
+
     public function __construct(
         private readonly Connection $db,
         private readonly RewardRules $rules,
@@ -54,9 +58,27 @@ final class RewardService
     /** Donne une récompense ; faux si le membre l'avait déjà (pour cette saison). */
     public function grant(int $userId, string $code, string $season = ''): bool
     {
-        return $this->db->executeStatement(
+        $granted = $this->db->executeStatement(
             'INSERT INTO member_reward (user_id, reward_code, season, obtained_at) VALUES (?, ?, ?, ?) ON CONFLICT (user_id, reward_code, season) DO NOTHING',
             [$userId, $code, $season, $this->paris->now()->format(DATE_ATOM)],
         ) === 1;
+        if ($granted) {
+            $this->unannounced[] = ['userId' => $userId, 'code' => $code, 'season' => $season];
+        }
+
+        return $granted;
+    }
+
+    /**
+     * Les récompenses données depuis le dernier appel (le tampon est vidé).
+     *
+     * @return array<array{userId: int, code: string, season: string}>
+     */
+    public function takeUnannounced(): array
+    {
+        $out = $this->unannounced;
+        $this->unannounced = [];
+
+        return $out;
     }
 }

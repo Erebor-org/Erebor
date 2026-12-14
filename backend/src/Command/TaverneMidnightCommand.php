@@ -28,8 +28,8 @@ class TaverneMidnightCommand extends Command
     {
         $r = $this->midnight->run();
         (new SymfonyStyle($input, $output))->text(sprintf(
-            'Jour %s · parties closes : %d · énigmes tirées : %d · saison close : %s · récompenses : %d · courses libres closes : %d',
-            $r['day'], $r['closed'], $r['drawn'], $r['season'] ?? 'non', $r['rewards'], $r['freeRuns'],
+            'Jour %s · parties closes : %d · énigmes tirées : %d · saison close : %s · récompenses : %d (annoncées : %d) · courses libres closes : %d · messages : %s',
+            $r['day'], $r['closed'], $r['drawn'], $r['season'] ?? 'non', $r['rewards'], $r['announced'], $r['freeRuns'], $r['messages'] === [] ? 'aucun' : implode(', ', $r['messages']),
         ));
 
         return Command::SUCCESS;

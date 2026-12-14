@@ -34,8 +34,8 @@ class TaverneNightCommand extends Command
         $r = $this->night->run((bool) $input->getOption('force'));
         $show = fn ($v) => $v === null ? 'déjà fait' : (string) $v;
         (new SymfonyStyle($input, $output))->text(sprintf(
-            'Jour %s · nouvelles récompenses : %s · raretés recalculées : %s · lignes de progression : %s',
-            $r['day'], $show($r['rewards']), $show($r['rarity']), $show($r['progress']),
+            'Jour %s · nouvelles récompenses : %s (annoncées : %d) · raretés recalculées : %s · lignes de progression : %s',
+            $r['day'], $show($r['rewards']), $r['announced'], $show($r['rarity']), $show($r['progress']),
         ));
 
         return Command::SUCCESS;
