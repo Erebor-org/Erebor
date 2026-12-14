@@ -1,0 +1,103 @@
+<?php
+
+namespace App\Taverne\Play;
+
+use App\Taverne\Image\ImageToken;
+use App\Taverne\Scoring;
+use App\Taverne\TaverneVocabulary as V;
+
+/**
+ * Ce que le navigateur reçoit d'une partie du jour ou d'une course libre : essais, retours,
+ * indices, statut, score ; la réponse seulement une fois la partie finie. Les indices de type
+ * silhouette reçoivent ici leur adresse par jeton (valable 10 minutes, pour ce membre et cette
+ * partie).
+ */
+final class PlayView
+{
+    public function __construct(
+        private readonly PlayService $plays,
+        private readonly FreeRunService $freeRuns,
+        private readonly ImageToken $tokens,
+        private readonly Scoring $scoring,
+    ) {
+    }
+
+    /** La partie du jour du membre sur une énigme (ou son absence : « à faire »). */
+    public function daily(int $userId, array $puzzle): array
+    {
+        $rules = $this->plays->rulesOf($puzzle['game']);
+        $play = $this->plays->playOf($userId, $puzzle['id']);
+        $finished = $play !== null && in_array($play['status'], V::FINISHED, true);
+        $hints = [];
+        for ($n = 1; $n <= ($play['hints_used'] ?? 0); $n++) {
+            $hints[] = $this->decorate($puzzle['game'], $rules->hint($puzzle, $n), $userId, (int) $play['id']);
+        }
+        $max = $this->scoring->max($puzzle['game'], $puzzle['level']);
+
+        return [
+            'game' => $puzzle['game'],
+            'slug' => strtolower($puzzle['game']),
+            'label' => V::GAME_LABELS[$puzzle['game']] ?? $puzzle['game'],
+            'level' => $puzzle['level'],
+            'day' => $puzzle['day'],
+            'x2' => $puzzle['x2'],
+            'maxGuesses' => $rules->maxGuesses($puzzle['level']),
+            'hintCount' => $rules->hintCount(),
+            'hintCost' => (int) round(10 * $this->scoring->weight($puzzle['game'], $puzzle['level'])),
+            'maxScore' => $max,
+            'status' => $play['status'] ?? null,
+            'started' => $play !== null,
+            'guesses' => $play['guesses'] ?? [],
+            'hintsUsed' => $play['hints_used'] ?? 0,
+            'hints' => $hints,
+            'score' => $finished ? $play['score'] : null,
+            'renown' => $finished ? $play['score'] * ($puzzle['x2'] ? 2 : 1) : null,
+            'answer' => $finished ? $rules->answer($puzzle) : null,
+        ];
+    }
+
+    /** Une course libre : la manche en cours, le chrono, les cibles trouvées. */
+    public function free(array $play, ?\DateTimeImmutable $now = null): array
+    {
+        $rules = $this->plays->rulesOf($play['game']);
+        $open = $play['status'] === V::STATUS_PLAYING;
+        $hints = [];
+        if ($open) {
+            $puzzle = $this->freeRuns->puzzle($play);
+            for ($n = 1; $n <= (int) ($play['state']['roundHints'] ?? 0); $n++) {
+                $hints[] = $this->decorate($play['game'], $rules->hint($puzzle, $n), $play['user_id'], $play['id'], (int) $play['state']['round']);
+            }
+        }
+        $deadline = FreeRunService::deadline($play);
+
+        return [
+            'id' => $play['id'],
+            'game' => $play['game'],
+            'slug' => strtolower($play['game']),
+            'difficulty' => $play['difficulty'],
+            'status' => $play['status'],
+            'score' => $play['score'],
+            'round' => (int) ($play['state']['round'] ?? 1),
+            'guesses' => $open ? $play['guesses'] : [],
+            'hintCount' => $rules->hintCount(),
+            'hintPenalty' => FreeRunService::HINT_PENALTY,
+            'hintsUsed' => (int) ($play['state']['roundHints'] ?? 0),
+            'hints' => $hints,
+            'solved' => array_map(fn (array $s) => ['round' => $s['round'], 'name' => $s['name']], $play['state']['solved'] ?? []),
+            'startedAt' => (new \DateTimeImmutable($play['started_at']))->format(DATE_ATOM),
+            'deadline' => $deadline->format(DATE_ATOM),
+            'remainingMs' => $open && $now !== null ? max(0, (int) round(((float) $deadline->format('U.u') - (float) $now->format('U.u')) * 1000)) : 0,
+            'durationMs' => $play['duration_ms'] !== null ? (int) $play['duration_ms'] : null,
+        ];
+    }
+
+    /** Un indice tel que l'envoie le serveur (silhouette : son adresse par jeton). */
+    public function decorate(string $game, array $hint, int $userId, int $playId, int $round = 0): array
+    {
+        if (($hint['kind'] ?? null) === 'silhouette') {
+            $hint['image'] = sprintf('/taverne/%s/image/%s', strtolower($game), $this->tokens->sign($userId, $playId, 'silhouette', $round));
+        }
+
+        return $hint;
+    }
+}

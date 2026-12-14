@@ -3,6 +3,7 @@
 namespace App\Taverne;
 
 use App\Taverne\Draw\PuzzleDrawer;
+use App\Taverne\Play\FreeRunService;
 use App\Taverne\Play\PlayService;
 use App\Taverne\Reward\RewardService;
 use App\Taverne\Season\SeasonService;
@@ -14,6 +15,7 @@ use App\Taverne\Season\SeasonService;
  * - CLOSE : les parties du jour d'avant restées en cours finissent en PERDUE ;
  * - DRAW : les énigmes du jour et du lendemain (prêtes à 00 h 00 pile, puisque tirées la veille) ;
  * - SEASON (le 1er du mois) : la saison précédente est close.
+ * Et à chaque passage : les courses libres dont le temps est passé sans fin envoyée sont closes.
  * Les messages Discord (ouverture, récap, podium) s'y ajoutent à l'étape 5.
  */
 final class TaverneMidnight
@@ -29,6 +31,7 @@ final class TaverneMidnight
         private readonly PuzzleDrawer $drawer,
         private readonly SeasonService $seasons,
         private readonly RewardService $rewards,
+        private readonly FreeRunService $freeRuns,
     ) {
     }
 
@@ -37,6 +40,7 @@ final class TaverneMidnight
     {
         $today = $this->paris->today();
         $report = ['day' => ParisDay::format($today), 'closed' => 0, 'drawn' => 0, 'season' => null, 'rewards' => 0];
+        $report['freeRuns'] = $this->freeRuns->sweep();
 
         if (!$this->log->isDone(self::CLOSE, $today)) {
             $users = $this->plays->closeBefore($today);
