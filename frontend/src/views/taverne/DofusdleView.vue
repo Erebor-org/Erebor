@@ -25,7 +25,8 @@
       @update="onUpdate"
     >
       <template #end="{ view }">
-        <ButtonRoyal v-if="view.level === 'NORMAL' && !expertDone" size="sm" @click="setLevel('EXPERT')">Tenter l’Expert</ButtonRoyal>
+        <ButtonRoyal v-if="view.level === 'NORMAL' && !expertDone" size="sm" @click="setLevel('EXPERT')">Jouer l’énigme Expert</ButtonRoyal>
+        <ButtonRoyal v-else-if="view.level === 'EXPERT' && !normalDone" size="sm" @click="setLevel('NORMAL')">Jouer l’énigme Normal</ButtonRoyal>
         <button type="button" class="pf-btn" @click="setMode('libre')">Mode libre</button>
       </template>
       <template #side>
@@ -64,7 +65,7 @@ import DailyPlay from '@/components/taverne/DailyPlay.vue';
 import GameModeBar from '@/components/taverne/GameModeBar.vue';
 import FreeRunPlay from '@/components/taverne/FreeRunPlay.vue';
 import { taverne } from '@/services/taverneApi';
-import { LEVELS, STATUS_LABELS, isFinished } from '@/utils/taverne';
+import { LEVELS, isFinished } from '@/utils/taverne';
 import '@/components/taverne/taverne.css';
 
 const route = useRoute();
@@ -103,13 +104,13 @@ const running = ref(false);
 const levelOptions = computed(() => ['NORMAL', 'EXPERT'].map((l) => ({ value: l, label: mode.value === 'libre' ? LEVELS[l].label : levelButton(l) })));
 
 const expertDone = computed(() => isFinished(states.EXPERT?.status));
+const normalDone = computed(() => isFinished(states.NORMAL?.status));
 
+// Le bouton dit où en est l'énigme, sans chiffre : le score maximum est dans la carte de départ.
+const LEVEL_STATES = { GAGNEE: 'trouvé ✓', PERDUE: 'perdu', ABANDON: 'abandonné', EN_COURS: 'en cours' };
 function levelButton(l) {
-  const s = states[l];
-  const base = l === 'NORMAL' ? 'Normal · 50 max' : 'Expert · ×1,5 · 75 max';
-  if (!s?.status) return base;
-  if (isFinished(s.status)) return `${base} · ${STATUS_LABELS[s.status]}${s.score != null ? ` ${s.score}` : ''}`;
-  return `${base} · en cours`;
+  const base = l === 'NORMAL' ? 'Normal' : 'Expert · ×1,5';
+  return `${base} · ${LEVEL_STATES[states[l]?.status] || 'à jouer'}`;
 }
 
 </script>

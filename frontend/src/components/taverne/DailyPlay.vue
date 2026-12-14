@@ -14,7 +14,10 @@
         <h2 class="dp-intro-title">{{ kind === 'members' ? 'Trouve le membre du jour' : 'Trouve le monstre du jour' }}</h2>
         <ul class="dp-intro-facts">
           <li><strong>{{ view.maxGuesses }}</strong> essais pour trouver</li>
-          <li>Jusqu’à <strong>{{ fmt(view.maxScore * (view.x2 ? 2 : 1)) }}</strong> de Renommée<template v-if="view.x2"> (×2 aujourd’hui)</template></li>
+          <li>
+            Jusqu’à <strong>{{ fmt(view.maxScore) }}</strong> points si tu trouves au premier essai, un peu moins à chaque essai de plus
+            <template v-if="view.x2"> (×2 aujourd’hui : jusqu’à <strong>{{ fmt(view.maxScore * 2) }}</strong> de Renommée)</template>
+          </li>
           <li>Indices <strong>gratuits</strong>{{ unlockText }}</li>
         </ul>
         <div class="dp-intro-how">
@@ -58,6 +61,7 @@
               <p v-if="game === 'DOFUSDLE' && view.answer" class="tv-note">{{ view.answer.type }} · niveau {{ view.answer.level }}</p>
             </div>
           </div>
+          <p class="dp-end-done">{{ doneLine }} La prochaine arrive à minuit.</p>
           <p class="dp-end-score">
             Score : <strong>{{ view.score }}</strong> / {{ view.maxScore }}
             <template v-if="view.x2"> · Renommée ×2 : <strong>{{ view.renown }}</strong></template>
@@ -180,6 +184,7 @@ const hintRule = computed(() => {
   return `Un indice s’ouvre après ${list} essais ratés. Il ne coûte rien et reste acquis.`;
 });
 
+const doneLine = computed(() => (props.game === 'DOFUSDLE' ? `Énigme ${LEVELS[props.level]?.label || ''} du jour terminée.` : 'Énigme du jour terminée.'));
 const endKicker = computed(() => ({ GAGNEE: 'Trouvé !', PERDUE: 'Perdu : c’était', ABANDON: 'Abandon : c’était' }[view.value?.status] || ''));
 
 async function onGuess(value) {
@@ -205,7 +210,7 @@ defineExpose({ reload: load });
 .dp-hint-note { margin-top: 12px; }
 .dp-intro { display: flex; flex-direction: column; gap: 16px; }
 .dp-intro-title { margin: 0; font-family: var(--er-font-display); font-size: 30px; font-weight: 700; color: var(--er-gold-pale); }
-.dp-intro-facts { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 0; padding: 0; list-style: none; font-size: 17px; color: var(--er-text-soft); }
+.dp-intro-facts { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 17px; color: var(--er-text-soft); }
 .dp-intro-facts strong { color: var(--er-gold-pale); }
 .dp-intro-how { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .dp-swatch { padding: 4px 10px; font-size: 14px; font-weight: 600; }
@@ -222,6 +227,7 @@ defineExpose({ reload: load });
 .dp-end-img { width: 96px; height: 96px; object-fit: contain; }
 .dp-end-head { width: 72px; height: 72px; }
 .dp-end-name { margin: 2px 0; font-family: var(--er-font-display); font-size: 28px; font-weight: 700; color: var(--er-gold-pale); }
+.dp-end-done { margin: 0; font-size: 17px; font-weight: 600; color: var(--er-gold-pale); }
 .dp-end-score { margin: 0; font-size: 17px; color: var(--er-text-soft); }
 .dp-end-score strong { color: var(--er-gold-pale); }
 .dp-rewards { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: 16px; }
@@ -230,7 +236,6 @@ defineExpose({ reload: load });
 @media (max-width: 640px) {
   .dp-giveup { flex: 1; min-height: 46px; }
   .dp-intro-title { font-size: 24px; }
-  .dp-intro-facts { flex-direction: column; }
   .dp-play { flex: 1 1 100%; }
 }
 </style>
