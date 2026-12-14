@@ -21,7 +21,7 @@ final class ImagePreparer
     public const EFFECTS = ['silhouette', 'blur', 'distort', 'crop'];
     private const CROP_WIDTH = 480;
     /** À changer quand un effet change : les images en cache sous l'ancienne clé ne servent plus. */
-    private const RENDER = 2;
+    private const RENDER = 3;
 
     public function __construct(
         private readonly DofusAssets $assets,
@@ -111,7 +111,8 @@ final class ImagePreparer
 
     /**
      * Réduite puis agrandie (on ne retrouve pas les détails perdus), puis adoucie. Au pas 0 il
-     * reste 4 pixels de large ; au dernier pas, l'image est nette.
+     * reste 4 pixels de large, puis la largeur gardée croît d'autant à chaque pas (dès la première
+     * classe ratée de Sortdle, l'icône change à l'œil) ; au dernier pas, l'image est nette.
      */
     private static function blur(\GdImage $image, int $step, int $steps): \GdImage
     {
@@ -121,7 +122,7 @@ final class ImagePreparer
         }
         $w = imagesx($image);
         $h = imagesy($image);
-        $ratio = ($step / $steps) ** 1.6;
+        $ratio = $step / $steps;
         $small = max(4, (int) round(4 + ($w * 0.5 - 4) * $ratio));
         $tiny = imagescale($image, $small, max(1, (int) round($h * $small / $w)), IMG_BILINEAR_FIXED);
         imagedestroy($image);

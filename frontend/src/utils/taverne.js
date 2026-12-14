@@ -15,7 +15,10 @@ export const GAMES = {
     slug: 'erebordle', label: 'Erebordle', to: '/taverne/erebordle', ready: true, sub: 'Personnage principal',
     blurb: 'Devine un membre d’Erebor d’après sa classe, son rang, son arrivée, son recruteur.',
   },
-  SORTDLE: { slug: 'sortdle', label: 'Sortdle', ready: false, sub: 'Classique', blurb: 'Une icône de sort, floue au départ. Trouve la classe, puis le sort pour le bonus.' },
+  SORTDLE: {
+    slug: 'sortdle', label: 'Sortdle', to: '/taverne/sortdle', ready: true, free: false, sub: 'Classe puis sort',
+    blurb: 'Une icône de sort, floue au départ. Trouve la classe, puis nomme le sort pour le bonus.',
+  },
   FRAGMENT: {
     slug: 'fragment', label: 'Fragment', to: '/taverne/fragment', ready: true, free: false, sub: 'Boss ou classe',
     blurb: 'Un morceau d’image : un boss de donjon ou l’illustration d’une classe. À chaque essai raté, le cadre s’élargit.',
@@ -65,6 +68,7 @@ export const COLUMNS = {
 export const HINT_LABELS = {
   DOFUSDLE: ['Première lettre', 'Zone exacte', 'Silhouette'],
   EREBORDLE: ['Classe', 'Recruteur', 'Première lettre'],
+  SORTDLE: ['Élément', 'Coût en PA', 'Première lettre'],
   FRAGMENT: ['Famille', 'Première lettre', 'Silhouette'],
   AVIS: ['Famille', 'Butin', 'Silhouette'],
 };

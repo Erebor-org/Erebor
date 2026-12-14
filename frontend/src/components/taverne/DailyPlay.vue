@@ -116,7 +116,9 @@
             </GuessInput>
           </slot>
           <div v-if="$slots.input && playing" class="dp-giveup-row">
-            <button v-if="!confirming" type="button" class="pf-btn dp-giveup" :disabled="busy" @click="confirming = true">Abandonner</button>
+            <!-- Partie acquise (Sortdle, classe trouvée) : s'arrêter garde les points, sans confirmation -->
+            <button v-if="stopLabel" type="button" class="pf-btn dp-giveup" :disabled="busy" @click="doGiveUp">{{ stopLabel }}</button>
+            <button v-else-if="!confirming" type="button" class="pf-btn dp-giveup" :disabled="busy" @click="confirming = true">Abandonner</button>
             <span v-else class="dp-confirm" role="group" aria-label="Confirmer l’abandon">
               <button type="button" class="pf-btn dp-giveup" :disabled="busy" @click="doGiveUp">Oui, abandonner</button>
               <button type="button" class="pf-btn dp-giveup" @click="confirming = false">Non</button>
@@ -179,6 +181,8 @@ const props = defineProps({
   swatches: { type: Boolean, default: true },
   /** Jeux à image : « Jouer » démarre la partie côté serveur, pour afficher le plateau. */
   startOnPlay: { type: Boolean, default: false },
+  /** Partie acquise : le bouton d'abandon devient ce libellé et termine la partie gagnée (Sortdle). */
+  stopLabel: { type: String, default: '' },
 });
 const emit = defineEmits(['update']);
 

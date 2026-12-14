@@ -76,6 +76,7 @@ const routes = [
   { path: '/taverne', name: 'Taverne', component: () => import('../views/taverne/TaverneView.vue'), meta: { requiresAuth: true } },
   { path: '/taverne/dofusdle', name: 'Dofusdle', component: () => import('../views/taverne/DofusdleView.vue'), meta: { requiresAuth: true } },
   { path: '/taverne/erebordle', name: 'Erebordle', component: () => import('../views/taverne/ErebordleView.vue'), meta: { requiresAuth: true } },
+  { path: '/taverne/sortdle', name: 'Sortdle', component: () => import('../views/taverne/SortdleView.vue'), meta: { requiresAuth: true } },
   { path: '/taverne/fragment', name: 'Fragment', component: () => import('../views/taverne/FragmentView.vue'), meta: { requiresAuth: true } },
   { path: '/taverne/avis', name: 'AvisDeRecherche', component: () => import('../views/taverne/AvisView.vue'), meta: { requiresAuth: true } },
   { path: '/taverne/classements', name: 'TaverneLadders', component: () => import('../views/taverne/LaddersView.vue'), meta: { requiresAuth: true, sealed: true } },

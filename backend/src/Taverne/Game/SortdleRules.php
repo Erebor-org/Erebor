@@ -167,7 +167,7 @@ final class SortdleRules implements GameRules, BoardImage, BoardData, BonusRound
 
         return match ($n) {
             1 => ['kind' => 'element', 'label' => 'Élément', 'value' => $spell['elements'] !== [] ? implode(', ', $spell['elements']) : 'Aucun : le sort ne frappe pas'],
-            2 => ['kind' => 'ap', 'label' => 'Coût', 'value' => $spell['ap'] !== null ? sprintf('%d PA', $spell['ap']) : 'Inconnu'],
+            2 => ['kind' => 'ap', 'label' => 'Coût en PA', 'value' => $spell['ap'] !== null ? sprintf('%d PA', $spell['ap']) : 'Inconnu'],
             default => ['kind' => 'letter', 'label' => 'Première lettre', 'value' => Feedback::firstLetter($spell['name'])],
         };
     }
