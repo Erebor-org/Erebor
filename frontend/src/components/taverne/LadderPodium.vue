@@ -1,0 +1,82 @@
+<template>
+  <ol class="lp" aria-label="Le podium">
+    <li v-for="slot in slots" :key="slot.place" class="lp-slot" :class="`lp-slot--${slot.place}`">
+      <template v-if="slot.row">
+        <StandingFigure
+          :pseudo="slot.row.pseudo"
+          :title="slot.row.title || ''"
+          :ornament="slot.row.ornament"
+          :skin="slot.row.skin"
+          :breed-id="slot.row.breedId"
+          :sex="slot.row.sex"
+          :show-plate="true"
+          :width="figureWidth"
+          :ornament-width="ornamentWidth"
+          :figure-height="slot.place === 1 ? figureHeight : Math.round(figureHeight * .9)"
+          compact
+        />
+        <div class="lp-step" :style="{ height: `${STEP[slot.place]}px` }">
+          <span class="lp-place">{{ slot.place }}</span>
+        </div>
+        <p class="lp-points">{{ pointsText(slot.row) }}</p>
+      </template>
+      <div v-else class="lp-empty">
+        <div class="lp-step" :style="{ height: `${STEP[slot.place]}px` }"><span class="lp-place">{{ slot.place }}</span></div>
+        <p class="tv-note">Place libre</p>
+      </div>
+    </li>
+  </ol>
+</template>
+
+<script setup>
+// Le podium d'un classement (maquette N6) : les trois premiers debout sur leurs socles, la plaque
+// et l'ornement au-dessus de la tête, sur des marches en fausse 3D (2e, 1er, 3e). Un membre
+// masqué reste « Un membre d'Erebor », sans classe ni apparence.
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import StandingFigure from './StandingFigure.vue';
+
+const props = defineProps({
+  rows: { type: Array, default: () => [] },
+  pointsText: { type: Function, required: true },
+});
+
+const STEP = { 1: 110, 2: 80, 3: 62 };
+const slots = computed(() => [2, 1, 3].map((place) => ({ place, row: props.rows[place - 1] || null })));
+
+// Des ornements plus petits sur téléphone (les trois tiennent côte à côte).
+const narrow = ref(false);
+let mq = null;
+const onChange = () => { narrow.value = mq.matches; };
+onMounted(() => {
+  mq = window.matchMedia('(max-width: 640px)');
+  onChange();
+  mq.addEventListener('change', onChange);
+});
+onBeforeUnmount(() => mq?.removeEventListener('change', onChange));
+const figureWidth = computed(() => (narrow.value ? 110 : 300));
+const ornamentWidth = computed(() => (narrow.value ? 120 : 280));
+const figureHeight = computed(() => (narrow.value ? 130 : 230));
+</script>
+
+<style scoped>
+.lp { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 18px; margin: 0; padding: 0; list-style: none; }
+.lp-slot { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.lp-step {
+  position: relative;
+  width: 100%;
+  margin-top: -8px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(180deg, var(--er-gold-pale), var(--er-gold) 60%, color-mix(in srgb, var(--er-gold) 70%, var(--er-bg)));
+  box-shadow: inset 0 -6px 12px color-mix(in srgb, var(--er-bg) 35%, transparent), 0 12px 24px rgba(0, 0, 0, .4);
+}
+.lp-slot--1 .lp-step { background: linear-gradient(180deg, var(--er-medal-gold), var(--er-gold)); }
+.lp-place { font-family: var(--er-font-display); font-size: 34px; font-weight: 700; color: var(--er-on-gold); }
+.lp-points { margin: 10px 0 0; font-family: var(--er-font-display); font-size: 24px; font-weight: 700; color: var(--er-gold-pale); font-variant-numeric: tabular-nums; }
+.lp-empty { display: flex; flex-direction: column; align-items: center; width: 100%; }
+@media (max-width: 640px) {
+  .lp { gap: 8px; }
+  .lp-place { font-size: 24px; }
+  .lp-points { font-size: 16px; }
+}
+</style>

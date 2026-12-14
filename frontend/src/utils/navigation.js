@@ -33,15 +33,18 @@ const GW2 = [
  * Une rubrique est soit un lien ({ key, label, to }), soit un menu ({ key, label, groups }),
  * où groups = [{ title, items: [{ key, label, to, countKey?, beta? }] }] (title vide : sans titre).
  */
-export function navFor(roles = []) {
+export function navFor(roles = [], { sealed = false } = {}) {
   const staff = isStaff(roles);
   const sections = [{ key: 'home', label: 'Accueil', to: '/accueil' }];
 
   // « Membres » (le registre) est un lien seul pour tout le monde. Les enrôleurs et plus ont en
   // plus l'onglet « Outils » : les outils du registre que leur rôle permet (décisions du 9 déc. 2026).
-  sections.push({ key: 'members', label: 'Membres', to: '/membres' });
+  // Pendant une partie d'Erebordle (lot 10), l'entrée est grisée : le serveur scelle le registre.
+  sections.push({ key: 'members', label: 'Membres', to: '/membres', locked: sealed });
   // Lot 09 : l'entraide, pour tous les membres (ses sous-pages surlignent la rubrique).
   sections.push({ key: 'entraide', label: 'Entraide', to: '/entraide' });
+  // Lot 10 : la Taverne (jeux du jour, classements, Apparence), pour tous les membres.
+  sections.push({ key: 'taverne', label: 'La Taverne', to: '/taverne' });
   if (staff) {
     sections.push({
       key: 'tools',
