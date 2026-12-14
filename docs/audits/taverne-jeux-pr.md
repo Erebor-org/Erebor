@@ -27,12 +27,15 @@ Lot 10 (spec `docs/specs/10-mini-jeux.md`, plan et décisions `docs/audits/taver
 - Bascule « Du jour / Libre · 90 s » en haut de chaque page, liens « Mode libre » sur les cartes et dans la colonne.
 - Le récap et l'ouverture #taverne couvrent les 7 jeux (`AVAILABLE_GAMES` retiré).
 
+**Hors Taverne : le tri par défaut de la page Membres** (demande du 14 décembre)
+- Le registre trie par défaut sur « Rang : direction, puis ancienneté » : Vieux roi, Main du roi, Conseiller, Enrôleur, Troubadour, puis Légende → Néophyte ; dans un même rang, les plus anciens d'abord (`rankHierarchy`, `utils/registre.js`). Les autres tris restent proposés.
+
 **Droits et triche** : inchangés dans leur principe. Le serveur juge chaque essai, tient le chrono du mode libre et ne renvoie la réponse qu'à la fin de la partie du membre. Les images du plateau sont relues sur la partie gardée, jamais sur le jeton. Aucune adresse dofusdb, aucun ID Discord.
 
 ## Tests
 
 - Backend : 560 tests (PHPUnit), dont `SortdleTest`, `PanoplieTest`, `ArtisanTest`, `AvisFragmentTest`, et le mode libre et le récap des nouveaux jeux.
-- Front : 175 tests (Vitest), ESLint et build sans erreur.
+- Front : 177 tests (Vitest), ESLint et build sans erreur.
 - Chaque jeu essayé en dev, à 1440 et 375 px ; les parties, la Renommée et les récompenses de test ont été supprimées après coup.
 
 ## Captures
