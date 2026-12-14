@@ -89,6 +89,15 @@ export function cellText(column, value) {
 export const STATUS_LABELS = { EN_COURS: 'En cours', GAGNEE: 'Trouvé', PERDUE: 'Perdu', ABANDON: 'Abandonné' };
 export const isFinished = (status) => ['GAGNEE', 'PERDUE', 'ABANDON'].includes(status);
 
+/** L'état d'une énigme du jour pour le joueur : [mot, ton] (ton → classe `tv-status is-…`). */
+const DAILY_STATES = { GAGNEE: ['Trouvé ✓', 'good'], PERDUE: ['Raté', 'bad'], ABANDON: ['Abandonné', 'bad'], EN_COURS: ['En cours', 'playing'] };
+export const dailyState = (status) => DAILY_STATES[status] || ['À jouer', 'todo'];
+
+/** L'adresse d'une énigme du jour (Dofusdle Expert : ?niveau=expert). */
+export function dailyLink(slug, level) {
+  return { path: `/taverne/${slug}`, query: level === 'EXPERT' ? { niveau: 'expert' } : {} };
+}
+
 /** Nombre à la française, avec l'espace fine insécable des milliers. */
 export function fmt(n) {
   if (n === null || n === undefined || Number.isNaN(Number(n))) return '—';

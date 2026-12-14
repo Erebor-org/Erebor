@@ -10,10 +10,10 @@
         :to="p.to"
         role="listitem"
         class="tg-chip"
-        :class="[`is-${p.tone}`, { 'is-current': p.key === current }]"
+        :class="{ 'is-current': p.key === current }"
         :aria-current="p.key === current ? 'page' : undefined"
       >
-        <strong>{{ p.name }}</strong><span>{{ p.state }}</span>
+        <strong>{{ p.name }}</strong><span class="tv-status" :class="`is-${p.tone}`">{{ p.state }}</span>
       </RouterLink>
       <span v-if="possible" class="tg-chip tg-chip--sum" role="listitem">Renommée {{ fmt(earned) }} / {{ fmt(possible) }}</span>
     </div>
@@ -35,7 +35,7 @@
           <strong>{{ p.label }}</strong>
           <span>{{ p.sub }}<template v-if="p.x2"> · <em class="tg-x2">×2</em></template></span>
         </span>
-        <span class="tg-state" :class="`is-${p.tone}`">{{ p.state }}</span>
+        <span class="tv-status" :class="`is-${p.tone}`">{{ p.state }}</span>
       </RouterLink>
       <p v-if="upcoming.length" class="tg-soon"><span>Bientôt :</span> {{ upcoming.map((g) => g.label).join(', ') }}.</p>
 
@@ -88,7 +88,7 @@ import { useRoute } from 'vue-router';
 import FramePanel from '@/components/royaume/FramePanel.vue';
 import ProgressBar from '@/components/royaume/ProgressBar.vue';
 import { useTaverneToday } from '@/composables/useTaverneToday';
-import { LEVELS, fmt } from '@/utils/taverne';
+import { LEVELS, dailyLink, dailyState, fmt } from '@/utils/taverne';
 
 const props = defineProps({
   /** « DOFUSDLE:NORMAL », « DOFUSDLE:EXPERT », « EREBORDLE:NORMAL », « libre:DOFUSDLE »… */
@@ -124,25 +124,14 @@ onMounted(centerChip);
 watch([() => props.current, () => puzzles.value.length], centerChip);
 watch(() => route.fullPath, toTop); // Normal ↔ Expert, jour ↔ libre (même page)
 
-const STATES = {
-  GAGNEE: ['Trouvé ✓', 'good'],
-  PERDUE: ['Raté', 'bad'],
-  ABANDON: ['Abandonné', 'bad'],
-  EN_COURS: ['En cours', 'playing'],
-};
-
-function linkOf(p) {
-  if (p.game === 'DOFUSDLE') return { path: '/taverne/dofusdle', query: p.level === 'EXPERT' ? { niveau: 'expert' } : {} };
-  return { path: `/taverne/${p.slug}` };
-}
 
 const daily = computed(() => puzzles.value.map((p) => {
   const several = p.game === 'DOFUSDLE';
-  const [word, tone] = STATES[p.status] || ['À jouer', 'todo'];
+  const [word, tone] = dailyState(p.status);
   const state = p.status === 'GAGNEE' && p.renown != null ? `${word} +${fmt(p.renown)}` : word;
   return {
     key: `${p.game}:${p.level}`,
-    to: linkOf(p),
+    to: dailyLink(p.slug, p.level),
     label: p.label,
     sub: several ? LEVELS[p.level]?.label : 'Énigme du jour',
     name: several ? `${p.label} ${LEVELS[p.level]?.label}` : p.label,
@@ -211,19 +200,6 @@ a.tg-item:hover { background: color-mix(in srgb, var(--er-gold) 8%, transparent)
 .tg-x2 { font-style: normal; font-weight: 700; color: var(--er-gold-light); }
 .tg-lock { flex: none; fill: none; stroke: var(--er-gold); stroke-width: 1.8; stroke-linejoin: round; }
 
-/* États : la couleur double toujours un mot (✓, Raté, En cours…) */
-.tg-state, .tg-chip span {
-  flex: none;
-  padding: 2px 8px;
-  font-size: 13px;
-  font-weight: 600;
-  white-space: nowrap;
-  border: 1px solid var(--er-line);
-  color: var(--er-text-soft);
-}
-.is-good.tg-state, .tg-chip.is-good span { color: var(--er-on-red); background: var(--er-guess-good); border-color: var(--er-guess-good); }
-.is-bad.tg-state, .tg-chip.is-bad span { color: var(--er-on-red); background: var(--er-guess-bad); border-color: var(--er-guess-bad); }
-.is-playing.tg-state, .tg-chip.is-playing span { color: var(--er-on-gold); background: var(--er-gold); border-color: var(--er-gold); }
 .tg-soon { margin: 6px 0 0; padding: 0 8px; font-size: 13px; line-height: 1.45; color: var(--er-faint); }
 .tg-soon span { color: var(--er-gold-light); }
 

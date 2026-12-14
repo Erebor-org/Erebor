@@ -29,6 +29,12 @@ async function load(force = false) {
   return pending;
 }
 
+/** La page de la Taverne charge elle-même /taverne/today (erreurs détaillées) et le partage. */
+function setToday(t) {
+  today.value = t;
+  error.value = false;
+}
+
 /** Reporte l'état d'une partie du jour (vue de DailyPlay) dans le récap, sans nouvel appel. */
 function patchDaily(game, view) {
   const g = today.value?.games.find((x) => x.game === game);
@@ -51,5 +57,5 @@ const earned = computed(() => puzzles.value.reduce((s, p) => s + (p.renown || 0)
 const possible = computed(() => puzzles.value.reduce((s, p) => s + (p.maxRenown || 0), 0));
 
 export function useTaverneToday() {
-  return { today, error, load, patchDaily, setFreeSeal, puzzles, earned, possible };
+  return { today, error, load, setToday, patchDaily, setFreeSeal, puzzles, earned, possible };
 }

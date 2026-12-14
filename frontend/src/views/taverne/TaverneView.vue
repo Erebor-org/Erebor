@@ -58,13 +58,33 @@
       <aside v-if="today" class="tv-side" aria-label="Ma journée et les classements">
         <FramePanel variant="gradient">
           <h2 class="tv-h2 tv-h2--row">Ma journée <span class="tv-tag">{{ doneCount }} / {{ playable.length }}</span></h2>
+          <!-- Récap du jour (14 déc. 2026) : la Renommée gagnée sur la Renommée possible, énigme par énigme -->
           <div class="tv-day">
-            <span class="tv-day-figure">{{ fmt(today.renownToday) }}</span>
+            <span class="tv-day-figure">{{ fmt(earned) }}<small class="tv-day-of"> / {{ fmt(possibleToday) }}</small></span>
             <p class="tv-day-text">
-              de Renommée aujourd’hui
-              <span v-if="possible > 0" class="tv-note">{{ fmt(possible) }} encore possible{{ possible > 1 ? 's' : '' }}<template v-if="x2Possible"> dont {{ fmt(x2Possible) }} avec {{ x2Game.label }} ×2</template></span>
+              de Renommée gagnée aujourd’hui
+              <span v-if="remaining > 0" class="tv-note">Encore {{ fmt(remaining) }} à gagner<template v-if="x2Possible"> dont {{ fmt(x2Possible) }} grâce au ×2</template>.</span>
+              <span v-else-if="possibleToday" class="tv-note">Tout est joué pour aujourd’hui.</span>
             </p>
           </div>
+          <ProgressBar
+            v-if="possibleToday"
+            class="tv-day-bar"
+            :value="(earned / possibleToday) * 100"
+            label="Renommée gagnée aujourd’hui"
+            :value-text="`${fmt(earned)} sur ${fmt(possibleToday)}`"
+          />
+          <ul class="tv-day-list">
+            <li v-for="p in dayPuzzles" :key="p.key">
+              <RouterLink :to="p.to" class="tv-day-row">
+                <span class="tv-day-what">
+                  <span class="tv-day-name">{{ p.name }}<em v-if="p.x2" class="tv-day-x2">×2</em></span>
+                  <span class="tv-day-pts">{{ p.points }}</span>
+                </span>
+                <span class="tv-status" :class="`is-${p.tone}`">{{ p.state }}</span>
+              </RouterLink>
+            </li>
+          </ul>
           <div class="tv-streak">
             <strong>{{ today.streak > 0 ? `Série de ${today.streak} jour${today.streak > 1 ? 's' : ''}` : 'Pas encore de série' }}</strong>
             <span class="tv-note">Joue au moins un jeu par jour pour la garder<template v-if="today.bestStreak > today.streak"> · ta meilleure : {{ today.bestStreak }} jours</template>.</span>
@@ -129,7 +149,8 @@ import DofusImage from '@/components/dofus/DofusImage.vue';
 import DailyGameCard from '@/components/taverne/DailyGameCard.vue';
 import TaverneHead from '@/components/taverne/TaverneHead.vue';
 import { taverne, taverneError } from '@/services/taverneApi';
-import { GAMES, dayLabel, duelArt, fmt, untilParisMidnight } from '@/utils/taverne';
+import { GAMES, LEVELS, dailyLink, dailyState, dayLabel, duelArt, fmt, isFinished, untilParisMidnight } from '@/utils/taverne';
+import { useTaverneToday } from '@/composables/useTaverneToday';
 import { setSealed } from '@/utils/taverneSeal';
 import '@/components/taverne/taverne.css';
 
@@ -137,9 +158,8 @@ const DUELS = [
   { title: 'Mêlée de sorts', text: 'Retrouve les 4 sorts d’une classe parmi 20 icônes. En 2 manches gagnantes.' },
   { title: 'Chaîne de zone', text: 'Chacun son tour, nomme un monstre de la même zone que le précédent. 15 s par tour.' },
 ];
-const MAX = { NORMAL: 50, EXPERT: 75 };
-
-const today = ref(null);
+// Partagé avec la colonne des jeux : ouvrir un jeu depuis la Taverne ne recharge rien.
+const { today, setToday, puzzles, earned, possible: possibleToday } = useTaverneToday();
 const loading = ref(true);
 const error = ref('');
 const showYesterday = ref(false);
@@ -148,7 +168,7 @@ async function load() {
   loading.value = true;
   error.value = '';
   try {
-    today.value = await taverne.today();
+    setToday(await taverne.today());
     setSealed(today.value.sealed);
   } catch (e) {
     error.value = taverneError(e);
@@ -183,10 +203,25 @@ const x2Game = computed(() => {
 });
 const doneCount = computed(() => playable.value.filter((g) => g.puzzles.length && g.puzzles.every((p) => p.status && p.status !== 'EN_COURS')).length);
 
-// Ce qui reste à gagner aujourd'hui (au mieux), et la part du ×2.
-const open = computed(() => playable.value.flatMap((g) => g.puzzles.filter((p) => p.ready && (!p.status || p.status === 'EN_COURS')).map((p) => ({ ...p, x2: g.x2 }))));
-const possible = computed(() => open.value.reduce((t, p) => t + (MAX[p.level] || 50) * (p.x2 ? 2 : 1), 0));
-const x2Possible = computed(() => open.value.filter((p) => p.x2).reduce((t, p) => t + (MAX[p.level] || 50), 0));
+// Ce qui reste à gagner aujourd'hui (au mieux), et la part du ×2 (le supplément qu'il apporte).
+const open = computed(() => puzzles.value.filter((p) => !isFinished(p.status)));
+const remaining = computed(() => open.value.reduce((t, p) => t + (p.maxRenown || 0), 0));
+const x2Possible = computed(() => open.value.filter((p) => p.x2).reduce((t, p) => t + (p.maxRenown || 0) / 2, 0));
+
+// Une ligne par énigme : état, points gagnés sur le maximum, ou « jusqu'à » s'il reste à jouer.
+const dayPuzzles = computed(() => puzzles.value.map((p) => {
+  const [word, tone] = dailyState(p.status);
+  const done = isFinished(p.status);
+  return {
+    key: `${p.game}:${p.level}`,
+    to: dailyLink(p.slug, p.level),
+    name: p.game === 'DOFUSDLE' ? `${p.label} ${LEVELS[p.level]?.label}` : p.label,
+    x2: p.x2,
+    state: word,
+    tone,
+    points: done ? `${p.renown > 0 ? '+' : ''}${fmt(p.renown ?? 0)} / ${fmt(p.maxRenown)}` : `jusqu’à ${fmt(p.maxRenown)}`,
+  };
+}));
 
 const dayRows = computed(() => {
   const l = today.value?.dayLadder;
@@ -208,8 +243,18 @@ const dayRows = computed(() => {
 .tv-duel { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; align-items: start; gap: 14px; }
 .dg-duel-art img { width: 48px; height: 48px; object-fit: contain; }
 .tv-duel-title { margin: 0 0 4px; font-family: var(--er-font-display); font-size: 20px; font-weight: 600; color: var(--er-gold-pale); }
-.tv-day { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
-.tv-day-figure { font-family: var(--er-font-display); font-size: 46px; font-weight: 700; line-height: 1; color: var(--er-gold-pale); }
+.tv-day { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+.tv-day-figure { flex: none; font-family: var(--er-font-display); font-size: 46px; font-weight: 700; line-height: 1; color: var(--er-gold-pale); }
+.tv-day-of { font-size: 22px; font-weight: 600; color: var(--er-text-soft); }
+.tv-day-bar { margin-bottom: 12px; }
+.tv-day-list { display: flex; flex-direction: column; gap: 4px; margin: 0 0 14px; padding: 0; list-style: none; }
+.tv-day-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--er-line-soft); color: var(--er-text); text-decoration: none; }
+.tv-day-row:hover { border-color: var(--er-gold); background: color-mix(in srgb, var(--er-gold) 8%, transparent); }
+.tv-day-row:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.tv-day-what { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tv-day-name { font-size: 15px; font-weight: 600; }
+.tv-day-x2 { margin-left: 6px; font-style: normal; font-weight: 700; color: var(--er-gold-light); }
+.tv-day-pts { font-size: 13px; color: var(--er-faint); }
 .tv-day-text { display: flex; flex-direction: column; margin: 0; font-size: 16px; color: var(--er-text); }
 .tv-streak { display: flex; flex-direction: column; gap: 2px; margin-bottom: 14px; padding: 10px 12px; border: 1px solid var(--er-line); }
 .tv-streak strong { color: var(--er-text); }

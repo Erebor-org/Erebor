@@ -43,6 +43,19 @@
   background: color-mix(in srgb, var(--er-gold) 12%, transparent);
   border: 1px solid var(--er-line);
 }
+/* État d'une énigme du jour (À jouer, En cours, Trouvé ✓, Raté…) : la couleur double un mot */
+.tv-status {
+  flex: none;
+  padding: 2px 8px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  border: 1px solid var(--er-line);
+  color: var(--er-text-soft);
+}
+.tv-status.is-good { color: var(--er-on-red); background: var(--er-guess-good); border-color: var(--er-guess-good); }
+.tv-status.is-bad { color: var(--er-on-red); background: var(--er-guess-bad); border-color: var(--er-guess-bad); }
+.tv-status.is-playing { color: var(--er-on-gold); background: var(--er-gold); border-color: var(--er-gold); }
 /* Bandeau doré « Renommée ×2 » */
 .tv-x2 {
   display: inline-flex;
