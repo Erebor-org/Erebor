@@ -10,6 +10,18 @@
   .tv-layout { grid-template-columns: minmax(0, 1fr); }
 }
 
+/* Pages de jeu avec la colonne des jeux (14 déc. 2026). Dès 1440 px : colonne | jeu | indices,
+   la grille des essais un peu resserrée pour tenir (7 colonnes d'Erebordle comprises). En dessous,
+   la colonne devient une bande de pastilles en haut et la page garde sa mise en page habituelle. */
+.en-page.tv-shell { max-width: 1480px; display: flex; flex-direction: column; gap: 14px; }
+.tv-shell-content { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+@media (min-width: 1440px) {
+  .en-page.tv-shell { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .tv-shell .tv-layout { grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; }
+  .tv-shell .gg .gg-table { min-width: calc(150px + var(--cols) * 98px); }
+  .tv-shell .gg .gg-th--who { width: 150px; }
+}
+
 .tv-h1 { margin: 6px 0 8px; font-family: var(--er-font-display); font-size: clamp(32px, 4.4vw, 56px); font-weight: 600; line-height: 1.05; text-wrap: balance; }
 .tv-h2 { margin: 0 0 14px; font-family: var(--er-font-display); font-size: 22px; font-weight: 600; color: var(--er-gold-pale); }
 .tv-h2--row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
