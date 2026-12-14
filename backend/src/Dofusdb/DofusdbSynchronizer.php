@@ -20,7 +20,12 @@ class DofusdbSynchronizer
     public const DUNGEONS = 'dungeons';
     public const ACHIEVEMENTS = 'achievements';
     public const IMAGES = 'images';
-    public const PARTS = [self::JOBS, self::DUNGEONS, self::ACHIEVEMENTS, self::IMAGES];
+    // La Taverne (lot 10) : bestiaire, classes et sorts, objets (panoplies, recettes), ornements.
+    public const BESTIARY = 'bestiary';
+    public const BREEDS = 'breeds';
+    public const ITEMS = 'items';
+    public const ORNAMENTS = 'ornaments';
+    public const PARTS = [self::JOBS, self::DUNGEONS, self::ACHIEVEMENTS, self::BESTIARY, self::BREEDS, self::ITEMS, self::ORNAMENTS, self::IMAGES];
 
     /** @var array<array<string, mixed>>|null donjons bruts, lus une fois par exécution */
     private ?array $rawDungeons = null;
@@ -31,6 +36,7 @@ class DofusdbSynchronizer
         private EntityManagerInterface $em,
         private DofusdbClient $client,
         private DofusAssets $assets,
+        private TaverneReferentials $taverne,
     ) {
     }
 
@@ -59,6 +65,19 @@ class DofusdbSynchronizer
                 $this->syncAchievements($report);
             }
             $this->em->flush();
+            // Les référentiels de la Taverne s'écrivent en lot (DBAL), après les donjons.
+            if (in_array(self::BESTIARY, $parts, true)) {
+                $this->taverne->bestiary($report, $this->now, $this->rawDungeons());
+            }
+            if (in_array(self::BREEDS, $parts, true)) {
+                $this->taverne->breeds($report, $this->now);
+            }
+            if (in_array(self::ITEMS, $parts, true)) {
+                $this->taverne->items($report, $this->now);
+            }
+            if (in_array(self::ORNAMENTS, $parts, true)) {
+                $this->taverne->ornaments($report, $this->now);
+            }
             $dryRun ? $connection->rollBack() : $connection->commit();
         } catch (\Throwable $e) {
             $connection->rollBack();

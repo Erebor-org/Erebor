@@ -37,3 +37,9 @@ console doctrine:migrations:status | tail -n 20
 # dans le front. Un échec (dofusdb injoignable) ne bloque jamais le démarrage du pod.
 console app:dofusdb:sync --only=jobs,dungeons,achievements --if-empty \
     || echo "Avertissement : synchronisation dofusdb échouée, le CronJob mensuel réessaiera." >&2
+
+# Référentiels de la Taverne (lot 10) : bestiaire, classes et sorts, ornements, une fois (une
+# minute environ). Les objets, plus longs à lire (20 000), viennent du CronJob mensuel : ils ne
+# servent qu'aux jeux de la PR 10b.
+console app:dofusdb:sync --only=bestiary,breeds,ornaments --if-empty \
+    || echo "Avertissement : synchronisation dofusdb (Taverne) échouée, le CronJob mensuel réessaiera." >&2
