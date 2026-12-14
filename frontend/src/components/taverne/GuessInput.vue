@@ -39,7 +39,7 @@
             @mousedown.prevent="pick(item)"
           >
             <DofusImage v-if="item.image" :src="serverImg(item.image)" alt="" width="32" height="32" class="gi-img" placeholder />
-            <span>{{ item.name }}</span>
+            <span class="gi-name">{{ item.name }}<small v-if="item.sub" class="gi-sub">{{ item.sub }}</small></span>
           </li>
         </ul>
       </div>
@@ -61,7 +61,7 @@ import { taverne } from '@/services/taverneApi';
 import { serverImg } from '@/utils/taverne';
 
 const props = defineProps({
-  kind: { type: String, required: true, validator: (v) => ['monsters', 'members', 'fragment'].includes(v) },
+  kind: { type: String, required: true, validator: (v) => ['monsters', 'members', 'fragment', 'items'].includes(v) },
   level: { type: String, default: null },
   placeholder: { type: String, default: '' },
   disabled: { type: Boolean, default: false },
@@ -73,7 +73,7 @@ const emit = defineEmits(['submit']);
 const uid = useId();
 const inputId = `gi-${uid}`;
 const listId = `gi-list-${uid}`;
-const listLabel = computed(() => ({ monsters: 'Monstres', members: 'Membres', fragment: 'Boss et classes' }[props.kind]));
+const listLabel = computed(() => ({ monsters: 'Monstres', members: 'Membres', fragment: 'Boss et classes', items: 'Pièces de panoplie' }[props.kind]));
 
 const input = ref(null);
 const text = ref('');
@@ -199,6 +199,8 @@ defineExpose({ reset, focus: () => input.value?.focus() });
 }
 .gi-option { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 12px; font-size: 16px; color: var(--er-text); cursor: pointer; }
 .gi-option.is-active, .gi-option:hover { background: var(--er-panel-2); color: var(--er-gold-pale); }
+.gi-name { display: flex; flex-direction: column; }
+.gi-sub { font-size: 12px; color: var(--er-muted); }
 .gi-img { width: 32px; height: 32px; object-fit: contain; }
 .gi-msg { margin: 8px 0 0; font-size: 15px; color: var(--er-gold-pale); }
 

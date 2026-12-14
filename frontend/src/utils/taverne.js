@@ -23,7 +23,10 @@ export const GAMES = {
     slug: 'fragment', label: 'Fragment', to: '/taverne/fragment', ready: true, free: false, sub: 'Boss ou classe',
     blurb: 'Un morceau d’image : un boss de donjon ou l’illustration d’une classe. À chaque essai raté, le cadre s’élargit.',
   },
-  PANOPLIE: { slug: 'panoplie', label: 'Panoplie', ready: false, sub: 'Niveau 100 à 200', blurb: 'Le nom d’une panoplie et ses emplacements vides : retrouve toutes les pièces.' },
+  PANOPLIE: {
+    slug: 'panoplie', label: 'Panoplie', to: '/taverne/panoplie', ready: true, free: false, sub: 'Niveau 100 à 200',
+    blurb: 'Le nom d’une panoplie et ses emplacements vides : retrouve toutes les pièces.',
+  },
   ARTISAN: { slug: 'artisan', label: 'Chaîne d’artisan', ready: false, sub: 'Facile', blurb: 'Relie deux objets par les ressources de leurs recettes, en un minimum de maillons.' },
   AVIS: {
     slug: 'avis', label: 'Avis de recherche', to: '/taverne/avis', ready: true, free: false, sub: 'Recherchés et boss',
@@ -70,6 +73,7 @@ export const HINT_LABELS = {
   EREBORDLE: ['Classe', 'Recruteur', 'Première lettre'],
   SORTDLE: ['Élément', 'Coût en PA', 'Première lettre'],
   FRAGMENT: ['Famille', 'Première lettre', 'Silhouette'],
+  PANOPLIE: ['Niveau', 'Les emplacements', 'Premières lettres'],
   AVIS: ['Famille', 'Butin', 'Silhouette'],
 };
 

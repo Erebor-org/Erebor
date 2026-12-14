@@ -5,7 +5,7 @@
       <li v-for="(g, i) in ordered" :key="`${g.guess.id}-${i}`" class="gl-item" :class="right(g) ? 'is-good' : 'is-bad'">
         <DofusImage v-if="g.guess.image" :src="serverImg(g.guess.image)" alt="" width="40" height="40" class="gl-img" placeholder />
         <span v-else class="gl-img gl-img--none" aria-hidden="true" />
-        <span class="gl-name">{{ g.guess.name }}<small v-if="stepLabels[g.guess.step]" class="gl-step">{{ stepLabels[g.guess.step] }}</small></span>
+        <span class="gl-name">{{ g.guess.name }}<small v-if="stepLabels[g.guess.step] || g.guess.type" class="gl-step">{{ stepLabels[g.guess.step] || g.guess.type }}</small></span>
         <span class="gl-mark">
           <span aria-hidden="true">{{ right(g) ? '✓' : '×' }}</span>
           <span class="sr-only">{{ right(g) ? 'trouvé' : 'raté' }}</span>
