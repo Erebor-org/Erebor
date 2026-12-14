@@ -13,7 +13,8 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  * - silhouette : l'image toute en noir, transparence gardée (Dofusdle, Fragment, Avis).
  * - blur : floue, de plus en plus nette avec `step` sur `steps` (Sortdle) ; nette au bout.
  * - distort : déformée par des vagues, sans jamais se préciser (Sortdle Expert).
- * - crop : un cadre centré en (`x`, `y`), qui couvre la fraction `size` de l'image (Fragment).
+ * - crop : un cadre centré en (`x`, `y`), qui couvre la fraction `size` de l'image (Fragment) ;
+ *   avec `seed`, le centre est tiré sur un pixel opaque (pas dans le vide autour d'un monstre).
  */
 final class ImagePreparer
 {
@@ -61,7 +62,7 @@ final class ImagePreparer
             'silhouette' => self::blacken($image),
             'blur' => self::blur($image, (int) ($params['step'] ?? 0), max(1, (int) ($params['steps'] ?? 1))),
             'distort' => self::distort($image, (int) ($params['seed'] ?? 0)),
-            'crop' => self::crop($image, (float) ($params['x'] ?? 0.5), (float) ($params['y'] ?? 0.5), (float) ($params['size'] ?? 1.0)),
+            'crop' => self::crop($image, ...(isset($params['seed']) ? self::opaquePoint($image, (int) $params['seed']) : [(float) ($params['x'] ?? 0.5), (float) ($params['y'] ?? 0.5)]), size: (float) ($params['size'] ?? 1.0)),
         };
         ob_start();
         imagepng($image, null, 6);
@@ -156,6 +157,29 @@ final class ImagePreparer
         imagefilter($out, IMG_FILTER_COLORIZE, 40, -20, 60);
 
         return $out;
+    }
+
+    /**
+     * Un point opaque de l'image, tiré avec la graine, loin des bords (15 % à 85 %) : le cadre de
+     * départ de Fragment tombe sur le sujet. Sans pixel opaque trouvé, le centre.
+     *
+     * @return array{0: float, 1: float}
+     */
+    private static function opaquePoint(\GdImage $image, int $seed): array
+    {
+        $random = new \Random\Randomizer(new \Random\Engine\Mt19937($seed));
+        $w = imagesx($image);
+        $h = imagesy($image);
+        for ($i = 0; $i < 400; $i++) {
+            $x = 0.15 + 0.7 * $random->getFloat(0, 1);
+            $y = 0.15 + 0.7 * $random->getFloat(0, 1);
+            $alpha = (imagecolorat($image, min($w - 1, (int) ($x * $w)), min($h - 1, (int) ($y * $h))) >> 24) & 0x7F;
+            if ($alpha < 30) {
+                return [$x, $y];
+            }
+        }
+
+        return [0.5, 0.5];
     }
 
     /** Un cadre de la fraction `size` de l'image, centré en (x, y) et gardé dans l'image, agrandi à 480 de large. */

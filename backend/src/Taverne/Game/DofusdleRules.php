@@ -8,8 +8,6 @@ use App\Taverne\Play\GuessResult;
 use App\Taverne\Play\Norm;
 use App\Taverne\TaverneError;
 use App\Taverne\TaverneVocabulary as V;
-use Doctrine\DBAL\ArrayParameterType;
-use Doctrine\DBAL\Connection;
 
 /**
  * Dofusdle (spec 10, § 5 ; plan, § 3.6) : deviner un monstre. Colonnes Région, Zone (vert :
@@ -27,10 +25,7 @@ final class DofusdleRules implements GameRules
     public const HINT_EVERY = Norm::HINT_EVERY;
     private const ZONES_SHOWN = 3;
 
-    /** @var array<int, array> */
-    private array $cache = [];
-
-    public function __construct(private readonly Connection $db, private readonly DofusAssets $assets)
+    public function __construct(private readonly MonsterCatalog $monsters, private readonly DofusAssets $assets)
     {
     }
 
@@ -113,72 +108,14 @@ final class DofusdleRules implements GameRules
     public function resolve(mixed $value, string $level): int
     {
         $types = V::DOFUSDLE_POOLS[$level] ?? throw TaverneError::invalid('Niveau inconnu.');
-        if (is_int($value) || (is_string($value) && ctype_digit($value))) {
-            $name = $this->db->fetchOne('SELECT name FROM dofus_monster WHERE id = ? AND is_active AND is_visible', [(int) $value]);
-        } elseif (is_string($value) && trim($value) !== '' && mb_strlen($value) <= 120) {
-            $name = $this->db->fetchOne(sprintf('SELECT name FROM dofus_monster WHERE is_active AND is_visible AND %s = %s ORDER BY id LIMIT 1', Feedback::foldSql('name'), Feedback::foldSql('CAST(? AS varchar)')), [$value]);
-        } else {
-            throw TaverneError::invalid('Propose un monstre.');
-        }
-        if ($name === false) {
-            throw TaverneError::invalid('Ce monstre n\'existe pas dans le bestiaire.');
-        }
-        $id = $this->db->fetchOne(
-            'SELECT min(id) FROM dofus_monster WHERE is_active AND is_visible AND lower(name) = lower(:name) AND type IN (:types)',
-            ['name' => $name, 'types' => $types],
-            ['types' => ArrayParameterType::STRING],
-        );
-        if ($id === null || $id === false) {
-            throw TaverneError::invalid($level === V::LEVEL_NORMAL
-                ? 'En Normal, seuls les boss de donjon et les monstres recherchés sont en jeu.'
-                : 'Ce monstre n\'est pas en jeu.');
-        }
 
-        return (int) $id;
+        return $this->monsters->resolve($value, $types, $level === V::LEVEL_NORMAL
+            ? 'En Normal, seuls les boss de donjon et les monstres recherchés sont en jeu.'
+            : 'Ce monstre n\'est pas en jeu.');
     }
 
-    /** Un monstre et ce qu'en montrent les colonnes. */
     private function monster(int $id): array
     {
-        if (isset($this->cache[$id])) {
-            return $this->cache[$id];
-        }
-        $m = $this->db->fetchAssociative(<<<'SQL'
-            SELECT m.id, m.name, m.gfx_id, m.race_id, m.super_race_id, m.level_min, m.type, m.area_ids, m.subarea_ids,
-                   r.name AS race, r.super_race_id AS race_super
-            FROM dofus_monster m LEFT JOIN dofus_monster_race r ON r.id = m.race_id
-            WHERE m.id = ?
-            SQL, [$id]) ?: throw TaverneError::notFound('Monstre introuvable.');
-        $areaIds = array_map('intval', json_decode((string) $m['area_ids'], true) ?: []);
-        $subareaIds = array_map('intval', json_decode((string) $m['subarea_ids'], true) ?: []);
-
-        return $this->cache[$id] = [
-            'id' => (int) $m['id'],
-            'name' => (string) $m['name'],
-            'gfxId' => $m['gfx_id'] !== null ? (int) $m['gfx_id'] : null,
-            'raceId' => $m['race_id'] !== null ? (int) $m['race_id'] : null,
-            'superRaceId' => $m['super_race_id'] !== null ? (int) $m['super_race_id'] : ($m['race_super'] !== null ? (int) $m['race_super'] : null),
-            'race' => $m['race'] ?? '—',
-            'level' => (int) $m['level_min'],
-            'type' => (string) $m['type'],
-            'areaIds' => $areaIds,
-            'subareaIds' => $subareaIds,
-            'areas' => $this->names('dofus_area', $areaIds),
-            'subareas' => $this->names('dofus_subarea', $subareaIds),
-        ];
-    }
-
-    /** @return string[] */
-    private function names(string $table, array $ids): array
-    {
-        if ($ids === []) {
-            return [];
-        }
-
-        return $this->db->fetchFirstColumn(
-            sprintf('SELECT DISTINCT name FROM %s WHERE id IN (:ids) ORDER BY name', $table),
-            ['ids' => $ids],
-            ['ids' => ArrayParameterType::INTEGER],
-        );
+        return $this->monsters->get($id);
     }
 }

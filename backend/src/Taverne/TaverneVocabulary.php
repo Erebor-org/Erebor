@@ -104,6 +104,10 @@ final class TaverneVocabulary
         self::MONSTER_MONSTRE => 'Monstre',
     ];
 
+    /** Les cibles de l'Avis de recherche (les recherchés et les boss) et de Fragment (les boss, plus les classes). */
+    public const AVIS_POOL = [self::MONSTER_AVIS, self::MONSTER_BOSS];
+    public const FRAGMENT_MONSTERS = [self::MONSTER_BOSS];
+
     /** Le vivier de chaque niveau de Dofusdle. */
     public const DOFUSDLE_POOLS = [
         self::LEVEL_NORMAL => [self::MONSTER_BOSS, self::MONSTER_AVIS],

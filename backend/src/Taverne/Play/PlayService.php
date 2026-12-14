@@ -105,13 +105,14 @@ final class PlayService
     }
 
     /**
-     * Ouvre la partie du jour sans essai : pour un jeu dont le plateau est une image (BoardImage),
-     * il faut la voir pour jouer, donc la partie démarre à « Jouer ». Les autres jeux démarrent à
+     * Ouvre la partie du jour sans essai : pour un jeu dont le plateau est une image (BoardImage)
+     * ou une affiche (BoardData), il faut le voir pour jouer, donc la partie démarre à « Jouer ». Les autres jeux démarrent à
      * leur premier essai.
      */
     public function start(int $userId, string $game, string $level): array
     {
-        if (!$this->rulesOf($game) instanceof BoardImage) {
+        $rules = $this->rulesOf($game);
+        if (!$rules instanceof BoardImage && !$rules instanceof BoardData) {
             throw TaverneError::invalid('Ce jeu démarre à ton premier essai.');
         }
 

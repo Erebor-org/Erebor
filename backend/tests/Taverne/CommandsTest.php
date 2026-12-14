@@ -30,16 +30,17 @@ class CommandsTest extends TaverneTestCase
         return $tester->getDisplay();
     }
 
+    /** Dofusdle (2), Erebordle, Fragment, Avis : 5 énigmes par jour (10b, étape 2). */
     public function testMidnightDrawsTodayAndTomorrowOnce(): void
     {
         $this->member('Siisko');
-        $this->assertStringContainsString('énigmes tirées : 6', $this->runCommand('app:taverne:minuit'));
+        $this->assertStringContainsString('énigmes tirées : 10', $this->runCommand('app:taverne:minuit'));
         $this->assertStringContainsString('énigmes tirées : 0', $this->runCommand('app:taverne:minuit'), 'toutes les 5 minutes : rien de plus');
         $this->assertSame(['2026-12-14', '2026-12-15'], $this->db->fetchFirstColumn('SELECT DISTINCT day FROM taverne_puzzle ORDER BY day'));
 
         // 00 h 02 à Paris le 15 : les énigmes du 15 sont déjà là, celles du 16 sont tirées.
         $this->moveClockTo('2026-12-14 23:02:00');
-        $this->assertStringContainsString('énigmes tirées : 3', $this->runCommand('app:taverne:minuit'));
+        $this->assertStringContainsString('énigmes tirées : 5', $this->runCommand('app:taverne:minuit'));
     }
 
     public function testMidnightClosesYesterdayAndTheSeasonOnTheFirst(): void

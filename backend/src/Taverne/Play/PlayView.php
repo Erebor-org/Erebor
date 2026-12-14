@@ -56,6 +56,8 @@ final class PlayView
             'renown' => $finished ? $play['score'] * ($puzzle['x2'] ? 2 : 1) : null,
             'answer' => $finished ? $rules->answer($puzzle) : null,
             'board' => $play !== null ? $this->board($puzzle['game'], $rules, $userId, (int) $play['id'], $play['guesses']) : null,
+            'boardData' => $play !== null && $rules instanceof BoardData ? $rules->boardData($puzzle, $play['guesses'], $finished) : null,
+            'startOnPlay' => $rules instanceof BoardImage || $rules instanceof BoardData,
         ];
     }
 
@@ -94,6 +96,7 @@ final class PlayView
             'remainingMs' => $open && $now !== null ? max(0, (int) round(((float) $deadline->format('U.u') - (float) $now->format('U.u')) * 1000)) : 0,
             'durationMs' => $play['duration_ms'] !== null ? (int) $play['duration_ms'] : null,
             'board' => $open ? $this->board($play['game'], $rules, (int) $play['user_id'], (int) $play['id'], $play['guesses'], (int) $play['state']['round']) : null,
+            'boardData' => $open && $rules instanceof BoardData ? $rules->boardData($this->freeRuns->puzzle($play), $play['guesses'], false) : null,
         ];
     }
 
