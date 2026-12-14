@@ -28,6 +28,11 @@ final class TaverneError extends \RuntimeException
         return new self('no_more_hints', 'Tous les indices sont déjà donnés.', 409);
     }
 
+    public static function hintLocked(int $after): self
+    {
+        return new self('hint_locked', sprintf('Cet indice s\'ouvre après %d essais ratés.', $after), 409);
+    }
+
     public static function invalid(string $message): self
     {
         return new self('invalid', $message, 400);
@@ -50,7 +55,7 @@ final class TaverneError extends \RuntimeException
 
     public static function expired(): self
     {
-        return new self('expired', 'Le temps de la course est écoulé.', 409);
+        return new self('expired', 'Le temps de la partie est écoulé.', 409);
     }
 
     /** @return array{error: string, message: string} */

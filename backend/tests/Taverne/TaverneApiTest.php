@@ -23,6 +23,8 @@ class TaverneApiTest extends TaverneTestCase
         $this->fullMonster(2, 'Tofu Royal', V::MONSTER_BOSS, 60, 102, 1, [1, 2], [12, 21]);
         $this->fullMonster(3, 'Dragoeuf Ardoise', V::MONSTER_AVIS, 20, 201, 2, [2], [21]);
         $this->fullMonster(4, 'Bouftou', V::MONSTER_MONSTRE, 10, 101, 1, [1], [11, 12]);
+        $this->fullMonster(5, 'Wa Wabbit', V::MONSTER_BOSS, 80, 102, 1, [2], [21]);
+        $this->fullMonster(6, 'Kardorim', V::MONSTER_AVIS, 30, 201, 2, [2], [21]);
         $this->player = $this->member('Siisko');
         $this->setPuzzle(V::DOFUSDLE, V::LEVEL_NORMAL, 1, '2026-12-14', true);
         $this->setPuzzle(V::DOFUSDLE, V::LEVEL_EXPERT, 4);
@@ -60,7 +62,10 @@ class TaverneApiTest extends TaverneTestCase
     public function testAFullDofusdleGameThroughTheApi(): void
     {
         $daily = $this->requestAs($this->player, 'GET', '/taverne/dofusdle/daily?level=NORMAL');
-        $this->assertSame([null, false, 10, 3, 10, 50, null], [$daily['status'], $daily['started'], $daily['maxGuesses'], $daily['hintCount'], $daily['hintCost'], $daily['maxScore'], $daily['answer']]);
+        $this->assertSame([null, false, 15, 3, [4, 8, 12], 50, null], [$daily['status'], $daily['started'], $daily['maxGuesses'], $daily['hintCount'], $daily['hintUnlocks'], $daily['maxScore'], $daily['answer']]);
+
+        $this->requestAs($this->player, 'POST', '/taverne/dofusdle/daily/hint', ['level' => 'NORMAL']);
+        $this->assertSame([409, 'hint_locked'], [$this->status(), json_decode($this->raw(), true)['error']]);
 
         $r = $this->requestAs($this->player, 'POST', '/taverne/dofusdle/daily/guess', ['value' => 'Tofu Royal', 'level' => 'NORMAL']);
         $this->assertSame(200, $this->status());
@@ -71,6 +76,10 @@ class TaverneApiTest extends TaverneTestCase
         $this->requestAs($this->player, 'POST', '/taverne/dofusdle/daily/guess', ['value' => 'Tofu Royal', 'level' => 'NORMAL']);
         $this->assertSame([400, 'Déjà proposé.'], [$this->status(), json_decode($this->raw(), true)['message']]);
 
+        foreach (['Dragoeuf Ardoise', 'Wa Wabbit', 'Kardorim'] as $miss) {
+            $this->requestAs($this->player, 'POST', '/taverne/dofusdle/daily/guess', ['value' => $miss, 'level' => 'NORMAL']);
+            $this->assertSame(200, $this->status());
+        }
         $h = $this->requestAs($this->player, 'POST', '/taverne/dofusdle/daily/hint', ['level' => 'NORMAL']);
         $this->assertSame('silhouette', $h['hints'][0]['kind']);
         $image = $h['hints'][0]['image'];
@@ -87,7 +96,7 @@ class TaverneApiTest extends TaverneTestCase
         $this->assertNull($this->client->getResponse()->headers->get('Content-Disposition'));
 
         $win = $this->requestAs($this->player, 'POST', '/taverne/dofusdle/daily/guess', ['value' => 1, 'level' => 'NORMAL']);
-        $this->assertSame([V::STATUS_WON, 35, 70], [$win['status'], $win['score'], $win['renown']], '50 − 5 − 10, ×2');
+        $this->assertSame([V::STATUS_WON, 30, 60], [$win['status'], $win['score'], $win['renown']], '50 − 4 × 5 (indice gratuit), ×2');
         $this->assertSame('Bouftou Royal', $win['answer']['name'], 'la réponse, une fois la partie finie');
 
         $this->requestAs($this->player, 'POST', '/taverne/dofusdle/daily/guess', ['value' => 'Bouftou', 'level' => 'NORMAL']);
@@ -95,9 +104,9 @@ class TaverneApiTest extends TaverneTestCase
 
         // L'Expert est une autre partie, toujours ouverte.
         $expert = $this->requestAs($this->player, 'GET', '/taverne/dofusdle/daily?level=EXPERT');
-        $this->assertSame([null, 75, 15], [$expert['status'], $expert['maxScore'], $expert['hintCost']]);
+        $this->assertSame([null, 75, [4, 8, 12]], [$expert['status'], $expert['maxScore'], $expert['hintUnlocks']]);
         $today = $this->requestAs($this->player, 'GET', '/taverne/today');
-        $this->assertSame(70, $today['renownToday']);
+        $this->assertSame(60, $today['renownToday']);
         $this->assertSame('Siisko', $today['dayLadder']['podium'][0]['pseudo']);
     }
 

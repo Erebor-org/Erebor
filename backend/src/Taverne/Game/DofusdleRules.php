@@ -14,14 +14,16 @@ use Doctrine\DBAL\Connection;
  * Dofusdle (spec 10, § 5 ; plan, § 3.6) : deviner un monstre. Colonnes Région, Zone (vert :
  * mêmes ensembles, orange : au moins une en commun), Niveau (↑↓ sur le niveau du plus petit
  * grade), Famille (orange : même super-famille), Type. Indices : silhouette, première lettre,
- * zone exacte. 10 essais.
+ * zone exacte. 15 essais ;
+ * en partie du jour, un indice gratuit s'ouvre tous les 4 essais ratés (décision du 14 déc. 2026).
  *
  * Un essai est un monstre **du vivier du niveau** (Normal : boss et recherchés seulement), donné
  * par son id ou son nom ; deux homonymes comptent pour un (le plus petit id, comme au tirage).
  */
 final class DofusdleRules implements GameRules
 {
-    public const MAX_GUESSES = 10;
+    public const MAX_GUESSES = 15;
+    public const HINT_EVERY = 4;
     private const ZONES_SHOWN = 3;
 
     /** @var array<int, array> */
@@ -39,6 +41,12 @@ final class DofusdleRules implements GameRules
     public function maxGuesses(string $level): int
     {
         return self::MAX_GUESSES;
+    }
+
+    /** Essais ratés après lesquels le n-ième indice s'ouvre (partie du jour) : 4, 8, 12. */
+    public function hintUnlockAfter(int $n): int
+    {
+        return self::HINT_EVERY * $n;
     }
 
     public function hintCount(): int

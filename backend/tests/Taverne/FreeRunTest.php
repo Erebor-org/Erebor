@@ -8,8 +8,9 @@ use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\Console\Tester\CommandTester;
 
 /**
- * La course libre (spec 10, § 12 « Mode libre ») : chrono tenu par le serveur, indices à 5 s,
- * tolérance de 2 s, score et records, aucune Renommée, jamais l'énigme du jour en cible.
+ * Le mode libre (spec 10, § 12 « Mode libre ») : chrono tenu par le serveur, indices à 5 s,
+ * tolérance de 2 s, score et records (départagés au nombre d'essais, puis à la durée), aucune
+ * Renommée, jamais l'énigme du jour en cible.
  */
 class FreeRunTest extends TaverneTestCase
 {
@@ -99,11 +100,32 @@ class FreeRunTest extends TaverneTestCase
         }
 
         $ladder = $this->requestAs($this->player, 'GET', '/taverne/ladders/LIBRE?game=DOFUSDLE&difficulty=NORMAL');
-        $this->assertSame(['Bardrum', 'Siisko'], array_column($ladder['items'], 'pseudo'), 'à score égal, la course la plus courte');
+        $this->assertSame(['Bardrum', 'Siisko'], array_column($ladder['items'], 'pseudo'), 'à score et essais égaux, la partie la plus courte');
         $this->assertSame([10000, 30000], array_column($ladder['items'], 'durationMs'));
         $this->assertSame(2, $ladder['me']['rank']);
         $this->assertContains('HF_PUITS_REVE', $this->rewardsOf($this->player), 'top 10 d\'un mode libre');
         $this->assertContains('HF_PUITS_CAUCHEMARDESQUE', $this->rewardsOf($other), 'le record');
+    }
+
+    public function testAtEqualScoreFewerTriesBeatAFasterRun(): void
+    {
+        $other = $this->member('Bardrum');
+        foreach ([[$this->player, 0, '10:00:40'], [$other, 1, '10:00:10']] as [$user, $misses, $endAt]) {
+            $this->moveClockTo('2026-12-14 10:00:00');
+            $run = $this->requestAs($user, 'POST', '/taverne/dofusdle/free/start', ['difficulty' => 'NORMAL']);
+            $target = $this->target($run['id']);
+            for ($i = 0; $i < $misses; $i++) {
+                $this->requestAs($user, 'POST', "/taverne/free/{$run['id']}/guess", ['value' => $target === 3 ? 5 : 3]);
+            }
+            $r = $this->requestAs($user, 'POST', "/taverne/free/{$run['id']}/guess", ['value' => $target]);
+            $this->assertSame($misses + 1, $r['tries']);
+            $this->moveClockTo('2026-12-14 ' . $endAt);
+            $this->requestAs($user, 'POST', "/taverne/free/{$run['id']}/end");
+        }
+
+        $ladder = $this->requestAs($this->player, 'GET', '/taverne/ladders/LIBRE?game=DOFUSDLE&difficulty=NORMAL');
+        $this->assertSame(['Siisko', 'Bardrum'], array_column($ladder['items'], 'pseudo'), 'à score égal, le moins d\'essais, même plus lent');
+        $this->assertSame([1, 2], array_column($ladder['items'], 'tries'));
     }
 
     public function testRunsAreOwnedAndExpiredOnesAreSwept(): void

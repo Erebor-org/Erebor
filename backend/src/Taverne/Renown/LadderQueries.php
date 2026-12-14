@@ -71,30 +71,31 @@ final class LadderQueries
     }
 
     /**
-     * Les records du mode libre d'un jeu et d'une difficulté : la meilleure course de chaque
-     * membre actif (score, puis la plus courte), courses finies seulement.
+     * Les records du mode libre d'un jeu et d'une difficulté : la meilleure partie de chaque
+     * membre actif (bonnes réponses, puis le moins d'essais, puis la plus courte), parties finies
+     * seulement.
      *
      * @param array{0: \DateTimeImmutable, 1: \DateTimeImmutable}|null $bounds début et fin (exclue) de la saison
-     * @return array<array{userId: int, points: int, durationMs: int, rank: int}>
+     * @return array<array{userId: int, points: int, tries: ?int, durationMs: int, rank: int}>
      */
     public function freeRecords(string $game, string $difficulty, ?array $bounds = null): array
     {
         $rows = $this->db->fetchAllAssociative(<<<'SQL'
-            SELECT p.user_id, p.score, COALESCE(p.duration_ms, 90000) AS duration_ms FROM (
-                SELECT DISTINCT ON (p.user_id) p.user_id, p.score, p.duration_ms, p.finished_at
+            SELECT p.user_id, p.score, p.tries, COALESCE(p.duration_ms, 90000) AS duration_ms FROM (
+                SELECT DISTINCT ON (p.user_id) p.user_id, p.score, CAST(p.state->>'tries' AS int) AS tries, p.duration_ms, p.finished_at
                 FROM taverne_play p
                 JOIN "user" u ON u.id = p.user_id
                 JOIN characters c ON c.id = u.character_id AND c.is_archived = false
                 WHERE p.mode = 'FREE' AND p.game = :game AND p.difficulty = :difficulty AND p.status <> 'EN_COURS' AND p.score > 0
                   AND (CAST(:from AS timestamptz) IS NULL OR (p.started_at >= CAST(:from AS timestamptz) AND p.started_at < CAST(:to AS timestamptz)))
-                ORDER BY p.user_id, p.score DESC, p.duration_ms ASC, p.finished_at ASC
+                ORDER BY p.user_id, p.score DESC, CAST(p.state->>'tries' AS int) ASC NULLS LAST, p.duration_ms ASC, p.finished_at ASC
             ) p
-            ORDER BY p.score DESC, duration_ms ASC, p.finished_at ASC, p.user_id ASC
+            ORDER BY p.score DESC, p.tries ASC NULLS LAST, duration_ms ASC, p.finished_at ASC, p.user_id ASC
             SQL, ['game' => $game, 'difficulty' => $difficulty, 'from' => $bounds ? $bounds[0]->format(DATE_ATOM) : null, 'to' => $bounds ? $bounds[1]->format(DATE_ATOM) : null]);
 
         $out = [];
         foreach ($rows as $i => $row) {
-            $out[] = ['userId' => (int) $row['user_id'], 'points' => (int) $row['score'], 'durationMs' => (int) $row['duration_ms'], 'rank' => $i + 1];
+            $out[] = ['userId' => (int) $row['user_id'], 'points' => (int) $row['score'], 'tries' => $row['tries'] !== null ? (int) $row['tries'] : null, 'durationMs' => (int) $row['duration_ms'], 'rank' => $i + 1];
         }
 
         return $out;

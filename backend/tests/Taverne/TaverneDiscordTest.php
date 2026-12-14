@@ -226,9 +226,9 @@ class TaverneDiscordTest extends TaverneTestCase
         $this->assertSame('Le récap du 14 décembre', $embed['title']);
         $this->assertSame('3 membres ont joué.', $embed['description']);
         $this->assertSame('Dofusdle Normal', $embed['fields'][0]['name']);
-        $this->assertSame("2 joueurs · 2 trouvés\nLe plus rapide : **Rapide** en 42 s, 3 essais\nLa réponse : ||Kimbo||", $embed['fields'][0]['value']);
+        $this->assertSame("2 joueurs · 2 trouvés\nLe moins d'essais : **Lente**, 2 essais (1 min 30 s)\nLa réponse : ||Kimbo||", $embed['fields'][0]['value'], 'le moins d\'essais avant le plus rapide');
         $this->assertSame('Erebordle', $embed['fields'][1]['name']);
-        $this->assertSame("2 joueurs · 1 trouvé\nLe plus rapide : **Un membre d'Erebor** en 1 min 05 s, 4 essais\nLa réponse : ||Lente||", $embed['fields'][1]['value']);
+        $this->assertSame("2 joueurs · 1 trouvé\nLe moins d'essais : **Un membre d'Erebor**, 4 essais (1 min 05 s)\nLa réponse : ||Lente||", $embed['fields'][1]['value']);
         $this->assertStringNotContainsString('Masque', json_encode($recap));
 
         $this->assertSame('taverne_opening', $opening['event']);

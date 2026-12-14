@@ -45,8 +45,8 @@ class SealTest extends TaverneTestCase
         $plays->guess($player->getId(), V::DOFUSDLE, V::LEVEL_NORMAL, 'faux');
         $this->assertFalse($this->guard()->isSealed($player->getId()), 'Dofusdle ne scelle rien');
 
-        $plays->hint($player->getId(), V::EREBORDLE, V::LEVEL_NORMAL);
-        $this->assertTrue($this->guard()->isSealed($player->getId()), 'un indice commence la partie');
+        $plays->guess($player->getId(), V::EREBORDLE, V::LEVEL_NORMAL, 'faux');
+        $this->assertTrue($this->guard()->isSealed($player->getId()), 'un essai commence la partie');
         $plays->giveUp($player->getId(), V::EREBORDLE, V::LEVEL_NORMAL);
         $this->assertFalse($this->guard()->isSealed($player->getId()), 'abandon : rouvert');
     }

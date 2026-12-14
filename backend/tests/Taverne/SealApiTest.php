@@ -78,8 +78,13 @@ class SealApiTest extends TaverneTestCase
     public function testTheSealFallsAtTheEndOfTheGame(): void
     {
         $this->requestAs($this->player, 'POST', '/taverne/erebordle/daily/hint');
+        $this->assertSame(409, $this->status(), 'pas d\'indice avant 4 essais ratés');
         $this->requestAs($this->player, 'GET', '/characters/');
-        $this->assertSame(423, $this->status(), 'un indice commence la partie');
+        $this->assertSame(200, $this->status(), 'un indice refusé ne commence rien');
+
+        $this->requestAs($this->player, 'POST', '/taverne/erebordle/daily/guess', ['value' => 'Siisko']);
+        $this->requestAs($this->player, 'GET', '/characters/');
+        $this->assertSame(423, $this->status(), 'un essai commence la partie');
 
         $this->requestAs($this->player, 'POST', '/taverne/erebordle/daily/give-up');
         foreach (['/characters/', '/dashboard/home', '/notifications', '/taverne/ladders/JEUX'] as $p) {

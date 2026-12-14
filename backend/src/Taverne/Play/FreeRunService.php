@@ -62,7 +62,7 @@ final class FreeRunService
         }
         $this->closeOpenRuns($userId);
         $target = $this->drawTarget($game, $difficulty, []);
-        $state = ['target' => $target, 'round' => 1, 'roundHints' => 0, 'penalty' => 0, 'served' => [$target], 'solved' => []];
+        $state = ['target' => $target, 'round' => 1, 'roundHints' => 0, 'penalty' => 0, 'tries' => 0, 'served' => [$target], 'solved' => []];
 
         $id = (int) $this->db->fetchOne(<<<'SQL'
             INSERT INTO taverne_play (user_id, puzzle_id, game, mode, difficulty, status, guesses, hints_used, score, state, started_at)
@@ -85,9 +85,11 @@ final class FreeRunService
             $result = $rules->evaluate($puzzle, $value);
             PlayService::refuseRepeat($play['guesses'], $result);
             $answer = null;
+            // Tous les essais de la partie : à bonnes réponses égales, le moins d'essais l'emporte.
+            $state = $play['state'];
+            $state['tries'] = (int) ($state['tries'] ?? 0) + 1;
             if ($result->correct) {
                 $answer = $rules->answer($puzzle);
-                $state = $play['state'];
                 $state['solved'][] = ['round' => $state['round'], 'name' => $answer['name'], 'hints' => $state['roundHints']];
                 $state['target'] = $this->drawTarget($play['game'], $play['difficulty'], $state['served']);
                 $state['served'][] = $state['target'];
@@ -97,7 +99,7 @@ final class FreeRunService
             } else {
                 $guesses = $play['guesses'];
                 $guesses[] = ['guess' => $result->guess, 'feedback' => $result->feedback, 'correct' => false];
-                $this->save($play['id'], ['guesses' => $guesses]);
+                $this->save($play['id'], ['guesses' => $guesses, 'state' => $state]);
             }
 
             return ['play' => $this->load($play['id']), 'result' => $result, 'answer' => $answer];

@@ -24,6 +24,13 @@ interface GameRules
     public function hintCount(): int;
 
     /**
+     * Le nombre d'essais ratés après lequel le n-ième indice (à partir de 1) s'ouvre, en partie du
+     * jour (spec 10, § 4 : les indices récompensent la persévérance, pas la vitesse). Le mode
+     * libre n'est pas concerné : un indice y coûte du temps.
+     */
+    public function hintUnlockAfter(int $n): int;
+
+    /**
      * Compare un essai à l'énigme.
      *
      * @param array{id: int, game: string, level: string, day: string, answer_ref: int, data: array} $puzzle

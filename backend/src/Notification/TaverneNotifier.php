@@ -12,7 +12,8 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  * `taverne`. Quatre messages, et aucun autre :
  * - l'ouverture des jeux du jour (seul message qui mentionne le rôle @Joueurs, si son id est
  *   configuré ; allowed_mentions n'autorise que ce rôle, jamais @everyone ni @here) ;
- * - le récap de la veille (joueurs, le plus rapide de chaque énigme, réponses, jalons de série) ;
+ * - le récap de la veille (joueurs, le meilleur de chaque énigme au moins d'essais, réponses,
+ *   jalons de série) ;
  * - les récompenses Rares ou plus rares, avec l'ornement composé par le site ;
  * - le podium du mois, le 1er.
  * Les noms arrivent déjà masqués (TaverneDigest, RewardAnnouncer). Aucun ID Discord.
@@ -71,8 +72,8 @@ final class TaverneNotifier
         $fields = [];
         foreach ($r['puzzles'] as $p) {
             $lines = [sprintf('%d joueur%s · %d trouvé%s', $p['players'], $p['players'] > 1 ? 's' : '', $p['found'], $p['found'] > 1 ? 's' : '')];
-            if ($p['fastest'] !== null) {
-                $lines[] = sprintf('Le plus rapide : **%s** en %s, %d essai%s', $p['fastest']['name'], self::duration($p['fastest']['durationMs']), $p['fastest']['guesses'], $p['fastest']['guesses'] > 1 ? 's' : '');
+            if ($p['best'] !== null) {
+                $lines[] = sprintf('Le moins d\'essais : **%s**, %d essai%s (%s)', $p['best']['name'], $p['best']['guesses'], $p['best']['guesses'] > 1 ? 's' : '', self::duration($p['best']['durationMs']));
             }
             if ($p['answer'] !== null) {
                 $lines[] = sprintf('La réponse : ||%s||', $p['answer']);

@@ -53,7 +53,8 @@ final class TaverneDigest
     }
 
     /**
-     * Le récap d'une journée close : joueurs, trouvés, le plus rapide de chaque énigme, la réponse ;
+     * Le récap d'une journée close : joueurs, trouvés, le meilleur de chaque énigme (le moins
+     * d'essais, puis le plus rapide), la réponse ;
      * et les jalons de série (Songeur) atteints ce jour-là.
      *
      * @return array{day: string, players: int, puzzles: list<array<string, mixed>>, streaks: list<array{name: string, days: int}>}
@@ -75,7 +76,7 @@ final class TaverneDigest
                     WHERE p.puzzle_id = ? AND p.mode = 'DAILY' AND p.status <> 'EN_COURS'
                     SQL, [$puzzle['id']]);
                 $won = array_values(array_filter($rows, fn (array $r) => $r['status'] === V::STATUS_WON && $r['duration_ms'] !== null));
-                usort($won, fn (array $a, array $b) => [(int) $a['duration_ms'], (int) $a['guesses'], (int) $a['user_id']] <=> [(int) $b['duration_ms'], (int) $b['guesses'], (int) $b['user_id']]);
+                usort($won, fn (array $a, array $b) => [(int) $a['guesses'], (int) $a['duration_ms'], (int) $a['user_id']] <=> [(int) $b['guesses'], (int) $b['duration_ms'], (int) $b['user_id']]);
                 foreach ($rows as $r) {
                     $everyone[(int) $r['user_id']] = true;
                 }
@@ -85,7 +86,7 @@ final class TaverneDigest
                     'label' => V::GAME_LABELS[$game] . (count(V::DAILY_LEVELS[$game] ?? []) > 1 ? ' ' . ($level === V::LEVEL_EXPERT ? 'Expert' : 'Normal') : ''),
                     'players' => count($rows),
                     'found' => count($won),
-                    'fastest' => $won !== [] ? ['userId' => (int) $won[0]['user_id'], 'durationMs' => (int) $won[0]['duration_ms'], 'guesses' => (int) $won[0]['guesses']] : null,
+                    'best' => $won !== [] ? ['userId' => (int) $won[0]['user_id'], 'durationMs' => (int) $won[0]['duration_ms'], 'guesses' => (int) $won[0]['guesses']] : null,
                     'answer' => $this->plays->rulesOf($game)->answer($puzzle)['name'] ?? null,
                 ];
             }
@@ -93,12 +94,12 @@ final class TaverneDigest
 
         $streaks = $this->streakMilestones(array_keys($everyone), $day);
         $names = $this->names(array_merge(
-            array_filter(array_map(fn (array $p) => $p['fastest']['userId'] ?? null, $puzzles)),
+            array_filter(array_map(fn (array $p) => $p['best']['userId'] ?? null, $puzzles)),
             array_column($streaks, 'userId'),
         ));
         foreach ($puzzles as $i => $p) {
-            if ($p['fastest'] !== null) {
-                $puzzles[$i]['fastest']['name'] = $names[$p['fastest']['userId']] ?? AppearanceService::HIDDEN_NAME;
+            if ($p['best'] !== null) {
+                $puzzles[$i]['best']['name'] = $names[$p['best']['userId']] ?? AppearanceService::HIDDEN_NAME;
             }
         }
 

@@ -89,7 +89,7 @@ final class LadderView
             }
         }
         $cards = $this->appearance->cards(array_values(array_unique(array_merge(array_column($shown, 'userId'), [$userId]))));
-        $line = fn (array $row) => ['rank' => $row['rank'], 'points' => $row['points'], 'durationMs' => $row['durationMs'] ?? null, 'me' => $row['userId'] === $userId]
+        $line = fn (array $row) => ['rank' => $row['rank'], 'points' => $row['points'], 'tries' => $row['tries'] ?? null, 'durationMs' => $row['durationMs'] ?? null, 'me' => $row['userId'] === $userId]
             + AppearanceService::forLadder($cards[$row['userId']] ?? null, $row['userId'] === $userId);
         $items = array_map($line, $shown);
 

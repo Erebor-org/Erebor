@@ -105,7 +105,8 @@ final class PlayService
     }
 
     /**
-     * L'indice suivant de l'énigme du jour (il reste acquis et coûte, même si l'on abandonne).
+     * L'indice suivant de l'énigme du jour : gratuit, il s'ouvre après un nombre d'essais ratés
+     * (GameRules::hintUnlockAfter) et reste acquis.
      *
      * @return array{play: array, hint: array<string, mixed>}
      */
@@ -117,6 +118,10 @@ final class PlayService
         $play = $this->inPlay($userId, $puzzle, function (array $play) use ($rules, $puzzle, &$hint) {
             if ($play['hints_used'] >= $rules->hintCount()) {
                 throw TaverneError::noMoreHints();
+            }
+            $after = $rules->hintUnlockAfter($play['hints_used'] + 1);
+            if (count($play['guesses']) < $after) {
+                throw TaverneError::hintLocked($after);
             }
             $play['hints_used']++;
             $hint = $rules->hint($puzzle, $play['hints_used']);
@@ -221,7 +226,7 @@ final class PlayService
     {
         $now = $this->paris->now();
         $won = $status === V::STATUS_WON;
-        $score = $this->scoring->daily($won, count($play['guesses']), (int) $play['hints_used'], $puzzle['game'], $puzzle['level']);
+        $score = $this->scoring->daily($won, count($play['guesses']), $puzzle['game'], $puzzle['level']);
         $duration = (int) round(((float) $now->format('U.u') - (float) (new \DateTimeImmutable($play['started_at']))->format('U.u')) * 1000);
         $this->db->executeStatement(
             'UPDATE taverne_play SET status = ?, score = ?, finished_at = ?, duration_ms = ? WHERE id = ?',

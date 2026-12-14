@@ -43,7 +43,8 @@ final class PlayView
             'x2' => $puzzle['x2'],
             'maxGuesses' => $rules->maxGuesses($puzzle['level']),
             'hintCount' => $rules->hintCount(),
-            'hintCost' => (int) round(10 * $this->scoring->weight($puzzle['game'], $puzzle['level'])),
+            // Essais ratés qui ouvrent chaque indice (4, 8, 12) ; les indices sont gratuits.
+            'hintUnlocks' => array_map(fn (int $n) => $rules->hintUnlockAfter($n), range(1, $rules->hintCount())),
             'maxScore' => $max,
             'status' => $play['status'] ?? null,
             'started' => $play !== null,
@@ -77,6 +78,7 @@ final class PlayView
             'difficulty' => $play['difficulty'],
             'status' => $play['status'],
             'score' => $play['score'],
+            'tries' => (int) ($play['state']['tries'] ?? 0),
             'round' => (int) ($play['state']['round'] ?? 1),
             'guesses' => $open ? $play['guesses'] : [],
             'hintCount' => $rules->hintCount(),

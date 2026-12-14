@@ -6,15 +6,14 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
  * Le barème d'une partie du jour (spec 10, § 4) : 50 au premier essai, −5 par essai de plus,
- * −10 par indice, au minimum 10 si la réponse est trouvée, 0 sinon. Dofusdle Expert : le même
- * barème multiplié par `app.taverne.expert_weight` (1,5), arrondi à l'unité : 75 au plus,
- * 15 au minimum, 15 par indice.
+ * au minimum 10 si la réponse est trouvée, 0 sinon. Seuls les essais comptent : les indices sont
+ * gratuits (décision du 14 déc. 2026). Dofusdle Expert : le même barème multiplié par
+ * `app.taverne.expert_weight` (1,5), arrondi à l'unité : 75 au plus, 15 au minimum.
  */
 final class Scoring
 {
     public const MAX = 50;
     public const PER_EXTRA_GUESS = 5;
-    public const PER_HINT = 10;
     public const FLOOR = 10;
 
     public function __construct(
@@ -22,12 +21,12 @@ final class Scoring
     ) {
     }
 
-    public function daily(bool $won, int $guesses, int $hints, string $game, string $level): int
+    public function daily(bool $won, int $guesses, string $game, string $level): int
     {
         if (!$won) {
             return 0;
         }
-        $base = max(self::FLOOR, self::MAX - self::PER_EXTRA_GUESS * max(0, $guesses - 1) - self::PER_HINT * $hints);
+        $base = max(self::FLOOR, self::MAX - self::PER_EXTRA_GUESS * max(0, $guesses - 1));
 
         return (int) round($base * $this->weight($game, $level));
     }

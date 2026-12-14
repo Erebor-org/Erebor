@@ -129,7 +129,7 @@ abstract class TaverneTestCase extends DatabaseTestCase
         return new PlayService($this->db, $this->paris(), $this->drawer(), $container->get(Scoring::class), $container->get(RenownLedger::class), $container->get(RewardService::class), $rules);
     }
 
-    /** Des règles factices : « juste » gagne, « faux » perd un essai, autre chose est refusé. 10 essais, 3 indices. */
+    /** Des règles factices : « juste » gagne, « faux » perd un essai, autre chose est refusé. 15 essais, 3 indices après 4, 8 et 12 essais ratés. */
     protected static function fakeRules(string $game): GameRules
     {
         return new class ($game) implements GameRules {
@@ -144,12 +144,17 @@ abstract class TaverneTestCase extends DatabaseTestCase
 
             public function maxGuesses(string $level): int
             {
-                return 10;
+                return 15;
             }
 
             public function hintCount(): int
             {
                 return 3;
+            }
+
+            public function hintUnlockAfter(int $n): int
+            {
+                return 4 * $n;
             }
 
             public function evaluate(array $puzzle, mixed $value): GuessResult

@@ -35,32 +35,35 @@ class PlayTest extends TaverneTestCase
     public function testScoringRules(): void
     {
         $s = new Scoring(1.5);
-        $this->assertSame(50, $s->daily(true, 1, 0, V::DOFUSDLE, V::LEVEL_NORMAL));
-        $this->assertSame(45, $s->daily(true, 2, 0, V::EREBORDLE, V::LEVEL_NORMAL));
-        $this->assertSame(35, $s->daily(true, 2, 1, V::DOFUSDLE, V::LEVEL_NORMAL), '−5 et −10');
-        $this->assertSame(10, $s->daily(true, 10, 3, V::DOFUSDLE, V::LEVEL_NORMAL), 'plancher');
-        $this->assertSame(0, $s->daily(false, 1, 0, V::DOFUSDLE, V::LEVEL_NORMAL));
-        $this->assertSame(75, $s->daily(true, 1, 0, V::DOFUSDLE, V::LEVEL_EXPERT), 'Expert ×1,5');
-        $this->assertSame(60, $s->daily(true, 1, 1, V::DOFUSDLE, V::LEVEL_EXPERT), 'un indice coûte 15 en Expert');
-        $this->assertSame(15, $s->daily(true, 10, 3, V::DOFUSDLE, V::LEVEL_EXPERT), 'plancher 15 en Expert');
-        $this->assertSame(50, $s->daily(true, 1, 0, V::EREBORDLE, V::LEVEL_EXPERT), 'le poids Expert ne vaut que pour Dofusdle');
+        $this->assertSame(50, $s->daily(true, 1, V::DOFUSDLE, V::LEVEL_NORMAL));
+        $this->assertSame(45, $s->daily(true, 2, V::EREBORDLE, V::LEVEL_NORMAL));
+        $this->assertSame(35, $s->daily(true, 4, V::DOFUSDLE, V::LEVEL_NORMAL), '−5 par essai de plus');
+        $this->assertSame(10, $s->daily(true, 9, V::DOFUSDLE, V::LEVEL_NORMAL), 'plancher dès le 9e essai');
+        $this->assertSame(10, $s->daily(true, 15, V::DOFUSDLE, V::LEVEL_NORMAL), 'plancher au 15e');
+        $this->assertSame(0, $s->daily(false, 1, V::DOFUSDLE, V::LEVEL_NORMAL));
+        $this->assertSame(75, $s->daily(true, 1, V::DOFUSDLE, V::LEVEL_EXPERT), 'Expert ×1,5');
+        $this->assertSame(68, $s->daily(true, 2, V::DOFUSDLE, V::LEVEL_EXPERT), '45 × 1,5 arrondi');
+        $this->assertSame(15, $s->daily(true, 15, V::DOFUSDLE, V::LEVEL_EXPERT), 'plancher 15 en Expert');
+        $this->assertSame(50, $s->daily(true, 1, V::EREBORDLE, V::LEVEL_EXPERT), 'le poids Expert ne vaut que pour Dofusdle');
     }
 
-    public function testWinOnSecondGuessWithAHint(): void
+    public function testWinOnFifthGuessWithAFreeHint(): void
     {
         $user = $this->member('Siisko');
         $this->setX2(V::EREBORDLE);
         $plays = $this->plays();
 
         $this->assertNull($plays->playOf($user->getId(), $plays->todayPuzzle(V::DOFUSDLE, V::LEVEL_NORMAL)['id']), 'ouvrir la page ne commence rien');
-        $plays->hint($user->getId(), V::DOFUSDLE, V::LEVEL_NORMAL);
-        $play = $plays->guess($user->getId(), V::DOFUSDLE, V::LEVEL_NORMAL, 'faux');
+        for ($i = 0; $i < 4; $i++) {
+            $play = $plays->guess($user->getId(), V::DOFUSDLE, V::LEVEL_NORMAL, 'faux');
+        }
         $this->assertSame(V::STATUS_PLAYING, $play['status']);
+        $plays->hint($user->getId(), V::DOFUSDLE, V::LEVEL_NORMAL);
         $play = $plays->guess($user->getId(), V::DOFUSDLE, V::LEVEL_NORMAL, 'juste');
 
         $this->assertSame(V::STATUS_WON, $play['status']);
-        $this->assertSame(35, $play['score'], '50 − 5 − 10');
-        $this->assertSame([V::SOURCE_DAILY => 35], array_map('intval', $this->renown($user->getId())));
+        $this->assertSame(30, $play['score'], '50 − 4 × 5 ; l\'indice est gratuit');
+        $this->assertSame([V::SOURCE_DAILY => 30], array_map('intval', $this->renown($user->getId())));
         $this->assertSame('2026-12-14', $this->db->fetchOne('SELECT day FROM renown_entry WHERE user_id = ?', [$user->getId()]));
         $this->assertSame('2026-12', $this->db->fetchOne('SELECT season FROM renown_entry WHERE user_id = ?', [$user->getId()]));
     }
@@ -117,12 +120,17 @@ class PlayTest extends TaverneTestCase
     {
         [$a, $b] = [$this->member('Siisko'), $this->member('Bardrum')];
         $plays = $this->plays();
-        for ($i = 0; $i < 10; $i++) {
+        for ($i = 0; $i < 14; $i++) {
             $play = $plays->guess($a->getId(), V::EREBORDLE, V::LEVEL_NORMAL, 'faux');
         }
-        $this->assertSame(V::STATUS_LOST, $play['status']);
+        $this->assertSame(V::STATUS_PLAYING, $play['status'], 'encore un essai au 14e');
+        $play = $plays->guess($a->getId(), V::EREBORDLE, V::LEVEL_NORMAL, 'faux');
+        $this->assertSame(V::STATUS_LOST, $play['status'], '15 essais au plus');
         $this->assertSame(0, $play['score']);
 
+        for ($i = 0; $i < 8; $i++) {
+            $plays->guess($b->getId(), V::EREBORDLE, V::LEVEL_NORMAL, 'faux');
+        }
         $plays->hint($b->getId(), V::EREBORDLE, V::LEVEL_NORMAL);
         $plays->hint($b->getId(), V::EREBORDLE, V::LEVEL_NORMAL);
         $given = $plays->giveUp($b->getId(), V::EREBORDLE, V::LEVEL_NORMAL);
@@ -130,11 +138,30 @@ class PlayTest extends TaverneTestCase
         $this->assertSame(0, $this->countSql('SELECT count(*) FROM renown_entry'), 'aucune Renommée sans points');
     }
 
-    public function testHintsRunOut(): void
+    public function testHintsOpenAfterFourEightAndTwelveMisses(): void
     {
         $user = $this->member('Siisko');
         $plays = $this->plays();
+        try {
+            $plays->hint($user->getId(), V::DOFUSDLE, V::LEVEL_NORMAL);
+            $this->fail('pas d\'indice avant le premier essai');
+        } catch (TaverneError $e) {
+            $this->assertSame('hint_locked', $e->error);
+        }
+        $this->assertSame(0, $this->countSql('SELECT count(*) FROM taverne_play'), 'un indice refusé ne commence pas la partie');
+
         foreach ([1, 2, 3] as $n) {
+            for ($i = 0; $i < 3; $i++) {
+                $plays->guess($user->getId(), V::DOFUSDLE, V::LEVEL_NORMAL, 'faux');
+            }
+            try {
+                $plays->hint($user->getId(), V::DOFUSDLE, V::LEVEL_NORMAL);
+                $this->fail(sprintf('indice %d refusé après %d essais ratés', $n, 4 * $n - 1));
+            } catch (TaverneError $e) {
+                $this->assertSame('hint_locked', $e->error);
+                $this->assertSame(sprintf('Cet indice s\'ouvre après %d essais ratés.', 4 * $n), $e->getMessage());
+            }
+            $plays->guess($user->getId(), V::DOFUSDLE, V::LEVEL_NORMAL, 'faux');
             $this->assertSame(['n' => $n], $plays->hint($user->getId(), V::DOFUSDLE, V::LEVEL_NORMAL)['hint']);
         }
         $this->expectExceptionObject(TaverneError::noMoreHints());

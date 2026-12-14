@@ -12,7 +12,8 @@ use Doctrine\DBAL\Connection;
 /**
  * Erebordle (spec 10, § 5 ; plan, § 3.6) : deviner un membre, par son personnage principal.
  * Colonnes Classe, Rang, Arrivée (↑↓ en mois), Recruteur, Métiers (vert : les mêmes, orange : au
- * moins un en commun), Mules (↑↓). Indices : classe, recruteur, première lettre. 10 essais.
+ * moins un en commun), Mules (↑↓). Indices : classe, recruteur, première lettre. 15 essais ;
+ * en partie du jour, un indice gratuit s'ouvre tous les 4 essais ratés (décision du 14 déc. 2026).
  *
  * Rang : vert si c'est le même ; entre deux rangs d'ancienneté, une flèche vers celui de la
  * réponse ; un rang de fonction (Conseiller, Main du roi…) n'a pas de place dans cet ordre, donc
@@ -22,7 +23,8 @@ use Doctrine\DBAL\Connection;
  */
 final class ErebordleRules implements GameRules
 {
-    public const MAX_GUESSES = 10;
+    public const MAX_GUESSES = 15;
+    public const HINT_EVERY = 4;
     private const MONTHS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
 
     /** @var array<int, array> */
@@ -40,6 +42,12 @@ final class ErebordleRules implements GameRules
     public function maxGuesses(string $level): int
     {
         return self::MAX_GUESSES;
+    }
+
+    /** Essais ratés après lesquels le n-ième indice s'ouvre (partie du jour) : 4, 8, 12. */
+    public function hintUnlockAfter(int $n): int
+    {
+        return self::HINT_EVERY * $n;
     }
 
     public function hintCount(): int
