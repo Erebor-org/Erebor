@@ -73,7 +73,11 @@
         </div>
       </section>
 
-      <p v-if="loadError" class="home-error" role="alert">
+      <p v-if="sealedHome" class="home-error" role="status">
+        Scellé le temps de ta partie d’Erebordle : l’état de la guilde revient dès qu’elle se termine.
+        <RouterLink to="/taverne/erebordle" class="home-retry">Reprendre ma partie</RouterLink>
+      </p>
+      <p v-else-if="loadError" class="home-error" role="alert">
         Impossible de charger l'état de la guilde.
         <button type="button" class="home-retry" @click="loadDashboard">Réessayer</button>
       </p>
@@ -247,11 +251,12 @@
       </section>
 
       <!-- 5. L'entraide (lot 09) et ce qui arrive bientôt -->
-      <section class="soon-grid" aria-label="Entraide et bientôt sur le site">
+      <section class="soon-grid" aria-label="Entraide, Taverne et bientôt sur le site">
         <ComingSoonCard icon="event" kicker="Événements" title="Les événements de guilde">
           Bientôt : les événements de guilde, avec inscription en un clic. En attendant, tout se passe dans le salon #évènements.
         </ComingSoonCard>
         <EntraideSummaryCard />
+        <TaverneSummaryCard />
       </section>
 
       <!-- 6. Espace de gestion : renvoyé par le serveur aux seuls ROLE_ADMIN et plus (clé `admin`) -->
@@ -323,6 +328,8 @@ import RankStaircase from '@/components/royaume/RankStaircase.vue';
 import SectionTitle from '@/components/royaume/SectionTitle.vue';
 import WeekCard from '@/components/royaume/WeekCard.vue';
 import { homeTilesFor } from '@/utils/navigation';
+import { isSealedError } from '@/utils/taverneSeal';
+import TaverneSummaryCard from '@/components/taverne/TaverneSummaryCard.vue';
 
 // La montagne (Three.js) n'est chargée qu'à l'affichage de la page.
 const Mountain3D = defineAsyncComponent(() => import('@/components/royaume/Mountain3D.vue'));
@@ -376,6 +383,7 @@ async function dismissJourneyCard() {
 // État de la guilde : un seul appel, agrégé en SQL côté serveur.
 const loading = ref(true);
 const loadError = ref(false);
+const sealedHome = ref(false);
 const dashboard = ref(null);
 // Deux fils paginés : entrées / sorties et montées de rang.
 const feeds = reactive({
@@ -459,6 +467,7 @@ function toggleFeed(kind) {
 async function loadDashboard() {
   loading.value = true;
   loadError.value = false;
+  sealedHome.value = false;
   try {
     dashboard.value = await fetchHomeDashboard();
     feeds.movements.items = dashboard.value.movements || [];
@@ -467,6 +476,11 @@ async function loadDashboard() {
       feed.hasMore = feed.items.length === feed.pageSize;
     }
   } catch (error) {
+    // Partie d'Erebordle en cours : le serveur scelle le tableau de bord (423, lot 10).
+    if (isSealedError(error)) {
+      sealedHome.value = true;
+      return;
+    }
     console.error('Erreur lors du chargement du tableau de bord :', error);
     loadError.value = true;
   } finally {
@@ -854,14 +868,14 @@ onMounted(() => {
 /* ---------- Bientôt ---------- */
 .soon-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
   gap: 24px;
 }
 
 /* ---------- Espace de gestion (style outil : sobre, sans relief) ---------- */
 .manage-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
   gap: 24px;
   align-items: start;
 }
