@@ -63,6 +63,7 @@
                     <th scope="col" class="lv-rank">Rang</th>
                     <th scope="col">Membre</th>
                     <th scope="col" class="lv-num">{{ tab === 'libre' ? 'Trouvés' : 'Renommée' }}</th>
+                    <th v-if="tab === 'libre'" scope="col" class="lv-num">Essais</th>
                     <th v-if="tab === 'libre'" scope="col" class="lv-num">Durée</th>
                   </tr>
                 </thead>
@@ -80,6 +81,7 @@
                       </span>
                     </td>
                     <td class="lv-num"><strong>{{ fmt(r.points) }}</strong></td>
+                    <td v-if="tab === 'libre'" class="lv-num">{{ r.tries ?? '–' }}</td>
                     <td v-if="tab === 'libre'" class="lv-num">{{ fmtDuration(r.durationMs) }}</td>
                   </tr>
                 </tbody>
@@ -103,10 +105,10 @@
         <FramePanel variant="gradient">
           <h2 class="tv-h2">Comment on gagne</h2>
           <ul class="lv-how">
-            <li>50 par jeu du jour au premier essai, −5 par essai de plus, −10 par indice</li>
+            <li>50 par jeu du jour au premier essai, −5 par essai de plus ; les indices sont gratuits</li>
             <li>Le jeu ×2 du jour compte double ; Dofusdle Expert compte ×1,5</li>
             <li>L’entraide : 30 par sortie réalisée en aidant, confirmée par l’auteur</li>
-            <li>Le mode libre ne compte pas : il a ses records</li>
+            <li>Le mode libre ne compte pas : il a ses records (à égalité, le moins d’essais)</li>
           </ul>
         </FramePanel>
 
@@ -189,7 +191,10 @@ async function load() {
 }
 watch(() => [tab.value, period.value, freeGame.value, freeLevel.value], load, { immediate: true });
 
-const pointsText = (r) => (tab.value === 'libre' ? `${fmt(r.points)} · ${fmtDuration(r.durationMs)}` : fmt(r.points));
+// Mode libre : les bonnes réponses, puis ce qui départage (le moins d'essais, puis la durée).
+const pointsText = (r) => (tab.value === 'libre'
+  ? `${fmt(r.points)} · ${r.tries != null ? `${r.tries} essai${r.tries > 1 ? 's' : ''} · ` : ''}${fmtDuration(r.durationMs)}`
+  : fmt(r.points));
 const rows = computed(() => {
   if (!data.value) return [];
   const items = data.value.items.map((r) => ({ ...r }));
@@ -202,7 +207,7 @@ const rows = computed(() => {
 });
 const captionText = computed(() => `${TABS.find((t) => t.key === tab.value).label}, ${periods.value.find((p) => p.key === period.value)?.label || ''}`);
 const emptyText = computed(() => (tab.value === 'libre'
-  ? 'Aucun record pour l’instant : lance une course libre et inscris le premier.'
+  ? 'Aucun record pour l’instant : lance une partie libre et inscris le premier.'
   : 'Personne n’est encore classé sur cette période.'));
 
 // Jours avant la fin de la saison, d'après le jour de Paris donné par le serveur (classement du jour).

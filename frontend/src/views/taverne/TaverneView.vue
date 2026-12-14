@@ -24,10 +24,11 @@
             <FramePanel as="aside" variant="gradient" class="tv-how" aria-labelledby="tv-how-title">
               <Kicker id="tv-how-title" size="sm">Comment on gagne</Kicker>
               <p class="tv-note tv-how-text">
-                50 au premier essai, −5 par essai de plus, −10 par indice ouvert, 10 au minimum si tu trouves.
+                50 au premier essai, −5 par essai de plus, 10 au minimum si tu trouves : moins tu fais d’essais, plus tu marques.
                 Le jeu ×2 double tout. En Dofusdle Expert, tout compte ×1,5.
               </p>
-              <p class="tv-note tv-how-text">Le mode libre ne rapporte pas de Renommée : il a ses propres records.</p>
+              <p class="tv-note tv-how-text">Un indice gratuit s’ouvre après 4, 8 puis 12 essais ratés (15 essais au plus).</p>
+              <p class="tv-note tv-how-text">Le mode libre ne rapporte pas de Renommée : il a ses propres records, départagés au moins d’essais.</p>
               <p class="tv-note tv-how-text">
                 Pour être prévenu à minuit sur Discord, prends le rôle <strong>@Joueurs</strong> en réagissant au message épinglé du salon #taverne.
               </p>

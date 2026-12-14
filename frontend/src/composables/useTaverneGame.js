@@ -31,13 +31,13 @@ export function useDailyGame(slug, level) {
   const finished = computed(() => isFinished(view.value?.status));
   const playing = computed(() => view.value?.status === 'EN_COURS');
 
-  /** Ce que rapporterait une bonne réponse au prochain essai (affichage seulement). */
+  /** Ce que rapporterait une bonne réponse au prochain essai (affichage seulement ; les indices sont gratuits). */
   const ifFound = computed(() => {
     const v = view.value;
     if (!v || finished.value) return null;
     const w = v.maxScore / 50;
     const n = v.guesses.length;
-    return Math.max(Math.round(10 * w), Math.round((50 - 5 * n - 10 * v.hintsUsed) * w));
+    return Math.max(Math.round(10 * w), Math.round((50 - 5 * n) * w));
   });
 
   async function load() {

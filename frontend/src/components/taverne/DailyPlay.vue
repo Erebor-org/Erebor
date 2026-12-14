@@ -54,8 +54,13 @@
           </div>
         </FramePanel>
 
+        <p v-if="!finished && !view.guesses.length" class="dp-start">
+          <strong>Écris {{ kind === 'members' ? 'le pseudo d’un membre' : 'un monstre' }} pour commencer</strong> : la partie démarre à ton premier essai.
+          Moins tu fais d’essais, plus tu marques.
+        </p>
+
         <GuessInput
-          v-else
+          v-if="!finished"
           ref="inputRef"
           :kind="kind"
           :level="level"
@@ -86,9 +91,9 @@
     <aside class="tv-side" aria-label="Indices et informations">
       <slot name="side-top" :view="view" />
       <FramePanel v-if="view" variant="gradient">
-        <h2 class="tv-h2 tv-h2--row">Indices <span class="tv-tag">−{{ view.hintCost }}{{ hintNote }}</span></h2>
-        <HintBar :labels="HINT_LABELS[game]" :hints="view.hints" :cost="`−${view.hintCost}`" :disabled="busy" :finished="finished" @take="hint" />
-        <p class="tv-note dp-hint-note">Un indice ouvert reste acquis, même si tu abandonnes.</p>
+        <h2 class="tv-h2 tv-h2--row">Indices <span class="tv-tag">Gratuits</span></h2>
+        <HintBar :labels="HINT_LABELS[game]" :hints="view.hints" :unlocks="view.hintUnlocks || []" :misses="view.guesses.length" :disabled="busy" :finished="finished" @take="hint" />
+        <p class="tv-note dp-hint-note">{{ hintRule }}</p>
       </FramePanel>
       <slot name="side" :view="view" />
     </aside>
@@ -116,7 +121,6 @@ const props = defineProps({
   kind: { type: String, required: true },
   level: { type: String, default: 'NORMAL' },
   placeholder: { type: String, default: '' },
-  hintNote: { type: String, default: '' },
 });
 const emit = defineEmits(['update']);
 
@@ -128,6 +132,14 @@ watch(() => props.level, () => {
   load();
 }, { immediate: true });
 watch(view, (v) => emit('update', v));
+
+// « Un indice s'ouvre après 4, 8 puis 12 essais ratés » : les paliers viennent du serveur.
+const hintRule = computed(() => {
+  const u = view.value?.hintUnlocks || [];
+  if (!u.length) return 'Un indice ouvert reste acquis.';
+  const list = u.length > 1 ? `${u.slice(0, -1).join(', ')} puis ${u[u.length - 1]}` : `${u[0]}`;
+  return `Un indice s’ouvre après ${list} essais ratés. Il ne coûte rien et reste acquis.`;
+});
 
 const endKicker = computed(() => ({ GAGNEE: 'Trouvé !', PERDUE: 'Perdu : c’était', ABANDON: 'Abandon : c’était' }[view.value?.status] || ''));
 
@@ -152,6 +164,8 @@ defineExpose({ reload: load });
 .dp-giveup { min-height: 52px; }
 .dp-confirm { display: inline-flex; gap: 8px; }
 .dp-hint-note { margin-top: 12px; }
+.dp-start { margin: 0; padding: 12px 14px; font-size: 16px; color: var(--er-text-soft); border-left: 3px solid var(--er-gold); background: color-mix(in srgb, var(--er-gold) 8%, transparent); }
+.dp-start strong { color: var(--er-gold-pale); }
 .dp-end { display: flex; flex-direction: column; gap: 12px; }
 .dp-end-answer { display: flex; align-items: center; gap: 16px; }
 .dp-end-img { width: 96px; height: 96px; object-fit: contain; }

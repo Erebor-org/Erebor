@@ -25,23 +25,24 @@
         <span v-else class="hb-label hb-label--locked">{{ label }}</span>
       </div>
       <button
-        v-if="i === hints.length && !finished"
+        v-if="i === hints.length && !finished && !locked(i)"
         type="button"
         class="hb-btn"
         :disabled="disabled"
         @click="$emit('take')"
       >
-        Ouvrir · {{ cost }}
+        {{ cost ? `Ouvrir · ${cost}` : 'Ouvrir' }}
       </button>
-      <span v-else-if="i > hints.length && !finished" class="hb-lock">Après l’indice {{ ROMAN[i - 1] }}</span>
+      <span v-else-if="i >= hints.length && !finished" class="hb-lock">{{ lockText(i) }}</span>
     </li>
   </ol>
 </template>
 
 <script setup>
-// Les indices d'une partie (maquettes N2, N3) : dans l'ordre fixe du jeu, un à la fois. Chacun
-// coûte (−10, −15 en Expert, −5 s en course libre) et reste acquis. Le contenu vient du serveur :
-// tant qu'un indice n'est pas ouvert, on n'en connaît que le nom.
+// Les indices d'une partie (maquettes N2, N3) : dans l'ordre fixe du jeu, un à la fois, et ils
+// restent acquis. Partie du jour : gratuits, ils s'ouvrent après 4, 8 puis 12 essais ratés
+// (`unlocks`, donné par le serveur, qui le vérifie). Mode libre : à tout moment, contre 5 s. Le
+// contenu vient du serveur : tant qu'un indice n'est pas ouvert, on n'en connaît que le nom.
 import { onBeforeUnmount, reactive, watch } from 'vue';
 import TaverneHead from './TaverneHead.vue';
 import { hintImage } from '@/services/taverneApi';
@@ -52,11 +53,24 @@ const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
 const props = defineProps({
   labels: { type: Array, required: true },
   hints: { type: Array, default: () => [] },
-  cost: { type: String, default: '−10' },
+  /** Ce que coûte un indice (« −5 s ») ; vide : gratuit. */
+  cost: { type: String, default: '' },
+  /** Essais ratés qui ouvrent chaque indice ([4, 8, 12]) ; vide : pas de palier. */
+  unlocks: { type: Array, default: () => [] },
+  misses: { type: Number, default: 0 },
   disabled: { type: Boolean, default: false },
   finished: { type: Boolean, default: false },
 });
 defineEmits(['take']);
+
+const locked = (i) => props.unlocks[i] != null && props.misses < props.unlocks[i];
+function lockText(i) {
+  if (props.unlocks[i] == null) return `Après l’indice ${ROMAN[i - 1]}`;
+  const left = props.unlocks[i] - props.misses;
+  return i === props.hints.length && left > 0
+    ? `Encore ${left} essai${left > 1 ? 's' : ''} raté${left > 1 ? 's' : ''}`
+    : `Après ${props.unlocks[i]} essais ratés`;
+}
 
 // Les images des indices, lues en blob (la route demande la connexion).
 const images = reactive({});

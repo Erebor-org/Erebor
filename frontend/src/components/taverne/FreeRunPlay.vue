@@ -3,27 +3,28 @@
     <div class="tv-main">
       <slot name="head" />
 
-      <!-- Avant la course -->
+      <!-- Avant la partie -->
       <FramePanel v-if="!run" variant="pierre" still class="fr-start">
-        <h2 class="tv-h2">Course libre · 90 secondes</h2>
-        <p class="tv-intro">
-          Enchaîne le plus de bonnes réponses en 90 secondes. Une erreur ne coûte que du temps ; un indice
-          coûte 5 secondes. Le mode libre ne rapporte pas de Renommée : il a ses propres records.
-        </p>
-        <div v-if="difficulties.length > 1" class="en-seg" role="group" aria-label="Difficulté">
+        <h2 class="tv-h2">Mode libre · 90 secondes</h2>
+        <ul class="fr-rules">
+          <li>Trouve le plus de {{ noun }} possible en 90 secondes, l’un après l’autre.</li>
+          <li>À bonnes réponses égales, le moins d’essais l’emporte, puis le plus rapide.</li>
+          <li>Un indice coûte 5 secondes. Pas de Renommée ici : des records à battre.</li>
+        </ul>
+        <div v-if="chooseDifficulty && difficulties.length > 1" class="en-seg" role="group" aria-label="Difficulté">
           <button v-for="d in difficulties" :key="d" type="button" :aria-pressed="difficulty === d ? 'true' : 'false'" @click="difficulty = d">
             {{ LEVELS[d].label }}
           </button>
         </div>
-        <p class="tv-note">{{ poolText }}</p>
+        <p v-if="chooseDifficulty" class="tv-note">{{ poolText }}</p>
         <div class="fr-actions">
-          <ButtonRoyal :disabled="busy" @click="start(difficulty)">Lancer la course</ButtonRoyal>
+          <ButtonRoyal class="fr-go" :disabled="busy" @click="start(difficulty)">Lancer le jeu</ButtonRoyal>
           <RouterLink :to="recordsLink" class="tv-link">Voir les records →</RouterLink>
         </div>
         <p v-if="message" class="tv-error" role="alert">{{ message }}</p>
       </FramePanel>
 
-      <!-- Pendant la course -->
+      <!-- Pendant la partie -->
       <template v-else-if="open">
         <div class="fr-bar">
           <div class="fr-clock" :class="{ 'is-low': remaining < 15000 }" role="timer" :aria-label="`Temps restant : ${seconds} secondes`">
@@ -35,9 +36,9 @@
           </div>
           <div class="tv-figures">
             <div class="tv-figure"><span class="tv-figure-label">Trouvés</span><span class="tv-figure-value">{{ run.score }}</span></div>
-            <div class="tv-figure"><span class="tv-figure-label">Manche</span><span class="tv-figure-value">{{ run.round }}</span></div>
+            <div class="tv-figure"><span class="tv-figure-label">Essais</span><span class="tv-figure-value">{{ run.tries ?? 0 }}</span></div>
           </div>
-          <button type="button" class="pf-btn" :disabled="busy" @click="end">Arrêter la course</button>
+          <button type="button" class="pf-btn" :disabled="busy" @click="end">Arrêter le jeu</button>
         </div>
 
         <GuessInput ref="inputRef" :kind="kind" :level="run.difficulty" :placeholder="placeholder" :disabled="busy" :message="message" @submit="onGuess" />
@@ -48,17 +49,17 @@
         <p v-if="lastSolved" class="fr-solved" role="status">Trouvé : <strong>{{ lastSolved }}</strong> · énigme suivante !</p>
       </template>
 
-      <!-- Après la course -->
+      <!-- Après la partie -->
       <FramePanel v-else variant="pierre" still class="fr-start" role="status">
-        <Kicker size="sm">Course terminée · {{ STATUS_LABELS[run.status] === 'Abandonné' ? 'arrêtée' : 'chrono écoulé' }}</Kicker>
+        <Kicker size="sm">Partie terminée · {{ run.status === 'ABANDON' ? 'arrêtée' : 'temps écoulé' }}</Kicker>
         <p class="fr-final">{{ run.score }} <small>bonne{{ run.score > 1 ? 's' : '' }} réponse{{ run.score > 1 ? 's' : '' }}</small></p>
-        <p v-if="run.durationMs" class="tv-note">En {{ fmtDuration(run.durationMs) }}.</p>
+        <p class="tv-note">En {{ run.tries ?? 0 }} essai{{ (run.tries ?? 0) > 1 ? 's' : '' }}<template v-if="run.durationMs"> et {{ fmtDuration(run.durationMs) }}</template>.</p>
         <ul v-if="run.solved.length" class="fr-list">
           <li v-for="s in run.solved" :key="s.round">{{ s.round }}. {{ s.name }}</li>
         </ul>
         <div class="fr-actions">
-          <ButtonRoyal :disabled="busy" @click="start(run.difficulty)">Rejouer</ButtonRoyal>
-          <button type="button" class="pf-btn" @click="reset">Changer de difficulté</button>
+          <ButtonRoyal :disabled="busy" @click="start(run.difficulty)">Relancer le jeu</ButtonRoyal>
+          <button v-if="chooseDifficulty && difficulties.length > 1" type="button" class="pf-btn" @click="reset">Changer de niveau</button>
           <RouterLink :to="recordsLink" class="tv-link">Voir les records →</RouterLink>
         </div>
       </FramePanel>
@@ -71,14 +72,23 @@
         <HintBar :key="run.round" :labels="HINT_LABELS[game]" :hints="run.hints" cost="−5 s" :disabled="busy" @take="hint" />
         <p class="tv-note fr-note">Les indices se remettent à zéro à chaque nouvelle énigme.</p>
       </FramePanel>
+      <FramePanel v-else variant="gradient">
+        <h2 class="tv-h2 tv-h2--row">Indices <span class="tv-tag">−5 s chacun</span></h2>
+        <ol class="fr-hints">
+          <li v-for="(label, i) in HINT_LABELS[game]" :key="label"><span aria-hidden="true">{{ ['I', 'II', 'III', 'IV', 'V'][i] }}</span> {{ label }}</li>
+        </ol>
+        <p class="tv-note fr-note">À ouvrir pendant la partie, dans l’ordre, pour chaque énigme.</p>
+      </FramePanel>
       <slot name="side" />
     </aside>
   </div>
 </template>
 
 <script setup>
-// La course libre (spec 10, § 4 ; maquette N5) : 90 s chronométrées par le serveur, une énigme à
-// la fois, aucune Renommée. Le compte à rebours affiché part du temps restant donné par le serveur.
+// Le mode libre (spec 10, § 4 ; maquette N5) : 90 s chronométrées par le serveur, une énigme à
+// la fois, aucune Renommée ; à bonnes réponses égales, le moins d'essais l'emporte. Le compte à
+// rebours affiché part du temps restant donné par le serveur. Le niveau se choisit ici, ou en haut
+// de la page (GameModeBar) quand `chooseDifficulty` est faux.
 import { computed, onMounted, ref, watch } from 'vue';
 import FramePanel from '@/components/royaume/FramePanel.vue';
 import ButtonRoyal from '@/components/royaume/ButtonRoyal.vue';
@@ -87,7 +97,7 @@ import GuessInput from './GuessInput.vue';
 import GuessGrid from './GuessGrid.vue';
 import HintBar from './HintBar.vue';
 import { useFreeRun } from '@/composables/useTaverneGame';
-import { HINT_LABELS, LEVELS, STATUS_LABELS, fmtDuration } from '@/utils/taverne';
+import { HINT_LABELS, LEVELS, fmtDuration } from '@/utils/taverne';
 import './taverne.css';
 
 const props = defineProps({
@@ -97,6 +107,9 @@ const props = defineProps({
   difficulties: { type: Array, default: () => ['NORMAL'] },
   initialDifficulty: { type: String, default: 'NORMAL' },
   placeholder: { type: String, default: '' },
+  /** « monstres », « membres » : ce qu'on enchaîne. */
+  noun: { type: String, default: 'bonnes réponses' },
+  chooseDifficulty: { type: Boolean, default: true },
 });
 const emit = defineEmits(['running']);
 
@@ -107,7 +120,13 @@ const lastSolved = ref('');
 
 onMounted(resume);
 watch(open, (v) => emit('running', v), { immediate: true });
-watch(() => props.initialDifficulty, (d) => { if (!run.value) difficulty.value = d; });
+// Le niveau choisi en haut de la page : hors partie en cours, il remplace le précédent (et une
+// partie finie laisse place à l'écran de départ).
+watch(() => props.initialDifficulty, (d) => {
+  if (open.value) return;
+  difficulty.value = d;
+  if (run.value) reset();
+});
 
 const poolText = computed(() => (props.game === 'DOFUSDLE'
   ? `${LEVELS[difficulty.value].label} : ${LEVELS[difficulty.value].pool.toLowerCase()}. Jamais l’énigme du jour.`
@@ -130,6 +149,8 @@ async function onGuess(value) {
 
 <style scoped>
 .fr-start { display: flex; flex-direction: column; gap: 14px; }
+.fr-rules { display: flex; flex-direction: column; gap: 6px; margin: 0; padding-left: 20px; font-size: 17px; color: var(--er-text-soft); }
+.fr-go { min-width: 220px; }
 .fr-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
 .fr-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
 .fr-clock { position: relative; width: 84px; height: 84px; }
@@ -144,7 +165,12 @@ async function onGuess(value) {
 .fr-final small { font-size: 18px; color: var(--er-text-soft); }
 .fr-list { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 0; list-style: none; font-size: 15px; color: var(--er-text-soft); }
 .fr-note { margin-top: 12px; }
+.fr-hints { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 16px; color: var(--er-text-soft); }
+.fr-hints span { display: inline-block; width: 28px; font-family: var(--er-font-display); color: var(--er-gold-light); }
 @media (prefers-reduced-motion: reduce) {
   .fr-clock-fill { transition: none; }
+}
+@media (max-width: 640px) {
+  .fr-go { flex: 1 1 100%; }
 }
 </style>
