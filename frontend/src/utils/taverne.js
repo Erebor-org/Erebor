@@ -2,10 +2,7 @@
 // Tout ce qui compte (retours, score, Renommée) vient du serveur : ici, on ne fait qu'afficher.
 import { dofusFile, monsterImg } from './dofusAssets';
 
-/**
- * Les jeux du jour, dans l'ordre de la page (maquette N1). `ready` : jouable dans ce lot ;
- * `free: false` : pas encore de mode libre (10b, étape 6).
- */
+/** Les jeux du jour, dans l'ordre de la page (maquette N1). `ready` : jouable dans ce lot. */
 export const GAMES = {
   DOFUSDLE: {
     slug: 'dofusdle', label: 'Dofusdle', to: '/taverne/dofusdle', ready: true, sub: 'Normal · Expert ×1,5',
@@ -16,23 +13,23 @@ export const GAMES = {
     blurb: 'Devine un membre d’Erebor d’après sa classe, son rang, son arrivée, son recruteur.',
   },
   SORTDLE: {
-    slug: 'sortdle', label: 'Sortdle', to: '/taverne/sortdle', ready: true, free: false, sub: 'Classe puis sort',
+    slug: 'sortdle', label: 'Sortdle', to: '/taverne/sortdle', ready: true, sub: 'Classe puis sort',
     blurb: 'Une icône de sort, floue au départ. Trouve la classe, puis nomme le sort pour le bonus.',
   },
   FRAGMENT: {
-    slug: 'fragment', label: 'Fragment', to: '/taverne/fragment', ready: true, free: false, sub: 'Boss ou classe',
+    slug: 'fragment', label: 'Fragment', to: '/taverne/fragment', ready: true, sub: 'Boss ou classe',
     blurb: 'Un morceau d’image : un boss de donjon ou l’illustration d’une classe. À chaque essai raté, le cadre s’élargit.',
   },
   PANOPLIE: {
-    slug: 'panoplie', label: 'Panoplie', to: '/taverne/panoplie', ready: true, free: false, sub: 'Niveau 100 à 200',
+    slug: 'panoplie', label: 'Panoplie', to: '/taverne/panoplie', ready: true, sub: 'Niveau 100 à 200',
     blurb: 'Le nom d’une panoplie et ses emplacements vides : retrouve toutes les pièces.',
   },
   ARTISAN: {
-    slug: 'artisan', label: 'Chaîne d’artisan', to: '/taverne/artisan', ready: true, free: false, sub: 'Facile',
+    slug: 'artisan', label: 'Chaîne d’artisan', to: '/taverne/artisan', ready: true, sub: 'Facile',
     blurb: 'Quatre objets, trois maillons : nomme une ressource commune aux recettes de deux objets voisins.',
   },
   AVIS: {
-    slug: 'avis', label: 'Avis de recherche', to: '/taverne/avis', ready: true, free: false, sub: 'Recherchés et boss',
+    slug: 'avis', label: 'Avis de recherche', to: '/taverne/avis', ready: true, sub: 'Recherchés et boss',
     blurb: 'Une affiche « Recherché » : la zone et le niveau d’abord, puis la famille, le butin et la silhouette. Qui est la cible ?',
   },
 };
@@ -50,6 +47,34 @@ export const LEVELS = {
   NORMAL: { label: 'Normal', pool: 'Boss de donjon et monstres recherchés (avis de recherche)', placeholder: 'Un boss ou un recherché : Kimbo, Mekamouth…' },
   EXPERT: { label: 'Expert', pool: 'Tout le bestiaire, archimonstres et monstres de quête compris', placeholder: 'N’importe quel monstre du bestiaire' },
 };
+
+/** Les noms des difficultés (niveaux du jour de Dofusdle, difficultés du mode libre). */
+export const LEVEL_LABELS = { NORMAL: 'Normal', EXPERT: 'Expert', FACILE: 'Facile', DIFFICILE: 'Difficile' };
+
+/**
+ * Le mode libre de chaque jeu (10b, étape 6) : ce qu'on enchaîne, et le vivier de chaque
+ * difficulté, dans l'ordre (les mêmes que FreeRunService::DIFFICULTIES côté serveur).
+ */
+export const FREE_MODES = {
+  DOFUSDLE: { noun: 'monstres', levels: { NORMAL: LEVELS.NORMAL.pool, EXPERT: LEVELS.EXPERT.pool } },
+  SORTDLE: {
+    noun: 'sorts',
+    levels: {
+      FACILE: 'Les 11 premiers sorts de chaque classe ; trouve la classe, c’est gagné',
+      DIFFICILE: 'Tous les sorts de classe ; trouve la classe, c’est gagné',
+      EXPERT: 'Tous les sorts, icône déformée qui ne se précise jamais',
+    },
+  },
+  FRAGMENT: {
+    noun: 'boss et classes',
+    levels: { NORMAL: 'Un morceau d’image, qui s’élargit à chaque essai raté', EXPERT: 'La silhouette seule, qui ne change pas' },
+  },
+  PANOPLIE: { noun: 'pièces', levels: { NORMAL: 'Les panoplies du niveau 100 à 200 ; chaque pièce trouvée compte' } },
+  ARTISAN: { noun: 'maillons', levels: { NORMAL: 'Des objets jusqu’au niveau 100 ; chaque maillon trouvé compte' } },
+  EREBORDLE: { noun: 'membres', levels: { NORMAL: 'Les membres actifs, par leur personnage principal' } },
+  AVIS: { noun: 'cibles', levels: { NORMAL: 'Les monstres recherchés et les boss de donjon' } },
+};
+export const freeLevels = (game) => Object.keys(FREE_MODES[game]?.levels || { NORMAL: '' });
 
 /** Les colonnes de la grille des essais, par jeu (clés du retour du serveur). */
 export const COLUMNS = {
@@ -78,6 +103,8 @@ export const HINT_LABELS = {
   FRAGMENT: ['Famille', 'Première lettre', 'Silhouette'],
   PANOPLIE: ['Niveau', 'Les emplacements', 'Premières lettres'],
   ARTISAN: ['Métiers', 'Quantités', 'Premières lettres'],
+  // Fragment Expert (mode libre) : la silhouette est le plateau, le dernier indice dit la longueur du nom.
+  'FRAGMENT:EXPERT': ['Famille', 'Première lettre', 'Longueur du nom'],
   AVIS: ['Famille', 'Butin', 'Silhouette'],
 };
 

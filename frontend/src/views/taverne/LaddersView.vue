@@ -32,13 +32,13 @@
 
         <div v-if="tab === 'libre'" class="lv-free">
           <div class="en-seg" role="group" aria-label="Jeu">
-            <button v-for="g in FREE_GAMES" :key="g.slug" type="button" :aria-pressed="freeGame === g.slug ? 'true' : 'false'" @click="go({ jeu: g.slug, niveau: g.slug === 'erebordle' ? undefined : freeLevel })">
+            <button v-for="g in FREE_GAMES" :key="g.slug" type="button" :aria-pressed="freeGame.slug === g.slug ? 'true' : 'false'" @click="go({ jeu: g.slug, niveau: undefined })">
               {{ g.label }}
             </button>
           </div>
-          <div v-if="freeGame === 'dofusdle'" class="en-seg" role="group" aria-label="Difficulté">
-            <button v-for="l in ['normal', 'expert']" :key="l" type="button" :aria-pressed="freeLevel === l ? 'true' : 'false'" @click="go({ niveau: l })">
-              {{ l === 'expert' ? 'Expert' : 'Normal' }}
+          <div v-if="freeGame.levels.length > 1" class="en-seg" role="group" aria-label="Difficulté">
+            <button v-for="l in freeGame.levels" :key="l" type="button" :aria-pressed="freeLevel === l ? 'true' : 'false'" @click="go({ niveau: l.toLowerCase() })">
+              {{ LEVEL_LABELS[l] }}
             </button>
           </div>
         </div>
@@ -137,7 +137,7 @@ import FramePanel from '@/components/royaume/FramePanel.vue';
 import LadderPodium from '@/components/taverne/LadderPodium.vue';
 import TaverneHead from '@/components/taverne/TaverneHead.vue';
 import { appearance, taverne, taverneError } from '@/services/taverneApi';
-import { daysLeftInSeason, fmt, fmtDuration, seasonLabel } from '@/utils/taverne';
+import { GAMES, LEVEL_LABELS, daysLeftInSeason, fmt, fmtDuration, freeLevels, seasonLabel } from '@/utils/taverne';
 import '@/components/taverne/taverne.css';
 
 const TABS = [
@@ -146,7 +146,8 @@ const TABS = [
   { key: 'duels', label: 'Duels · Elo' },
   { key: 'libre', label: 'Records du mode libre' },
 ];
-const FREE_GAMES = [{ slug: 'dofusdle', label: 'Dofusdle' }, { slug: 'erebordle', label: 'Erebordle' }];
+// Un classement de records par jeu et par difficulté (mode libre de tous les jeux, 10b).
+const FREE_GAMES = Object.entries(GAMES).map(([game, g]) => ({ game, slug: g.slug, label: g.label, levels: freeLevels(game) }));
 const MEDALS = ['var(--er-medal-gold)', 'var(--er-medal-silver)', 'var(--er-medal-bronze)'];
 const PERIOD_API = { jour: 'JOUR', saison: 'SAISON', toujours: 'TOUJOURS' };
 
@@ -159,8 +160,11 @@ const periods = computed(() => {
   return tab.value === 'libre' ? list : [{ key: 'jour', label: 'Aujourd’hui' }, ...list];
 });
 const period = computed(() => (periods.value.some((p) => p.key === route.query.periode) ? route.query.periode : 'saison'));
-const freeGame = computed(() => (route.query.jeu === 'erebordle' ? 'erebordle' : 'dofusdle'));
-const freeLevel = computed(() => (route.query.niveau === 'expert' ? 'expert' : 'normal'));
+const freeGame = computed(() => FREE_GAMES.find((g) => g.slug === route.query.jeu) || FREE_GAMES[0]);
+const freeLevel = computed(() => {
+  const asked = String(route.query.niveau || '').toUpperCase();
+  return freeGame.value.levels.includes(asked) ? asked : freeGame.value.levels[0];
+});
 
 const go = (q) => router.replace({ query: { ...route.query, ...q } });
 
@@ -176,8 +180,8 @@ async function load() {
   error.value = '';
   const params = { period: PERIOD_API[period.value] };
   if (tab.value === 'libre') {
-    params.game = freeGame.value;
-    params.difficulty = freeGame.value === 'dofusdle' ? freeLevel.value.toUpperCase() : 'NORMAL';
+    params.game = freeGame.value.slug;
+    params.difficulty = freeLevel.value;
   }
   try {
     data.value = await taverne.ladder(tab.value, params);
