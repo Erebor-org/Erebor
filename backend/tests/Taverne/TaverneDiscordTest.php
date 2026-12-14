@@ -249,6 +249,20 @@ class TaverneDiscordTest extends TaverneTestCase
         }
     }
 
+    /** Le récap et l'ouverture couvrent les 7 jeux du jour (10b, étape 6), pas seulement ceux de la 10a. */
+    public function testTheRecapCoversTheGamesOf10b(): void
+    {
+        $this->monster(5001, 'Kimbo', V::MONSTER_BOSS);
+        $player = $this->member('Rapide');
+        $this->setPuzzle(V::AVIS, V::LEVEL_NORMAL, 5001, '2026-12-14');
+        $this->finishedPlay($player, '2026-12-14', V::AVIS, V::LEVEL_NORMAL, V::STATUS_WON, 2);
+
+        $digest = static::getContainer()->get(TaverneDigest::class);
+        $recap = $digest->recap(new \DateTimeImmutable('2026-12-14'));
+        $this->assertSame(['Avis de recherche', 1, 1, 'Kimbo'], [$recap['puzzles'][0]['label'], $recap['puzzles'][0]['players'], $recap['puzzles'][0]['found'], $recap['puzzles'][0]['answer']]);
+        $this->assertSame([V::AVIS], array_column($digest->opening(new \DateTimeImmutable('2026-12-14'))['games'], 'game'));
+    }
+
     public function testALateMidnightRunNotesTheOpeningWithoutRingingAndSkipsAnEmptyRecap(): void
     {
         $this->setPuzzle(V::EREBORDLE, V::LEVEL_NORMAL, $this->member('Cible')->getCharacterId(), '2026-12-15');

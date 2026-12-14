@@ -149,7 +149,12 @@ final class SortdleRules implements GameRules, BoardImage, BoardData, BonusRound
             $right = $breedId === $spell['breedId'];
             $guess = ['id' => $breedId, 'name' => $this->breeds()[$breedId], 'image' => $this->assets->path(self::head($breedId)), 'step' => self::STEP_CLASS, 'right' => $right];
 
-            // La classe trouvée n'achève pas la partie : la manche bonus commence.
+            // La classe trouvée n'achève pas la partie : la manche bonus commence (en mode libre,
+            // la classe suffit : énigme suivante).
+            if ($right && ($puzzle['free'] ?? false)) {
+                return new GuessResult(true, $guess, []);
+            }
+
             return new GuessResult(false, $guess, [], miss: !$right);
         }
 
@@ -192,10 +197,16 @@ final class SortdleRules implements GameRules, BoardImage, BoardData, BonusRound
         return null;
     }
 
-    /** L'icône : floue, plus nette à chaque classe ratée ; nette dès la classe trouvée. */
+    /**
+     * L'icône : floue, plus nette à chaque classe ratée ; nette dès la classe trouvée. En mode
+     * libre Expert : déformée, sans jamais se préciser.
+     */
     public function boardImage(array $puzzle, array $guesses, bool $finished): ?array
     {
         $spell = $this->spell($puzzle['answer_ref']);
+        if (($puzzle['free'] ?? false) && $puzzle['level'] === V::DIFF_EXPERT) {
+            return ['path' => self::icon($spell['iconId']), 'effect' => 'distort', 'params' => ['seed' => crc32('sortdle|' . $spell['id'])]];
+        }
         $clear = $finished || self::classFound($guesses);
         $step = $clear ? Norm::MAX_MISSES : min(Norm::MAX_MISSES - 1, GuessResult::misses($guesses));
 

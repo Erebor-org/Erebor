@@ -165,4 +165,42 @@ class SortdleTest extends TaverneTestCase
         $found = ['guess' => ['id' => 8, 'step' => 'class', 'right' => true], 'feedback' => [], 'correct' => false, 'miss' => false];
         $this->assertSame(15, $rules->boardImage($puzzle, [$miss, $found], false)['params']['step'], 'nette dès la classe trouvée');
     }
+
+    /**
+     * Mode libre (étape 6) : Facile ne tire que les 11 premiers sorts ; la classe trouvée suffit
+     * (+1, sort suivant) ; Expert sert l'icône déformée.
+     */
+    public function testFreeRuns(): void
+    {
+        $this->requestAs($this->player, 'POST', '/taverne/sortdle/free/start', ['difficulty' => 'NORMAL']);
+        $this->assertSame(400, $this->status(), 'Sortdle : Facile, Difficile ou Expert');
+
+        $run = $this->requestAs($this->player, 'POST', '/taverne/sortdle/free/start', ['difficulty' => 'FACILE']);
+        $this->assertSame(201, $this->status());
+        $target = (int) json_decode((string) $this->db->fetchOne('SELECT state FROM taverne_play WHERE id = ?', [$run['id']]), true)['target'];
+        $this->assertContains($target, [13106, 13108, 13107, 13300], 'Facile : jamais Fureur (22e sort)');
+        $this->assertSame('class', $run['boardData']['step']);
+
+        $breed = $target === 13300 ? 9 : 8;
+        $r = $this->requestAs($this->player, 'POST', "/taverne/free/{$run['id']}/guess", ['value' => $breed === 8 ? 11 : 8]);
+        $this->assertSame([0, 1], [$r['score'], $r['round']], 'une classe ratée');
+        $r = $this->requestAs($this->player, 'POST', "/taverne/free/{$run['id']}/guess", ['value' => $breed]);
+        $this->assertTrue($r['last']['correct'], 'la classe suffit en mode libre');
+        $this->assertSame([1, 2, []], [$r['score'], $r['round'], $r['guesses']]);
+        $this->assertSame($this->db->fetchOne('SELECT name FROM dofus_spell WHERE id = ?', [$target]), $r['answer']['name']);
+        $this->requestAs($this->player, 'POST', "/taverne/free/{$run['id']}/end");
+        $ladder = $this->requestAs($this->player, 'GET', '/taverne/ladders/LIBRE?game=SORTDLE&difficulty=FACILE');
+        $this->assertSame([1, 1], [$ladder['total'], $ladder['me']['points']], 'un classement par jeu et difficulté');
+        $this->requestAs($this->player, 'GET', '/taverne/ladders/LIBRE?game=SORTDLE&difficulty=NORMAL');
+        $this->assertSame(400, $this->status());
+
+        $expert = $this->requestAs($this->player, 'POST', '/taverne/sortdle/free/start', ['difficulty' => 'EXPERT']);
+        $rules = static::getContainer()->get(SortdleRules::class);
+        $play = static::getContainer()->get(\App\Taverne\Play\FreeRunService::class)->own($this->player->getId(), $expert['id']);
+        $spec = $rules->boardImage(static::getContainer()->get(\App\Taverne\Play\FreeRunService::class)->puzzle($play), [], false);
+        $this->assertSame('distort', $spec['effect'], 'Expert : déformée, sans se préciser');
+        $this->requestAs($this->player, 'GET', $expert['board']);
+        $this->assertSame(200, $this->status());
+        $this->assertSame('image/png', $this->client->getResponse()->headers->get('Content-Type'));
+    }
 }

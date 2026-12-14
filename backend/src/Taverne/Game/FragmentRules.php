@@ -113,7 +113,10 @@ final class FragmentRules implements GameRules, BoardImage
         return match ($n) {
             1 => ['kind' => 'family', 'label' => 'Famille', 'value' => $id < 0 ? 'Classe jouable (l\'illustration de son dieu)' : $this->monsters->get($id)['race']],
             2 => ['kind' => 'letter', 'label' => 'Première lettre', 'value' => Feedback::firstLetter($target['name'])],
-            default => ['kind' => 'silhouette', 'label' => 'Silhouette'],
+            // Mode libre Expert : la silhouette est déjà le plateau ; le dernier indice dit la longueur du nom.
+            default => self::expert($puzzle)
+                ? ['kind' => 'length', 'label' => 'Longueur du nom', 'value' => sprintf('%d lettres', mb_strlen(preg_replace('/[^\p{L}]/u', '', $target['name'])))]
+                : ['kind' => 'silhouette', 'label' => 'Silhouette'],
         };
     }
 
@@ -147,6 +150,12 @@ final class FragmentRules implements GameRules, BoardImage
     public function boardImage(array $puzzle, array $guesses, bool $finished): ?array
     {
         $id = $puzzle['answer_ref'];
+        if (self::expert($puzzle)) {
+            // Mode libre Expert : la silhouette seule, entière, qui ne change pas.
+            $source = $this->silhouetteSource($puzzle);
+
+            return $source !== null ? ['path' => $source, 'effect' => 'silhouette', 'params' => []] : null;
+        }
         if ($id < 0) {
             $path = self::classArt(-$id);
             $start = self::START_CLASS;
@@ -162,6 +171,12 @@ final class FragmentRules implements GameRules, BoardImage
         $size = $finished ? 1.0 : round($start + (1 - $start) * $misses / Norm::MAX_MISSES, 3);
 
         return ['path' => $path, 'effect' => 'crop', 'params' => ['seed' => crc32($puzzle['game'] . '|' . $puzzle['day'] . '|' . $id), 'size' => $size]];
+    }
+
+    /** Le mode libre Expert : la silhouette seule. */
+    private static function expert(array $puzzle): bool
+    {
+        return ($puzzle['free'] ?? false) && $puzzle['level'] === V::LEVEL_EXPERT;
     }
 
     /** @return array{name: string, image: ?string} */

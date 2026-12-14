@@ -27,10 +27,19 @@ final class FreeRunService
     public const TOLERANCE = 2;
     public const HINT_PENALTY = 5;
 
-    /** Les difficultés du mode libre, par jeu (10a). */
+    /**
+     * Les difficultés du mode libre, par jeu (spec 10, § 5 ; plan 10b) : Sortdle Facile (les 11
+     * premiers sorts), Difficile (tous) et Expert (icône déformée) ; Fragment Expert (silhouette
+     * seule) ; une seule pour les autres.
+     */
     public const DIFFICULTIES = [
         V::DOFUSDLE => [V::LEVEL_NORMAL, V::LEVEL_EXPERT],
+        V::SORTDLE => [V::DIFF_FACILE, V::DIFF_DIFFICILE, V::DIFF_EXPERT],
+        V::FRAGMENT => [V::LEVEL_NORMAL, V::LEVEL_EXPERT],
+        V::PANOPLIE => [V::LEVEL_NORMAL],
+        V::ARTISAN => [V::LEVEL_NORMAL],
         V::EREBORDLE => [V::LEVEL_NORMAL],
+        V::AVIS => [V::LEVEL_NORMAL],
     ];
 
     /** @var array<string, TargetPool> */
@@ -73,7 +82,9 @@ final class FreeRunService
     }
 
     /**
-     * Un essai sur la cible courante. Juste : +1 et cible suivante.
+     * Un essai sur la cible courante. Juste : +1 et cible suivante. Dans un jeu à plusieurs
+     * réponses (pièces de Panoplie, maillons de la Chaîne), chaque bonne réponse compte +1 ; la
+     * dernière passe à la cible suivante.
      *
      * @return array{play: array, result: ?GuessResult, answer: ?array}
      */
@@ -99,7 +110,8 @@ final class FreeRunService
             } else {
                 $guesses = $play['guesses'];
                 $guesses[] = $result->entry();
-                $this->save($play['id'], ['guesses' => $guesses, 'state' => $state]);
+                $step = ($result->guess['right'] ?? false) === true ? 1 : 0;
+                $this->save($play['id'], ['guesses' => $guesses, 'state' => $state, 'score' => $play['score'] + $step]);
             }
 
             return ['play' => $this->load($play['id']), 'result' => $result, 'answer' => $answer];
@@ -190,12 +202,15 @@ final class FreeRunService
         return (new \DateTimeImmutable($play['started_at']))->modify(sprintf('+%d seconds', self::SECONDS - (int) ($play['state']['penalty'] ?? 0)));
     }
 
-    /** La cible courante d'une course, sous la forme d'une énigme (pour les règles). */
+    /**
+     * La cible courante d'une course, sous la forme d'une énigme (pour les règles) : `level` est
+     * la difficulté, `free` dit aux règles qu'il s'agit du mode libre.
+     */
     public function puzzle(array $play): array
     {
         return [
             'id' => 0, 'game' => $play['game'], 'level' => $play['difficulty'], 'day' => ParisDay::format($this->paris->today()),
-            'answer_ref' => (int) $play['state']['target'], 'data' => [], 'x2' => false,
+            'answer_ref' => (int) $play['state']['target'], 'data' => [], 'x2' => false, 'free' => true,
         ];
     }
 

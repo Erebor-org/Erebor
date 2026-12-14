@@ -61,7 +61,7 @@ trait TaverneJson
         }
     }
 
-    /** « dofusdle » → DOFUSDLE (les jeux de la 10a seulement : les autres répondent 404). */
+    /** « dofusdle » → DOFUSDLE (les jeux du jour ; un autre nom répond 404). */
     private static function game(string $slug): string
     {
         $game = strtoupper($slug);

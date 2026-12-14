@@ -25,7 +25,8 @@ final class SortdlePool implements TargetPool
 
     public function candidates(string $level): array
     {
-        return $this->rules->pool();
+        // Mode libre Facile : les 11 premiers sorts de chaque classe ; sinon tous.
+        return $this->rules->pool($level === V::DIFF_FACILE ? SortdleRules::EASY_ORDER : null);
     }
 
     public function noRepeatDays(): int

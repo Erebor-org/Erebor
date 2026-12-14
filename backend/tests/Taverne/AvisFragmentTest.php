@@ -147,4 +147,21 @@ class AvisFragmentTest extends TaverneTestCase
         $this->assertSame('I', $rules->hint($iop, 2)['value']);
         $this->assertSame('images/classes/symbols/transparent/logo_8.webp', $rules->silhouetteSource($iop));
     }
+
+    /** Fragment en mode libre Expert (étape 6) : la silhouette seule, et la longueur du nom pour dernier indice. */
+    public function testFragmentExpertShowsTheSilhouetteOnly(): void
+    {
+        $rules = static::getContainer()->get(\App\Taverne\Game\FragmentRules::class);
+        $puzzle = ['id' => 0, 'game' => V::FRAGMENT, 'level' => V::LEVEL_EXPERT, 'day' => '2026-12-14', 'answer_ref' => 1, 'data' => [], 'x2' => false, 'free' => true];
+        $this->assertSame(['path' => 'images/monsters/99001.webp', 'effect' => 'silhouette', 'params' => []], $rules->boardImage($puzzle, [], false));
+        $this->assertSame(['length', '12 lettres'], [$rules->hint($puzzle, 3)['kind'], $rules->hint($puzzle, 3)['value']], 'Bouftou Royal');
+        $this->assertSame('crop', $rules->boardImage(['free' => true, 'level' => V::LEVEL_NORMAL] + $puzzle, [], false)['effect']);
+
+        $run = $this->requestAs($this->player, 'POST', '/taverne/fragment/free/start', ['difficulty' => 'EXPERT']);
+        $this->assertSame(201, $this->status());
+        // La cible tirée peut être une classe sans logo dans les fixtures : on la fixe au Bouftou Royal.
+        $this->db->executeStatement("UPDATE taverne_play SET state = jsonb_set(state, '{target}', '1') WHERE id = ?", [$run['id']]);
+        $this->requestAs($this->player, 'GET', $run['board']);
+        $this->assertSame(200, $this->status());
+    }
 }

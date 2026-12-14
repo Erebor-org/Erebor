@@ -34,7 +34,7 @@ final class TaverneDigest
     public function opening(\DateTimeInterface $day): array
     {
         $games = [];
-        foreach (V::AVAILABLE_GAMES as $game) {
+        foreach (V::DAILY_GAMES as $game) {
             $levels = [];
             $x2 = false;
             foreach (V::DAILY_LEVELS[$game] ?? [V::LEVEL_NORMAL] as $level) {
@@ -63,7 +63,7 @@ final class TaverneDigest
     {
         $puzzles = [];
         $everyone = [];
-        foreach (V::AVAILABLE_GAMES as $game) {
+        foreach (V::DAILY_GAMES as $game) {
             foreach (V::DAILY_LEVELS[$game] ?? [V::LEVEL_NORMAL] as $level) {
                 $puzzle = $this->plays->puzzleOf($game, $level, $day);
                 if ($puzzle === null) {

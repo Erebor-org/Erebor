@@ -35,7 +35,7 @@ class FreeRunController extends AbstractController
     ) {
     }
 
-    /** { difficulty } (NORMAL | EXPERT pour Dofusdle, NORMAL pour Erebordle). */
+    /** { difficulty } : celles de FreeRunService::DIFFICULTIES pour ce jeu. */
     #[Route('/{game}/free/start', name: 'taverne_free_start', methods: ['POST'], requirements: ['game' => '[a-z]+'])]
     public function start(string $game, Request $request, #[CurrentUser] User $user): JsonResponse
     {

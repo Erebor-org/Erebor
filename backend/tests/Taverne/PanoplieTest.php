@@ -123,4 +123,26 @@ class PanoplieTest extends TaverneTestCase
         $this->assertSame(['Chapeau', 'Cape', 'Amulette', 'Anneau'], $rules->hint($puzzle, 2)['slots']);
         $this->assertSame(['C', 'C', 'A', 'B'], $rules->hint($puzzle, 3)['letters']);
     }
+
+    /** Mode libre (étape 6) : chaque pièce trouvée compte +1 ; la dernière passe à la panoplie suivante. */
+    public function testFreeRunCountsEveryPiece(): void
+    {
+        $run = $this->requestAs($this->player, 'POST', '/taverne/panoplie/free/start', ['difficulty' => 'NORMAL']);
+        $this->assertSame(201, $this->status());
+        $set = (int) json_decode((string) $this->db->fetchOne('SELECT state FROM taverne_play WHERE id = ?', [$run['id']]), true)['target'];
+        $pieces = $set === 10 ? [601, 602, 603, 604] : [611, 612, 613, 614];
+        $wrong = $set === 10 ? 611 : 601;
+        $id = $run['id'];
+
+        $r = $this->requestAs($this->player, 'POST', "/taverne/free/$id/guess", ['value' => $pieces[0]]);
+        $this->assertSame([1, 1, 1], [$r['score'], $r['round'], $r['boardData']['found']]);
+        $r = $this->requestAs($this->player, 'POST', "/taverne/free/$id/guess", ['value' => $wrong]);
+        $this->assertSame([1, 1], [$r['score'], $r['misses']]);
+        $this->requestAs($this->player, 'POST', "/taverne/free/$id/guess", ['value' => $pieces[1]]);
+        $this->requestAs($this->player, 'POST', "/taverne/free/$id/guess", ['value' => $pieces[2]]);
+        $r = $this->requestAs($this->player, 'POST', "/taverne/free/$id/guess", ['value' => $pieces[3]]);
+        $this->assertTrue($r['last']['correct']);
+        $this->assertSame([4, 2, 5], [$r['score'], $r['round'], $r['tries']], 'quatre pièces, une erreur');
+        $this->assertNotSame($set, (int) json_decode((string) $this->db->fetchOne('SELECT state FROM taverne_play WHERE id = ?', [$id]), true)['target']);
+    }
 }

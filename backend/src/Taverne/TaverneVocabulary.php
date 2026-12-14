@@ -36,9 +36,6 @@ final class TaverneVocabulary
     /** Les jeux du jour, dans l'ordre d'affichage. */
     public const DAILY_GAMES = [self::DOFUSDLE, self::SORTDLE, self::FRAGMENT, self::PANOPLIE, self::ARTISAN, self::EREBORDLE, self::AVIS];
 
-    /** Les jeux qui existent dans cette version (10a) : les autres arrivent avec la PR 10b. */
-    public const AVAILABLE_GAMES = [self::DOFUSDLE, self::EREBORDLE];
-
     public const DUEL_GAMES = [self::MELEE, self::ZONE];
 
     // Modes
