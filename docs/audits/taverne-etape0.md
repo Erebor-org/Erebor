@@ -245,3 +245,16 @@ Un écouteur `kernel.request` (après le pare-feu) qui ne regarde que les routes
 6. **Lexend.** **Proposition : oui, dans la plaque des ornements seulement** (`@fontsource/lexend`, auto-hébergée, sous-ensemble latin) ; les tokens du site ne changent pas.
 7. **Le sexe du personnage** (nouveau) : le site ne le connaît pas, alors que les portraits et les skins existent en homme et femme. **Proposition** : `sex` sur le personnage et les mules, choisi dans Mon profil (et sur la fiche par la table ronde) ; sans réponse, le portrait masculin (celui d'aujourd'hui) ; choisir un skin de l'autre sexe dans l'Apparence met à jour le sexe du principal.
 8. **L'autocomplétion d'Erebordle** (nouveau) : la spec dit « sans donner d'infos » (§ 5) puis « pseudo et portrait de classe » (§ 8). Le portrait donne la classe, qui est la première colonne et le premier indice. **Proposition : le pseudo seul.**
+
+## 6. Les décisions (Damien, 14 décembre 2026)
+
+| Question | Décision |
+|---|---|
+| 1. Le pack | **Option A** : Release GitHub `dofus-assets-2026-12-14` (créée par Damien), téléchargée par la CI au build ; `make dofus-assets` en local. Rien du pack n'est commité. |
+| 2. Les seuils | **Série Score** : 500, 1 500, 3 000, 5 000, 8 000, 15 000, 25 000, 40 000, 60 000, 90 000. Omega et Songeur inchangés ; leurs raretés : Commun pour le premier tiers, Rare pour le deuxième, Épique jusqu'à l'avant-dernier, Légendaire pour le dernier palier. |
+| 3. Titres des rangs | **Oui** : les 8 rangs d'ancienneté donnent leur titre (sans ornement), condition « rang atteint », rareté réelle. |
+| 4. Renommée de l'entraide | **30 points par aidant** et par sortie ; **l'auteur confirme** « Sortie réalisée » après l'heure prévue (une case par accepté, toutes cochées par défaut), au plus tard 7 jours après ; pas de confirmation, pas de Renommée ; plafond de 3 sorties par semaine et par paire ; l'auteur ne gagne rien. |
+| 5. Rôle @Joueurs | **Rôle à réactions créé par Damien** sur Discord ; rien à coder (pas de `taverne_ping`) ; le site explique comment l'obtenir. |
+| 6. Lexend | **Oui, dans la plaque des ornements seulement** (`@fontsource/lexend`, auto-hébergée) ; les tokens du site ne changent pas. |
+| 7. Sexe du personnage | Champ `sex` sur le personnage et les mules, choisi dans Mon profil (et sur la fiche par la table ronde). **Sans réponse, portrait masculin ou féminin tiré au hasard**, mais **stable** : tiré à partir de l'id du personnage (ou de la mule), donc le même sur toutes les pages, pour tous les membres et d'une visite à l'autre, sans rien écrire en base. Le choix du membre remplace ce tirage. |
+| 8. Autocomplétion d'Erebordle | **Le pseudo seul**, aucun portrait ni autre information : la partie commence **sans aucun indice**. Les indices ne viennent que des retours des essais et des indices demandés (classe, recruteur, première lettre). |
