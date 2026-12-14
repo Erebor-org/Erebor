@@ -89,14 +89,14 @@ final class PlayService
         $puzzle = $this->todayPuzzle($game, $level);
 
         return $this->inPlay($userId, $puzzle, function (array $play) use ($rules, $puzzle, $value) {
-            $result = $rules->evaluate($puzzle, $value);
+            $result = $rules->evaluate($puzzle, $value, $play['guesses']);
             self::refuseRepeat($play['guesses'], $result);
-            $play['guesses'][] = ['guess' => $result->guess, 'feedback' => $result->feedback, 'correct' => $result->correct];
+            $play['guesses'][] = $result->entry();
             $this->db->executeStatement('UPDATE taverne_play SET guesses = CAST(? AS jsonb) WHERE id = ?', [json_encode($play['guesses'], JSON_UNESCAPED_UNICODE), $play['id']]);
             if ($result->correct) {
                 return $this->finish($play, $puzzle, V::STATUS_WON);
             }
-            if (count($play['guesses']) >= $rules->maxGuesses($puzzle['level'])) {
+            if (GuessResult::misses($play['guesses']) >= $rules->maxGuesses($puzzle['level'])) {
                 return $this->finish($play, $puzzle, V::STATUS_LOST);
             }
 
@@ -120,7 +120,7 @@ final class PlayService
                 throw TaverneError::noMoreHints();
             }
             $after = $rules->hintUnlockAfter($play['hints_used'] + 1);
-            if (count($play['guesses']) < $after) {
+            if (GuessResult::misses($play['guesses']) < $after) {
                 throw TaverneError::hintLocked($after);
             }
             $play['hints_used']++;
@@ -187,11 +187,11 @@ final class PlayService
         return $this->puzzle($game, $level, $day);
     }
 
-    /** Un essai déjà proposé ne compte pas une seconde fois. */
+    /** Un essai déjà proposé (à la même étape) ne compte pas une seconde fois. */
     public static function refuseRepeat(array $guesses, GuessResult $result): void
     {
         foreach ($guesses as $g) {
-            if (($g['guess']['id'] ?? null) === ($result->guess['id'] ?? false)) {
+            if (($g['guess']['id'] ?? null) === ($result->guess['id'] ?? false) && ($g['guess']['step'] ?? null) === ($result->guess['step'] ?? null)) {
                 throw TaverneError::invalid('Déjà proposé.');
             }
         }
@@ -226,7 +226,7 @@ final class PlayService
     {
         $now = $this->paris->now();
         $won = $status === V::STATUS_WON;
-        $score = $this->scoring->daily($won, count($play['guesses']), $puzzle['game'], $puzzle['level']);
+        $score = $this->scoring->daily($won, GuessResult::misses($play['guesses']), $puzzle['game'], $puzzle['level'], GuessResult::bonus($play['guesses']));
         $duration = (int) round(((float) $now->format('U.u') - (float) (new \DateTimeImmutable($play['started_at']))->format('U.u')) * 1000);
         $this->db->executeStatement(
             'UPDATE taverne_play SET status = ?, score = ?, finished_at = ?, duration_ms = ? WHERE id = ?',

@@ -157,7 +157,7 @@ abstract class TaverneTestCase extends DatabaseTestCase
                 return 4 * $n;
             }
 
-            public function evaluate(array $puzzle, mixed $value): GuessResult
+            public function evaluate(array $puzzle, mixed $value, array $guesses = []): GuessResult
             {
                 if (!in_array($value, ['juste', 'faux'], true)) {
                     throw TaverneError::invalid('Inconnu.');

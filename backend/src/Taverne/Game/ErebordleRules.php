@@ -5,6 +5,7 @@ namespace App\Taverne\Game;
 use App\Entity\Characters;
 use App\Taverne\Play\GameRules;
 use App\Taverne\Play\GuessResult;
+use App\Taverne\Play\Norm;
 use App\Taverne\TaverneError;
 use App\Taverne\TaverneVocabulary as V;
 use Doctrine\DBAL\Connection;
@@ -23,8 +24,8 @@ use Doctrine\DBAL\Connection;
  */
 final class ErebordleRules implements GameRules
 {
-    public const MAX_GUESSES = 15;
-    public const HINT_EVERY = 4;
+    public const MAX_GUESSES = Norm::MAX_MISSES;
+    public const HINT_EVERY = Norm::HINT_EVERY;
     private const MONTHS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
 
     /** @var array<int, array> */
@@ -55,7 +56,7 @@ final class ErebordleRules implements GameRules
         return 3;
     }
 
-    public function evaluate(array $puzzle, mixed $value): GuessResult
+    public function evaluate(array $puzzle, mixed $value, array $guesses = []): GuessResult
     {
         $guess = $this->member($this->resolve($value));
         $answer = $this->member($puzzle['answer_ref']);

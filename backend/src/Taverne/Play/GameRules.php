@@ -18,6 +18,7 @@ interface GameRules
 {
     public function game(): string;
 
+    /** Le nombre d'essais ratés qui fait perdre la partie (Norm : 15 partout). */
     public function maxGuesses(string $level): int;
 
     /** Le nombre d'indices du jeu (ils se débloquent dans l'ordre). */
@@ -31,12 +32,15 @@ interface GameRules
     public function hintUnlockAfter(int $n): int;
 
     /**
-     * Compare un essai à l'énigme.
+     * Compare un essai à l'énigme. Les essais déjà joués (de la partie du jour, ou de la manche en
+     * cours d'une course libre) disent où en est un jeu en plusieurs étapes : pièces trouvées,
+     * maillon courant, manche bonus.
      *
      * @param array{id: int, game: string, level: string, day: string, answer_ref: int, data: array} $puzzle
+     * @param array<int, array<string, mixed>> $guesses les essais gardés (GuessResult::entry())
      * @throws \App\Taverne\TaverneError si l'essai n'est pas valable (hors du vivier, inconnu…)
      */
-    public function evaluate(array $puzzle, mixed $value): GuessResult;
+    public function evaluate(array $puzzle, mixed $value, array $guesses = []): GuessResult;
 
     /**
      * Le n-ième indice (à partir de 1).

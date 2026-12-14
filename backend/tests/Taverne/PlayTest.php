@@ -3,6 +3,8 @@
 namespace App\Tests\Taverne;
 
 use App\Taverne\ParisDay;
+use App\Taverne\Play\GuessResult;
+use App\Taverne\Play\PlayService;
 use App\Taverne\Scoring;
 use App\Taverne\TaverneError;
 use App\Taverne\TaverneVocabulary as V;
@@ -32,19 +34,41 @@ class PlayTest extends TaverneTestCase
         return $this->db->fetchAllKeyValue("SELECT source, points FROM renown_entry WHERE user_id = ? AND ladder = 'JEUX' ORDER BY source", [$userId]);
     }
 
+    public function testMissesAndBonusOfKeptGuesses(): void
+    {
+        $won = new GuessResult(true, ['id' => 1], []);
+        $wrong = new GuessResult(false, ['id' => 2], []);
+        $piece = new GuessResult(false, ['id' => 3, 'step' => 2], [], miss: false);
+        $bonus = new GuessResult(true, ['id' => 4, 'step' => 'bonus'], [], miss: false, bonus: 10);
+        $this->assertFalse($won->miss);
+        $this->assertTrue($wrong->miss, 'par défaut : raté s\'il ne gagne pas');
+        $this->assertSame(['guess' => ['id' => 2], 'feedback' => [], 'correct' => false, 'miss' => true], $wrong->entry());
+
+        $kept = [$wrong->entry(), $piece->entry(), $bonus->entry(), ['guess' => ['id' => 9], 'feedback' => [], 'correct' => false]];
+        $this->assertSame(2, GuessResult::misses($kept), 'un essai gardé avant la 10b, sans « miss », est raté');
+        $this->assertSame(10, GuessResult::bonus($kept));
+
+        PlayService::refuseRepeat($kept, new GuessResult(false, ['id' => 3, 'step' => 3], []));
+        $this->expectException(TaverneError::class);
+        PlayService::refuseRepeat($kept, new GuessResult(false, ['id' => 3, 'step' => 2], []));
+    }
+
     public function testScoringRules(): void
     {
         $s = new Scoring(1.5);
-        $this->assertSame(50, $s->daily(true, 1, V::DOFUSDLE, V::LEVEL_NORMAL));
-        $this->assertSame(45, $s->daily(true, 2, V::EREBORDLE, V::LEVEL_NORMAL));
-        $this->assertSame(35, $s->daily(true, 4, V::DOFUSDLE, V::LEVEL_NORMAL), '−5 par essai de plus');
-        $this->assertSame(10, $s->daily(true, 9, V::DOFUSDLE, V::LEVEL_NORMAL), 'plancher dès le 9e essai');
-        $this->assertSame(10, $s->daily(true, 15, V::DOFUSDLE, V::LEVEL_NORMAL), 'plancher au 15e');
-        $this->assertSame(0, $s->daily(false, 1, V::DOFUSDLE, V::LEVEL_NORMAL));
-        $this->assertSame(75, $s->daily(true, 1, V::DOFUSDLE, V::LEVEL_EXPERT), 'Expert ×1,5');
-        $this->assertSame(68, $s->daily(true, 2, V::DOFUSDLE, V::LEVEL_EXPERT), '45 × 1,5 arrondi');
-        $this->assertSame(15, $s->daily(true, 15, V::DOFUSDLE, V::LEVEL_EXPERT), 'plancher 15 en Expert');
-        $this->assertSame(50, $s->daily(true, 1, V::EREBORDLE, V::LEVEL_EXPERT), 'le poids Expert ne vaut que pour Dofusdle');
+        $this->assertSame(50, $s->daily(true, 0, V::DOFUSDLE, V::LEVEL_NORMAL));
+        $this->assertSame(45, $s->daily(true, 1, V::EREBORDLE, V::LEVEL_NORMAL));
+        $this->assertSame(35, $s->daily(true, 3, V::DOFUSDLE, V::LEVEL_NORMAL), '−5 par essai raté');
+        $this->assertSame(10, $s->daily(true, 8, V::DOFUSDLE, V::LEVEL_NORMAL), 'plancher dès 8 essais ratés');
+        $this->assertSame(10, $s->daily(true, 14, V::DOFUSDLE, V::LEVEL_NORMAL), 'plancher à 14');
+        $this->assertSame(40, $s->daily(true, 4, V::SORTDLE, V::LEVEL_NORMAL, 10), 'bonus ajouté : 30 + 10');
+        $this->assertSame(50, $s->daily(true, 1, V::SORTDLE, V::LEVEL_NORMAL, 10), 'bonus plafonné à 50');
+        $this->assertSame(0, $s->daily(false, 1, V::SORTDLE, V::LEVEL_NORMAL, 10), 'perdu : 0, bonus compris');
+        $this->assertSame(0, $s->daily(false, 0, V::DOFUSDLE, V::LEVEL_NORMAL));
+        $this->assertSame(75, $s->daily(true, 0, V::DOFUSDLE, V::LEVEL_EXPERT), 'Expert ×1,5');
+        $this->assertSame(68, $s->daily(true, 1, V::DOFUSDLE, V::LEVEL_EXPERT), '45 × 1,5 arrondi');
+        $this->assertSame(15, $s->daily(true, 14, V::DOFUSDLE, V::LEVEL_EXPERT), 'plancher 15 en Expert');
+        $this->assertSame(50, $s->daily(true, 0, V::EREBORDLE, V::LEVEL_EXPERT), 'le poids Expert ne vaut que pour Dofusdle');
     }
 
     public function testWinOnFifthGuessWithAFreeHint(): void

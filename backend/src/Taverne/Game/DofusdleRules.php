@@ -5,6 +5,7 @@ namespace App\Taverne\Game;
 use App\Dofus\DofusAssets;
 use App\Taverne\Play\GameRules;
 use App\Taverne\Play\GuessResult;
+use App\Taverne\Play\Norm;
 use App\Taverne\TaverneError;
 use App\Taverne\TaverneVocabulary as V;
 use Doctrine\DBAL\ArrayParameterType;
@@ -22,8 +23,8 @@ use Doctrine\DBAL\Connection;
  */
 final class DofusdleRules implements GameRules
 {
-    public const MAX_GUESSES = 15;
-    public const HINT_EVERY = 4;
+    public const MAX_GUESSES = Norm::MAX_MISSES;
+    public const HINT_EVERY = Norm::HINT_EVERY;
     private const ZONES_SHOWN = 3;
 
     /** @var array<int, array> */
@@ -54,7 +55,7 @@ final class DofusdleRules implements GameRules
         return 3;
     }
 
-    public function evaluate(array $puzzle, mixed $value): GuessResult
+    public function evaluate(array $puzzle, mixed $value, array $guesses = []): GuessResult
     {
         $level = $puzzle['level'];
         $guess = $this->monster($this->resolve($value, $level));

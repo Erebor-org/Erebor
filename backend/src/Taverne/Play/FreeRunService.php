@@ -82,7 +82,7 @@ final class FreeRunService
         return $this->inRun($userId, $playId, function (array $play) use ($value) {
             $rules = $this->plays->rulesOf($play['game']);
             $puzzle = $this->puzzle($play);
-            $result = $rules->evaluate($puzzle, $value);
+            $result = $rules->evaluate($puzzle, $value, $play['guesses']);
             PlayService::refuseRepeat($play['guesses'], $result);
             $answer = null;
             // Tous les essais de la partie : à bonnes réponses égales, le moins d'essais l'emporte.
@@ -98,7 +98,7 @@ final class FreeRunService
                 $this->save($play['id'], ['guesses' => [], 'state' => $state, 'score' => $play['score'] + 1]);
             } else {
                 $guesses = $play['guesses'];
-                $guesses[] = ['guess' => $result->guess, 'feedback' => $result->feedback, 'correct' => false];
+                $guesses[] = $result->entry();
                 $this->save($play['id'], ['guesses' => $guesses, 'state' => $state]);
             }
 
