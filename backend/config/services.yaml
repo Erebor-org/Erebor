@@ -19,6 +19,12 @@ parameters:
   # Entraide (lot 09) : deux sorties datées à moins de cet écart (en minutes) sont au même
   # créneau ; être accepté sur l'une retire le membre des autres (spec 09, § 3).
   app.entraide.conflict_window: 120
+  # Taverne (lot 10, spec 10 § 4) : une cible déjà tirée ne revient pas avant ce nombre de jours
+  # (Erebordle : sa propre fenêtre, ou tant qu'il reste des membres jamais tirés) ; poids des
+  # points de Dofusdle Expert.
+  app.taverne.no_repeat_days: 120
+  app.taverne.erebordle_no_repeat_days: 30
+  app.taverne.expert_weight: 1.5
 
 services:
   # default configuration for services in *this* file
