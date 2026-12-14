@@ -113,6 +113,7 @@ final class RewardView
             ],
             'daysPlayed' => $stats['daysPlayed'],
             'bestStreak' => $stats['bestStreak'],
+            'streak' => $this->streak($userId),
             'rewardsCount' => count($owned),
             'series' => $series,
             'curve' => $this->curve($userId),
@@ -158,9 +159,46 @@ final class RewardView
                 'gamesSeason' => $this->ladders->total($userId, V::LADDER_GAMES, ParisDay::season($this->paris->today())),
                 'help' => $this->ladders->total($userId, V::LADDER_HELP),
             ],
+            'daysPlayed' => count($this->daysPlayed($userId)),
+            'streak' => $this->streak($userId),
             'rewards' => $rewards,
+            'rewardsTotal' => count($all),
             'curve' => $this->curve($userId),
         ];
+    }
+
+    /** @return string[] les jours où le membre a fini au moins une partie du jour */
+    private function daysPlayed(int $userId): array
+    {
+        return $this->db->fetchFirstColumn(<<<'SQL'
+            SELECT DISTINCT z.day FROM taverne_play p JOIN taverne_puzzle z ON z.id = p.puzzle_id
+            WHERE p.user_id = ? AND p.mode = 'DAILY' AND p.status <> 'EN_COURS' ORDER BY z.day
+            SQL, [$userId]);
+    }
+
+    /** La série en cours (jours joués d'affilée jusqu'à aujourd'hui ou hier). */
+    private function streak(int $userId): int
+    {
+        return RewardRules::currentStreak(array_map('strval', $this->daysPlayed($userId)), $this->paris->today());
+    }
+
+    /**
+     * Les récompenses qu'une action vient de donner, telles que la page les annonce.
+     *
+     * @param array<array{code: string}> $new ce que rend RewardService::evaluate
+     */
+    public static function brief(array $new): array
+    {
+        $all = RewardCatalog::all();
+        $out = [];
+        foreach ($new as $n) {
+            $r = $all[$n['code']] ?? null;
+            if ($r !== null) {
+                $out[] = ['code' => $n['code'], 'title' => $r['m'] ?? $r['f'], 'ornament' => $r['asset'], 'rarity' => $r['rarity'], 'rarityLabel' => V::RARITY_LABELS[$r['rarity']]];
+            }
+        }
+
+        return $out;
     }
 
     /** @return array<string, array{at: string, seasons: string[]}> */

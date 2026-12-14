@@ -8,6 +8,7 @@ use App\Taverne\Image\ImageToken;
 use App\Taverne\Play\FreeRunService;
 use App\Taverne\Play\PlayService;
 use App\Taverne\Play\PlayView;
+use App\Taverne\Reward\RewardView;
 use App\Taverne\Renown\LadderView;
 use App\Taverne\Search\TaverneSearch;
 use App\Taverne\TaverneError;
@@ -75,7 +76,7 @@ class TaverneController extends AbstractController
             $play = $this->plays->guess($userId, self::game($game), $level, $body['value'] ?? null);
             $view = $this->view->daily($userId, $this->plays->todayPuzzle(self::game($game), $level));
 
-            return $view + ['last' => end($view['guesses']) ?: null, 'rewards' => $this->plays->lastRewards()] + ['playId' => $play['id']];
+            return $view + ['last' => end($view['guesses']) ?: null, 'rewards' => RewardView::brief($this->plays->lastRewards())] + ['playId' => $play['id']];
         });
     }
 
@@ -100,7 +101,7 @@ class TaverneController extends AbstractController
             $level = self::level($request, $this->body($request));
             $this->plays->giveUp($userId, self::game($game), $level);
 
-            return $this->view->daily($userId, $this->plays->todayPuzzle(self::game($game), $level)) + ['rewards' => $this->plays->lastRewards()];
+            return $this->view->daily($userId, $this->plays->todayPuzzle(self::game($game), $level)) + ['rewards' => RewardView::brief($this->plays->lastRewards())];
         });
     }
 

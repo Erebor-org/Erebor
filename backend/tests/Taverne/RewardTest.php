@@ -135,4 +135,13 @@ class RewardTest extends TaverneTestCase
         $this->assertSame(0, RewardRules::bestStreak([]));
         $this->assertSame(3, RewardRules::bestStreak(['2026-03-28', '2026-03-29', '2026-03-30', '2026-04-02']), 'à travers le changement d\'heure');
     }
+
+    public function testCurrentStreak(): void
+    {
+        $days = ['2026-12-01', '2026-12-10', '2026-12-11', '2026-12-12'];
+        $this->assertSame(3, RewardRules::currentStreak($days, new \DateTimeImmutable('2026-12-13')), 'pas encore joué aujourd\'hui : la série tient');
+        $this->assertSame(4, RewardRules::currentStreak([...$days, '2026-12-13'], new \DateTimeImmutable('2026-12-13')));
+        $this->assertSame(0, RewardRules::currentStreak($days, new \DateTimeImmutable('2026-12-14')), 'un jour manqué : la série retombe');
+        $this->assertSame(0, RewardRules::currentStreak([], new \DateTimeImmutable('2026-12-14')));
+    }
 }

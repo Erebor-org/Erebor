@@ -179,4 +179,26 @@ final class RewardRules
 
         return $best;
     }
+
+    /**
+     * La série en cours : les jours joués d'affilée jusqu'à aujourd'hui, ou jusqu'à hier si le
+     * membre n'a pas encore joué aujourd'hui (la série tient jusqu'à minuit).
+     *
+     * @param string[] $days jours joués (AAAA-MM-JJ), dans l'ordre
+     */
+    public static function currentStreak(array $days, \DateTimeImmutable $today): int
+    {
+        $set = array_flip($days);
+        $d = $today;
+        if (!isset($set[$d->format('Y-m-d')])) {
+            $d = $d->modify('-1 day');
+        }
+        $run = 0;
+        while (isset($set[$d->format('Y-m-d')])) {
+            $run++;
+            $d = $d->modify('-1 day');
+        }
+
+        return $run;
+    }
 }

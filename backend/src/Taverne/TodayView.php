@@ -68,6 +68,8 @@ final class TodayView
             'games' => $games,
             'renownToday' => $progress['renown']['gamesToday'],
             'renownSeason' => $progress['renown']['gamesSeason'],
+            'streak' => $progress['streak'],
+            'bestStreak' => $progress['bestStreak'],
             'dayLadder' => $this->ladders->show($userId, V::LADDER_GAMES, ['period' => V::PERIOD_DAY], 5),
             'yesterday' => $this->yesterday($today),
             'nextReward' => $score['next'] ?? null,
