@@ -148,17 +148,26 @@ final class PlayService
         return ['play' => $play, 'hint' => $hint];
     }
 
-    /** Abandonner la partie du jour (score 0 ; les indices pris restent notés). */
+    /**
+     * Abandonner la partie du jour (score 0 ; les indices pris restent notés). Une partie déjà
+     * acquise (BonusRound : la classe de Sortdle trouvée) s'arrête gagnée, sans le bonus.
+     */
     public function giveUp(int $userId, string $game, string $level): array
     {
+        $rules = $this->rulesOf($game);
         $puzzle = $this->todayPuzzle($game, $level);
 
-        return $this->inPlay($userId, $puzzle, fn (array $play) => $this->finish($play, $puzzle, V::STATUS_GAVE_UP));
+        return $this->inPlay($userId, $puzzle, fn (array $play) => $this->finish($play, $puzzle, $this->settled($rules, $puzzle, $play) ? V::STATUS_WON : V::STATUS_GAVE_UP));
+    }
+
+    private function settled(GameRules $rules, array $puzzle, array $play): bool
+    {
+        return $rules instanceof BonusRound && $rules->settled($puzzle, $play['guesses']);
     }
 
     /**
      * Clôt les parties du jour restées en cours d'un jour passé (spec 10, § 4 : « une partie du
-     * jour non finie à minuit se termine en PERDUE »).
+     * jour non finie à minuit se termine en PERDUE » ; gagnée si elle était acquise, BonusRound).
      *
      * @return int[] les membres concernés
      */
@@ -177,7 +186,8 @@ final class PlayService
                     return;
                 }
                 $puzzle = $this->puzzleById((int) $play['puzzle_id']);
-                $this->finish($play, $puzzle, V::STATUS_LOST, false);
+                $settled = $this->hasRules($puzzle['game']) && $this->settled($this->rulesOf($puzzle['game']), $puzzle, $play);
+                $this->finish($play, $puzzle, $settled ? V::STATUS_WON : V::STATUS_LOST, false);
                 $users[] = (int) $play['user_id'];
             });
         }

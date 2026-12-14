@@ -52,12 +52,12 @@ class TaverneApiTest extends TaverneTestCase
         $this->assertSame('2026-12-14', $today['day']);
         $this->assertCount(7, $today['games']);
         $available = array_values(array_filter($today['games'], fn ($g) => $g['available']));
-        $this->assertSame(['DOFUSDLE', 'FRAGMENT', 'EREBORDLE', 'AVIS'], array_column($available, 'game'));
+        $this->assertSame(['DOFUSDLE', 'SORTDLE', 'FRAGMENT', 'EREBORDLE', 'AVIS'], array_column($available, 'game'));
         $this->assertSame(['NORMAL', 'EXPERT'], array_column($available[0]['puzzles'], 'level'));
         $this->assertTrue($available[0]['x2']);
         $dofusdle = $available[0]['puzzles'];
         $this->assertSame([[true, null, 100], [false, null, 75]], array_map(fn ($p) => [$p['x2'], $p['renown'], $p['maxRenown']], $dofusdle), 'Renommée maximale, ×2 compris');
-        $this->assertSame([false, null, 50], [$available[2]['puzzles'][0]['x2'], $available[2]['puzzles'][0]['renown'], $available[2]['puzzles'][0]['maxRenown']]);
+        $this->assertSame([false, null, 50], [$available[3]['puzzles'][0]['x2'], $available[3]['puzzles'][0]['renown'], $available[3]['puzzles'][0]['maxRenown']]);
         $this->assertFalse($today['sealed']);
         $this->assertSame(0, $today['renownToday']);
         $this->assertNotNull($today['nextReward']);
