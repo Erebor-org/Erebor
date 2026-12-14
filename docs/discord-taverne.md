@@ -34,7 +34,7 @@ Un seul webhook : `https://n8n.neitosden.fr/webhook/taverne`, en `POST`, avec ce
 
 ### Ce que disent les messages
 
-- **Ouverture** : les jeux du jour (Dofusdle en Normal et Expert, Erebordle), lequel compte double, et un lien vers `/taverne`. Aucune réponse.
+- **Ouverture** : les 7 jeux du jour (Dofusdle en Normal et Expert, Sortdle, Fragment, Panoplie, Chaîne d'artisan, Erebordle, Avis de recherche), lequel compte double, et un lien vers `/taverne`. Aucune réponse.
 - **Récap** : pour chaque énigme de la veille, le nombre de joueurs et de trouvés, le meilleur (le moins d'essais, le temps ne servant qu'à départager) et la réponse, cachée sous une balise spoiler (`||…||`). La journée est close : sa réponse est déjà affichée sur le site. Puis les séries qui atteignent un palier du Songeur (3, 7, 30 jours…).
 - **Récompense rare** : « Bravo Mirelune : Score glorieux », la condition, « Obtenu par 9 % de la guilde » (pourcentage des membres actifs au moment de l'annonce) et l'ornement en vignette. Le titre suit l'accord choisi par le membre dans Apparence. Pour un haut fait caché, ni son nom ni son ornement : « un haut fait caché ».
   - Quand un même passage donne **4 récompenses rares ou plus** (la première nuit, quand les récompenses de rang sont données d'un coup), elles partent en **un seul message** (`taverne_rewards`) qui les liste.
