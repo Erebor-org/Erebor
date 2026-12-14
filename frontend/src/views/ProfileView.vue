@@ -201,6 +201,11 @@
                 <SaveStatus :status="savers.contact.status.value" :error="savers.contact.error.value" />
               </div>
               <ContactFields :saver="savers.contact" :well="false" stack />
+              <!-- Le rappel de l'entraide (lot 09) : réglage personnel, jamais pour un autre membre -->
+              <div v-if="!memberMode" class="mp-dm">
+                <h3 class="pf-label">Rappel de mes sorties d'entraide</h3>
+                <DmReminderSetting :link-to="null" />
+              </div>
             </FramePanel>
             <FramePanel as="section" variant="pierre" still class="mp-card" aria-labelledby="mp-envies">
               <div class="mp-card-head">
@@ -316,6 +321,7 @@ import DiscordIdentity from '@/components/profil/DiscordIdentity.vue';
 import DiscordLinkButton from '@/components/profil/DiscordLinkButton.vue';
 import CharacterJobsRow from '@/components/profil/CharacterJobsRow.vue';
 import ContactFields from '@/components/profil/ContactFields.vue';
+import DmReminderSetting from '@/components/entraide/DmReminderSetting.vue';
 import InterestFields from '@/components/profil/InterestFields.vue';
 import HelpFields from '@/components/profil/HelpFields.vue';
 import MemberEditBanner from '@/components/profil/MemberEditBanner.vue';
@@ -637,6 +643,7 @@ watch(memberId, async () => {
 .mp-layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 22px; align-items: start; }
 .mp-side, .mp-main { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
 .mp-card { padding: 22px 24px; }
+.mp-dm { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--er-line-soft); }
 .mp-card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; margin-bottom: 16px; }
 .mp-card-head .mp-h2 { margin: 0; }
 .mp-h2 { margin: 0 0 16px; font-family: var(--er-font-display); font-size: 22px; font-weight: 600; color: var(--er-gold-pale); }

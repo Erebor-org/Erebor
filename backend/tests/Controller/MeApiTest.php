@@ -423,6 +423,8 @@ class MeApiTest extends DatabaseTestCase
         $this->requestAs($lead, 'GET', '/members/' . $nobody->getId() . '/profile');
         $this->assertResponseStatusCodeSame(404);
         $this->assertFalse($this->requestAs($lead, 'GET', '/members/' . $nobody->getId() . '/help-profile')['canEdit']);
+        $this->assertNull($this->requestAs($lead, 'GET', '/members/' . $nobody->getId() . '/help-profile')['userId']);
+        $this->assertSame($this->member->getId(), $this->requestAs($this->other, 'GET', "/members/$id/help-profile")['userId'], 'le compte à inviter depuis la fiche');
     }
 
     public function testDeletingTheAccountDeletesItsHelpProfile(): void

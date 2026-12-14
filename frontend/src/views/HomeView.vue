@@ -246,14 +246,12 @@
         />
       </section>
 
-      <!-- 5. Bientôt -->
-      <section class="soon-grid" aria-label="Bientôt sur le site">
+      <!-- 5. L'entraide (lot 09) et ce qui arrive bientôt -->
+      <section class="soon-grid" aria-label="Entraide et bientôt sur le site">
         <ComingSoonCard icon="event" kicker="Événements" title="Les événements de guilde">
           Bientôt : les événements de guilde, avec inscription en un clic. En attendant, tout se passe dans le salon #évènements.
         </ComingSoonCard>
-        <ComingSoonCard icon="help" kicker="Entraide" title="L'annuaire d'entraide">
-          Bientôt : l'annuaire d'entraide.
-        </ComingSoonCard>
+        <EntraideSummaryCard />
       </section>
 
       <!-- 6. Espace de gestion : renvoyé par le serveur aux seuls ROLE_ADMIN et plus (clé `admin`) -->
@@ -316,6 +314,7 @@ import RankBadge from '@/components/RankBadge.vue';
 import StatCounter from '@/components/home/StatCounter.vue';
 import ButtonRoyal from '@/components/royaume/ButtonRoyal.vue';
 import ComingSoonCard from '@/components/royaume/ComingSoonCard.vue';
+import EntraideSummaryCard from '@/components/entraide/EntraideSummaryCard.vue';
 import FramePanel from '@/components/royaume/FramePanel.vue';
 import Kicker from '@/components/royaume/Kicker.vue';
 import ProgressBar from '@/components/royaume/ProgressBar.vue';

@@ -3,6 +3,7 @@
   import { computed, ref, watch, onMounted, onBeforeUnmount } from 'vue';
   import { useRouter, useRoute } from 'vue-router';
   import ThemeToggle from './ThemeToggle.vue';
+  import NotificationBell from './entraide/NotificationBell.vue';
   import { useThemeStore } from '@/stores/themeStore';
   import { navFor, isSectionActive, isStaff, matchesPath } from '@/utils/navigation';
   import { fetchToolCounts } from '@/services/registreApi';
@@ -36,7 +37,7 @@
   const isItemActive = (item) => matchesPath(item.to, route.path);
   const sectionTitle = (section) => (section.key === 'gw2' ? 'Guild Wars 2' : section.label);
 
-  // Un seul menu ouvert à la fois : la clé de la rubrique, ou 'profile'.
+  // Un seul menu ouvert à la fois : la clé de la rubrique, 'bell' ou 'profile'.
   const openMenu = ref(null);
 
   function toggleMenu(key) {
@@ -225,8 +226,13 @@
             </RouterLink>
           </div>
 
+          <!-- Cloche de l'entraide (lot 09), aussi dans la barre mobile -->
+          <div v-if="isLoggedIn" data-nav-menu="bell">
+            <NotificationBell :open="openMenu === 'bell'" @toggle="toggleMenu('bell')" @close="closeMenus" />
+          </div>
+
           <!-- Logged In User -->
-          <div v-else class="relative" data-nav-menu="profile">
+          <div v-if="isLoggedIn" class="relative" data-nav-menu="profile">
             <button
               id="nav-btn-profile"
               class="profile-pill"

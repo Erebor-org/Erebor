@@ -50,6 +50,8 @@ class GuildEvent
     // Mot de passe oublié (étape 6c) : lien généré par un Owner, puis utilisé (table ronde seulement).
     public const PASSWORD_RESET_LINK = 'account.password_reset_link';
     public const PASSWORD_RESET_DONE = 'account.password_reset';
+    // Lot 09 : une demande d'entraide close par la table ronde (chronique de la table ronde seulement).
+    public const HELP_REQUEST_CLOSED_BY_LEAD = 'help_request.closed_by_lead';
 
     #[ORM\Id]
     #[ORM\GeneratedValue]

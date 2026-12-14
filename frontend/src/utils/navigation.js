@@ -40,6 +40,8 @@ export function navFor(roles = []) {
   // « Membres » (le registre) est un lien seul pour tout le monde. Les enrôleurs et plus ont en
   // plus l'onglet « Outils » : les outils du registre que leur rôle permet (décisions du 9 déc. 2026).
   sections.push({ key: 'members', label: 'Membres', to: '/membres' });
+  // Lot 09 : l'entraide, pour tous les membres (ses sous-pages surlignent la rubrique).
+  sections.push({ key: 'entraide', label: 'Entraide', to: '/entraide' });
   if (staff) {
     sections.push({
       key: 'tools',

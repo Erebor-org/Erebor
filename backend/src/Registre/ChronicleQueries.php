@@ -15,7 +15,8 @@ use Doctrine\DBAL\Connection;
  *  - le journal guild_event du personnage (ses mules y sont rattachées par character_id) ;
  *  - pour la table ronde seulement ($withSensitive, ROLE_SUPER_ADMIN et plus) : les
  *    avertissements, les signalements de la Veille et les modifications de profil faites par la
- *    table ronde (profile.edited_by_lead) et les mots de passe réinitialisés (account.*). Le filtre est fait ici, côté serveur.
+ *    table ronde (profile.edited_by_lead), les mots de passe réinitialisés (account.*) et les demandes
+ *    d'entraide closes par la table ronde (help_request.closed_by_lead, lot 09). Le filtre est fait ici, côté serveur.
  *
  * Les mules qui partent ou reviennent avec leur principal ne font pas de ligne à part :
  * le départ ou le retour du membre suffit.
@@ -58,7 +59,7 @@ final class ChronicleQueries
     SQL;
 
     /** Lignes du journal réservées à la table ronde : retirées de la chronique des autres. */
-    private const LEAD_ONLY_EVENTS = "AND e.type NOT IN ('profile.edited_by_lead', 'account.password_reset_link', 'account.password_reset')";
+    private const LEAD_ONLY_EVENTS = "AND e.type NOT IN ('profile.edited_by_lead', 'account.password_reset_link', 'account.password_reset', 'help_request.closed_by_lead')";
     private const SENSITIVE_SQL = <<<'SQL'
           UNION ALL
 
@@ -135,6 +136,7 @@ final class ChronicleQueries
             'discord.unlinked' => 'Délie son compte Discord.',
             'account.password_reset_link' => 'Lien de réinitialisation du mot de passe généré.',
             'account.password_reset' => 'Mot de passe réinitialisé avec le lien.',
+            'help_request.closed_by_lead' => sprintf('Sa demande d\'entraide « %s » est close par la table ronde.', $d['title'] ?? '?'),
             'profile.edited_by_lead' => sprintf('Profil d\'entraide modifié par la table ronde (%s).', implode(', ', $d['sections'] ?? []) ?: '?'),
             default => $type,
         };

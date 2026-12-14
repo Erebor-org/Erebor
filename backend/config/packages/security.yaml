@@ -80,6 +80,12 @@ security:
     # Onglet Entraide de la fiche : lisible par tout membre connecté ; l'ID Discord n'est ajouté
     # que pour la table ronde (ROLE_SUPER_ADMIN, vérifié dans MeController).
     - { path: ^/members/\d+/help-profile$, roles: ROLE_USER }
+    # Entraide (lot 09) : tableau, demandes, annuaire et cloche pour tout membre connecté. Les
+    # droits fins (auteur, inscrit, table ronde) sont vérifiés dans HelpRequestService ; chacun
+    # ne lit que ses propres notifications (MemberNotificationController).
+    - { path: ^/help-requests(/|$), roles: ROLE_USER }
+    - { path: ^/directory(/|$), roles: ROLE_USER }
+    - { path: ^/notifications(/|$), roles: ROLE_USER }
 
     # Character routes under /characters/ (accessible to all authenticated users).
     # access_control is first-match and ignores the HTTP method: the write actions behind this

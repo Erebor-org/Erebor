@@ -1,4 +1,6 @@
-FROM php:8.3-cli
+# Image FPM : le CLI Symfony lance alors PHP-FPM (plusieurs processus, appels en parallèle)
+# au lieu de php-cgi, qui traite un appel à la fois et redémarre toutes les 500 requêtes.
+FROM php:8.3-fpm
 
 # Install dependencies
 RUN apt-get update && apt-get install -y \

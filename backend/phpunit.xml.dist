@@ -11,6 +11,8 @@
     <php>
         <ini name="display_errors" value="1" />
         <ini name="error_reporting" value="-1" />
+        <!-- La suite complète dépasse 128 Mo (la valeur par défaut des images PHP de dev). -->
+        <ini name="memory_limit" value="512M" />
         <server name="APP_ENV" value="test" force="true" />
         <!-- docker-compose exports APP_ENV=dev as a real env var, which would otherwise win in $_ENV -->
         <env name="APP_ENV" value="test" force="true" />

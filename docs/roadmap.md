@@ -48,7 +48,7 @@
 ## Phase 3 : nouvelles données communautaires
 
 - [ ] 3.1 Événements et inscriptions (remplace la carte « bientôt » de l'accueil). ⚠️ Des tables non mappées `events` et `event_participants` contiennent des données : les étudier avant de concevoir le modèle.
-- [ ] 3.2 Annuaire d'entraide (remplace la carte « bientôt » de l'accueil)
+- [x] 3.2 **Entraide** (lot 09) : tableau des demandes, assistant pour poster, page de la demande (inscriptions, validation, invitations, clôture), annuaire par donjon, succès et métier, « Je peux aider », « Mes demandes », cloche de notifications, rappel en message privé, carte de l'accueil (remplace « Bientôt ») et invitation depuis la fiche. Annonces dans #entraide et messages privés par n8n (bot et flux à créer). Spec `docs/specs/09-entraide.md` (13 décembre 2026)
 - [ ] 3.3 Parcours du nouveau membre
   - [x] **Base** (lot 08) : parcours guidé `/profil/parcours`, Mon profil au style Royaume, connexion et création de compte avec Discord, proposition à la connexion et carte « Complète ton profil » sur l'accueil (11 décembre 2026)
   - [x] **Mot de passe oublié** (lot 08, étape 6) : par Discord (sans l'ancien mot de passe dans les 15 minutes) ou par un lien à usage unique de 24 h généré par un Owner dans Utilisateurs. Spec § 9 (13 décembre 2026)

@@ -1,0 +1,40 @@
+{{- if .Values.entraideEcheances.enabled -}}
+{{- $name := "entraide-echeances" -}}
+# Lot 09 : échéances de l'entraide toutes les 5 minutes (clôture des demandes passées, rappels
+# dans la cloche et en message privé Discord par n8n, purge des notifications de plus de 30 jours).
+# La commande est idempotente ; Forbid évite deux passages en même temps. Voir
+# docs/specs/09-entraide.md § 3 et docs/discord-bot-rappels.md.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "erebor.fullname" . }}-{{ $name }}
+  namespace: {{ template "erebor.namespace" . }}
+  labels:
+    app.kubernetes.io/name: {{ $name }}
+    {{- (include "erebor.commonLabels" .) | nindent 4 }}
+  annotations:
+    {{- (include "erebor.globalAnnotations" . ) | nindent 4 }}
+spec:
+  schedule: {{ default "*/5 * * * *" .Values.entraideEcheances.schedule | quote }}
+  concurrencyPolicy: Forbid
+  # Un passage manqué n'est pas rattrapé : le suivant fait le travail.
+  startingDeadlineSeconds: 240
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 240
+      template:
+        spec:
+          containers:
+            - name: {{ $name }}
+              image: {{ include "erebor.symfonyImage.url" . }}
+              imagePullPolicy: {{ default "Always" .Values.deployments.app.containers.symfony.imagePullPolicy }}
+              command: ["php", "bin/console", "--no-interaction", "app:entraide:echeances"]
+              envFrom:
+                - secretRef:
+                    name: {{ include "erebor.fullname" . }}-symfony-config
+          restartPolicy: OnFailure
+          {{- (include "erebor.imagePullSecrets" .) | nindent 10 }}
+{{- end -}}
