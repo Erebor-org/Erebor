@@ -90,6 +90,7 @@ final class PlayService
 
         return $this->inPlay($userId, $puzzle, function (array $play) use ($rules, $puzzle, $value) {
             $result = $rules->evaluate($puzzle, $value);
+            self::refuseRepeat($play['guesses'], $result);
             $play['guesses'][] = ['guess' => $result->guess, 'feedback' => $result->feedback, 'correct' => $result->correct];
             $this->db->executeStatement('UPDATE taverne_play SET guesses = CAST(? AS jsonb) WHERE id = ?', [json_encode($play['guesses'], JSON_UNESCAPED_UNICODE), $play['id']]);
             if ($result->correct) {
@@ -164,9 +165,31 @@ final class PlayService
         return array_values(array_unique($users));
     }
 
-    private function rulesOf(string $game): GameRules
+    public function rulesOf(string $game): GameRules
     {
         return $this->rules[$game] ?? throw TaverneError::unknownGame();
+    }
+
+    /** Vrai si le jeu a ses règles (les jeux de la 10a). */
+    public function hasRules(string $game): bool
+    {
+        return isset($this->rules[$game]);
+    }
+
+    /** L'énigme d'un jour donné (réponses d'hier), sans la tirer. */
+    public function puzzleOf(string $game, string $level, \DateTimeInterface $day): ?array
+    {
+        return $this->puzzle($game, $level, $day);
+    }
+
+    /** Un essai déjà proposé ne compte pas une seconde fois. */
+    public static function refuseRepeat(array $guesses, GuessResult $result): void
+    {
+        foreach ($guesses as $g) {
+            if (($g['guess']['id'] ?? null) === ($result->guess['id'] ?? false)) {
+                throw TaverneError::invalid('Déjà proposé.');
+            }
+        }
     }
 
     /**
@@ -219,7 +242,7 @@ final class PlayService
         return $row === false ? null : self::decodePuzzle($row);
     }
 
-    private function puzzleById(int $id): array
+    public function puzzleById(int $id): array
     {
         return self::decodePuzzle($this->db->fetchAssociative('SELECT * FROM taverne_puzzle WHERE id = ?', [$id]));
     }

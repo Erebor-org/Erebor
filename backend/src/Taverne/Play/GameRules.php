@@ -6,9 +6,12 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 
 /**
  * Les règles d'un jeu (spec 10, § 5) : comparaison d'un essai avec la cible (côté serveur,
- * toujours), indices, nombre d'essais. Dofusdle et Erebordle à l'étape 3 ; les autres jeux en 10b.
+ * toujours), indices, nombre d'essais. Dofusdle et Erebordle (`App\Taverne\Game`) ; les autres
+ * jeux en 10b.
  *
- * Le retour d'un essai et un indice ne contiennent jamais la réponse.
+ * Le retour d'un essai et un indice ne contiennent jamais la réponse ; seul answer() la donne,
+ * et on ne l'appelle qu'une fois la partie finie. Une « énigme » est soit celle du jour, soit la
+ * cible courante d'une course libre (`id` 0, `level` = la difficulté).
  */
 #[AutoconfigureTag('app.taverne.rules')]
 interface GameRules
@@ -32,7 +35,20 @@ interface GameRules
      * Le n-ième indice (à partir de 1).
      *
      * @param array{id: int, game: string, level: string, day: string, answer_ref: int, data: array} $puzzle
-     * @return array<string, mixed>
+     * Un indice de type `silhouette` n'a pas d'image : l'adresse (par jeton) est ajoutée par
+     * PlayView, pour le membre et la partie.
+     *
+     * @return array<string, mixed> au moins `kind`
      */
     public function hint(array $puzzle, int $n): array;
+
+    /**
+     * La réponse, à montrer à la fin de la partie (ou pour les réponses d'hier).
+     *
+     * @return array<string, mixed> au moins `id` et `name`
+     */
+    public function answer(array $puzzle): array;
+
+    /** L'image qu'une silhouette noircit (chemin relatif au pack), ou null. */
+    public function silhouetteSource(array $puzzle): ?string;
 }

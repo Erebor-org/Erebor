@@ -40,6 +40,9 @@ abstract class TaverneTestCase extends DatabaseTestCase
     {
         parent::setUp();
         static::mockTime(self::NOW);
+        // Les limites de débit vivent sur le disque et les ids des membres de test se répètent d'un
+        // lancement à l'autre : chaque test part d'un compteur vide.
+        static::getContainer()->get('cache.discord_rate_limiter_test')->clear();
         $this->db = $this->em->getConnection();
         $this->rank = $this->makeRank('Néophyte', 1);
         $this->em->flush();
@@ -54,7 +57,9 @@ abstract class TaverneTestCase extends DatabaseTestCase
     /** Un membre actif : un compte relié à son principal non archivé. */
     protected function member(string $pseudo, string $recruitedAt = '-30 days'): User
     {
-        $character = $this->makeCharacter($pseudo, $this->rank, $recruitedAt);
+        // Après une requête HTTP, l'EntityManager a été vidé : le rang est repris par référence.
+        $rank = $this->em->contains($this->rank) ? $this->rank : $this->em->getReference(Ranks::class, $this->rank->getId());
+        $character = $this->makeCharacter($pseudo, $rank, $recruitedAt);
         $this->em->flush();
         $user = $this->makeUser(strtolower($pseudo), ['ROLE_USER'], $character);
         $this->em->flush();
@@ -69,6 +74,40 @@ abstract class TaverneTestCase extends DatabaseTestCase
             INSERT INTO dofus_monster (id, name, gfx_id, race_id, super_race_id, level_min, level_max, type, area_ids, subarea_ids, dungeon_id, drops, is_visible, is_active, synced_at)
             VALUES (?, ?, ?, 1, 1, 10, 20, ?, '[]', '[]', NULL, '[]', CAST(? AS boolean), CAST(? AS boolean), now())
             SQL, [$id, $name, $id, $type, $visible ? 'true' : 'false', $active ? 'true' : 'false']);
+    }
+
+    /**
+     * Un petit bestiaire complet : régions 1 (Amakna) et 2 (Astrub), sous-zones 11, 12 (Amakna) et
+     * 21 (Astrub), super-familles 1 et 2, familles 101, 102 (super 1) et 201 (super 2).
+     */
+    protected function bestiary(): void
+    {
+        $this->db->executeStatement("INSERT INTO dofus_area (id, name, synced_at) VALUES (1, 'Amakna', now()), (2, 'Astrub', now())");
+        $this->db->executeStatement("INSERT INTO dofus_subarea (id, name, area_id, is_active, synced_at) VALUES (11, 'Champs de Cania', 1, true, now()), (12, 'Coin des Bouftous', 1, true, now()), (21, 'Cité d''Astrub', 2, true, now())");
+        $this->db->executeStatement("INSERT INTO dofus_monster_super_race (id, name, is_active, synced_at) VALUES (1, 'Créatures des plaines', true, now()), (2, 'Dragons', true, now())");
+        $this->db->executeStatement("INSERT INTO dofus_monster_race (id, name, super_race_id, is_active, synced_at) VALUES (101, 'Bouftous', 1, true, now()), (102, 'Tofus', 1, true, now()), (201, 'Dragoeufs', 2, true, now())");
+    }
+
+    /** Un monstre complet (après bestiary()). */
+    protected function fullMonster(int $id, string $name, string $type, int $level, int $race, int $superRace, array $areas, array $subareas, ?int $gfx = null): void
+    {
+        $this->db->executeStatement(<<<'SQL'
+            INSERT INTO dofus_monster (id, name, gfx_id, race_id, super_race_id, level_min, level_max, type, area_ids, subarea_ids, dungeon_id, drops, is_visible, is_active, synced_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, CAST(? AS jsonb), CAST(? AS jsonb), NULL, '[]', true, true, now())
+            SQL, [$id, $name, $gfx ?? $id, $race, $superRace, $level, $level + 10, $type, json_encode($areas), json_encode($subareas)]);
+    }
+
+    /** Une énigme du jour posée à la main (pour viser une réponse connue). */
+    protected function setPuzzle(string $game, string $level, int $answer, string $day = '2026-12-14', bool $x2 = false): array
+    {
+        $this->db->executeStatement(
+            "INSERT INTO taverne_puzzle (game, level, day, answer_ref, data, x2, created_at) VALUES (?, ?, ?, ?, '{}', CAST(? AS boolean), now())
+             ON CONFLICT (game, level, day) DO UPDATE SET answer_ref = EXCLUDED.answer_ref, x2 = EXCLUDED.x2",
+            [$game, $level, $day, $answer, $x2 ? 'true' : 'false'],
+        );
+        $row = $this->db->fetchAssociative('SELECT * FROM taverne_puzzle WHERE game = ? AND level = ? AND day = ?', [$game, $level, $day]);
+
+        return ['id' => (int) $row['id'], 'game' => $game, 'level' => $level, 'day' => $day, 'answer_ref' => $answer, 'data' => [], 'x2' => $x2];
     }
 
     protected function paris(): ParisDay
@@ -125,6 +164,16 @@ abstract class TaverneTestCase extends DatabaseTestCase
             public function hint(array $puzzle, int $n): array
             {
                 return ['n' => $n];
+            }
+
+            public function answer(array $puzzle): array
+            {
+                return ['id' => $puzzle['answer_ref'], 'name' => 'juste'];
+            }
+
+            public function silhouetteSource(array $puzzle): ?string
+            {
+                return null;
             }
         };
     }

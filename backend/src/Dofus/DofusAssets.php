@@ -47,6 +47,15 @@ final class DofusAssets
         return is_file(rtrim((string) $this->dir, '/') . '/' . $path);
     }
 
+    /**
+     * Chemin absolu d'un fichier du pack sur le disque du serveur, ou null. Pour les images que
+     * le serveur prépare lui-même (silhouettes de la Taverne) : ce chemin ne sort jamais.
+     */
+    public function file(string $path): ?string
+    {
+        return $this->has($path) ? rtrim((string) $this->dir, '/') . '/' . $path : null;
+    }
+
     /** Chemin servi par le front pour un fichier du pack, ou null s'il n'y est pas. */
     public function path(string $path): ?string
     {

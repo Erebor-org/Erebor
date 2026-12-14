@@ -33,6 +33,32 @@ final class TaverneError extends \RuntimeException
         return new self('invalid', $message, 400);
     }
 
+    public static function inactive(): self
+    {
+        return new self('inactive', 'La Taverne est réservée aux membres actifs de la guilde.', 403);
+    }
+
+    public static function forbidden(string $message = 'Action non autorisée.'): self
+    {
+        return new self('forbidden', $message, 403);
+    }
+
+    public static function tooFast(): self
+    {
+        return new self('too_many_requests', 'Doucement : trop d\'essais en une minute.', 429);
+    }
+
+    public static function expired(): self
+    {
+        return new self('expired', 'Le temps de la course est écoulé.', 409);
+    }
+
+    /** @return array{error: string, message: string} */
+    public function toArray(): array
+    {
+        return ['error' => $this->error, 'message' => $this->getMessage()];
+    }
+
     public static function unknownGame(): self
     {
         return new self('unknown_game', 'Ce jeu n\'existe pas (encore).', 404);
