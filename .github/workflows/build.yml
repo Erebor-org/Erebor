@@ -23,9 +23,11 @@ jobs:
           # Get the current date in YYYY-MM-DD format
           CURRENT_DATE=$(date +"%Y-%m-%d")
           echo $CURRENT_DATE
-          # Get the latest existing tag for the current date
+          # Get the latest existing version tag for the current date. Only tags shaped
+          # YYYY-MM-DD-vN count: the Dofus visuals pack Releases (dofus-assets-YYYY-MM-DD)
+          # carry the date too and would otherwise be read as a version.
           git fetch --tags
-          LATEST_TAG=$(git tag -l | grep $(date +"%Y-%m-%d") | sort -V | tail -n 1)
+          LATEST_TAG=$(git tag -l "${CURRENT_DATE}-v*" | grep -E "^${CURRENT_DATE}-v[0-9]+$" | sort -V | tail -n 1 || true)
           echo "The latest tag is $LATEST_TAG"
           # Extract the current version number (X), if a tag exists
           if [ -n "$LATEST_TAG" ]; then
