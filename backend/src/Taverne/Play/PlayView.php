@@ -55,6 +55,7 @@ final class PlayView
             'score' => $finished ? $play['score'] : null,
             'renown' => $finished ? $play['score'] * ($puzzle['x2'] ? 2 : 1) : null,
             'answer' => $finished ? $rules->answer($puzzle) : null,
+            'board' => $play !== null ? $this->board($puzzle['game'], $rules, $userId, (int) $play['id'], $play['guesses']) : null,
         ];
     }
 
@@ -92,7 +93,22 @@ final class PlayView
             'deadline' => $deadline->format(DATE_ATOM),
             'remainingMs' => $open && $now !== null ? max(0, (int) round(((float) $deadline->format('U.u') - (float) $now->format('U.u')) * 1000)) : 0,
             'durationMs' => $play['duration_ms'] !== null ? (int) $play['duration_ms'] : null,
+            'board' => $open ? $this->board($play['game'], $rules, (int) $play['user_id'], (int) $play['id'], $play['guesses'], (int) $play['state']['round']) : null,
         ];
+    }
+
+    /**
+     * L'adresse (par jeton) de l'image du plateau, pour un jeu BoardImage. Le jeton ne dit pas
+     * l'état : le serveur le relit sur la partie. Le nombre d'essais n'est là que pour que le
+     * navigateur recharge l'image après un essai.
+     */
+    private function board(string $game, GameRules $rules, int $userId, int $playId, array $guesses, int $round = 0): ?string
+    {
+        if (!$rules instanceof BoardImage) {
+            return null;
+        }
+
+        return sprintf('/taverne/%s/image/%s?n=%d', strtolower($game), $this->tokens->sign($userId, $playId, 'board', $round), count($guesses));
     }
 
     /** Un indice tel que l'envoie le serveur (silhouette : son adresse par jeton). */

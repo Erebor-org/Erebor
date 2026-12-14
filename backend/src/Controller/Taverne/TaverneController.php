@@ -5,6 +5,7 @@ namespace App\Controller\Taverne;
 use App\Entity\User;
 use App\Taverne\Image\ImagePreparer;
 use App\Taverne\Image\ImageToken;
+use App\Taverne\Play\BoardImage;
 use App\Taverne\Play\FreeRunService;
 use App\Taverne\Play\PlayService;
 use App\Taverne\Play\PlayView;
@@ -80,6 +81,19 @@ class TaverneController extends AbstractController
         });
     }
 
+    /** Démarrer la partie du jour d'un jeu à image (le plateau se voit avant le premier essai). */
+    #[Route('/{game}/daily/start', name: 'taverne_daily_start', methods: ['POST'], requirements: ['game' => '[a-z]+'])]
+    public function start(string $game, Request $request, #[CurrentUser] User $user): JsonResponse
+    {
+        return $this->run(function () use ($game, $request, $user) {
+            $userId = $this->activeId($user, $this->members);
+            $level = self::level($request, $this->body($request));
+            $this->plays->start($userId, self::game($game), $level);
+
+            return $this->view->daily($userId, $this->plays->todayPuzzle(self::game($game), $level));
+        });
+    }
+
     #[Route('/{game}/daily/hint', name: 'taverne_daily_hint', methods: ['POST'], requirements: ['game' => '[a-z]+'])]
     public function hint(string $game, Request $request, #[CurrentUser] User $user): JsonResponse
     {
@@ -117,7 +131,7 @@ class TaverneController extends AbstractController
             $userId = $this->activeId($user, $this->members);
             $data = $tokens->verify($token, $userId) ?? throw TaverneError::notFound('Image introuvable.');
             $row = $db->fetchAssociative('SELECT * FROM taverne_play WHERE id = ? AND user_id = ? AND game = ?', [$data['playId'], $userId, self::game($game)]);
-            if ($row === false || $data['kind'] !== 'silhouette') {
+            if ($row === false || !in_array($data['kind'], ['silhouette', 'board'], true)) {
                 throw TaverneError::notFound('Image introuvable.');
             }
             $rules = $this->plays->rulesOf($row['game']);
@@ -129,8 +143,19 @@ class TaverneController extends AbstractController
                 $puzzle = $freeRuns->puzzle($play);
                 $opened = (int) ($play['state']['roundHints'] ?? 0);
             } else {
+                $play = PlayService::decode($row);
                 $puzzle = $this->plays->puzzleById((int) $row['puzzle_id']);
                 $opened = (int) $row['hints_used'];
+            }
+            if ($data['kind'] === 'board') {
+                // L'état du plateau se lit sur la partie gardée, jamais sur le jeton.
+                $spec = $rules instanceof BoardImage ? $rules->boardImage($puzzle, $play['guesses'], in_array($play['status'], V::FINISHED, true)) : null;
+                $png = $spec !== null ? $images->render($spec['path'], $spec['effect'], $spec['params']) : null;
+                if ($png === null) {
+                    throw new TaverneError('no_image', 'Pas d\'image pour ce plateau.', 404);
+                }
+
+                return new Response($png, 200, ['Content-Type' => 'image/png', 'Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff']);
             }
             $taken = false;
             for ($n = 1; $n <= $opened && !$taken; $n++) {

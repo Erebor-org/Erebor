@@ -105,6 +105,20 @@ final class PlayService
     }
 
     /**
+     * Ouvre la partie du jour sans essai : pour un jeu dont le plateau est une image (BoardImage),
+     * il faut la voir pour jouer, donc la partie démarre à « Jouer ». Les autres jeux démarrent à
+     * leur premier essai.
+     */
+    public function start(int $userId, string $game, string $level): array
+    {
+        if (!$this->rulesOf($game) instanceof BoardImage) {
+            throw TaverneError::invalid('Ce jeu démarre à ton premier essai.');
+        }
+
+        return $this->inPlay($userId, $this->todayPuzzle($game, $level), fn (array $play) => $play);
+    }
+
+    /**
      * L'indice suivant de l'énigme du jour : gratuit, il s'ouvre après un nombre d'essais ratés
      * (GameRules::hintUnlockAfter) et reste acquis.
      *
@@ -260,7 +274,7 @@ final class PlayService
         ];
     }
 
-    private static function decode(array $row): array
+    public static function decode(array $row): array
     {
         $row['id'] = (int) $row['id'];
         $row['user_id'] = (int) $row['user_id'];

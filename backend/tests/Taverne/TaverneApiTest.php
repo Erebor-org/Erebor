@@ -71,6 +71,11 @@ class TaverneApiTest extends TaverneTestCase
         $daily = $this->requestAs($this->player, 'GET', '/taverne/dofusdle/daily?level=NORMAL');
         $this->assertSame([null, false, 15, 3, [4, 8, 12], 50, null], [$daily['status'], $daily['started'], $daily['maxGuesses'], $daily['hintCount'], $daily['hintUnlocks'], $daily['maxScore'], $daily['answer']]);
 
+        $this->assertNull($daily['board'], 'Dofusdle n\'a pas de plateau en image');
+        $this->requestAs($this->player, 'POST', '/taverne/dofusdle/daily/start', ['level' => 'NORMAL']);
+        $this->assertSame(400, $this->status(), 'Dofusdle démarre au premier essai, pas à « Jouer »');
+        $this->assertFalse($this->requestAs($this->player, 'GET', '/taverne/dofusdle/daily?level=NORMAL')['started']);
+
         $this->requestAs($this->player, 'POST', '/taverne/dofusdle/daily/hint', ['level' => 'NORMAL']);
         $this->assertSame([409, 'hint_locked'], [$this->status(), json_decode($this->raw(), true)['error']]);
 
