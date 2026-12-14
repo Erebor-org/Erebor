@@ -16,8 +16,12 @@ describe('ornamentLayout', () => {
     expect(l.plate.h).toBe(PLATE_TEXT.h + pt + pb);
     // border = [gauche, bas, droite, haut] ; CSS : haut droite bas gauche
     expect(l.plate.slice).toBe('65 53 51 53');
-    expect(l.plate.borderWidth).toBe('65px 53px 51px 53px');
+    // bords dessinés réduits : haut + bas = 60 % de la hauteur de la plaque (110 px)
+    expect(l.plate.borderWidth).toBe('37px 30px 29px 30px');
+    expect(ornamentLayout(ORN['158']).plate.borderWidth).toBe('20px 20px 20px 20px');
     expect(l.plate.src).toMatch(/^\/dofus\/ornaments\/48\/bg\.webp\?v=/);
+    // le texte occupe la plaque moins son padding
+    expect(l.text).toEqual({ x: l.plate.x + pl, y: l.plate.y + pt, w: PLATE_TEXT.w, h: PLATE_TEXT.h });
   });
 
   it('place les pièces selon la notice (haut, bas, côtés et leur ancrage)', () => {

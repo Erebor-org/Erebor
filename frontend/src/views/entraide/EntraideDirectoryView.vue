@@ -429,9 +429,9 @@ const inviteContext = computed(() => {
 .ed-drow[aria-pressed='true'] { color: var(--er-gold-pale); background: color-mix(in srgb, var(--er-gold) 14%, var(--er-panel)); border-color: var(--er-gold); }
 .ed-arow[aria-pressed='true'] { color: var(--er-text); background: color-mix(in srgb, var(--er-state-cherche) 14%, var(--er-panel)); border-color: var(--er-state-cherche); }
 .ed-drow-img { display: grid; place-items: center; flex: none; width: 32px; height: 32px; }
-.ed-drow-img img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.ed-drow-img img { width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; }
 .ed-drow-name, .ed-arow-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.ed-arow-icon { width: 24px; height: 24px; vertical-align: -6px; }
+.ed-arow-icon { display: inline-block; width: 24px; height: 24px; vertical-align: -6px; }
 .ed-drow-count { flex: none; font-size: 13px; color: var(--er-muted); }
 .ed-jobs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 .ed-job {
@@ -459,7 +459,7 @@ const inviteContext = computed(() => {
 .ed-main[aria-busy='true'] > :not(.ed-foot) { opacity: .65; }
 .ed-head { display: flex; align-items: center; gap: 18px; padding: 20px 24px; }
 .ed-head-visual { display: grid; place-items: center; flex: none; width: 64px; height: 64px; color: var(--er-gold-light); }
-.ed-head-visual img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.ed-head-visual img { width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; }
 .ed-head-text { flex: 1; min-width: 0; }
 .ed-kicker { display: block; font-family: var(--er-font-display); font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: var(--er-gold-light); }
 .ed-title { margin: 2px 0; font-family: var(--er-font-display); font-size: 28px; font-weight: 600; line-height: 1.15; color: var(--er-gold-pale); overflow-wrap: anywhere; }

@@ -18,7 +18,7 @@
     <div
       class="dofus-ornament__text"
       :class="{ 'dofus-ornament__text--bare': !layout || !layout.plate.src }"
-      :style="{ left: `${box.plate.x}px`, top: `${box.plate.y}px`, width: `${box.plate.w}px`, height: `${box.plate.h}px` }"
+      :style="{ left: `${box.text.x}px`, top: `${box.text.y}px`, width: `${box.text.w}px`, height: `${box.text.h}px` }"
     >
       <strong class="dofus-ornament__pseudo" :style="{ fontSize: `${font.pseudo}px` }">{{ pseudo }}</strong>
       <span v-if="titre" class="dofus-ornament__title" :style="{ fontSize: `${font.title}px` }">« {{ titre }} »</span>
@@ -60,9 +60,10 @@ const box = computed(() => {
   const W = props.width;
   if (!layout.value) {
     const h = Math.round(Math.max(44, W * 0.17));
-    return { h, scale: 1, offX: 0, plate: { x: Math.round(W * 0.19), y: 0, w: Math.round(W * 0.62), h } };
+    const plate = { x: Math.round(W * 0.19), y: 0, w: Math.round(W * 0.62), h };
+    return { h, scale: 1, offX: 0, plate, text: plate };
   }
-  const { natW, natH, plate } = layout.value;
+  const { natW, natH, plate, text } = layout.value;
   const scale = Math.max(W / natW, (W * 0.62) / plate.w);
   const offX = Math.round((W - natW * scale) / 2);
   return {
@@ -70,13 +71,14 @@ const box = computed(() => {
     scale,
     offX,
     plate: { x: Math.round(offX + plate.x * scale), y: Math.round(plate.y * scale), w: Math.round(plate.w * scale), h: Math.round(plate.h * scale) },
+    text: { x: Math.round(offX + text.x * scale), y: Math.round(text.y * scale), w: Math.round(text.w * scale), h: Math.round(text.h * scale) },
   };
 });
 
-// Taille du texte selon la hauteur de la plaque, bornée pour rester lisible.
+// Taille du texte selon la hauteur de sa zone, bornée pour rester lisible.
 const font = computed(() => {
-  const h = box.value.plate.h;
-  const pseudo = Math.round(Math.min(24, Math.max(14, h * 0.34)));
+  const h = box.value.text.h;
+  const pseudo = Math.round(Math.min(24, Math.max(14, h * 0.4)));
   return { pseudo, title: Math.round(Math.min(18, Math.max(12, pseudo * 0.74))) };
 });
 

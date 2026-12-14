@@ -433,7 +433,7 @@ const matchingIntro = computed(() => {
 /* En-tête */
 .er-head { display: flex; gap: 24px; padding: 28px; }
 .er-head-visual { display: grid; place-items: center; flex: none; width: 110px; height: 110px; }
-.er-head-visual img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.er-head-visual img { width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; }
 .er-head-visual.is-icon { width: 84px; height: 84px; color: var(--er-gold-light); border: 1px solid var(--er-line); border-radius: 50%; }
 .er-head-text { flex: 1; min-width: 0; }
 .er-head-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }

@@ -37,7 +37,7 @@ export function resetOrnaments() {
  * Dessin d'un ornement à sa taille d'origine : coordonnées depuis le coin haut gauche du bloc.
  * Les pièces teintées aux couleurs de la guilde (`*-color<n>-…`) sont laissées de côté : leur
  * repère n'est pas calé (spec 10, § 6).
- * @returns {{ natW, natH, plate: { x, y, w, h, src, slice, borderWidth }, pieces: object[] }}
+ * @returns {{ natW, natH, plate: { x, y, w, h, src, slice, borderWidth }, text: { x, y, w, h }, pieces: object[] }}
  */
 export function ornamentLayout(entry) {
   const parts = entry?.parts || {};
@@ -78,6 +78,11 @@ export function ornamentLayout(entry) {
 
   const bg = parts.bg;
   const [L, B, R, T] = (bg?.border || [0, 0, 0, 0]).map((v) => Math.round(v));
+  // Bords dessinés : ceux de la découpe, réduits ensemble si le haut et le bas prennent plus de
+  // 60 % de la hauteur de la plaque (plaques à grands bords comme Honorable ou Remarquable :
+  // sinon le cadre écrase la zone du texte). Les plaques ordinaires (bords de 22) ne changent pas.
+  const k = T + B > 0 ? Math.min(1, (ph * 0.6) / (T + B)) : 1;
+  const [dl, db, dr, dt] = [L, B, R, T].map((v) => Math.round(v * k));
   return {
     natW: Math.ceil(maxX - minX),
     natH: Math.ceil(maxY - minY),
@@ -85,8 +90,10 @@ export function ornamentLayout(entry) {
       x: Math.round(-pw / 2 - minX), y: Math.round(-ph / 2 - minY), w: Math.round(pw), h: Math.round(ph),
       src: (bg && ornamentPart(bg.file)) || null,
       slice: `${T} ${R} ${B} ${L}`,
-      borderWidth: `${T}px ${R}px ${B}px ${L}px`,
+      borderWidth: `${dt}px ${dr}px ${db}px ${dl}px`,
     },
+    // Zone du texte : la plaque moins son padding (le texte que la plaque entoure).
+    text: { x: Math.round(-pw / 2 - minX + pad[0]), y: Math.round(-ph / 2 - minY + pad[1]), w: PLATE_TEXT.w, h: PLATE_TEXT.h },
     pieces: raw.map((p) => ({ ...p, x: Math.round(p.x - minX), y: Math.round(p.y - minY) })),
   };
 }

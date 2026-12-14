@@ -192,7 +192,7 @@ async function openItem(n) {
 .nb-dot { width: 8px; height: 8px; border-radius: 50%; }
 .nb-item.is-unread .nb-dot { background: var(--er-state-cherche); }
 .nb-visual { display: grid; place-items: center; width: 36px; height: 36px; }
-.nb-visual img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.nb-visual img { width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; }
 .nb-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .nb-line { font-size: 15px; line-height: 1.35; overflow-wrap: anywhere; }
 .nb-ago { font-size: 13px; color: var(--er-muted); }

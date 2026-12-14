@@ -131,7 +131,7 @@ const authorLevel = computed(() => props.request.author?.character?.level ?? pro
 
 .en-card-head { display: flex; gap: 14px; align-items: flex-start; }
 .en-card-visual { display: grid; place-items: center; flex: none; width: 60px; height: 60px; }
-.en-card-visual img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.en-card-visual img { width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; }
 .en-card-visual.is-icon { color: var(--er-gold-light); border: 1px solid var(--er-line); border-radius: 50%; }
 .en-card-titles { min-width: 0; }
 .en-card-kicker { display: block; font-family: var(--er-font-display); font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: var(--er-gold-light); }

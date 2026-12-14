@@ -388,7 +388,7 @@ defineExpose({ counts, targetCount });
 .dp-ach label { display: grid; grid-template-columns: 22px 150px 1fr; gap: 10px; align-items: start; padding: 6px 0; font-size: 14px; color: var(--er-text-soft); cursor: pointer; }
 .dp-ach input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--er-state-cherche); }
 .dp-ach strong { color: var(--er-gold-pale); }
-.dp-ach-icon { width: 24px; height: 24px; margin-right: 6px; vertical-align: -6px; }
+.dp-ach-icon { display: inline-block; width: 24px; height: 24px; margin-right: 6px; vertical-align: -6px; }
 .dp-foot { margin-top: -4px; }
 
 @media (max-width: 1100px) {
