@@ -19,6 +19,8 @@ services:
       - ./backend:/app
       - backend_vendor:/app/vendor
       - backend_var:/app/var
+      # Visuels du jeu (make dofus-assets), lus par le serveur pour préparer les images des jeux
+      - ./frontend/public/dofus:/dofus:ro
     ports:
       - "8000:8000"
     # The Symfony CLI keeps a PID file in the container filesystem, which survives restarts.
@@ -29,6 +31,8 @@ services:
     restart: unless-stopped
     env_file:
       - ./backend/.env
+    environment:
+      DOFUS_ASSETS_DIR: /dofus
 
   # Base PostgreSQL jetable pour les tests PHPUnit qui exécutent du SQL (rétention, journal…).
   # Les données vivent en mémoire (tmpfs) : rien ne survit à un redémarrage, c'est voulu.

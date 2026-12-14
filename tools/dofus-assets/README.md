@@ -65,3 +65,22 @@ Toujours sur une copie du dossier du jeu, jeu et launcher fermés. Si Unity chan
 Ce qui n'est pas extrait : la carte du monde (`worldmap_assets_`, 580 Mo), les livres (`document_assets_all`, 200 Mo), les animations des personnages et des monstres (`Characters/Bones`, `Skins` : format propre au jeu, lecteur à écrire), et les grandes tables `monsters`, `items`, `spells` (le site les prend chez dofusdb).
 
 Polices : l'interface de Dofus 3 utilise **Lexend** (et ses variantes Deca et Giga), **Rowdies**, **Roboto** et **Noto Sans**, toutes libres sur Google Fonts : inutile de les extraire.
+
+## Dans le dépôt d'Erebor
+
+Le pack **n'est pas commité** (décision du 14 décembre 2026, option A de la spec 10) : il vit dans une *Release* GitHub, et le site n'en sert qu'une **liste blanche** de dossiers.
+
+- `frontend/src/data/dofus-assets.json` : la version du pack, le nom de la Release et de son fichier, l'empreinte sha256 et la liste blanche (`include`). Une clé par ligne : `fetch.sh` le lit avec `sed`.
+- `tools/dofus-assets/fetch.sh` : vérifie l'empreinte et déplie la liste blanche (en gardant l'arborescence du pack : `images/…`, `ornaments/…`).
+  - En local : `make dofus-assets ZIP="Dofus 3 visuels Erebor.zip"` → `frontend/public/dofus/` (ignoré par git), servi par Vite sous `/dofus/` et monté dans le conteneur backend sur `/dofus` (`DOFUS_ASSETS_DIR`).
+  - En CI (`build.yml`) : `fetch.sh --out build/dofus` télécharge le fichier de la Release avec `GITHUB_TOKEN`. Les deux Dockerfiles copient `build/dofus` : nginx le sert sous `/dofus/` (cache 30 jours, jamais d'`index.html` en secours), PHP le lit dans `/var/www/dofus`.
+- Côté site, les adresses passent **toutes** par `frontend/src/utils/dofusAssets.js` (avec une image de secours) ; côté serveur, par le service `App\Dofus\DofusAssets`. Le backend n'expose que des identifiants (`gfxId`, `iconId`, `assetId`, `breedId`), jamais une adresse dofusdb.
+
+### Publier un nouveau pack
+
+1. Relancer l'extraction sur une copie du dossier du jeu (ci-dessus), puis zipper le dossier de sortie.
+2. Créer une Release `dofus-assets-AAAA-MM-JJ` et y déposer le zip sous le nom `dofus-assets-AAAA-MM-JJ.zip` (sans espace).
+3. Dans `dofus-assets.json` : `version`, `release`, `asset` et `sha256` (`shasum -a 256 le.zip`). Ajouter à `include` les dossiers dont le site a besoin.
+4. `make dofus-assets ZIP=le.zip`, vérifier le site, commiter `dofus-assets.json`.
+
+Retrait sur demande d'Ankama : supprimer la Release et vider `include` ; les images de secours du site prennent le relais.

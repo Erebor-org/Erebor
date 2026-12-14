@@ -1,5 +1,5 @@
 
-.PHONY: up down restart clean migrate migrate-local migrate-status logs ps test-db test
+.PHONY: up down restart clean migrate migrate-local migrate-status logs ps test-db test dofus-assets
 
 up: ## Start the application
 	docker-compose -f ./docker-compose.yml up -d
@@ -47,3 +47,10 @@ test-db: ## Start the throwaway test Postgres and (re)create the schema from the
 
 test: ## Run the backend test suite (run `make test-db` once before)
 	docker-compose -f ./docker-compose.yml exec -T backend php bin/phpunit
+
+# Visuels du jeu (lot 10) : déplie la liste blanche de frontend/src/data/dofus-assets.json
+# dans frontend/public/dofus (servi par Vite, monté dans le backend sur /dofus).
+# make dofus-assets ZIP="Dofus 3 visuels Erebor.zip", ou sans ZIP pour télécharger la Release.
+ZIP ?=
+dofus-assets: ## Unpack the Dofus game visuals (local zip in ZIP=, or the GitHub Release)
+	sh tools/dofus-assets/fetch.sh $(if $(ZIP),--zip "$(ZIP)",)

@@ -1,0 +1,17 @@
+{
+  "version": "2026-12-14",
+  "release": "dofus-assets-2026-12-14",
+  "asset": "dofus-assets-2026-12-14.zip",
+  "sha256": "63a9eddec5e204f7bca1360487722840495733fb0a8ed538dfee0f0172555fe9",
+  "include": [
+    "images/classes/heads/",
+    "images/classes/symbols/",
+    "images/cosmetics/idles/",
+    "images/monsters/",
+    "images/jobs/",
+    "images/achievements/",
+    "images/ornament-icons/",
+    "images/kolizeum/",
+    "ornaments/"
+  ]
+}

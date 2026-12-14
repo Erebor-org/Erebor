@@ -11,6 +11,24 @@
 
 Portraits ronds de classe : ce sont ceux du dépôt, `frontend/src/assets/icon_classe/*.avif`.
 
+## Visuels du jeu (lot 10, depuis le 14 décembre 2026)
+
+**Tous les visuels liés à Dofus** (portraits et symboles de classe, personnages en pied, monstres et boss, métiers, succès, ornements, Kolizéum ; plus tard sorts et objets) viennent du **client Dofus 3**, extraits par `tools/dofus-assets/` (voir son `README.md` : dossiers, clé de chaque image, montage des ornements, publication d'un nouveau pack).
+
+| Ce que l'on affiche | Dossier du pack | Clé |
+|---|---|---|
+| Portrait de classe (homme ou femme) | `images/classes/heads/{small,big}` | `Head_<breedId×10+sexe>` |
+| Personnage en pied (skins, Bellaphone) | `images/cosmetics/idles` | `<breedId×10+sexe>_<n>` |
+| Monstre, boss de donjon | `images/monsters` | `gfxId` |
+| Métier | `images/jobs` | `iconId` du métier (pas son id) |
+| Succès | `images/achievements` | `iconId` du succès |
+| Ornement | `ornaments/<assetId>/` + `ornaments/ornaments.json` | `assetId` |
+
+- Le pack n'est **pas dans le dépôt** : Release GitHub, liste blanche dans `frontend/src/data/dofus-assets.json`, `make dofus-assets` en local.
+- Les adresses passent par **`frontend/src/utils/dofusAssets.js`**, avec une image de secours (les anciens fichiers du dépôt) si le pack manque.
+- Le site **n'appelle jamais dofusdb** pendant la navigation et **n'expose jamais** d'adresse d'image dofusdb ; la synchro mensuelle ne télécharge plus que les images absentes du pack.
+- Mention « © Ankama Games » dans le pied de page. **Retrait sur demande d'Ankama** : supprimer la Release et vider la liste blanche ; les images de secours prennent le relais.
+
 ## Droits
 
 - **Les personnages de classe** (atlas et `perso-*`) sont faits à partir des rendus officiels des pages classes de l'encyclopédie dofus.com. Ils restent la propriété d'Ankama. Usage de site de fans, non commercial, avec la mention « Dofus et les illustrations de classes © Ankama Games. Site de fans non officiel. » dans le pied de page.

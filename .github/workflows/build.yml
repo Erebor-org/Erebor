@@ -49,6 +49,12 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Fetch the Dofus visuals pack
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        # Release named in frontend/src/data/dofus-assets.json; sha256 checked by the script.
+        run: sh tools/dofus-assets/fetch.sh --out build/dofus
+
       - name: Build and push Docker image
         env:
           VERSION: ${{ needs.prepare-builds.outputs.version }}
@@ -93,6 +99,12 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+
+      - name: Fetch the Dofus visuals pack
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        # Release named in frontend/src/data/dofus-assets.json; sha256 checked by the script.
+        run: sh tools/dofus-assets/fetch.sh --out build/dofus
 
       - name: Build and push Docker image
         env:
