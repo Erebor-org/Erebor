@@ -150,10 +150,10 @@ class AppearanceApiTest extends TaverneTestCase
         $this->assertSame(['SAISON', '2026-12'], [$season['period'], $season['season']]);
         $this->assertSame(["Un membre d'Erebor", 'Siisko'], array_column($season['items'], 'pseudo'));
         $this->assertSame([null, null, true], [$season['items'][0]['characterId'], $season['items'][0]['class'], $season['items'][0]['hidden']]);
-        $this->assertSame([2, 100, true], [$season['me']['rank'], $season['me']['points'], $season['me']['me']]);
+        $this->assertSame([2, 100, true], [$season['me']['rank'], $season['me']['renown'], $season['me']['me']]);
 
         $own = $this->requestAs($other, 'GET', '/taverne/ladders/JEUX?period=TOUJOURS');
-        $this->assertSame(['Bardrum', 1199], [$own['items'][0]['pseudo'], $own['items'][0]['points']], 'masqué pour les autres, pas pour soi');
+        $this->assertSame(['Bardrum', 1199], [$own['items'][0]['pseudo'], $own['items'][0]['renown']], 'masqué pour les autres, pas pour soi');
 
         $day = $this->requestAs($this->player, 'GET', '/taverne/ladders/JEUX?period=JOUR');
         $this->assertSame(['Siisko'], array_column($day['items'], 'pseudo'));

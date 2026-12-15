@@ -10,6 +10,7 @@ use App\Taverne\Play\FreeRunService;
 use App\Taverne\Play\PlayService;
 use App\Taverne\Play\PlayView;
 use App\Taverne\Reward\RewardView;
+use App\Taverne\Renown\GamesLadder;
 use App\Taverne\Renown\LadderView;
 use App\Taverne\Search\TaverneSearch;
 use App\Taverne\TaverneError;
@@ -192,14 +193,20 @@ class TaverneController extends AbstractController
         });
     }
 
-    /** Classements : ?period=JOUR|SAISON|TOUJOURS&season=AAAA-MM&game=&difficulty= */
+    /**
+     * Classements : ?period=JOUR|SAISON|TOUJOURS&season=AAAA-MM&game=&difficulty= ; pour les jeux,
+     * &mode=ascension|precision (spec 10.1, § 8).
+     */
     #[Route('/ladders/{ladder}', name: 'taverne_ladder', methods: ['GET'], requirements: ['ladder' => '[A-Za-z]+'])]
-    public function ladder(string $ladder, Request $request, #[CurrentUser] User $user, LadderView $ladders): JsonResponse
+    public function ladder(string $ladder, Request $request, #[CurrentUser] User $user, LadderView $ladders, GamesLadder $games): JsonResponse
     {
-        return $this->run(function () use ($ladder, $request, $user, $ladders) {
+        return $this->run(function () use ($ladder, $request, $user, $ladders, $games) {
             $userId = $this->activeId($user, $this->members);
             $q = fn (string $k) => is_string($v = $request->query->get($k)) && $v !== '' ? $v : null;
             $game = $q('game');
+            if (strtoupper($ladder) === V::LADDER_GAMES) {
+                return $games->show($userId, $q('period'), $q('mode') !== null ? strtolower($q('mode')) : null, $q('season'));
+            }
 
             return $ladders->show($userId, strtoupper($ladder), [
                 'period' => $q('period'), 'season' => $q('season'),

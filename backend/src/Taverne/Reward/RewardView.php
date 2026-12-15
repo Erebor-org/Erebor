@@ -345,7 +345,7 @@ final class RewardView
         return match ($c['type']) {
             RewardCatalog::C_DRACONIROS => ['label' => 'Jouer le Dofusdle Expert', 'to' => '/taverne/dofusdle?niveau=expert'],
             RewardCatalog::C_RENOWN_GAMES, RewardCatalog::C_DAYS_PLAYED, RewardCatalog::C_STREAK, RewardCatalog::C_SIX_DOFUS, RewardCatalog::C_FEATS => ['label' => 'Aller à la Taverne', 'to' => '/taverne'],
-            RewardCatalog::C_SEASON_PODIUM => ['label' => 'Voir l\'Ascension', 'to' => '/taverne/classements'],
+            RewardCatalog::C_SEASON_PODIUM => ['label' => 'Voir l\'Ascension', 'to' => '/classements?classement=ascension'],
             RewardCatalog::C_FREE_RANK => ['label' => 'Jouer en mode libre', 'to' => '/taverne/dofusdle?mode=libre'],
             RewardCatalog::C_HELP_OUTINGS => ['label' => 'Voir l\'entraide', 'to' => '/entraide'],
             default => null,

@@ -30,6 +30,10 @@ parameters:
   app.taverne.no_repeat_days: 120
   app.taverne.erebordle_no_repeat_days: 30
   app.taverne.expert_weight: 1.5
+  # Taverne (lot 10.1, spec 10.1 § 8) : la Précision. Chacun part avec `precision_prior` énigmes à
+  # la moyenne de la guilde (le lissage) ; il faut `precision_min` énigmes terminées pour être classé.
+  app.taverne.precision_prior: 10
+  app.taverne.precision_min: 10
   # Taverne : pendant une partie d'Erebordle, ces routes répondent 423 « sealed » au seul joueur
   # (plan de l'étape 0, § 3.9). Expressions rationnelles sur le chemin, toutes méthodes.
   app.taverne.sealed_paths:
