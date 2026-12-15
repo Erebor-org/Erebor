@@ -269,3 +269,11 @@ Un commit par sous-étape, rien sur `main`.
 ## 6. Les ornements des rangs (choisis par Damien le 15 décembre 2026)
 
 Néophyte 1, Explorateur 7, Sentinelle 22, Gardien 23, Vétéran 21, Seigneur 125, Héro 74, Légende 80 (`RewardCatalog::RANK_ORNAMENTS`). Les membres qui ont déjà la récompense d'un rang reçoivent son ornement d'office (même code) ; le catalogue est réécrit au déploiement (`bin/deploy-migrate.sh` lance `app:taverne:catalogue`).
+
+## 7. Étape 2 : la roue des membres (15 décembre 2026)
+
+- Commits `acabf86` (ornements des rangs), `5150fed` (`GET /roues/membres`, 5 tests PHPUnit, ajouté à `SealApiTest`), `3df581d` (cadre, révélation, état du tirage), `97672ac` et `690c4dc` (la vue). Vitest : 253 tests ; PHPUnit : 600 tests.
+- `GET /roues/membres` : 3 requêtes SQL quel que soit le nombre de membres (testé de 2 à 30), plus les couronnes en cache.
+- Les puces « Cocher par rang » suivent la spec : triées par id de rang (l'ordre de la table `ranks`, pas celui de l'ancienneté).
+- Corrigé pendant les captures : la part tirée passait en or pendant la rotation (dévoilait le tirage) ; elle ne passe en or qu'à l'arrêt.
+- Captures : `docs/design/captures/roues-etape2/` (1440 et 375 px : repos, tirage, arrêt en élimination, révélation directe, dernier debout, gagnant rappelé, volet, page scellée).
