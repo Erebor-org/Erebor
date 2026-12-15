@@ -73,6 +73,14 @@
         </div>
       </section>
 
+      <!-- Aujourd'hui dans la guilde (spec 10.1, § 9) : les sorties du jour et le podium du mois,
+           côte à côte sur grand écran. Le podium est en fausse 3D : la montagne reste la seule
+           scène Three.js de la page. -->
+      <section class="home-today" aria-label="Aujourd’hui dans la guilde">
+        <TodayOutings />
+        <MonthPodium />
+      </section>
+
       <p v-if="sealedHome" class="home-error" role="status">
         Scellé le temps de ta partie d’Erebordle : l’état de la guilde revient dès qu’elle se termine.
         <RouterLink to="/taverne/erebordle" class="home-retry">Reprendre ma partie</RouterLink>
@@ -330,6 +338,8 @@ import WeekCard from '@/components/royaume/WeekCard.vue';
 import { homeTilesFor } from '@/utils/navigation';
 import { isSealedError } from '@/utils/taverneSeal';
 import TaverneSummaryCard from '@/components/taverne/TaverneSummaryCard.vue';
+import TodayOutings from '@/components/home/TodayOutings.vue';
+import MonthPodium from '@/components/home/MonthPodium.vue';
 
 // La montagne (Three.js) n'est chargée qu'à l'affichage de la page.
 const Mountain3D = defineAsyncComponent(() => import('@/components/royaume/Mountain3D.vue'));
@@ -999,5 +1009,9 @@ onMounted(() => {
   .tool-tile {
     transition: none;
   }
+}
+.home-today { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; margin-top: 28px; }
+@media (min-width: 1024px) {
+  .home-today { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
 }
 </style>

@@ -23,6 +23,8 @@ export const taverne = {
   search: (kind, q, level) => get(`/taverne/search/${kind}`, { q, level }),
   /** Classement : ladder = jeux, entraide, duels, libre ; params : period, season, game, difficulty. */
   ladder: (ladder, params = {}) => get(`/taverne/ladders/${ladder}`, params),
+  /** Le podium du mois de l'accueil : Ascension, Précision, champions, mes rangs (spec 10.1, § 9). */
+  podium: () => get('/taverne/ladders/podium'),
 };
 
 export const freeRun = {
