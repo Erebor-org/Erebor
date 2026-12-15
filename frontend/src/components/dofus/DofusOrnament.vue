@@ -1,5 +1,5 @@
 <template>
-  <div class="dofus-ornament" :style="{ width: `${width}px`, height: `${box.h}px` }">
+  <div ref="rootRef" class="dofus-ornament" :class="`dofus-ornament--${play}`" :style="{ width: `${width}px`, height: `${box.h}px` }">
     <!-- Pièces du jeu, à leur taille d'origine, mises à l'échelle d'un bloc -->
     <div
       v-if="layout"
@@ -9,7 +9,7 @@
     >
       <div v-if="layout.plate.src" class="dofus-ornament__plate" :style="plateStyle" />
       <template v-for="p in layout.pieces" :key="p.part">
-        <span v-if="p.frames > 1" class="dofus-ornament__piece dofus-ornament__piece--strip" :class="{ 'dofus-ornament__piece--anim': p.duration > 0 }" :style="animStyle(p)" />
+        <span v-if="p.frames > 1" class="dofus-ornament__piece dofus-ornament__piece--strip" :class="{ 'dofus-ornament__piece--anim': p.duration > 0, 'is-playing': playing }" :style="animStyle(p)" />
         <img v-else class="dofus-ornament__piece" :src="p.src" alt="" :width="p.w" :height="p.h" :style="{ left: `${p.x}px`, top: `${p.y}px` }" />
       </template>
     </div>
@@ -27,22 +27,50 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import '@fontsource/lexend/500.css';
 import '@fontsource/lexend/700.css';
-import { loadOrnaments, ornamentLayout } from '@/utils/ornaments';
+import { loadOrnaments, ornamentLayout, stripVars } from '@/utils/ornaments';
 
 // Plaque et ornement d'un membre, montés comme en jeu à partir de ornaments/ornaments.json du
 // pack (spec 10, § 6 ; règles de montage : tools/dofus-assets/README.md). La plaque garde
-// environ 62 % de la largeur demandée et les ailes débordent sur les côtés. Les 5 ornements
-// animés défilent en CSS steps(), à l'arrêt sous prefers-reduced-motion. Sans pack, ou pour
+// environ 62 % de la largeur demandée et les ailes débordent sur les côtés. Sans pack, ou pour
 // un ornement inconnu : une plaque simple aux couleurs du site, avec le même texte.
+//
+// Les ornements animés défilent en CSS steps() (spec 10.1, § 6), selon `play` :
+// - `once` (par défaut) : l'animation part quand l'ornement entre dans l'écran, se joue une fois
+//   et reste sur sa dernière image (profil, fiche, classements, accueil, cloche). Pour la rejouer
+//   (l'essai de la page Apparence), le parent change la `key` du composant ;
+// - `loop` : en boucle (le guide de style) ; `none` : la dernière image, sans animation.
+// Sous prefers-reduced-motion : jamais d'animation, la dernière image.
 const props = defineProps({
   assetId: { type: Number, default: null },
   pseudo: { type: String, required: true },
   titre: { type: String, default: '' },
   width: { type: Number, default: 420 },
+  play: { type: String, default: 'once', validator: (v) => ['once', 'loop', 'none'].includes(v) },
 });
+
+// `once` attend que l'ornement soit à l'écran ; `loop` part tout de suite ; `none` jamais.
+const rootRef = ref(null);
+const playing = ref(props.play === 'loop');
+let observer = null;
+onMounted(() => {
+  if (props.play !== 'once') return;
+  if (typeof IntersectionObserver === 'undefined') {
+    playing.value = true;
+    return;
+  }
+  observer = new IntersectionObserver((entries) => {
+    if (entries.some((e) => e.isIntersecting)) {
+      playing.value = true;
+      observer?.disconnect();
+      observer = null;
+    }
+  }, { threshold: 0.2 });
+  if (rootRef.value) observer.observe(rootRef.value);
+});
+onBeforeUnmount(() => observer?.disconnect());
 
 const entry = ref(null);
 async function load() {
@@ -97,10 +125,7 @@ function animStyle(p) {
     left: `${p.x}px`, top: `${p.y}px`, width: `${p.w}px`, height: `${p.h}px`,
     backgroundImage: `url("${p.src}")`,
     backgroundSize: `${p.w * p.frames}px ${p.h}px`,
-    '--orn-end': `${-p.w * p.frames}px`,
-    '--orn-duration': `${p.duration}s`,
-    '--orn-delay': `${p.delay}s`,
-    '--orn-frames': p.frames,
+    ...stripVars(p, props.play),
   };
 }
 </script>
@@ -116,9 +141,15 @@ function animStyle(p) {
 }
 .dofus-ornament__piece { position: absolute; max-width: none; }
 .dofus-ornament__piece--strip { background-repeat: no-repeat; background-position: 0 0; }
-.dofus-ornament__piece--anim {
-  animation: dofus-ornament-strip var(--orn-duration) steps(var(--orn-frames)) var(--orn-delay) infinite;
+/* En boucle : toutes les images, puis on recommence. */
+.dofus-ornament--loop .dofus-ornament__piece--anim.is-playing {
+  animation: dofus-ornament-strip var(--orn-duration) steps(var(--orn-steps)) var(--orn-delay) infinite;
 }
+/* Une fois : de la première à la dernière image, puis on reste sur la dernière. */
+.dofus-ornament--once .dofus-ornament__piece--anim.is-playing {
+  animation: dofus-ornament-strip var(--orn-duration) steps(var(--orn-steps)) var(--orn-delay) 1 forwards;
+}
+.dofus-ornament--none .dofus-ornament__piece--anim { background-position: var(--orn-last) 0; }
 .dofus-ornament__text {
   position: absolute;
   display: flex;
@@ -146,6 +177,6 @@ function animStyle(p) {
   to { background-position: var(--orn-end) 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .dofus-ornament__piece--anim { animation: none !important; }
+  .dofus-ornament__piece--anim { animation: none !important; background-position: var(--orn-last) 0 !important; }
 }
 </style>

@@ -97,3 +97,25 @@ export function ornamentLayout(entry) {
     pieces: raw.map((p) => ({ ...p, x: Math.round(p.x - minX), y: Math.round(p.y - minY) })),
   };
 }
+
+/**
+ * Les variables CSS du défilement d'une pièce animée (spec 10.1, § 6), selon le mode de lecture :
+ * - `loop` : steps(frames) jusqu'après la dernière image, puis on recommence ;
+ * - `once` et `none` : steps(frames - 1) jusqu'à la dernière image, où l'on reste
+ *   (animation-fill-mode: forwards ; viser au-delà s'arrêterait sur du vide).
+ * `--orn-last` est la position de la dernière image (mouvement réduit, mode `none`).
+ *
+ * @param {{ w: number, frames: number, duration: number, delay: number }} p
+ * @param {'once'|'loop'|'none'} play
+ */
+export function stripVars(p, play = 'once') {
+  const last = -p.w * (p.frames - 1);
+  const loop = play === 'loop';
+  return {
+    '--orn-end': `${loop ? -p.w * p.frames : last}px`,
+    '--orn-last': `${last}px`,
+    '--orn-steps': loop ? p.frames : Math.max(1, p.frames - 1),
+    '--orn-duration': `${p.duration}s`,
+    '--orn-delay': `${p.delay}s`,
+  };
+}

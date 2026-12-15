@@ -18,6 +18,7 @@
           :breed-id="me.card.breedId"
           :sex="skinSex"
           :ornament-width="stageOrnamentWidth"
+          :replay="trials"
         />
         <FramePanel variant="gradient" class="av-preview" aria-labelledby="av-preview-title">
           <Kicker id="av-preview-title" size="sm" class="av-preview-kicker">Prévisualisation</Kicker>
@@ -43,6 +44,45 @@
               <button v-if="shown.ornamentCode" type="button" class="tv-link" @click="remove('ornament')">Retirer</button>
             </div>
           </dl>
+          <!-- À la sélection d'une récompense pas encore obtenue : comment la débloquer (spec 10.1, § 7). -->
+          <section v-if="lockedTrial" class="av-unlock" aria-labelledby="av-unlock-title">
+            <div class="av-unlock-head">
+              <h2 id="av-unlock-title" class="av-unlock-name">{{ titleOf(lockedTrial.code) || 'Récompense cachée' }}</h2>
+              <span class="av-unlock-tag">À débloquer</span>
+            </div>
+            <p class="av-unlock-rarity">
+              <span class="av-unlock-dot" :style="{ background: `var(--er-rarity-${lockedTrial.rarity.toLowerCase()})` }" aria-hidden="true" />
+              {{ lockedTrial.rarityLabel }}<template v-if="lockedTrial.pctLabel"> · obtenu par {{ lockedTrial.pctLabel }} de la guilde</template>
+            </p>
+            <div class="av-unlock-box">
+              <Kicker size="sm">Comment le débloquer</Kicker>
+              <p class="av-unlock-how">{{ lockedTrial.howTo }}</p>
+              <ProgressBar
+                v-if="lockedTrial.progress"
+                :value="(lockedTrial.progress.have / lockedTrial.progress.need) * 100"
+                :label="'Progression'"
+                :value-text="`${fmt(lockedTrial.progress.have)} sur ${fmt(lockedTrial.progress.need)}`"
+              />
+              <p v-if="lockedTrial.progress || lockedTrial.best" class="tv-note av-unlock-note">
+                <template v-if="lockedTrial.progress">{{ fmt(lockedTrial.progress.have) }} / {{ fmt(lockedTrial.progress.need) }}</template>
+                <template v-if="lockedTrial.progress && lockedTrial.best"> · </template>
+                <template v-if="lockedTrial.best">{{ lockedTrial.best }}</template>
+              </p>
+            </div>
+            <div class="av-unlock-actions">
+              <ButtonRoyal v-if="lockedTrial.cta" :to="lockedTrial.cta.to">{{ lockedTrial.cta.label }}</ButtonRoyal>
+              <button
+                v-if="!lockedTrial.secret"
+                type="button"
+                class="pf-btn av-follow"
+                :aria-pressed="favorites.includes(lockedTrial.code) ? 'true' : 'false'"
+                @click="toggleFavorite(lockedTrial)"
+              >
+                <span aria-hidden="true">{{ favorites.includes(lockedTrial.code) ? '★' : '☆' }}</span>
+                {{ favorites.includes(lockedTrial.code) ? 'Suivie' : 'Suivre' }}
+              </button>
+            </div>
+          </section>
           <div class="av-actions">
             <ButtonRoyal v-if="!hasTrial" block disabled>Clique sur une récompense pour l’essayer</ButtonRoyal>
             <ButtonRoyal v-else-if="trialOwned" block :disabled="busy" @click="equipTrial">Équiper</ButtonRoyal>
@@ -149,11 +189,12 @@ import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
 import Kicker from '@/components/royaume/Kicker.vue';
 import FramePanel from '@/components/royaume/FramePanel.vue';
 import ButtonRoyal from '@/components/royaume/ButtonRoyal.vue';
+import ProgressBar from '@/components/royaume/ProgressBar.vue';
 import DofusImage from '@/components/dofus/DofusImage.vue';
 import PedestalStage from '@/components/taverne/PedestalStage.vue';
 import RewardTile from '@/components/taverne/RewardTile.vue';
 import { appearance, rewards, taverneError } from '@/services/taverneApi';
-import { RARITY_ORDER, skinImg } from '@/utils/taverne';
+import { RARITY_ORDER, fmt, skinImg } from '@/utils/taverne';
 import '@/components/taverne/taverne.css';
 
 const TABS = [{ key: 'skins', label: 'Skins' }, { key: 'titles', label: 'Titres' }, { key: 'ornaments', label: 'Ornements' }];
@@ -206,6 +247,8 @@ const className = computed(() => {
 
 // L'essai en cours : undefined = rien d'essayé ; null = « retirer » à l'essai.
 const trying = reactive({ skin: undefined, title: undefined, ornament: undefined });
+// Chaque essai rejoue l’animation de l’ornement « à l’essai » (spec 10.1, § 6).
+const trials = ref(0);
 const hasTrial = computed(() => trying.skin !== undefined || trying.title !== undefined || trying.ornament !== undefined);
 const shown = computed(() => ({
   skin: trying.skin !== undefined ? trying.skin : me.value?.skin,
@@ -223,6 +266,12 @@ const shownOrnamentName = computed(() => titleOf(shown.value.ornamentCode));
 const skinSex = computed(() => {
   const s = me.value?.skins?.find((x) => x.code === shown.value.skin);
   return s ? s.sex : (me.value?.card?.sex ?? 0);
+});
+// La récompense pas encore obtenue qu'on vient d'essayer (ornement, sinon titre).
+const lockedTrial = computed(() => {
+  const code = trying.ornament || trying.title;
+  const item = code ? byCode.value[code] : null;
+  return item && !item.owned && item.howTo ? item : null;
 });
 const trialOwned = computed(() => {
   if (trying.title && !byCode.value[trying.title]?.owned) return false;
@@ -243,6 +292,7 @@ function trySkin(code) {
 function tryReward(item) {
   if (item.secret) return;
   saveMessage.value = '';
+  trials.value += 1;
   if (tab.value === 'ornaments') {
     // Titre et ornement s'équipent à part, comme en jeu.
     trying.ornament = item.code === me.value.ornamentCode ? undefined : item.code;
@@ -392,4 +442,15 @@ const stageOrnamentWidth = computed(() => (narrow.value ? 300 : 440));
   .av-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
   .av-group-note { margin-left: 0; flex-basis: 100%; }
 }
+.av-unlock { display: flex; flex-direction: column; gap: 10px; margin: 4px 0 14px; padding: 14px; border: 1px solid var(--er-gold); background: color-mix(in srgb, var(--er-bg) 50%, transparent); }
+.av-unlock-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.av-unlock-name { margin: 0; font-family: var(--er-font-display); font-size: 22px; color: var(--er-gold-pale); }
+.av-unlock-tag { padding: 2px 8px; border: 1px solid var(--er-red-bright); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--er-text); background: color-mix(in srgb, var(--er-red) 35%, transparent); }
+.av-unlock-rarity { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; color: var(--er-gold-light); }
+.av-unlock-dot { width: 9px; height: 9px; border-radius: 50%; }
+.av-unlock-box { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid var(--er-line); }
+.av-unlock-how { margin: 0; font-size: 16px; line-height: 1.45; color: var(--er-text); }
+.av-unlock-note { margin: 0; }
+.av-unlock-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.av-follow { display: inline-flex; align-items: center; gap: 6px; }
 </style>

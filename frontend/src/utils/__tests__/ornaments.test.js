@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { loadOrnaments, ornamentLayout, PLATE_TEXT, resetOrnaments } from '../ornaments';
+import { loadOrnaments, ornamentLayout, PLATE_TEXT, resetOrnaments, stripVars } from '../ornaments';
 import { setDofusAssetsAvailable } from '../dofusAssets';
 
 // Deux notices réelles du pack (ornaments/ornaments.json) : Remarquable (48, fixe) et
@@ -89,5 +89,31 @@ describe('loadOrnaments', () => {
     expect(await loadOrnaments(failing)).toBeNull();
     const ok = async () => ({ ok: true, json: async () => ORN });
     expect(await loadOrnaments(ok)).toEqual(ORN);
+  });
+});
+
+// Spec 10.1, § 6 : un ornement animé se joue une fois et reste sur sa dernière image.
+describe('stripVars', () => {
+  const top = { w: 403, frames: 34, duration: 1.3, delay: 0 };
+
+  it('once : de la première à la dernière image, jamais au-delà (sinon on finit sur du vide)', () => {
+    const v = stripVars(top, 'once');
+    expect(v['--orn-steps']).toBe(33);
+    expect(v['--orn-end']).toBe(`${-403 * 33}px`);
+    expect(v['--orn-last']).toBe(v['--orn-end']);
+  });
+
+  it('none et le mouvement réduit : la dernière image', () => {
+    expect(stripVars(top, 'none')['--orn-last']).toBe(`${-403 * 33}px`);
+  });
+
+  it('loop : toutes les images puis on recommence', () => {
+    const v = stripVars(top, 'loop');
+    expect([v['--orn-steps'], v['--orn-end']]).toEqual([34, `${-403 * 34}px`]);
+    expect(v['--orn-last']).toBe(`${-403 * 33}px`);
+  });
+
+  it('once par défaut', () => {
+    expect(stripVars(top)).toEqual(stripVars(top, 'once'));
   });
 });
