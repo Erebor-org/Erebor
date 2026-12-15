@@ -265,3 +265,7 @@ Un commit par sous-étape, rien sur `main`.
 - Mesures (navigateur de l'app, Mac, DPR 2, pendant un tirage) : **60 images/s** à 12 et à 150 parts, image la plus longue 19 ms ; en émulation mobile (375 × 812, DPR 2) : **60 images/s** aux deux tailles. L'émulation ne bride pas le processeur : à revérifier sur un vrai téléphone d'entrée de gamme.
 - Le morceau `wheelScene` pèse 5,5 Ko (Three.js est déjà un morceau partagé).
 - Planche des 112 ornements libres : `ornements-libres-1.png` à `-6.png` (rendus par `DofusOrnament`, numéro sous chacun).
+
+## 6. Les ornements des rangs (choisis par Damien le 15 décembre 2026)
+
+Néophyte 1, Explorateur 7, Sentinelle 22, Gardien 23, Vétéran 21, Seigneur 125, Héro 74, Légende 80 (`RewardCatalog::RANK_ORNAMENTS`). Les membres qui ont déjà la récompense d'un rang reçoivent son ornement d'office (même code) ; le catalogue est réécrit au déploiement (`bin/deploy-migrate.sh` lance `app:taverne:catalogue`).

@@ -48,7 +48,7 @@ class AppearanceApiTest extends TaverneTestCase
             ['skin' => '../x'],
             ['titleCode' => 'SCORE_1'],     // pas obtenu
             ['ornamentCode' => 'HF_DRACONIROS'],
-            ['ornamentCode' => 'RANG_NEOPHYTE'], // un titre sans ornement
+            ['ornamentCode' => 'INCONNU'],  // pas une récompense
             ['titleGender' => 'X'],
             ['ladderHidden' => 'oui'],
         ];
