@@ -3,6 +3,7 @@ import { RouterView } from 'vue-router'
 import NavigationBar from './components/NavigationBar.vue'
 import AppFooter from './components/royaume/AppFooter.vue'
 import SealedNotice from './components/taverne/SealedNotice.vue'
+import MemberSheetHost from './components/registre/MemberSheetHost.vue'
 import { useAuthStore } from './stores/authStore'
 import { computed, onMounted, onBeforeUnmount } from 'vue'
 import { useRoute } from 'vue-router'
@@ -49,6 +50,8 @@ onBeforeUnmount(() => {
         <div class="er-peaks-bottom" aria-hidden="true"></div>
       </div>
     </div>
+    <!-- La fiche de membre, une seule pour tout le site : un clic sur un portrait l'ouvre (spec 10.1, § 10). -->
+    <MemberSheetHost v-if="authStore.user" />
   </div>
 </template>
 

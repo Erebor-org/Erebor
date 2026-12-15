@@ -30,7 +30,7 @@
       <template v-else>
         <ol class="lb-podium" aria-label="Podium">
           <li v-for="s in board.steps" :key="s.recruiterId" class="lb-step" :class="[`is-${s.medal}`, `is-${s.height}`]">
-            <span class="lb-socket"><img :src="classIcon(s.class, s)" alt="" width="54" height="54" /></span>
+            <span class="lb-socket"><MemberPortrait :character-id="s.recruiterId" :pseudo="s.pseudo"><img :src="classIcon(s.class, s)" alt="" width="54" height="54" /></MemberPortrait></span>
             <strong class="lb-name">{{ s.pseudo }}</strong>
             <span class="lb-score">{{ s.retention.d61.retained }} restées / {{ s.retention.d61.n }}</span>
             <span class="lb-block" aria-hidden="true">{{ s.position }}</span>
@@ -40,7 +40,7 @@
         <ol v-if="board.rest.length" class="lb-list" aria-label="Suite du classement">
           <li v-for="e in board.rest" :key="e.recruiterId" class="lb-row">
             <span class="lb-pos">{{ e.position }}</span>
-            <img :src="classIcon(e.class, e)" alt="" width="32" height="32" class="rc-portrait" />
+            <MemberPortrait :character-id="e.recruiterId" :pseudo="e.pseudo"><img :src="classIcon(e.class, e)" alt="" width="32" height="32" class="rc-portrait" /></MemberPortrait>
             <span class="lb-row-name">{{ e.pseudo }}</span>
             <span class="lb-row-score" :aria-label="`${e.retention.d61.retained} restées sur ${e.retention.d61.n}`">{{ e.retention.d61.retained }} / {{ e.retention.d61.n }}</span>
           </li>
@@ -54,6 +54,7 @@
 // « Les meilleurs recruteurs » (spec 07) : podium des 3 premiers puis la liste, classés par
 // recrues restées plus de 2 mois. En périmètre restreint le serveur n'envoie que sa propre ligne
 // (entries = null) : on n'affiche que « Ta place ».
+import MemberPortrait from '@/components/royaume/MemberPortrait.vue';
 import { computed, useId } from 'vue';
 import FramePanel from '@/components/royaume/FramePanel.vue';
 import Kicker from '@/components/royaume/Kicker.vue';

@@ -35,7 +35,7 @@
       <PlacesBar :accepted="request.slots.accepted" :total="request.slots.total" />
       <div class="en-card-people">
         <span v-if="request.author" class="en-card-author">
-          <span class="pf-portrait pf-portrait--sm"><img :src="classIcon(authorClass, request.author?.character || request.author)" alt="" /></span>
+          <MemberPortrait :character-id="request.author.characterId" :pseudo="request.author.pseudo"><span class="pf-portrait pf-portrait--sm"><img :src="classIcon(authorClass, request.author?.character || request.author)" alt="" /></span></MemberPortrait>
           <span><strong>{{ authorName }}</strong><span class="en-muted"> · {{ classLevel(classLabel(authorClass), authorLevel) }}</span></span>
         </span>
         <span class="en-card-slots">
@@ -50,6 +50,7 @@
 </template>
 
 <script setup>
+import MemberPortrait from '@/components/royaume/MemberPortrait.vue';
 import { computed } from 'vue';
 import StateIcon from '@/components/profil/StateIcon.vue';
 import TypeIcon from './TypeIcon.vue';
@@ -139,6 +140,8 @@ const authorLevel = computed(() => props.request.author?.character?.level ?? pro
 .en-card-link { color: inherit; text-decoration: none; }
 /* Toute la carte est cliquable, le lien reste le titre (lecteurs d'écran). */
 .en-card-link::after { content: ''; position: absolute; inset: 0; }
+/* Le portrait de l'auteur reste cliquable au-dessus du lien étiré de la carte (spec 10.1, § 10). */
+.en-card-author :deep(.mpo) { z-index: 1; }
 .en-card-link:focus-visible { outline: none; }
 .en-card-sub { margin: 0; font-size: 15px; color: var(--er-muted); }
 

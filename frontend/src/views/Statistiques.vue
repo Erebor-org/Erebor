@@ -119,7 +119,8 @@
               <div v-for="r in records" :key="r.key" class="sp-record">
                 <dt>{{ r.title }}</dt>
                 <dd>
-                  <img :src="r.img" alt="" width="42" height="42" class="sp-record-img" />
+                  <!-- Un membre ouvre sa fiche ; une classe n'est pas un membre (spec 10.1, § 10). -->
+                  <MemberPortrait :character-id="r.characterId || null" :pseudo="r.name"><img :src="r.img" alt="" width="42" height="42" class="sp-record-img" /></MemberPortrait>
                   <span class="sp-record-text">
                     <strong>{{ r.name }}</strong>
                     <span>{{ r.detail }}</span>
@@ -199,6 +200,7 @@
 </template>
 
 <script setup>
+import MemberPortrait from '@/components/royaume/MemberPortrait.vue';
 // « Le recensement d'Erebor » (spec 07) : la page Statistiques, pour tout membre connecté.
 // Les comptes viennent de GET /statistics (SQL agrégé) ; la mise en forme de utils/statistics.js.
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
@@ -374,15 +376,15 @@ const records = computed(() => {
   const { top, rare } = classExtremes(classes.value);
   const list = [];
   if (r.elder) {
-    list.push({ key: 'elder', title: 'Le doyen', img: classIcon(r.elder.class, r.elder), name: r.elder.pseudo, detail: `dans la guilde depuis ${formatDuration(seniorityDays(r.elder.recruitedAt))}` });
+    list.push({ key: 'elder', characterId: r.elder.id, title: 'Le doyen', img: classIcon(r.elder.class, r.elder), name: r.elder.pseudo, detail: `dans la guilde depuis ${formatDuration(seniorityDays(r.elder.recruitedAt))}` });
   }
   if (r.newest) {
     const since = `dans la guilde depuis ${formatDuration(seniorityDays(r.newest.recruitedAt))}`;
-    list.push({ key: 'newest', title: 'La dernière recrue', img: classIcon(r.newest.class, r.newest), name: r.newest.pseudo, detail: r.newest.recruiter ? `${since}, recrue de ${r.newest.recruiter}` : since });
+    list.push({ key: 'newest', characterId: r.newest.id, title: 'La dernière recrue', img: classIcon(r.newest.class, r.newest), name: r.newest.pseudo, detail: r.newest.recruiter ? `${since}, recrue de ${r.newest.recruiter}` : since });
   }
   if (r.biggestTeam) {
     const m = r.biggestTeam.mules;
-    list.push({ key: 'team', title: 'La plus grande équipe', img: classIcon(r.biggestTeam.class, r.biggestTeam), name: r.biggestTeam.pseudo, detail: `${m + 1} personnages : 1 principal et ${plural(m, 'mule')}` });
+    list.push({ key: 'team', characterId: r.biggestTeam.id, title: 'La plus grande équipe', img: classIcon(r.biggestTeam.class, r.biggestTeam), name: r.biggestTeam.pseudo, detail: `${m + 1} personnages : 1 principal et ${plural(m, 'mule')}` });
   }
   if (top) {
     list.push({ key: 'top', title: 'La classe la plus jouée', img: classIcon(top.key), name: top.label, detail: `${plural(top.count, 'membre')}, ${top.pct} %` });

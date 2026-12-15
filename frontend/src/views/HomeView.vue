@@ -122,7 +122,7 @@
             <p v-if="!upcoming.length" class="week-empty">Aucune montée prévue ces 7 jours.</p>
             <ul v-else class="week-list">
               <li v-for="p in upcoming.slice(0, 4)" :key="`${p.characterId}-${p.rank}`" class="week-row">
-                <img :src="getClassIcon(p.class, p)" alt="" class="week-icon" width="28" height="28" />
+                <MemberPortrait :character-id="p.characterId" :pseudo="p.pseudo"><img :src="getClassIcon(p.class, p)" alt="" class="week-icon" width="28" height="28" /></MemberPortrait>
                 <span class="week-name">{{ p.pseudo }}</span>
                 <span class="week-rank">→ {{ p.rank }}</span>
                 <time class="week-when" :datetime="p.date">{{ upcomingDay(p.date) }}</time>
@@ -154,7 +154,7 @@
                 <span class="council-rank"><RankBadge :rank="{ name: group.rank, lead: true }" size="sm" :show-label="false" />{{ group.rank }}</span>
                 <span class="council-members">
                   <span v-for="m in group.members" :key="m.characterId" class="council-member">
-                    <img :src="getClassIcon(m.class, m)" alt="" class="week-icon" width="28" height="28" />
+                    <MemberPortrait :character-id="m.characterId" :pseudo="m.pseudo"><img :src="getClassIcon(m.class, m)" alt="" class="week-icon" width="28" height="28" /></MemberPortrait>
                     {{ m.pseudo }}
                   </span>
                 </span>
@@ -304,6 +304,7 @@
 </template>
 
 <script setup>
+import MemberPortrait from '@/components/royaume/MemberPortrait.vue';
 import { computed, defineAsyncComponent, onMounted, reactive, ref } from 'vue';
 import { useAuthStore } from '@/stores/authStore';
 import { fetchActivity, fetchHomeDashboard } from '@/services/dashboardApi';

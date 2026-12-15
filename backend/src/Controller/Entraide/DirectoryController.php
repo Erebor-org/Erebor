@@ -150,7 +150,7 @@ class DirectoryController extends AbstractController
             'title' => $card['title'],
             'when' => $card['when'],
             'slots' => $card['slots'],
-            'author' => $card['author'] !== null ? ['userId' => $card['author']['userId'], 'pseudo' => $card['author']['pseudo']] : null,
+            'author' => $card['author'] !== null ? ['userId' => $card['author']['userId'], 'characterId' => $card['author']['characterId'], 'pseudo' => $card['author']['pseudo']] : null,
             'isMine' => $requests[0]->isAuthor($user),
         ];
     }

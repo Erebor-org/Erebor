@@ -56,20 +56,22 @@
               <li v-for="slot in slots" :key="slot.place" class="mp-slot" :class="`mp-slot--${slot.place}`">
                 <template v-if="slot.row">
                   <span class="mp-embers" aria-hidden="true"><i /><i /><i /><i /></span>
-                  <StandingFigure
-                    class="mp-figure"
-                    :pseudo="slot.row.pseudo"
-                    :title="slot.row.title || ''"
-                    :ornament="slot.row.ornament"
-                    :skin="slot.row.skin"
-                    :breed-id="slot.row.breedId"
-                    :sex="slot.row.sex"
-                    :show-plate="true"
-                    :width="figureWidth"
-                    :ornament-width="ornamentWidth"
-                    :figure-height="slot.place === 1 ? figureHeight : Math.round(figureHeight * .88)"
-                    compact
-                  />
+                  <MemberPortrait :character-id="slot.row.characterId" :pseudo="slot.row.pseudo" :list="shown.top3.map((x) => x.characterId)" :round="false">
+                    <StandingFigure
+                      class="mp-figure"
+                      :pseudo="slot.row.pseudo"
+                      :title="slot.row.title || ''"
+                      :ornament="slot.row.ornament"
+                      :skin="slot.row.skin"
+                      :breed-id="slot.row.breedId"
+                      :sex="slot.row.sex"
+                      :show-plate="true"
+                      :width="figureWidth"
+                      :ornament-width="ornamentWidth"
+                      :figure-height="slot.place === 1 ? figureHeight : Math.round(figureHeight * .88)"
+                      compact
+                    />
+                  </MemberPortrait>
                   <span class="mp-step"><span class="mp-place">{{ slot.place }}</span> {{ value(slot.row) }}</span>
                   <small class="mp-sub">{{ sub(slot.row) }}</small>
                 </template>
@@ -85,7 +87,7 @@
         <RouterLink :to="{ path: '/classements', query: { tab: 'libre' } }" class="mp-champions-link">Champions de {{ seasonLabel(data.champions.season) }} ›</RouterLink>
         <ul class="mp-champions-list">
           <li v-for="c in data.champions.top3" :key="c.userId">
-            <TaverneHead :breed-id="c.breedId" :sex="c.sex" :cls="c.class" :pseudo="c.hidden ? '' : c.pseudo" />
+            <MemberPortrait :character-id="c.characterId" :pseudo="c.pseudo" :list="data.champions.top3.map((x) => x.characterId)"><TaverneHead :breed-id="c.breedId" :sex="c.sex" :cls="c.class" :pseudo="c.hidden ? '' : c.pseudo" /></MemberPortrait>
             <strong>{{ c.pseudo }}</strong>
           </li>
         </ul>
@@ -107,6 +109,7 @@
 // toutes les 10 s (usePodiumCycle) ; un choix arrête le défilement ; rien ne bouge avec
 // prefers-reduced-motion. Quand l'onglet redevient visible, on recharge : si le mois a changé,
 // le podium suit.
+import MemberPortrait from '@/components/royaume/MemberPortrait.vue';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import FramePanel from '@/components/royaume/FramePanel.vue';
 import InfoBubble from '@/components/royaume/InfoBubble.vue';

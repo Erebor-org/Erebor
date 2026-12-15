@@ -10,7 +10,7 @@
         <p v-if="!promotions.length" class="dash-empty">Aucune montée prévue cette semaine.</p>
         <ul v-else class="upcoming-list col-scroll">
           <li v-for="p in promotions" :key="`${p.characterId}-${p.rank}`" class="upcoming-row">
-            <img :src="getClassIcon(p.class, p)" alt="" class="upcoming-icon" />
+            <MemberPortrait :character-id="p.characterId" :pseudo="p.pseudo"><img :src="getClassIcon(p.class, p)" alt="" class="upcoming-icon" /></MemberPortrait>
             <span class="upcoming-name">{{ p.pseudo }}</span>
             <span class="upcoming-what">→ <span class="upcoming-rank">{{ p.rank }}</span></span>
             <time class="upcoming-when" :datetime="p.date">{{ upcomingDay(p.date) }}</time>
@@ -40,6 +40,7 @@
 </template>
 
 <script setup>
+import MemberPortrait from '@/components/royaume/MemberPortrait.vue';
 import DashCard from './DashCard.vue';
 import FeedList from './FeedList.vue';
 import FreshRecruits from './FreshRecruits.vue';

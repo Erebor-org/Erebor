@@ -109,7 +109,7 @@
                     </td>
                     <td>
                       <span class="lv-member">
-                        <TaverneHead :breed-id="r.breedId" :sex="r.sex" :cls="r.class" :pseudo="r.hidden ? '' : r.pseudo" />
+                        <MemberPortrait :character-id="r.characterId" :pseudo="r.pseudo" :list="rowIds"><TaverneHead :breed-id="r.breedId" :sex="r.sex" :cls="r.class" :pseudo="r.hidden ? '' : r.pseudo" /></MemberPortrait>
                         <span class="lv-name">
                           <strong>{{ r.pseudo }}<template v-if="r.me"> · toi</template></strong>
                           <span v-if="r.title" class="tv-row-title">« {{ r.title }} »</span>
@@ -163,7 +163,7 @@
                     <td class="lv-rank">{{ r.rank }}</td>
                     <td>
                       <span class="lv-member">
-                        <TaverneHead :breed-id="r.breedId" :sex="r.sex" :cls="r.class" :pseudo="r.hidden ? '' : r.pseudo" />
+                        <MemberPortrait :character-id="r.characterId" :pseudo="r.pseudo" :list="rowIds"><TaverneHead :breed-id="r.breedId" :sex="r.sex" :cls="r.class" :pseudo="r.hidden ? '' : r.pseudo" /></MemberPortrait>
                         <span class="lv-name">
                           <strong>{{ r.pseudo }}<template v-if="r.me"> · toi</template></strong>
                           <span v-if="r.title" class="tv-row-title">« {{ r.title }} »</span>
@@ -245,6 +245,7 @@
 // et la Précision (points ÷ points possibles, lissés : pour l'honneur) ; puis l'entraide, les duels
 // (bientôt) et les records du mode libre. Tout vient du serveur, la saison comprise.
 // ?tab=, ?classement=, ?periode=, ?jeu=, ?niveau= gardent le choix.
+import MemberPortrait from '@/components/royaume/MemberPortrait.vue';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import Kicker from '@/components/royaume/Kicker.vue';
@@ -327,6 +328,8 @@ const gameRows = computed(() => {
   if (me && (me.rank || me.played) && !items.some((r) => r.me)) items.push({ ...me, sep: true });
   return items;
 });
+// Les fiches ouvertes depuis un tableau gardent précédent / suivant sur ses lignes (spec 10.1, § 10).
+const rowIds = computed(() => (tab.value === 'jeux' ? gameRows.value : rows.value).map((r) => r.characterId).filter(Boolean));
 // Mon classement : mes deux rangs (celui du classement affiché, et l'autre).
 const mine = computed(() => {
   const me = data.value?.me;

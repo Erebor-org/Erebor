@@ -154,4 +154,41 @@ class CharactersApiSecurityTest extends DatabaseTestCase
         $this->assertSame($classic->getId(), $body['rank']['id']);
         $this->assertFalse($body['rank']['lead']);
     }
+
+    /**
+     * La fiche s'ouvre partout (spec 10.1, § 10) : pour un simple membre, la liste qu'elle lit n'a
+     * aucune note de gestion, et chaque geste de gestion est refusé par le serveur.
+     */
+    public function testTheSheetOpenedAnywhereStaysReadOnlyForASimpleMember(): void
+    {
+        $rank = $this->makeRank('Membre', 0);
+        $target = $this->makeCharacter('Cible', $rank, '-100 days');
+        $target->setNotes('note de gestion confidentielle');
+        $mine = $this->makeCharacter('Moi', $rank, '-50 days');
+        $this->em->flush();
+        $member = $this->makeUser('simple', ['ROLE_USER'], $mine);
+        $this->em->flush();
+        $id = $target->getId();
+
+        $list = $this->requestAs($member, 'GET', '/characters/');
+        $this->assertSame(200, $this->client->getResponse()->getStatusCode());
+        $this->assertStringNotContainsString('confidentielle', (string) $this->client->getResponse()->getContent());
+        $this->assertContains($id, array_column($list, 'id'));
+        $one = $this->requestAs($member, 'GET', '/characters/' . $id);
+        $this->assertSame([200, null], [$this->client->getResponse()->getStatusCode(), $one['notes'] ?? null]);
+
+        foreach ([
+            ['PUT', "/characters/$id", ['notes' => 'x']],
+            ['PUT', "/characters/$id/archive", []],
+            ['PUT', "/characters/$id/update-recruitment", ['recruiterId' => $mine->getId()]],
+            ['PUT', "/characters/$id/update-pseudo", ['pseudo' => 'Pirate']],
+            ['PUT', "/characters/$id/update-class", ['class' => 'cra']],
+        ] as [$method, $uri, $body]) {
+            $this->requestAs($member, $method, $uri, $body);
+            $this->assertContains($this->client->getResponse()->getStatusCode(), [401, 403], "$method $uri refusé");
+        }
+        $this->em->clear();
+        $fresh = $this->em->getRepository(\App\Entity\Characters::class)->find($id);
+        $this->assertSame(['Cible', false], [$fresh->getPseudo(), $fresh->isArchived()]);
+    }
 }

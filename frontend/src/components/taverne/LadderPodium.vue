@@ -2,19 +2,21 @@
   <ol class="lp" aria-label="Le podium">
     <li v-for="slot in slots" :key="slot.place" class="lp-slot" :class="`lp-slot--${slot.place}`">
       <template v-if="slot.row">
-        <StandingFigure
-          :pseudo="slot.row.pseudo"
-          :title="slot.row.title || ''"
-          :ornament="slot.row.ornament"
-          :skin="slot.row.skin"
-          :breed-id="slot.row.breedId"
-          :sex="slot.row.sex"
-          :show-plate="true"
-          :width="figureWidth"
-          :ornament-width="ornamentWidth"
-          :figure-height="slot.place === 1 ? figureHeight : Math.round(figureHeight * .9)"
-          compact
-        />
+        <MemberPortrait :character-id="slot.row.characterId" :pseudo="slot.row.pseudo" :list="ids" :round="false">
+          <StandingFigure
+            :pseudo="slot.row.pseudo"
+            :title="slot.row.title || ''"
+            :ornament="slot.row.ornament"
+            :skin="slot.row.skin"
+            :breed-id="slot.row.breedId"
+            :sex="slot.row.sex"
+            :show-plate="true"
+            :width="figureWidth"
+            :ornament-width="ornamentWidth"
+            :figure-height="slot.place === 1 ? figureHeight : Math.round(figureHeight * .9)"
+            compact
+          />
+        </MemberPortrait>
         <div class="lp-step" :style="{ height: `${STEP[slot.place]}px` }">
           <span class="lp-place">{{ slot.place }}</span>
         </div>
@@ -35,6 +37,7 @@
 // masqué reste « Un membre d'Erebor », sans classe ni apparence.
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import StandingFigure from './StandingFigure.vue';
+import MemberPortrait from '@/components/royaume/MemberPortrait.vue';
 
 const props = defineProps({
   rows: { type: Array, default: () => [] },
@@ -44,6 +47,8 @@ const props = defineProps({
 });
 
 const STEP = { 1: 110, 2: 80, 3: 62 };
+// Un clic sur un personnage ouvre sa fiche (spec 10.1, § 10).
+const ids = computed(() => props.rows.map((r) => r.characterId).filter(Boolean));
 const slots = computed(() => [2, 1, 3].map((place) => ({ place, row: props.rows[place - 1] || null })));
 
 // Des ornements plus petits sur téléphone (les trois tiennent côte à côte).

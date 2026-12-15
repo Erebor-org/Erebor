@@ -1,6 +1,6 @@
 <template>
   <li class="mr">
-    <span class="pf-portrait mr-face"><img :src="classIcon(member.class, member)" alt="" /></span>
+    <MemberPortrait :character-id="member.characterId" :pseudo="member.pseudo"><span class="pf-portrait mr-face"><img :src="classIcon(member.class, member)" alt="" /></span></MemberPortrait>
     <div class="mr-text">
       <p class="mr-name">
         <strong>{{ member.pseudo }}</strong><span class="en-muted"> · {{ classLevel(classLabel(member.class), member.level) }}</span>
@@ -16,6 +16,7 @@
 </template>
 
 <script setup>
+import MemberPortrait from '@/components/royaume/MemberPortrait.vue';
 import { computed } from 'vue';
 import { classIcon, classLabel } from '@/utils/classes';
 import { classLevel } from '@/utils/entraide';

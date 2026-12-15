@@ -120,7 +120,13 @@
             </div>
             <div>
               <dt>Recruté par</dt>
-              <dd>{{ member.recruiter?.pseudo || 'Inconnu' }}</dd>
+              <dd class="sh-recruiter">
+                <!-- Le recruteur ouvre sa propre fiche (spec 10.1, § 10). -->
+                <MemberPortrait v-if="member.recruiter?.id" :character-id="member.recruiter.id" :pseudo="member.recruiter.pseudo">
+                  <img :src="classIcon(member.recruiter.class, member.recruiter)" alt="" width="28" height="28" class="sh-recruiter-img" />
+                </MemberPortrait>
+                {{ member.recruiter?.pseudo || 'Inconnu' }}
+              </dd>
             </div>
             <div>
               <dt>Compte Ankama</dt>
@@ -182,6 +188,8 @@
 </template>
 
 <script setup>
+import MemberPortrait from '@/components/royaume/MemberPortrait.vue';
+import { classIcon } from '@/utils/classes';
 import { computed, inject, nextTick, onBeforeUnmount, ref, useId, watch } from 'vue';
 import ClassPicker from './ClassPicker.vue';
 import SheetChronicle from './SheetChronicle.vue';
@@ -753,4 +761,6 @@ function onKeydown(e) {
   .sh, .sh-fig, .sh-sparks i { animation: none; }
   .sh-sparks { display: none; }
 }
+.sh-recruiter { display: flex; align-items: center; gap: 8px; }
+.sh-recruiter-img { width: 28px; height: 28px; border-radius: 50%; }
 </style>

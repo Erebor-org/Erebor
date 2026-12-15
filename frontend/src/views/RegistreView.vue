@@ -94,17 +94,8 @@
       <FriezeDivider />
     </main>
 
-    <MemberSheet
-      :member="sheetMember"
-      :index="sheetIndex"
-      :total="sheetList.length"
-      :tiers="tiers"
-      @close="sheetId = null"
-      @prev="step(-1)"
-      @next="step(1)"
-      @select="sheetId = $event"
-      @add-mule="openMuleForm"
-    />
+    <!-- La fiche : l'unique MemberSheet du site, montrée par MemberSheetHost (App.vue). Le registre
+         lui prête ses données et ses gestes (sheet.register), et sa liste filtrée. -->
 
     <template v-if="canManage">
       <EnrolmentBook :open="enrolOpen" :tiers="tiers" @close="enrolOpen = false" @open="openCreated" />
@@ -126,15 +117,14 @@
 
 <script setup>
 import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue';
-import { useRoute } from 'vue-router';
 import ButtonRoyal from '@/components/royaume/ButtonRoyal.vue';
+import { useMemberSheetStore } from '@/stores/memberSheetStore';
 import RegistreHeader from '@/components/registre/RegistreHeader.vue';
 import ClassFrieze from '@/components/registre/ClassFrieze.vue';
 import FriezeDivider from '@/components/registre/FriezeDivider.vue';
 import RegistreToolbar from '@/components/registre/RegistreToolbar.vue';
 import MemberSlab from '@/components/registre/MemberSlab.vue';
 import MemberTable from '@/components/registre/MemberTable.vue';
-import MemberSheet from '@/components/registre/MemberSheet.vue';
 import RegistreTools from '@/components/registre/RegistreTools.vue';
 import RegistreToasts from '@/components/registre/RegistreToasts.vue';
 import RegistreDialog from '@/components/registre/RegistreDialog.vue';
@@ -193,34 +183,24 @@ const rankOptions = computed(() => {
   return ranks.value.map((r) => r.name).filter((n) => present.has(n));
 });
 
-// Fiche : on suit l'id, la position se recalcule dans la liste affichée. Un personnage
-// estompé de la salle (hors filtre) s'ouvre seul, sans voisins.
-const sheetId = ref(null);
-const sheetList = computed(() => {
-  if (sheetId.value === null || shown.value.some((m) => m.id === sheetId.value)) return shown.value;
-  return active.value.filter((m) => m.id === sheetId.value);
-});
-const sheetIndex = computed(() => sheetList.value.findIndex((m) => m.id === sheetId.value));
-const sheetMember = computed(() => (sheetIndex.value >= 0 ? sheetList.value[sheetIndex.value] : null));
-const openSheet = (m) => { sheetId.value = m.id; };
-// Lien direct vers une fiche (depuis les avertissements) : /membres?fiche={id}.
-const route = useRoute();
-watch(() => route.query.fiche, (v) => {
-  const id = Number(v);
-  if (Number.isInteger(id) && id > 0) sheetId.value = id;
-}, { immediate: true });
+// Fiche (spec 10.1, § 10) : l'ouvreur commun. On suit l'id ; précédent / suivant parcourent la
+// liste affichée (filtres compris). Un personnage estompé de la salle (hors filtre) s'ouvre seul,
+// sans voisins. Le lien direct /membres?fiche={id} est lu par l'hôte de la fiche.
+const sheet = useMemberSheetStore();
+const sheetId = computed(() => sheet.id);
+const shownIds = () => shown.value.map((m) => m.id);
+const openSheet = (m) => sheet.open(m.id, { list: shownIds });
 function openFromHall(m) {
   tab.value = 'active';
-  sheetId.value = m.id;
-}
-function step(delta) {
-  const next = sheetList.value[sheetIndex.value + delta];
-  if (next) sheetId.value = next.id;
+  sheet.open(m.id, { list: shownIds });
 }
 
 // Gestion : gestes partagés par la fiche et les formulaires (API, toast, rechargement ciblé).
 const actions = useRegistreActions({ refresh, active });
-provide(REGISTRE_KEY, { ...actions, members, active, ghostRound, canManage, canViewWarnings, canSeeGhosts });
+const context = { ...actions, members, active, ghostRound, canManage, canViewWarnings, canSeeGhosts, tiers, loading, onAddMule: (m) => openMuleForm(m) };
+provide(REGISTRE_KEY, context);
+sheet.register(context);
+onBeforeUnmount(() => sheet.unregister(context));
 
 const enrolOpen = ref(false);
 const muleOpen = ref(false);
@@ -232,7 +212,7 @@ function openMuleForm(member) {
 function openCreated(id) {
   enrolOpen.value = false;
   tab.value = 'active';
-  sheetId.value = id;
+  sheet.open(id, { list: shownIds });
 }
 
 // Réintégrer depuis l'onglet Archivés, après confirmation.
