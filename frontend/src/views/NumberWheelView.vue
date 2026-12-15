@@ -1,326 +1,227 @@
 <template>
-  <div class="min-h-screen">
-    <div class="container mx-auto px-4 py-8">
-      <!-- Page Header -->
-      <div class="text-center mb-8">
-        <h1 class="text-4xl md:text-5xl font-serif font-bold brand-gradient-text mb-4">Roue des Nombres</h1>
-        <div class="w-24 h-1 rounded-full mx-auto" style="background-image: linear-gradient(90deg, var(--primary), var(--accent));"></div>
-        <p class="text-theme-text-muted mt-4">Tirage aléatoire d'un nombre dans une plage donnée</p>
-      </div>
+  <WheelPage
+    ref="pageRef"
+    title="La roue des nombres"
+    intro="Un nombre entre deux bornes : un lot de la tombola, l’ordre de passage, le nombre de tours d’un défi."
+    left-title="La plage"
+    right-title="Le nombre tiré"
+  >
+    <WheelStage3D
+      :segments="segments"
+      :highlight="d.highlight.value"
+      :spin-request="d.spinRequest.value"
+      :size="560"
+      @done="onDone"
+    />
+    <div class="wn-launch">
+      <ButtonRoyal size="lg" :disabled="!d.canSpin.value" @click="launch">
+        Lancer la roue <kbd class="wn-kbd">Espace</kbd>
+      </ButtonRoyal>
+      <p class="wn-status" aria-live="polite">{{ status }}</p>
+    </div>
 
-      <div class="flex justify-center mb-8">
-        <div class="inline-flex rounded-xl bg-theme-bg-muted p-1 border border-theme-border">
-          <RouterLink to="/roue/membres" class="wheel-tab">Membres</RouterLink>
-          <RouterLink to="/roue/classes" class="wheel-tab">Classes</RouterLink>
-          <RouterLink to="/roue/nombres" class="wheel-tab wheel-tab--active">Nombres</RouterLink>
-        </div>
-      </div>
-
-      <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-        <!-- Plage de nombres -->
-        <div class="glass-card rounded-2xl p-6">
-          <span class="text-sm font-semibold text-theme-text mb-4 block">Plage de nombres</span>
-
-          <div class="flex items-center justify-center gap-4">
-            <div class="flex flex-col items-center">
-              <label for="minNumber" class="text-xs font-medium text-theme-text-muted mb-2 uppercase tracking-wide">Minimum</label>
-              <input
-                id="minNumber"
-                type="number"
-                v-model.number="minNumber"
-                :min="1"
-                :max="maxNumber - 1"
-                class="wheel-number-input"
-                @input="validateRange"
-              />
-            </div>
-            <div class="text-2xl font-serif font-bold text-theme-primary mt-5">—</div>
-            <div class="flex flex-col items-center">
-              <label for="maxNumber" class="text-xs font-medium text-theme-text-muted mb-2 uppercase tracking-wide">Maximum</label>
-              <input
-                id="maxNumber"
-                type="number"
-                v-model.number="maxNumber"
-                :min="minNumber + 1"
-                class="wheel-number-input"
-                @input="validateRange"
-              />
-            </div>
-          </div>
-
-          <div class="mt-5 text-center text-sm text-theme-text-muted">
-            Plage : <span class="font-semibold text-theme-text">{{ minNumber }} à {{ maxNumber }}</span> ({{ numberRange.length }} nombres)
+    <template #left-meta>
+      <span class="wn-count">{{ error ? '—' : numbers.length }} nombres</span>
+    </template>
+    <template #left>
+      <div class="wn-bounds">
+        <div v-for="b in BOUNDS" :key="b.key" class="wn-bound">
+          <label :for="`wn-${b.key}`" class="wn-tk">{{ b.label }}</label>
+          <div class="wn-numin er-stone-in">
+            <button type="button" :aria-label="`${b.label} : moins un`" :disabled="d.spinning.value || range[b.key] <= BOUND_MIN" @click="step(b.key, -1)">−</button>
+            <input
+              :id="`wn-${b.key}`"
+              type="number"
+              inputmode="numeric"
+              :min="BOUND_MIN"
+              :max="BOUND_MAX"
+              step="1"
+              :value="range[b.key]"
+              :disabled="d.spinning.value"
+              :aria-invalid="error ? 'true' : undefined"
+              :aria-describedby="error ? 'wn-err' : undefined"
+              @change="setBound(b.key, $event.target)"
+            />
+            <button type="button" :aria-label="`${b.label} : plus un`" :disabled="d.spinning.value || range[b.key] >= BOUND_MAX" @click="step(b.key, 1)">+</button>
           </div>
         </div>
-
-        <!-- Roue -->
-        <div class="glass-card rounded-2xl p-6 flex flex-col items-center justify-center">
-          <div class="wheel-ring">
-            <canvas ref="wheelCanvas" width="384" height="384"></canvas>
-          </div>
-
-          <button class="wheel-spin-btn mt-6" :disabled="numberRange.length < 2 || spinning" @click="spinWheel">
-            {{ spinning ? 'Tirage en cours...' : 'Lancer la roue' }}
+      </div>
+      <div class="wn-presets">
+        <span class="wn-tk">Raccourcis</span>
+        <div class="wn-chips">
+          <button
+            v-for="p in PRESETS"
+            :key="p.label"
+            type="button"
+            class="wn-chip"
+            :aria-pressed="String(range.min === p.min && range.max === p.max)"
+            :disabled="d.spinning.value"
+            @click="setRange(p.min, p.max)"
+          >
+            {{ p.label }}
           </button>
-
-          <transition name="winner-pop">
-            <div v-if="winner !== null && !spinning" class="mt-6 text-center">
-              <div class="text-xl font-serif font-bold brand-gradient-text">🎉 Nombre gagnant : {{ winner }} 🎉</div>
-            </div>
-          </transition>
         </div>
       </div>
-    </div>
-  </div>
+      <p v-if="error" id="wn-err" class="wn-err" role="alert">{{ error }}</p>
+      <p class="wn-note">{{ rangeHelp(error ? 0 : numbers.length) }}</p>
+    </template>
 
-  <div v-if="spinning" class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm">
-    <div class="flex flex-col items-center justify-center">
-      <div class="wheel-ring wheel-ring--big">
-        <canvas ref="wheelCanvas" width="1000" height="1000" style="max-width:85vw; max-height:85vh;"></canvas>
+    <template #right>
+      <div class="wn-tablet" :class="{ 'is-on': shown }">
+        <span v-if="shown" :key="shown.item.key" class="wn-num er-carved" :style="{ fontSize: `${numSize(shown.item.key)}px` }">{{ shown.item.key }}</span>
+        <span v-else class="wn-q" aria-hidden="true">?</span>
       </div>
-      <div class="mt-8 text-theme-text text-xl font-serif font-bold animate-pulse">Tirage en cours...</div>
-    </div>
-  </div>
+      <p class="wn-line">{{ shown ? `tiré entre ${shown.context.min} et ${shown.context.max}` : 'Lance la roue : le nombre tiré sera gravé ici.' }}</p>
+      <div class="wn-hist">
+        <span class="wn-tk">Derniers tirages</span>
+        <ol v-if="d.history.value.length" class="wn-chips">
+          <li v-for="(h, i) in d.history.value" :key="i" class="wn-hchip">{{ h.item.key }}</li>
+        </ol>
+        <p v-else class="wn-note">Aucun tirage pour l’instant.</p>
+      </div>
+    </template>
+  </WheelPage>
 </template>
 
-<script setup lang="ts">
-import { ref, computed, nextTick } from 'vue';
-import confetti from 'canvas-confetti';
-import { RouterLink } from 'vue-router';
+<script setup>
+// La roue des nombres (spec 11, § 6 ; maquette P3). Des entiers de 0 à 9999, 200 nombres au
+// plus ; la plage par défaut reste 6 à 30. Le tirage est fait par useDrawWheel avant l'animation.
+import { computed, defineAsyncComponent, reactive, ref } from 'vue';
+import ButtonRoyal from '@/components/royaume/ButtonRoyal.vue';
+import WheelPage from '@/components/roues/WheelPage.vue';
+import { useDrawWheel } from '@/composables/useDrawWheel';
+import { useWheelHotkey } from '@/composables/useWheelHotkey';
 import {
-  getWheelSliceColors,
-  getWheelSliceGradient,
-  getWheelConfettiColors,
-  drawWheelRimBezel,
-  drawWheelHub,
-  drawWheelPointer,
-} from '@/utils/wheelPalette';
+  BOUND_MAX, BOUND_MIN, DEFAULT_RANGE, HISTORY_SIZE, PRESETS,
+  clampBound, numberSegment, numberStatus, numbersIn, rangeError, rangeHelp,
+} from '@/utils/wheelNumbers';
 
-const minNumber = ref(6);
-const maxNumber = ref(30);
-const spinning = ref(false);
-const winner = ref<number | null>(null);
-const wheelCanvas = ref<HTMLCanvasElement | null>(null);
+// La scène Three.js n'est chargée qu'ici, à la demande.
+const WheelStage3D = defineAsyncComponent(() => import('@/components/roues/WheelStage3D.vue'));
 
-let spinOrder: number[] = [];
-let selectedIndex = 0;
-let spinPlayersCount = 0;
-let animationFrame: number | null = null;
-let targetAngle = 0;
-let spinStart = 0;
-let spinDuration = 0;
-let currentAngle = 0;
+const BOUNDS = [
+  { key: 'min', label: 'De' },
+  { key: 'max', label: 'À' },
+];
 
-const numberRange = computed(() => {
-  const range: number[] = [];
-  for (let i = minNumber.value; i <= maxNumber.value; i++) {
-    range.push(i);
-  }
-  return range;
-});
+const range = reactive({ ...DEFAULT_RANGE });
+const error = computed(() => rangeError(range.min, range.max));
+const numbers = computed(() => numbersIn(range.min, range.max));
+const items = computed(() => numbers.value.map(numberSegment));
+const segments = items;
+const d = useDrawWheel({ items, historySize: HISTORY_SIZE });
+const pageRef = ref(null);
 
-function validateRange() {
-  if (minNumber.value < 1) minNumber.value = 1;
-  if (maxNumber.value < minNumber.value) maxNumber.value = minNumber.value + 1;
-  if (numberRange.value.length < 2) {
-    maxNumber.value = minNumber.value + 1;
-  }
+/** Le résultat n'est montré qu'à l'arrêt de la roue. */
+const shown = computed(() => (d.spinning.value ? null : d.result.value));
+const status = computed(() => numberStatus({ min: range.min, max: range.max, error: error.value, spinning: d.spinning.value, result: shown.value }));
+
+/** Le nombre tient dans la tablette : 96 px jusqu'à 2 chiffres, plus petit au-delà. */
+const numSize = (n) => ({ 3: 76, 4: 60 })[String(n).length] ?? 96;
+
+function setRange(min, max) {
+  if (d.spinning.value) return;
+  range.min = min;
+  range.max = max;
 }
 
-function spinWheel() {
-  const range = numberRange.value;
-  if (spinning.value || range.length < 2) return;
-  spinning.value = true;
-  winner.value = null;
-
-  // Prépare la liste des nombres
-  spinOrder = [...range];
-  spinPlayersCount = spinOrder.length;
-  selectedIndex = Math.floor(Math.random() * spinPlayersCount);
-
-  const seg = (2 * Math.PI) / spinPlayersCount;
-  const baseTurns = 5 + Math.floor(Math.random() * 2); // 5–6 tours
-  targetAngle = baseTurns * 2 * Math.PI - (selectedIndex + 0.5) * seg - Math.PI / 2;
-
-  spinStart = performance.now();
-  spinDuration = 3200 + Math.random() * 800;
-  animateWheel();
+function setBound(key, input) {
+  if (d.spinning.value) return;
+  range[key] = clampBound(input.value, range[key]);
+  // La valeur affichée suit la valeur gardée (saisie vide, décimale ou hors bornes).
+  input.value = String(range[key]);
 }
 
-function animateWheel(now?: number) {
-  if (!now) now = performance.now();
-  const elapsed = now - spinStart;
-  const t = Math.min(elapsed / spinDuration, 1);
-  currentAngle = (1 - Math.pow(1 - t, 3)) * targetAngle;
-  drawWheel(currentAngle, spinPlayersCount, spinOrder);
-
-  if (t < 1) {
-    animationFrame = requestAnimationFrame(animateWheel);
-  } else {
-    // Fin du spin : sélectionne le nombre gagnant
-    winner.value = spinOrder[selectedIndex];
-    spinning.value = false;
-    nextTick(() => {
-      confetti({
-        particleCount: 120,
-        spread: 80,
-        origin: { y: 0.6 },
-        zIndex: 9999,
-        colors: getWheelConfettiColors()
-      });
-    });
-    drawWheel(0, undefined, undefined);
-  }
+function step(key, delta) {
+  if (d.spinning.value) return;
+  range[key] = clampBound(range[key] + delta, range[key]);
 }
 
-function drawWheel(angle = 0, nOverride?: number, numbersOverride?: number[] | null) {
-  const canvas = wheelCanvas.value;
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return;
-
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-  const numbers = numbersOverride ?? numberRange.value;
-  const n = nOverride || numbers.length;
-  if (n === 0) return;
-
-  const centerX = canvas.width / 2;
-  const centerY = canvas.height / 2;
-  const radius = Math.min(centerX, centerY) - 10;
-  const hubRadius = radius * 0.14;
-  const fontSize = Math.max(canvas.width / 40, Math.min(canvas.width / 14, (canvas.width * 0.9) / n));
-  const sliceColors = getWheelSliceColors(n);
-
-  for (let i = 0; i < n; i++) {
-    const angleStart = (i / n) * 2 * Math.PI + angle;
-    const angleEnd = ((i + 1) / n) * 2 * Math.PI + angle;
-
-    ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(centerX, centerY);
-    ctx.arc(centerX, centerY, radius, angleStart, angleEnd);
-    ctx.closePath();
-    ctx.fillStyle = getWheelSliceGradient(ctx, centerX, centerY, hubRadius, radius, sliceColors[i]);
-    ctx.fill();
-    ctx.lineWidth = Math.max(1.5, canvas.width / 400);
-    ctx.strokeStyle = 'rgba(0,0,0,0.35)';
-    ctx.stroke();
-    ctx.restore();
-
-    // Position pour le texte
-    const midAngle = angleStart + (angleEnd - angleStart) / 2;
-    const textRadius = radius * 0.78;
-    const textX = centerX + Math.cos(midAngle) * textRadius;
-    const textY = centerY + Math.sin(midAngle) * textRadius;
-
-    ctx.save();
-    ctx.font = `bold ${fontSize}px ui-serif, Georgia, serif`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.translate(textX, textY);
-    ctx.rotate(midAngle + Math.PI / 2);
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = 'rgba(0,0,0,0.55)';
-    ctx.strokeText(numbers[i].toString(), 0, 0);
-    ctx.fillStyle = '#ffffff';
-    ctx.fillText(numbers[i].toString(), 0, 0);
-    ctx.restore();
-  }
-
-  drawWheelRimBezel(ctx, centerX, centerY, radius);
-  drawWheelHub(ctx, centerX, centerY, hubRadius);
-  drawWheelPointer(ctx, centerX, centerY, radius);
+function launch() {
+  d.spin({ min: range.min, max: range.max });
 }
+
+function onDone(k) {
+  d.onDone(k);
+  // Sur téléphone, le résultat est dans un volet : on l'ouvre.
+  if (pageRef.value?.open) pageRef.value.open.right = true;
+}
+
+useWheelHotkey(launch, computed(() => true));
 </script>
 
 <style scoped>
-.wheel-tab {
-  padding: 0.6rem 1.6rem;
-  font-size: 0.85rem;
-  font-weight: 600;
-  border-radius: 0.6rem;
-  color: var(--text-muted);
-  transition: background-color 0.2s, color 0.2s;
+.wn-launch { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.wn-kbd {
+  margin-left: 10px; padding: 1px 6px; font: 600 11px/1.6 var(--er-font-display); letter-spacing: .08em;
+  border: 1px solid color-mix(in srgb, var(--er-on-gold) 45%, transparent); color: inherit; background: transparent;
 }
-.wheel-tab:hover {
-  color: var(--text);
+.wn-status { margin: 0; min-height: 1.5em; font-size: 16px; color: var(--er-text-soft); text-align: center; }
+.wn-count {
+  padding: 1px 8px; font-size: 13px; white-space: nowrap; color: var(--er-gold-pale);
+  background: color-mix(in srgb, var(--er-gold) 18%, transparent); border: 1px solid color-mix(in srgb, var(--er-gold) 40%, transparent);
 }
-.wheel-tab--active {
-  background-image: linear-gradient(140deg, var(--accent), var(--primary));
-  color: #fff;
+.wn-tk { font-family: var(--er-font-display); font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--er-gold-light); }
+.wn-bounds { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.wn-bound { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.wn-numin { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: stretch; padding: 0; }
+.wn-numin button {
+  min-height: 52px; border: 0; background: color-mix(in srgb, var(--er-bg) 60%, transparent);
+  color: var(--er-gold-pale); font-size: 22px; cursor: pointer;
 }
+.wn-numin button:hover:not(:disabled) { background: color-mix(in srgb, var(--er-gold) 15%, transparent); }
+.wn-numin button:disabled { opacity: .4; cursor: not-allowed; }
+.wn-numin input {
+  min-width: 0; height: 52px; border: 0; border-left: 1px solid var(--er-line-soft); border-right: 1px solid var(--er-line-soft);
+  background: transparent; text-align: center; font-family: var(--er-font-display); font-size: 24px; font-weight: 700; color: var(--er-gold-pale);
+  -moz-appearance: textfield; appearance: textfield;
+}
+.wn-numin input::-webkit-outer-spin-button, .wn-numin input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.wn-numin input[aria-invalid='true'] { color: var(--er-red-bright); }
+.wn-numin :focus-visible { outline: 2px solid var(--er-gold-pale); outline-offset: -2px; }
+.wn-presets { display: flex; flex-direction: column; gap: 8px; }
+.wn-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.wn-chip {
+  display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px;
+  border: 1px solid var(--er-line); background: color-mix(in srgb, var(--er-bg) 60%, transparent);
+  color: var(--er-text-soft); font: inherit; font-size: 14px; cursor: pointer;
+}
+.wn-chip:hover:not(:disabled) { border-color: var(--er-gold); }
+.wn-chip[aria-pressed='true'] { background: var(--er-gold-light); border-color: var(--er-gold); color: var(--er-on-gold); font-weight: 700; }
+.wn-chip:disabled { opacity: .5; cursor: not-allowed; }
+.wn-err {
+  margin: 0; padding: 8px 10px; font-size: 15px; color: var(--er-text);
+  border: 1px solid var(--er-red-bright); background: color-mix(in srgb, var(--er-red) 30%, transparent);
+}
+.wn-note { margin: 0; font-size: 14px; color: var(--er-muted); }
 
-.wheel-number-input {
-  width: 6rem;
-  padding: 0.6rem 0.5rem;
-  border-radius: 0.65rem;
-  background-color: var(--bg-muted);
-  border: 1px solid var(--border);
-  color: var(--text);
-  text-align: center;
-  font-size: 1.1rem;
-  font-weight: 700;
+/* La tablette de pierre où le nombre est gravé */
+.wn-tablet {
+  display: grid; place-items: center; width: 220px; max-width: 100%; height: 200px; margin: 0 auto;
+  background:
+    radial-gradient(ellipse at 50% 35%, color-mix(in srgb, var(--er-gold) 16%, transparent), transparent 65%),
+    linear-gradient(160deg, var(--er-panel-2), var(--er-panel) 60%, var(--er-bg));
+  border: 2px solid var(--er-gold);
+  box-shadow: inset 0 0 0 6px rgba(0, 0, 0, .25), inset 0 -8px 18px rgba(0, 0, 0, .6), var(--er-shadow-panel);
+  clip-path: polygon(8% 0, 92% 0, 100% 8%, 100% 100%, 0 100%, 0 8%);
 }
-.wheel-number-input:focus {
-  outline: none;
-  border-color: var(--primary);
-  box-shadow: 0 0 0 2px rgba(var(--primary-rgb), 0.3);
+.wn-num { font-family: var(--er-font-display); font-weight: 700; font-size: 96px; line-height: 1; animation: wn-in .45s ease-out both; }
+.wn-q { font-family: var(--er-font-display); font-size: 64px; color: color-mix(in srgb, var(--er-gold) 35%, transparent); }
+.wn-line { margin: 0; text-align: center; font-size: 15px; color: var(--er-text-soft); }
+.wn-hist { display: flex; flex-direction: column; gap: 6px; }
+.wn-hchip {
+  display: inline-flex; align-items: center; min-height: 32px; padding: 0 10px;
+  font-family: var(--er-font-display); font-weight: 700; font-size: 15px; color: var(--er-gold-pale);
+  background: color-mix(in srgb, var(--er-bg) 60%, transparent); border: 1px solid var(--er-line);
 }
-
-.wheel-ring {
-  display: inline-flex;
-  padding: 6px;
-  border-radius: 9999px;
-  background-image: conic-gradient(from 200deg, var(--accent), transparent 40%, var(--primary), var(--accent));
+@keyframes wn-in { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .wn-num { animation: none; }
 }
-.wheel-ring canvas {
-  border-radius: 9999px;
-  background-color: var(--bg);
-  display: block;
+@media (max-width: 1279.98px) {
+  .wn-bounds { grid-template-columns: 1fr; }
 }
-.wheel-ring--big {
-  padding: 10px;
-}
-
-.wheel-spin-btn {
-  width: 100%;
-  max-width: 20rem;
-  padding: 0.75rem 1.5rem;
-  border-radius: 0.75rem;
-  font-weight: 700;
-  color: #fff;
-  background-image: linear-gradient(140deg, var(--accent), var(--primary));
-  transition: filter 0.2s, opacity 0.2s;
-}
-.wheel-spin-btn:hover:not(:disabled) {
-  filter: brightness(1.08);
-}
-.wheel-spin-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.winner-pop-enter-active {
-  transition: all 0.5s cubic-bezier(.68,-0.55,.27,1.55);
-}
-.winner-pop-leave-active {
-  transition: all 0.3s ease;
-}
-.winner-pop-enter-from {
-  opacity: 0;
-  transform: scale(0.7) rotate(-10deg);
-}
-.winner-pop-enter-to {
-  opacity: 1;
-  transform: scale(1) rotate(0deg);
-}
-.winner-pop-leave-from {
-  opacity: 1;
-  transform: scale(1);
-}
-.winner-pop-leave-to {
-  opacity: 0;
-  transform: scale(0.7) rotate(10deg);
+@media (max-width: 1023.98px) {
+  .wn-bounds { grid-template-columns: 1fr 1fr; }
 }
 </style>
