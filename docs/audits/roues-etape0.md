@@ -277,3 +277,8 @@ Néophyte 1, Explorateur 7, Sentinelle 22, Gardien 23, Vétéran 21, Seigneur 12
 - Les puces « Cocher par rang » suivent la spec : triées par id de rang (l'ordre de la table `ranks`, pas celui de l'ancienneté).
 - Corrigé pendant les captures : la part tirée passait en or pendant la rotation (dévoilait le tirage) ; elle ne passe en or qu'à l'arrêt.
 - Captures : `docs/design/captures/roues-etape2/` (1440 et 375 px : repos, tirage, arrêt en élimination, révélation directe, dernier debout, gagnant rappelé, volet, page scellée).
+
+## 8. Étape 3 : classes, nombres, ménage (15 décembre 2026)
+
+- Commits `13956f0` (roues des classes et des nombres, `useDrawWheel`, `ClassResult`) et `841b4a7` (code mort et `canvas-confetti` retirés). Vitest : 272 tests.
+- Captures : `docs/design/captures/roues-etape3/`.
