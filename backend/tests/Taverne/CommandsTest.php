@@ -20,8 +20,9 @@ class CommandsTest extends TaverneTestCase
         parent::setUp();
         $this->monster(1, 'Bouftou Royal', V::MONSTER_BOSS);
         $this->monster(2, 'Kwak', V::MONSTER_MONSTRE);
-        // Une zone connue : l'Avis de recherche ne tire que des cibles qu'il peut situer.
-        $this->db->executeStatement("UPDATE dofus_monster SET subarea_ids = '[11]' WHERE id = 1");
+        // Un butin avec icône : l'Avis de recherche ne tire que des cibles complètes (spec 10.1, § 1).
+        $this->db->executeStatement("INSERT INTO dofus_item (id, name, icon_id, type_id, level, set_id, is_active, synced_at) VALUES (500, 'Laine de Bouftou', 500, 15, 1, NULL, true, now())");
+        $this->db->executeStatement("UPDATE dofus_monster SET drops = '[500]' WHERE id = 1");
     }
 
     private function runCommand(string $command, array $options = []): string

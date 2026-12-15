@@ -10,7 +10,10 @@ use App\Taverne\Play\FreeRunService;
 use App\Taverne\Play\PlayService;
 use App\Taverne\Play\PlayView;
 use App\Taverne\Reward\RewardView;
+use App\Taverne\Renown\GamesLadder;
 use App\Taverne\Renown\LadderView;
+use App\Taverne\Renown\MonthPodium;
+use App\Taverne\Season\ChampionService;
 use App\Taverne\Search\TaverneSearch;
 use App\Taverne\TaverneError;
 use App\Taverne\TaverneMembers;
@@ -44,6 +47,7 @@ class TaverneController extends AbstractController
         private readonly PlayService $plays,
         private readonly PlayView $view,
         #[Autowire(service: 'limiter.taverne_play')] private readonly RateLimiterFactoryInterface $limiter,
+        #[Autowire(service: 'limiter.taverne_probe')] private readonly RateLimiterFactoryInterface $probeLimiter,
     ) {
     }
 
@@ -74,7 +78,7 @@ class TaverneController extends AbstractController
             $this->limit($this->limiter, $userId);
             $body = $this->body($request);
             $level = self::level($request, $body);
-            $play = $this->plays->guess($userId, self::game($game), $level, $body['value'] ?? null);
+            $play = $this->probing($this->probeLimiter, $userId, fn () => $this->plays->guess($userId, self::game($game), $level, $body['value'] ?? null));
             $view = $this->view->daily($userId, $this->plays->todayPuzzle(self::game($game), $level));
 
             return $view + ['last' => end($view['guesses']) ?: null, 'rewards' => RewardView::brief($this->plays->lastRewards())] + ['playId' => $play['id']];
@@ -191,14 +195,39 @@ class TaverneController extends AbstractController
         });
     }
 
-    /** Classements : ?period=JOUR|SAISON|TOUJOURS&season=AAAA-MM&game=&difficulty= */
-    #[Route('/ladders/{ladder}', name: 'taverne_ladder', methods: ['GET'], requirements: ['ladder' => '[A-Za-z]+'])]
-    public function ladder(string $ladder, Request $request, #[CurrentUser] User $user, LadderView $ladders): JsonResponse
+    /**
+     * Le Panthéon des champions du mois (spec 10.1, § 11) : l'onglet Records de /classements.
+     */
+    #[Route('/ladders/pantheon', name: 'taverne_pantheon', methods: ['GET'], priority: 10)]
+    public function pantheon(#[CurrentUser] User $user, ChampionService $champions): JsonResponse
     {
-        return $this->run(function () use ($ladder, $request, $user, $ladders) {
+        return $this->run(fn () => $champions->pantheon($this->activeId($user, $this->members)));
+    }
+
+    /**
+     * Le podium du mois de l'accueil (spec 10.1, § 9) : l'Ascension et la Précision, la saison du
+     * serveur, le repli sur le mois précédent. Sous /taverne/ladders : scellé pendant Erebordle.
+     */
+    #[Route('/ladders/podium', name: 'taverne_month_podium', methods: ['GET'], priority: 10)]
+    public function monthPodium(#[CurrentUser] User $user, MonthPodium $podium): JsonResponse
+    {
+        return $this->run(fn () => $podium->show($this->activeId($user, $this->members)));
+    }
+
+    /**
+     * Classements : ?period=JOUR|SAISON|TOUJOURS&season=AAAA-MM&game=&difficulty= ; pour les jeux,
+     * &mode=ascension|precision (spec 10.1, § 8).
+     */
+    #[Route('/ladders/{ladder}', name: 'taverne_ladder', methods: ['GET'], requirements: ['ladder' => '[A-Za-z]+'])]
+    public function ladder(string $ladder, Request $request, #[CurrentUser] User $user, LadderView $ladders, GamesLadder $games): JsonResponse
+    {
+        return $this->run(function () use ($ladder, $request, $user, $ladders, $games) {
             $userId = $this->activeId($user, $this->members);
             $q = fn (string $k) => is_string($v = $request->query->get($k)) && $v !== '' ? $v : null;
             $game = $q('game');
+            if (strtoupper($ladder) === V::LADDER_GAMES) {
+                return $games->show($userId, $q('period'), $q('mode') !== null ? strtolower($q('mode')) : null, $q('season'));
+            }
 
             return $ladders->show($userId, strtoupper($ladder), [
                 'period' => $q('period'), 'season' => $q('season'),

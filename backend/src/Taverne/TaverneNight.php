@@ -2,6 +2,7 @@
 
 namespace App\Taverne;
 
+use App\Taverne\Draw\Eligibility;
 use App\Taverne\Progress\ProgressService;
 use App\Taverne\Reward\RarityService;
 use App\Taverne\Reward\RewardAnnouncer;
@@ -9,7 +10,8 @@ use App\Taverne\Reward\RewardService;
 
 /**
  * `app:taverne:nuit` (spec 10, § 11), une fois par nuit : les récompenses de tous les membres
- * actifs (assiduité, série, ancienneté…), puis la rareté réelle, puis la progression de la veille.
+ * actifs (assiduité, série, ancienneté…), puis la rareté réelle, puis la progression de la veille,
+ * et le décompte des cibles écartées des jeux parce qu'incomplètes (spec 10.1, § 1).
  * Chaque étape une fois par jour de Paris (`taverne_run`), sauf avec --force.
  */
 final class TaverneNight
@@ -26,6 +28,7 @@ final class TaverneNight
         private readonly RarityService $rarity,
         private readonly ProgressService $progress,
         private readonly RewardAnnouncer $announcer,
+        private readonly Eligibility $eligibility,
     ) {
     }
 
@@ -50,6 +53,8 @@ final class TaverneNight
         }
         // Après la rareté : « Obtenu par x % » est à jour.
         $report['announced'] = $this->announcer->flush();
+        // Le suivi de la table ronde (spec 10.1, § 1) : par jeu, les cibles écartées et pourquoi.
+        $report['excluded'] = $this->eligibility->report();
 
         return $report;
     }

@@ -49,6 +49,18 @@
         </dl>
       </div>
 
+      <!-- Le palmarès (spec 10.1, § 11) : une ligne par podium de l'Ascension, pour toujours. -->
+      <section v-if="data.palmares?.length" class="st-sec" aria-labelledby="st-palmares">
+        <h3 id="st-palmares" class="st-h">Palmarès</h3>
+        <ul class="st-palmares">
+          <li v-for="p in data.palmares" :key="p.season" class="st-palmares-row">
+            <ChampionCrown :rank="p.rank" :season="p.season" :size="22" />
+            <span class="st-palmares-label">{{ p.label }}</span>
+            <span class="st-sub">{{ fmt(p.renown) }} de Renommée</span>
+          </li>
+        </ul>
+      </section>
+
       <section class="st-sec" aria-labelledby="st-curve">
         <h3 id="st-curve" class="st-h">Progression</h3>
         <ProgressChart v-if="data.curve.length > 1" :curve="data.curve" />
@@ -72,6 +84,7 @@
 </template>
 
 <script setup>
+import ChampionCrown from '@/components/royaume/ChampionCrown.vue';
 // L'onglet « Taverne » de la fiche (maquette N8) : le membre sur son socle, la plaque et
 // l'ornement au-dessus de la tête, ses Renommées (jamais mélangées), sa série, sa courbe et ses
 // récompenses avec leur rareté réelle. Aucun ID Discord ici.
@@ -131,4 +144,7 @@ defineEmits(['retry']);
   .st-reward { grid-template-columns: 12px minmax(0, 1fr); }
   .st-reward-meta { grid-column: 2; text-align: left; }
 }
+.st-palmares { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.st-palmares-row { display: flex; align-items: center; gap: 10px; }
+.st-palmares-label { font-weight: 700; color: var(--er-ink); }
 </style>

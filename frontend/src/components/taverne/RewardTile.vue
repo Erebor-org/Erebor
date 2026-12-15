@@ -3,14 +3,17 @@
     class="rt"
     :class="{ 'is-owned': item.owned, 'is-trying': trying, 'is-equipped': equipped, 'is-secret': item.secret }"
     :aria-labelledby="nameId"
+    v-on="locked ? bubbleOn : {}"
   >
     <button
       type="button"
       class="rt-preview"
       :aria-pressed="trying ? 'true' : 'false'"
       :aria-label="previewLabel"
-      :disabled="item.secret"
-      @click="$emit('try', item)"
+      :aria-disabled="item.secret ? 'true' : undefined"
+      :aria-describedby="locked ? tipId : undefined"
+      @pointerdown="locked && handlers.onPointerdown($event)"
+      @click="!item.secret && $emit('try', item)"
       @dblclick="item.owned && $emit('equip', item)"
     >
       <span v-if="item.owned" class="rt-badge">{{ equipped ? 'Équipé' : 'Obtenu' }}</span>
@@ -50,6 +53,22 @@
     />
     <p v-if="!item.owned && item.condition" class="rt-cond">{{ item.condition }}</p>
     <p class="rt-pct">{{ item.pctLabel ? `Obtenu par ${item.pctLabel} de la guilde` : 'Rareté calculée chaque nuit' }}</p>
+
+    <!-- Au survol, au focus et au toucher : comment la débloquer (spec 10.1, § 7). -->
+    <div v-if="locked" :id="tipId" role="tooltip" class="rt-tip" :hidden="!open">
+      <span class="rt-tip-kicker"><span aria-hidden="true">🔒</span> À débloquer</span>
+      <p class="rt-tip-how">{{ item.howTo }}</p>
+      <template v-if="item.progress">
+        <ProgressBar
+          :value="(item.progress.have / item.progress.need) * 100"
+          :label="`Progression : ${displayName}`"
+          :value-text="`${fmt(item.progress.have)} sur ${fmt(item.progress.need)}`"
+        />
+      </template>
+      <p class="rt-tip-foot">
+        <template v-if="item.progress">{{ fmt(item.progress.have) }} / {{ fmt(item.progress.need) }} · </template>{{ item.pctLabel ? `obtenu par ${item.pctLabel} de la guilde` : 'rareté calculée chaque nuit' }}
+      </p>
+    </div>
   </article>
 </template>
 
@@ -58,6 +77,7 @@
 // le nom, la rareté réelle, la progression, la condition, l'étoile des favoris. Un clic essaie,
 // un double clic équipe (si elle est obtenue). Les hauts faits cachés restent « ??? ».
 import { computed, useId } from 'vue';
+import { useBubble } from '@/composables/useBubble';
 import DofusOrnament from '@/components/dofus/DofusOrnament.vue';
 import ProgressBar from '@/components/royaume/ProgressBar.vue';
 import { fmt } from '@/utils/taverne';
@@ -75,6 +95,19 @@ const props = defineProps({
 defineEmits(['try', 'equip', 'favorite']);
 
 const nameId = `rt-${useId()}`;
+const tipId = `rt-tip-${useId()}`;
+
+// Une récompense pas encore obtenue a sa bulle « À débloquer » ; une cachée aussi (sa condition
+// reste secrète : le serveur envoie la phrase du haut fait caché).
+const locked = computed(() => !props.item.owned && !!props.item.howTo);
+const { open, handlers } = useBubble();
+const bubbleOn = {
+  pointerenter: handlers.onPointerenter,
+  pointerleave: handlers.onPointerleave,
+  focusin: handlers.onFocusin,
+  focusout: handlers.onFocusout,
+  keydown: handlers.onKeydown,
+};
 const displayName = computed(() => (props.gender === 'F' ? props.item.titleF : props.item.titleM) || props.item.titleM || props.item.titleF || '???');
 const titleText = computed(() => (props.item.hasTitle ? displayName.value : ''));
 const previewLabel = computed(() => (props.item.secret
@@ -111,7 +144,25 @@ const obtained = computed(() => {
   cursor: pointer;
 }
 .rt-preview:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
-.rt-preview:disabled { cursor: default; }
+.rt.is-secret .rt-preview { cursor: help; }
+.rt-tip {
+  position: absolute;
+  top: 168px;
+  left: 18px;
+  right: 18px;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--er-gold);
+  background: var(--er-panel);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .6);
+}
+.rt-tip[hidden] { display: none; }
+.rt-tip-kicker { font-family: var(--er-font-display); font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--er-gold-light); }
+.rt-tip-how { margin: 0; font-size: 15px; line-height: 1.45; color: var(--er-text); }
+.rt-tip-foot { margin: 0; font-size: 13px; color: var(--er-faint); }
 .rt:not(.is-owned) .rt-art { filter: grayscale(.85) brightness(.7); }
 .rt-art { display: grid; place-items: center; width: 100%; transform: scale(.92); }
 .rt-secret { font-family: var(--er-font-display); font-size: 40px; color: var(--er-faint); }

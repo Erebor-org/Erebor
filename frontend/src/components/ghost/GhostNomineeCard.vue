@@ -1,7 +1,7 @@
 <template>
   <FramePanel as="article" variant="pierre" still class="gn" :aria-labelledby="`gn-${nominee.id}`">
     <div class="gn-top">
-      <img :src="getClassIcon(nominee.class, nominee)" alt="" class="gn-portrait" width="64" height="64" />
+      <MemberPortrait :character-id="nominee.id" :pseudo="nominee.pseudo"><img :src="getClassIcon(nominee.class, nominee)" alt="" class="gn-portrait" width="64" height="64" /></MemberPortrait>
       <div class="gn-id">
         <h3 :id="`gn-${nominee.id}`" class="gn-name">{{ nominee.pseudo }}</h3>
         <p class="gn-meta">
@@ -109,6 +109,7 @@
 </template>
 
 <script setup>
+import MemberPortrait from '@/components/royaume/MemberPortrait.vue';
 import { computed, ref } from 'vue';
 import FramePanel from '@/components/royaume/FramePanel.vue';
 import ButtonRoyal from '@/components/royaume/ButtonRoyal.vue';

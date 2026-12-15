@@ -26,6 +26,8 @@ class AvisFragmentTest extends TaverneTestCase
         $this->fullMonster(3, 'Dragoeuf Ardoise', V::MONSTER_AVIS, 20, 201, 2, [2], [21], 99001);
         $this->fullMonster(4, 'Bouftou', V::MONSTER_MONSTRE, 10, 101, 1, [1], [11, 12]);
         $this->db->executeStatement("UPDATE dofus_monster SET drops = '[500, 501]' WHERE id = 3");
+        // Un butin avec icône : sans lui, un monstre n'est pas complet pour l'affiche (spec 10.1, § 1).
+        $this->db->executeStatement("UPDATE dofus_monster SET drops = '[500]' WHERE id IN (1, 2)");
         $this->db->executeStatement(<<<'SQL'
             INSERT INTO dofus_item (id, name, icon_id, type_id, level, set_id, is_active, synced_at)
             VALUES (500, 'Écaille d''Ardoise', 500, 15, 20, NULL, true, now()), (501, 'Sans icône', 999, 15, 20, NULL, true, now())

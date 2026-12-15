@@ -198,7 +198,7 @@
         </p>
         <div class="sg-ornaments">
           <figure v-for="o in ornaments" :key="o.id" class="sg-ornament">
-            <DofusOrnament :asset-id="o.id" :pseudo="ornamentPseudo" :titre="o.name" :width="300" />
+            <DofusOrnament :asset-id="o.id" :pseudo="ornamentPseudo" :titre="o.name" :width="300" play="loop" />
             <figcaption><code>{{ o.id }}</code> {{ o.name }}<span v-if="o.animated"> · animé</span></figcaption>
           </figure>
         </div>

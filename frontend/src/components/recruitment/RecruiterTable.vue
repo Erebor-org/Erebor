@@ -21,7 +21,7 @@
       <tbody>
         <tr v-for="r in rows" :key="r.recruiterId">
           <th scope="row" class="rt-who">
-            <img :src="classIcon(r.class, r)" alt="" width="32" height="32" class="rc-portrait" />
+            <MemberPortrait :character-id="r.recruiterId" :pseudo="r.pseudo"><img :src="classIcon(r.class, r)" alt="" width="32" height="32" class="rc-portrait" /></MemberPortrait>
             <span class="rt-name">{{ r.pseudo }}</span>
             <span v-if="r.recruiterArchived" class="rc-tag rc-tag--red">parti</span>
           </th>
@@ -44,6 +44,7 @@
 <script setup>
 // « Par recruteur : qui reste ? » (spec 07) : recrues, toujours là, et la part restée après
 // 2 semaines, 2 mois et 4 mois. En périmètre restreint, « Mes recrues » : sa seule ligne.
+import MemberPortrait from '@/components/royaume/MemberPortrait.vue';
 import { computed, useId } from 'vue';
 import FramePanel from '@/components/royaume/FramePanel.vue';
 import RateMeter from './RateMeter.vue';

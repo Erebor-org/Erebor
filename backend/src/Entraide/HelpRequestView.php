@@ -9,6 +9,7 @@ use App\Entity\Member\MemberProfile;
 use App\Entity\User;
 use App\Entraide\EntraideVocabulary as V;
 use App\Member\HelpVocabulary;
+use App\Taverne\Season\ChampionService;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
@@ -36,6 +37,7 @@ final class HelpRequestView
         private readonly HelpRequestQueries $queries,
         private readonly ClockInterface $clock,
         private readonly DofusAssets $assets,
+        private readonly ChampionService $champions,
     ) {
     }
 
@@ -122,6 +124,10 @@ final class HelpRequestView
                 'mode' => $r->getWhenMode(),
                 'startsAt' => $r->getStartsAt()?->format(DATE_ATOM),
                 'label' => EntraideFormat::when($r),
+                // L'heure de Paris (« 21:00 ») et le filtre « Ce soir » (à partir de 18 h) : le
+                // navigateur ne recalcule pas le fuseau (spec 10.1, § 9).
+                'time' => $r->getStartsAt() !== null ? ParisTime::local($r->getStartsAt())->format('H:i') : null,
+                'evening' => $r->getStartsAt() !== null && (int) ParisTime::local($r->getStartsAt())->format('G') >= 18,
             ],
             'expiresAt' => $r->getExpiresAt()->format(DATE_ATOM),
             'createdAt' => $r->getCreatedAt()->format(DATE_ATOM),
@@ -138,6 +144,9 @@ final class HelpRequestView
             'voice' => $r->hasVoice(),
             'description' => $r->getDescription(),
             'match' => $r->getAuthor()->getId() === $me->userId ? null : $this->matcher->reason($r, array_column($achievements, 'id'), $me),
+            // Ma demande, et ma place (les sorties du jour : « Ma demande », « Je viens », « Complète »).
+            'mine' => $r->getAuthor()->getId() === $me->userId,
+            'joined' => in_array($me->userId, array_column($accepted, 'userId'), true),
         ];
     }
 
@@ -161,7 +170,7 @@ final class HelpRequestView
             return null;
         }
 
-        return ['userId' => $card['userId'], 'characterId' => $card['characterId'], 'pseudo' => $card['pseudo'], 'class' => $card['class'], 'sex' => $card['sex'], 'level' => $card['level']];
+        return ['userId' => $card['userId'], 'characterId' => $card['characterId'], 'pseudo' => $card['pseudo'], 'class' => $card['class'], 'sex' => $card['sex'], 'level' => $card['level'], 'crown' => $this->champions->crownOf($card['characterId'])];
     }
 
     // ---------------------------------------------------------------- le détail

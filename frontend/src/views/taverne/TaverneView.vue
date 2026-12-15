@@ -32,7 +32,7 @@
               <p class="tv-note tv-how-text">
                 Pour être prévenu à minuit sur Discord, prends le rôle <strong>@Joueurs</strong> en réagissant au message épinglé du salon #taverne.
               </p>
-              <RouterLink to="/taverne/classements" class="tv-link">Voir les classements →</RouterLink>
+              <RouterLink to="/classements" class="tv-link">Voir les classements →</RouterLink>
             </FramePanel>
           </section>
 
@@ -105,13 +105,13 @@
         </FramePanel>
 
         <FramePanel variant="gradient">
-          <h2 class="tv-h2 tv-h2--row">Classement du jour <RouterLink :to="{ path: '/taverne/classements', query: { periode: 'jour' } }" class="tv-link">Tout voir</RouterLink></h2>
+          <h2 class="tv-h2 tv-h2--row">Classement du jour <RouterLink :to="{ path: '/classements', query: { periode: 'jour' } }" class="tv-link">Tout voir</RouterLink></h2>
           <p v-if="!dayRows.length" class="tv-note">Personne n’a encore fini d’énigme aujourd’hui. À toi de lancer la journée !</p>
           <ol v-else class="tv-rows">
             <li v-for="r in dayRows" :key="`${r.rank}-${r.pseudo}-${r.me}`" class="tv-row" :class="{ 'is-me': r.me }">
               <span class="tv-row-rank">{{ r.rank }}</span>
-              <TaverneHead :breed-id="r.breedId" :sex="r.sex" :cls="r.class" :pseudo="r.hidden ? '' : r.pseudo" />
-              <span class="tv-row-name">{{ r.pseudo }}<template v-if="r.me"> (toi)</template></span>
+              <MemberPortrait :character-id="r.characterId" :pseudo="r.pseudo" :list="dayRows.map((x) => x.characterId)"><TaverneHead :breed-id="r.breedId" :sex="r.sex" :cls="r.class" :pseudo="r.hidden ? '' : r.pseudo" /></MemberPortrait>
+              <span class="tv-row-name">{{ r.pseudo }}<ChampionCrown v-if="r.crown" :rank="r.crown.rank" :season="r.crown.season" /><template v-if="r.me"> (toi)</template></span>
               <span class="tv-row-points">{{ fmt(r.points) }}</span>
             </li>
           </ol>
@@ -139,8 +139,10 @@
 </template>
 
 <script setup>
+import ChampionCrown from '@/components/royaume/ChampionCrown.vue';
 // La Taverne (maquette N1) : les jeux du jour, ma journée, le classement du jour, les réponses
 // d'hier. Les jeux de la 10b et les duels (10c) sont annoncés « bientôt ».
+import MemberPortrait from '@/components/royaume/MemberPortrait.vue';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import Kicker from '@/components/royaume/Kicker.vue';
 import FramePanel from '@/components/royaume/FramePanel.vue';

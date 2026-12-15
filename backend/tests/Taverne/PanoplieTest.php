@@ -87,19 +87,19 @@ class PanoplieTest extends TaverneTestCase
 
         $this->guess('Costume Testeur');
         $this->assertSame(400, $this->status(), 'l\'apparat n\'est pas une pièce');
-        $miss = $this->guess(611);
+        $miss = $this->guess('Coiffe Voisine');
         $this->assertSame([1, false, 0], [$miss['misses'], $miss['last']['guess']['right'], $miss['boardData']['found']]);
 
         $hit = $this->guess('cape lyne');
         $this->assertSame([1, true, V::STATUS_PLAYING, 1], [$hit['misses'], $hit['last']['guess']['right'], $hit['status'], $hit['boardData']['found']], 'une pièce trouvée n\'est pas ratée');
         $this->assertSame([null, 'Cape Lyne', null, null], array_map(fn ($s) => $s['name'] ?? null, $hit['boardData']['slots']), 'chapeau, cape, amulette, anneau');
         $this->assertStringNotContainsString('Coiffe Testeuse', $this->raw());
-        $this->guess(602);
+        $this->guess('CAPE LYNE');
         $this->assertSame(400, $this->status(), 'déjà proposée');
 
-        $this->guess(601);
+        $this->guess('Coiffe Testeuse');
         $this->guess('Bague Héra');
-        $win = $this->guess(604);
+        $win = $this->guess('Amulette Zéro');
         $this->assertSame([V::STATUS_WON, 45, 'Panoplie du Test'], [$win['status'], $win['score'], $win['answer']['name']], '1 essai raté : 50 − 5');
         $this->assertSame(['Coiffe Testeuse', 'Cape Lyne', 'Amulette Zéro', 'Bague Héra'], array_column($win['answer']['pieces'], 'name'));
     }
@@ -108,7 +108,7 @@ class PanoplieTest extends TaverneTestCase
     {
         $this->setPuzzle(V::PANOPLIE, V::LEVEL_NORMAL, 10);
         $this->requestAs($this->player, 'POST', '/taverne/panoplie/daily/start', []);
-        $this->guess(601);
+        $this->guess('Coiffe Testeuse');
         $this->requestAs($this->player, 'POST', '/taverne/panoplie/daily/give-up', []);
         $end = $this->requestAs($this->player, 'GET', '/taverne/panoplie/daily');
         $this->assertSame([V::STATUS_GAVE_UP, 0], [$end['status'], $end['score']]);
@@ -130,8 +130,8 @@ class PanoplieTest extends TaverneTestCase
         $run = $this->requestAs($this->player, 'POST', '/taverne/panoplie/free/start', ['difficulty' => 'NORMAL']);
         $this->assertSame(201, $this->status());
         $set = (int) json_decode((string) $this->db->fetchOne('SELECT state FROM taverne_play WHERE id = ?', [$run['id']]), true)['target'];
-        $pieces = $set === 10 ? [601, 602, 603, 604] : [611, 612, 613, 614];
-        $wrong = $set === 10 ? 611 : 601;
+        $pieces = $set === 10 ? ['Coiffe Testeuse', 'Cape Lyne', 'Bague Héra', 'Amulette Zéro'] : ['Coiffe Voisine', 'Cape Voisine', 'Anneau Voisin', 'Amulette Voisine'];
+        $wrong = $set === 10 ? 'Coiffe Voisine' : 'Coiffe Testeuse';
         $id = $run['id'];
 
         $r = $this->requestAs($this->player, 'POST', "/taverne/free/$id/guess", ['value' => $pieces[0]]);

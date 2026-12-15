@@ -143,7 +143,7 @@
       <slot name="side-top" :view="view" />
       <FramePanel v-if="view" variant="gradient">
         <h2 class="tv-h2 tv-h2--row">Indices <span class="tv-tag">Gratuits</span></h2>
-        <HintBar :labels="HINT_LABELS[game]" :hints="view.hints" :unlocks="view.hintUnlocks || []" :misses="misses" :disabled="busy" :finished="finished" @take="hint" />
+        <HintBar :labels="HINT_LABELS[game]" :hints="view.hints" :unlocks="view.hintUnlocks || []" :misses="misses" :disabled="busy" :finished="finished" :current="view.boardData?.current ?? null" @take="hint" />
         <p class="tv-note dp-hint-note">{{ hintRule }}</p>
       </FramePanel>
       <slot name="side" :view="view" />

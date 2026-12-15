@@ -58,7 +58,7 @@ class GhostBoard
     {
         $votes = $this->connection->fetchAllAssociative(<<<'SQL'
             SELECT v.id, v.character_id, v.voter_id, v.reason, v.created_at,
-                   COALESCE(vc.pseudo, u.username) AS author, vc.class AS author_class, COALESCE(vc.sex, CASE WHEN vc.id % 2 = 1 THEN 0 ELSE 1 END) AS author_sex
+                   COALESCE(vc.pseudo, u.username) AS author, vc.id AS author_character_id, vc.class AS author_class, COALESCE(vc.sex, CASE WHEN vc.id % 2 = 1 THEN 0 ELSE 1 END) AS author_sex
             FROM ghost_vote v
             JOIN characters c ON c.id = v.character_id AND NOT c.is_archived
             JOIN "user" u ON u.id = v.voter_id
@@ -74,7 +74,7 @@ class GhostBoard
 
         $comments = $this->connection->fetchAllAssociative(<<<'SQL'
             SELECT m.id, m.character_id, m.author_id, m.kind, m.body, m.created_at,
-                   COALESCE(ac.pseudo, u.username) AS author, ac.class AS author_class, COALESCE(ac.sex, CASE WHEN ac.id % 2 = 1 THEN 0 ELSE 1 END) AS author_sex
+                   COALESCE(ac.pseudo, u.username) AS author, ac.id AS author_character_id, ac.class AS author_class, COALESCE(ac.sex, CASE WHEN ac.id % 2 = 1 THEN 0 ELSE 1 END) AS author_sex
             FROM ghost_comment m
             JOIN "user" u ON u.id = m.author_id
             LEFT JOIN characters ac ON ac.id = u.character_id
@@ -410,7 +410,8 @@ class GhostBoard
         return [
             'id' => (int) $row['id'],
             'kind' => $kind, // vote | comment | seen_active
-            'author' => ['id' => $authorId, 'pseudo' => $row['author'], 'class' => $row['author_class'], 'sex' => $row['author_sex']],
+            // characterId : le principal de l'auteur, pour ouvrir sa fiche (spec 10.1, § 10).
+            'author' => ['id' => $authorId, 'characterId' => $row['author_character_id'] !== null ? (int) $row['author_character_id'] : null, 'pseudo' => $row['author'], 'class' => $row['author_class'], 'sex' => $row['author_sex']],
             'text' => $text,
             'createdAt' => $row['created_at'],
             'mine' => $authorId === $userId,

@@ -9,7 +9,7 @@
     <p v-if="!items.length" class="rc-empty">Aucune recrue à surveiller. 👍</p>
     <ul v-else class="wl-list">
       <li v-for="r in items" :key="r.characterId" class="wl-card">
-        <img :src="classIcon(r.class, r)" alt="" width="44" height="44" class="rc-portrait" />
+        <MemberPortrait :character-id="r.characterId" :pseudo="r.pseudo"><img :src="classIcon(r.class, r)" alt="" width="44" height="44" class="rc-portrait" /></MemberPortrait>
         <div class="wl-body">
           <p class="wl-who">
             <strong>{{ r.pseudo }}</strong>
@@ -30,6 +30,7 @@
 // « Recrues à surveiller » (spec 07) : les recrues récentes qui ont un avertissement ou sont
 // signalées à la Veille. Le motif de veille n'est pas renvoyé par l'API : seul le dernier
 // avertissement est cité.
+import MemberPortrait from '@/components/royaume/MemberPortrait.vue';
 import { useId } from 'vue';
 import FramePanel from '@/components/royaume/FramePanel.vue';
 import { classIcon } from '@/utils/classes';

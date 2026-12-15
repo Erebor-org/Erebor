@@ -2,6 +2,10 @@
 
 namespace App\Controller;
 
+use App\Entity\Characters;
+use App\Taverne\Draw\Eligibility;
+use App\Taverne\TaverneVocabulary as V;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -15,7 +19,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
  */
 class RegistreToolsController extends AbstractController
 {
-    public function __construct(private readonly Connection $connection)
+    public function __construct(private readonly Connection $connection, private readonly Eligibility $eligibility)
     {
     }
 
@@ -37,6 +41,9 @@ class RegistreToolsController extends AbstractController
               AND NOT c.is_archived
         SQL);
 
+        // Les fiches qui manquent à Erebordle (spec 10.1, § 1).
+        $counts['erebordle'] = count($this->incompleteMembers());
+
         // Table ronde : avertissements.
         if ($this->isGranted('ROLE_SUPER_ADMIN')) {
             $counts['warnings'] = $this->count('SELECT COUNT(*) FROM warnings');
@@ -54,6 +61,43 @@ class RegistreToolsController extends AbstractController
         }
 
         return $this->json($counts);
+    }
+
+    /**
+     * Les fiches à compléter pour entrer dans Erebordle (spec 10.1, § 1) : les principaux non
+     * archivés à qui il manque un trait du jeu (classe, rang, mois d'arrivée, recruteur). Compléter
+     * la fiche remet le membre dans le jeu dès le tirage suivant. Scellé pendant une partie.
+     */
+    #[Route('/registre/outils/erebordle', name: 'registre_tools_erebordle', methods: ['GET'])]
+    #[IsGranted('ROLE_ADMIN')]
+    public function erebordle(): JsonResponse
+    {
+        $missing = $this->incompleteMembers();
+        if ($missing === []) {
+            return $this->json(['members' => []]);
+        }
+        $rows = $this->connection->fetchAllAssociative(<<<'SQL'
+            SELECT c.id, c.pseudo, c.class, c.sex, c.recruited_at, r.name AS rank
+            FROM characters c LEFT JOIN ranks r ON r.id = c.rank_id
+            WHERE c.id IN (:ids)
+            ORDER BY lower(c.pseudo)
+            SQL, ['ids' => array_keys($missing)], ['ids' => ArrayParameterType::INTEGER]);
+
+        return $this->json(['members' => array_map(fn (array $c) => [
+            'id' => (int) $c['id'],
+            'pseudo' => (string) $c['pseudo'],
+            'class' => (string) $c['class'],
+            'sex' => Characters::displaySexOf($c['sex'] !== null ? (int) $c['sex'] : null, (int) $c['id']),
+            'rank' => $c['rank'],
+            'recruitedAt' => $c['recruited_at'] !== null ? substr((string) $c['recruited_at'], 0, 10) : null,
+            'missing' => $missing[(int) $c['id']],
+        ], $rows)]);
+    }
+
+    /** @return array<int, string[]> */
+    private function incompleteMembers(): array
+    {
+        return array_filter($this->eligibility->missing(V::EREBORDLE), fn (array $r) => $r !== []);
     }
 
     private function count(string $sql): int

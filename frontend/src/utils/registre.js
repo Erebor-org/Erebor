@@ -60,6 +60,8 @@ export function buildMember(c, tiers, counts = {}, today = new Date()) {
     rank: c.rank || null,
     title: isFunctionRank(c.rank) ? c.rank.name : null,
     recruiter: c.recruiter || null,
+    // La couronne des champions du mois d'avant (spec 10.1, § 11), donnée par le serveur.
+    crown: c.crown || null,
     mules,
     activeMules: mules.filter((m) => !m.isArchived),
     isArchived: !!c.isArchived,

@@ -40,7 +40,10 @@ class HelpRequestController extends AbstractController
     ) {
     }
 
-    /** Le tableau : ?type=DONJON|METIER|QUETE|AUTRE&when=ALL|TODAY|WEEK|ASAP&match=1&q= */
+    /**
+     * Le tableau : ?type=DONJON|METIER|QUETE|AUTRE&when=ALL|TODAY|WEEK|ASAP&match=1&q= ;
+     * &includeMine=1 garde mes demandes (les sorties du jour de l'accueil, spec 10.1, § 9).
+     */
     #[Route('', name: 'help_requests_list', methods: ['GET'])]
     public function list(Request $request, #[CurrentUser] User $user): JsonResponse
     {
@@ -51,7 +54,7 @@ class HelpRequestController extends AbstractController
             $when = in_array($when, HelpRequestQueries::WHEN_FILTERS, true) ? $when : 'ALL';
             $search = $request->query->get('q');
 
-            $cards = $this->view->cards($this->queries->board($user, $type, $when, is_string($search) ? mb_substr($search, 0, 80) : null), $user);
+            $cards = $this->view->cards($this->queries->board($user, $type, $when, is_string($search) ? mb_substr($search, 0, 80) : null, $request->query->getBoolean('includeMine')), $user);
             if ($request->query->getBoolean('match')) {
                 $cards = array_values(array_filter($cards, fn (array $c) => $c['match'] !== null));
             }

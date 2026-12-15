@@ -18,7 +18,7 @@
     >
       <span role="cell" class="mt-who">
         <img :src="m.icon" alt="" width="32" height="32" class="mt-portrait" loading="lazy" />
-        <strong>{{ m.pseudo }}</strong>
+        <strong>{{ m.pseudo }}<ChampionCrown v-if="m.crown" :rank="m.crown.rank" :season="m.crown.season" /></strong>
       </span>
       <span role="cell" class="mt-soft">{{ m.classLabel }}</span>
       <span role="cell" class="mt-rank">
@@ -38,6 +38,7 @@
 </template>
 
 <script setup>
+import ChampionCrown from '@/components/royaume/ChampionCrown.vue';
 import { computed } from 'vue';
 import RankBadge from '@/components/RankBadge.vue';
 import { formatDuration } from '@/utils/seniority';

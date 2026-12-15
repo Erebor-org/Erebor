@@ -51,7 +51,7 @@ final class AvisRules implements GameRules, BoardData
 
     public function evaluate(array $puzzle, mixed $value, array $guesses = []): GuessResult
     {
-        $id = $this->monsters->resolve($value, V::AVIS_POOL, 'L\'affiche ne recherche que des monstres recherchés ou des boss de donjon.');
+        $id = $this->monsters->resolve($value, V::AVIS_POOL, 'L\'affiche ne recherche que des monstres recherchés ou des boss de donjon.', V::AVIS, $puzzle['answer_ref']);
         $guess = $this->monsters->get($id);
         $answer = $this->monsters->get($puzzle['answer_ref']);
 

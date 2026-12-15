@@ -19,9 +19,9 @@
         v-if="mode === 'jour'"
         game="PANOPLIE"
         slug="panoplie"
-        kind="items"
+        kind="text"
         intro-title="Retrouve les pièces de la panoplie du jour"
-        placeholder="Une pièce : coiffe, cape, anneau…"
+        placeholder="Le nom d’une pièce : Coiffe du Bouftou…"
         :swatches="false"
         start-on-play
         @update="onUpdate"
@@ -57,7 +57,7 @@
         <template #side>
           <FramePanel variant="gradient">
             <h2 class="tv-h2">Comment ça marche ?</h2>
-            <p class="tv-note pv-text">La saisie propose les pièces de toutes les panoplies, sans celles d’apparat.</p>
+            <p class="tv-note pv-text">Écris le nom d’une pièce : ni la casse, ni les accents, ni les petites fautes ne comptent. Un nom qui ne ressemble à aucun objet ne coûte rien.</p>
             <p class="tv-note pv-text">Une mauvaise pièce est un essai raté. Une bonne remplit son emplacement et ne coûte rien.</p>
             <p class="tv-note">Les indices montrent le niveau des pièces, puis le type de chaque emplacement, puis la première lettre de chaque pièce.</p>
           </FramePanel>
@@ -68,8 +68,8 @@
         v-else
         game="PANOPLIE"
         slug="panoplie"
-        kind="items"
-        placeholder="Une pièce : coiffe, cape, anneau…"
+        kind="text"
+        placeholder="Le nom d’une pièce : Coiffe du Bouftou…"
         @running="running = $event"
       >
         <template #board-top="{ view: v }">

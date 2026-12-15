@@ -3,7 +3,7 @@
     <span class="ms-head">
       <span class="ms-socket"><img :src="member.icon" alt="" width="54" height="54" class="ms-portrait" loading="lazy" /></span>
       <span class="ms-names">
-        <strong class="ms-pseudo">{{ member.pseudo }}</strong>
+        <strong class="ms-pseudo">{{ member.pseudo }}<ChampionCrown v-if="member.crown" :rank="member.crown.rank" :season="member.crown.season" /></strong>
         <span class="ms-class">{{ member.classLabel }}</span>
       </span>
     </span>
@@ -26,6 +26,7 @@
 </template>
 
 <script setup>
+import ChampionCrown from '@/components/royaume/ChampionCrown.vue';
 import { computed } from 'vue';
 import FramePanel from '@/components/royaume/FramePanel.vue';
 import RankBadge from '@/components/RankBadge.vue';

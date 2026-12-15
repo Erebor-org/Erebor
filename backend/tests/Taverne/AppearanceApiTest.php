@@ -7,6 +7,7 @@ use App\Taverne\ParisDay;
 use App\Taverne\Renown\RenownLedger;
 use App\Taverne\Reward\RarityService;
 use App\Taverne\Reward\RewardService;
+use App\Taverne\Reward\RewardView;
 use App\Taverne\TaverneVocabulary as V;
 
 /**
@@ -91,7 +92,7 @@ class AppearanceApiTest extends TaverneTestCase
         $this->assertSame(['???', '???', null, null, null, true], [$items['HF_SIX_DOFUS']['titleM'], $items['HF_SIX_DOFUS']['titleF'], $items['HF_SIX_DOFUS']['ornament'], $items['HF_SIX_DOFUS']['condition'], $items['HF_SIX_DOFUS']['progress'], $items['HF_SIX_DOFUS']['secret']]);
         $this->assertSame('Draconiros', $items['HF_DRACONIROS']['titleM'], 'un haut fait non caché');
         $this->assertTrue($items['SCORE_3']['owned']);
-        $this->assertSame(['value' => 6240, 'target' => 8000], $items['SCORE_5']['progress']);
+        $this->assertSame(['value' => 6240, 'target' => 8000, 'have' => 6240, 'need' => 8000], $items['SCORE_5']['progress']);
         $this->assertSame("8\u{202F}000 de Renommée des jeux", $items['SCORE_5']['condition']);
         $this->assertEquals([50, '50 %'], [$items['SCORE_1']['pct'], $items['SCORE_1']['pctLabel']], '1 détenteur sur 2 membres actifs');
 
@@ -99,6 +100,40 @@ class AppearanceApiTest extends TaverneTestCase
         $score = array_column($progress['series'], null, 'series')['SCORE'];
         $this->assertSame([4, 10, 'SCORE_5'], [$score['owned'], $score['total'], $score['next']['code']]);
         $this->assertSame(6240, $progress['renown']['games']);
+    }
+
+    /** Spec 10.1, § 7 : comment débloquer chaque récompense, et rien pour les cachées. */
+    public function testEveryLockedRewardSaysHowToUnlockIt(): void
+    {
+        static::getContainer()->get(RenownLedger::class)->record($this->player->getId(), V::LADDER_GAMES, V::SOURCE_DAILY, 1, 6240, ParisDay::parse('2026-12-10'));
+        static::getContainer()->get(RewardService::class)->evaluate([$this->player->getId()]);
+        $this->finishedPlay($this->player, '2026-12-12', V::DOFUSDLE, V::LEVEL_EXPERT, V::STATUS_WON, 3);
+        $this->finishedPlay($this->player, '2026-12-13', V::DOFUSDLE, V::LEVEL_EXPERT, V::STATUS_WON, 5);
+
+        $items = array_column($this->requestAs($this->player, 'GET', '/rewards')['items'], null, 'code');
+        $bySeries = [];
+        foreach ($items as $item) {
+            if (!$item['owned'] && !$item['secret']) {
+                $this->assertNotEmpty($item['howTo'], $item['code'] . ' dit comment la débloquer');
+                $bySeries[$item['series']] = true;
+            }
+            if ($item['owned']) {
+                $this->assertSame([null, null], [$item['howTo'], $item['cta']], $item['code'] . ' : déjà obtenue');
+            }
+        }
+        $this->assertCount(count(array_unique(array_column($items, 'series'))), $bySeries, 'chaque série');
+
+        $this->assertSame("Atteindre 8\u{202F}000 de Renommée des jeux (cumulée, jamais remise à zéro).", $items['SCORE_5']['howTo']);
+        $this->assertSame(['have' => 6240, 'need' => 8000], array_intersect_key($items['SCORE_5']['progress'], ['have' => 0, 'need' => 0]));
+        $this->assertSame(['label' => 'Aller à la Taverne', 'to' => '/taverne'], $items['SCORE_5']['cta']);
+        $this->assertSame(['label' => 'Jouer le Dofusdle Expert', 'to' => '/taverne/dofusdle?niveau=expert'], $items['HF_DRACONIROS']['cta']);
+        $this->assertSame('Ta meilleure partie : 3 essais, le 12 déc.', $items['HF_DRACONIROS']['best']);
+        $this->assertSame(['label' => 'Voir l\'entraide', 'to' => '/entraide'], $items['ENTRAIDE_1']['cta']);
+        $this->assertNull($items['KOLI_ARGENT']['cta'], 'les duels ne sont pas encore là');
+        $this->assertSame('Finir 1ᵉʳ de l\'Ascension d\'un mois (la Renommée des jeux du mois).', $items['GARG_1']['howTo']);
+
+        // Une récompense cachée garde sa condition secrète.
+        $this->assertSame([RewardView::SECRET_HOW_TO, null, null, null, null], [$items['HF_SIX_DOFUS']['howTo'], $items['HF_SIX_DOFUS']['condition'], $items['HF_SIX_DOFUS']['progress'], $items['HF_SIX_DOFUS']['cta'], $items['HF_SIX_DOFUS']['best']]);
     }
 
     public function testLaddersHideMaskedPseudosButNotFromThemselves(): void
@@ -115,10 +150,10 @@ class AppearanceApiTest extends TaverneTestCase
         $this->assertSame(['SAISON', '2026-12'], [$season['period'], $season['season']]);
         $this->assertSame(["Un membre d'Erebor", 'Siisko'], array_column($season['items'], 'pseudo'));
         $this->assertSame([null, null, true], [$season['items'][0]['characterId'], $season['items'][0]['class'], $season['items'][0]['hidden']]);
-        $this->assertSame([2, 100, true], [$season['me']['rank'], $season['me']['points'], $season['me']['me']]);
+        $this->assertSame([2, 100, true], [$season['me']['rank'], $season['me']['renown'], $season['me']['me']]);
 
         $own = $this->requestAs($other, 'GET', '/taverne/ladders/JEUX?period=TOUJOURS');
-        $this->assertSame(['Bardrum', 1199], [$own['items'][0]['pseudo'], $own['items'][0]['points']], 'masqué pour les autres, pas pour soi');
+        $this->assertSame(['Bardrum', 1199], [$own['items'][0]['pseudo'], $own['items'][0]['renown']], 'masqué pour les autres, pas pour soi');
 
         $day = $this->requestAs($this->player, 'GET', '/taverne/ladders/JEUX?period=JOUR');
         $this->assertSame(['Siisko'], array_column($day['items'], 'pseudo'));

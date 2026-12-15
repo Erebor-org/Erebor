@@ -78,7 +78,7 @@
       <slot name="side-top" />
       <FramePanel v-if="open" variant="gradient">
         <h2 class="tv-h2 tv-h2--row">Indices <span class="tv-tag">−5 s chacun</span></h2>
-        <HintBar :key="run.round" :labels="hintLabels" :hints="run.hints" cost="−5 s" :disabled="busy" @take="hint" />
+        <HintBar :key="run.round" :labels="hintLabels" :hints="run.hints" cost="−5 s" :disabled="busy" :current="run.boardData?.current ?? null" @take="hint" />
         <p class="tv-note fr-note">Les indices se remettent à zéro à chaque nouvelle énigme.</p>
       </FramePanel>
       <FramePanel v-else variant="gradient">
@@ -147,7 +147,7 @@ const poolText = computed(() => {
 });
 // Fragment Expert a ses propres indices (la silhouette y est le plateau).
 const hintLabels = computed(() => HINT_LABELS[`${props.game}:${run.value?.difficulty || difficulty.value}`] || HINT_LABELS[props.game]);
-const recordsLink = computed(() => ({ path: '/taverne/classements', query: { tab: 'libre', jeu: props.slug, niveau: (run.value?.difficulty || difficulty.value).toLowerCase() } }));
+const recordsLink = computed(() => ({ path: '/classements', query: { tab: 'libre', jeu: props.slug, niveau: (run.value?.difficulty || difficulty.value).toLowerCase() } }));
 
 const seconds = computed(() => Math.ceil(remaining.value / 1000));
 const clockText = computed(() => `${Math.floor(seconds.value / 60)}:${String(seconds.value % 60).padStart(2, '0')}`);

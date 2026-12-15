@@ -88,3 +88,8 @@ export function apiError(error, fallback = 'L’action a échoué.') {
 export function fetchToolCounts() {
   return axios.get(`${API_URL}/registre/outils/resume`).then((res) => res.data);
 }
+
+// Les fiches qui manquent à Erebordle (spec 10.1, § 1), pour les leads.
+export function fetchErebordleIncomplete() {
+  return axios.get(`${API_URL}/registre/outils/erebordle`).then((res) => res.data);
+}

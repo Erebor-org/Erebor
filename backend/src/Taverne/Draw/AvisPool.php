@@ -8,7 +8,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
  * Le vivier de l'Avis de recherche : les monstres recherchés et les boss de donjon tirables, un par
- * nom, dont on connaît une zone (l'affiche la montre d'emblée). Les autres restent des essais valables.
+ * nom, complets pour l'affiche (zone, niveau, famille, un butin avec icône : spec 10.1, § 1).
  */
 final class AvisPool implements TargetPool
 {
@@ -25,7 +25,7 @@ final class AvisPool implements TargetPool
 
     public function candidates(string $level): array
     {
-        return $this->monsters->pool(V::AVIS_POOL, withZone: true);
+        return $this->monsters->pool(V::AVIS_POOL, V::AVIS);
     }
 
     public function noRepeatDays(): int

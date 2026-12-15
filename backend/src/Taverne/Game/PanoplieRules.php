@@ -7,6 +7,7 @@ use App\Taverne\Play\BoardData;
 use App\Taverne\Play\GameRules;
 use App\Taverne\Play\GuessResult;
 use App\Taverne\Play\Norm;
+use App\Taverne\Draw\Eligibility;
 use App\Taverne\TaverneError;
 use App\Taverne\TaverneVocabulary as V;
 use Doctrine\DBAL\ArrayParameterType;
@@ -14,8 +15,9 @@ use Doctrine\DBAL\Connection;
 
 /**
  * Panoplie (spec 10, § 5 ; 10b) : le nom d'une panoplie et ses emplacements vides (maquette N4).
- * Un essai est une pièce de panoplie (autocomplétion sur les pièces) : juste, elle remplit son
- * emplacement ; fausse, c'est un essai raté. La partie est gagnée quand toutes les pièces sont
+ * Un essai est le nom d'une pièce, écrit librement (spec 10.1, § 4 : pas de liste, casse, accents et
+ * petites fautes pardonnés, voir ItemMatcher) : une pièce de la panoplie remplit son emplacement ;
+ * un autre objet reconnu est un essai raté ; rien de reconnu (ou plusieurs objets) ne compte pas. La partie est gagnée quand toutes les pièces sont
  * trouvées ; une pièce trouvée n'est jamais ratée (Norm : 15 essais ratés au plus).
  *
  * Indices (après 4, 8 et 12 essais ratés) : le niveau des pièces, le type de chaque emplacement,
@@ -38,6 +40,8 @@ final class PanoplieRules implements GameRules, BoardData
     public function __construct(
         private readonly DofusAssets $assets,
         private readonly Connection $db,
+        private readonly Eligibility $eligibility,
+        private readonly ItemMatcher $matcher,
     ) {
     }
 
@@ -67,33 +71,23 @@ final class PanoplieRules implements GameRules, BoardData
     }
 
     /**
-     * Les panoplies tirables entre deux niveaux : au moins 4 pièces, aucune d'apparat, toutes avec
-     * leur icône dans le pack.
+     * Les panoplies tirables entre deux niveaux : au moins 4 pièces, aucune d'apparat, et complètes
+     * (spec 10.1, § 1 : chaque pièce avec nom, icône du pack et type).
      *
      * @return int[]
      */
     public function pool(int $minLevel, int $maxLevel): array
     {
-        $rows = $this->db->fetchAllAssociative(<<<'SQL'
-            SELECT s.id, array_to_json(array_agg(i.icon_id)) AS icons
+        return array_map('intval', $this->db->fetchFirstColumn(<<<'SQL'
+            SELECT s.id
             FROM dofus_item_set s
             JOIN dofus_item i ON i.set_id = s.id AND i.is_active
-            JOIN dofus_item_type t ON t.id = i.type_id
-            WHERE s.is_active AND s.level BETWEEN :min AND :max
+            LEFT JOIN dofus_item_type t ON t.id = i.type_id
+            WHERE s.is_active AND s.level BETWEEN :min AND :max AND s.id = ANY(CAST(:ok AS int[]))
             GROUP BY s.id
-            HAVING count(*) >= :pieces AND bool_and(t.super_type_id NOT IN (:cosmetic))
+            HAVING count(*) >= :pieces AND bool_and(coalesce(t.super_type_id, 0) NOT IN (:cosmetic))
             ORDER BY s.id
-            SQL, ['min' => $minLevel, 'max' => $maxLevel, 'pieces' => self::MIN_PIECES, 'cosmetic' => self::COSMETIC_SUPER_TYPES], ['cosmetic' => ArrayParameterType::INTEGER]);
-
-        $ids = [];
-        foreach ($rows as $r) {
-            $icons = json_decode((string) $r['icons'], true) ?: [];
-            if (array_filter($icons, fn ($icon) => $icon === null || !$this->assets->has(self::icon((int) $icon))) === []) {
-                $ids[] = (int) $r['id'];
-            }
-        }
-
-        return $ids;
+            SQL, ['min' => $minLevel, 'max' => $maxLevel, 'pieces' => self::MIN_PIECES, 'cosmetic' => self::COSMETIC_SUPER_TYPES, 'ok' => Eligibility::sqlArray($this->eligibility->ids(V::PANOPLIE))], ['cosmetic' => ArrayParameterType::INTEGER]));
     }
 
     /**
@@ -127,7 +121,7 @@ final class PanoplieRules implements GameRules, BoardData
 
     public function evaluate(array $puzzle, mixed $value, array $guesses = []): GuessResult
     {
-        $item = $this->resolve($value);
+        $item = $this->resolve($value, array_column($this->pieces($puzzle['answer_ref']), 'id'));
         $right = $item['set_id'] === $puzzle['answer_ref'];
         $found = count(self::foundIds($guesses)) + ($right ? 1 : 0);
         $guess = [
@@ -136,6 +130,9 @@ final class PanoplieRules implements GameRules, BoardData
             'image' => $item['icon_id'] !== null ? $this->assets->path(self::icon($item['icon_id'])) : null,
             'type' => $item['type'],
             'right' => $right,
+            // Ce qui a été écrit, et le nombre de fautes pardonnées (le nom affiché est le vrai).
+            'typed' => trim(mb_substr((string) $value, 0, 120)),
+            'fixes' => $item['distance'],
         ];
 
         // Une pièce trouvée n'est pas ratée ; la dernière gagne la partie.
@@ -218,30 +215,32 @@ final class PanoplieRules implements GameRules, BoardData
     }
 
     /**
-     * Une pièce de panoplie (hors apparat), par id ou par nom exact (accents ignorés).
+     * La saisie libre ramenée à un objet (spec 10.1, § 4 : ItemMatcher). Un id n'est plus accepté :
+     * on écrit le nom. Rien de reconnu, ou plusieurs objets : refusé sans compter d'essai.
      *
-     * @return array{id: int, name: string, icon_id: ?int, set_id: int, type: ?string}
+     * @param int[] $pieces les pièces de la panoplie de l'énigme
+     *
+     * @return array{id: int, name: string, icon_id: ?int, set_id: ?int, type: ?string, distance: int}
      */
-    private function resolve(mixed $value): array
+    private function resolve(mixed $value, array $pieces): array
     {
-        $sql = sprintf(<<<'SQL'
+        if (!is_string($value) || trim($value) === '') {
+            throw TaverneError::invalid('Écris le nom d\'une pièce.');
+        }
+        $typed = trim(mb_substr($value, 0, 120));
+        $m = $this->matcher->match($typed, $pieces);
+        if ($m['status'] === ItemMatcher::AMBIGUOUS) {
+            throw TaverneError::probe(sprintf('Plusieurs objets ressemblent à « %s » : précise.', $typed));
+        }
+        if ($m['status'] === ItemMatcher::NONE) {
+            throw TaverneError::probe(sprintf('Aucun objet ne ressemble à « %s ».', $typed));
+        }
+        $row = $this->db->fetchAssociative(<<<'SQL'
             SELECT i.id, i.name, i.icon_id, i.set_id, t.name AS type
-            FROM dofus_item i
-            JOIN dofus_item_set s ON s.id = i.set_id AND s.is_active
-            LEFT JOIN dofus_item_type t ON t.id = i.type_id
-            WHERE i.is_active AND coalesce(t.super_type_id, 0) NOT IN (%s) AND %%s
-            ORDER BY i.id LIMIT 1
-            SQL, implode(', ', self::COSMETIC_SUPER_TYPES));
-        $row = false;
-        if (is_int($value) || (is_string($value) && ctype_digit($value))) {
-            $row = $this->db->fetchAssociative(sprintf($sql, 'i.id = ?'), [(int) $value]);
-        } elseif (is_string($value) && trim($value) !== '') {
-            $row = $this->db->fetchAssociative(sprintf($sql, Feedback::foldSql('i.name') . ' = ?'), [Feedback::fold(trim($value))]);
-        }
-        if ($row === false) {
-            throw TaverneError::invalid('Ce n\'est pas une pièce de panoplie.');
-        }
+            FROM dofus_item i LEFT JOIN dofus_item_type t ON t.id = i.type_id
+            WHERE i.id = ?
+            SQL, [$m['id']]) ?: throw TaverneError::probe(sprintf('Aucun objet ne ressemble à « %s ».', $typed));
 
-        return ['id' => (int) $row['id'], 'name' => (string) $row['name'], 'icon_id' => $row['icon_id'] !== null ? (int) $row['icon_id'] : null, 'set_id' => (int) $row['set_id'], 'type' => $row['type']];
+        return ['id' => (int) $row['id'], 'name' => (string) $row['name'], 'icon_id' => $row['icon_id'] !== null ? (int) $row['icon_id'] : null, 'set_id' => $row['set_id'] !== null ? (int) $row['set_id'] : null, 'type' => $row['type'], 'distance' => $m['distance'] ?? 0];
     }
 }

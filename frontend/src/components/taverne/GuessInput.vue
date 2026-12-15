@@ -9,24 +9,24 @@
           v-model="text"
           type="text"
           class="gi-input"
-          role="combobox"
+          :role="isText ? undefined : 'combobox'"
           autocomplete="off"
           autocapitalize="off"
           spellcheck="false"
           maxlength="120"
           :placeholder="placeholder"
           :disabled="disabled"
-          :aria-expanded="open ? 'true' : 'false'"
-          :aria-controls="listId"
+          :aria-expanded="isText ? undefined : (open ? 'true' : 'false')"
+          :aria-controls="isText ? undefined : listId"
           :aria-activedescendant="active >= 0 ? `${listId}-${active}` : undefined"
-          aria-autocomplete="list"
+          :aria-autocomplete="isText ? undefined : 'list'"
           @input="onInput"
           @keydown.down.prevent="move(1)"
           @keydown.up.prevent="move(-1)"
           @keydown.esc="close"
           @blur="onBlur"
         />
-        <ul v-show="open" :id="listId" class="gi-list" role="listbox" :aria-label="listLabel">
+        <ul v-if="!isText" v-show="open" :id="listId" class="gi-list" role="listbox" :aria-label="listLabel">
           <li
             v-for="(item, i) in items"
             :id="`${listId}-${i}`"
@@ -35,15 +35,25 @@
             class="gi-option"
             :class="{ 'is-active': i === active }"
             :aria-selected="i === active ? 'true' : 'false'"
-            :aria-label="item.name"
+            :aria-label="optionLabel(item)"
             @mousedown.prevent="pick(item)"
           >
-            <DofusImage v-if="item.image" :src="serverImg(item.image)" alt="" width="32" height="32" class="gi-img" placeholder />
-            <span class="gi-name">{{ item.name }}<small v-if="item.sub" class="gi-sub">{{ item.sub }}</small></span>
+            <template v-if="kind === 'members'">
+              <TaverneHead :breed-id="item.breedId" :sex="item.sex" :pseudo="item.name" />
+              <span class="gi-name"><strong>{{ item.name }}</strong><small v-if="item.className" class="gi-sub">{{ item.className }}</small></span>
+              <span class="gi-meta">
+                <small v-if="item.arrival">Arrivée : {{ item.arrival }}</small>
+                <small v-if="item.recruiter">Recruteur : <strong>{{ item.recruiter }}</strong></small>
+              </span>
+            </template>
+            <template v-else>
+              <DofusImage v-if="item.image" :src="serverImg(item.image)" alt="" width="32" height="32" class="gi-img" placeholder />
+              <span class="gi-name">{{ item.name }}<small v-if="item.sub" class="gi-sub">{{ item.sub }}</small></span>
+            </template>
           </li>
         </ul>
       </div>
-      <button type="submit" class="gi-submit" :disabled="disabled || !text.trim()">Valider</button>
+      <button type="submit" class="gi-submit" :disabled="disabled || !text.trim()">{{ isText ? 'Proposer' : 'Valider' }}</button>
       <slot name="after" />
     </div>
     <p v-if="message" class="gi-msg" role="alert">{{ message }}</p>
@@ -52,16 +62,19 @@
 
 <script setup>
 // La saisie d'un essai avec autocomplétion (spec 10, § 5) : la liste vient du serveur, limitée au
-// vivier du niveau (Dofusdle Normal : boss et recherchés) ; pour Erebordle, le pseudo seul, sans
-// portrait (décision 8). On envoie l'id choisi, ou le texte tapé : le serveur tranche.
+// vivier du niveau (Dofusdle Normal : les boss de donjon) ; pour Erebordle, le portrait de la classe
+// du principal, le pseudo, la classe, le mois d'arrivée et le recruteur (spec 10.1, § 3, qui remplace
+// la décision 8 « pseudo seul »). On envoie l'id choisi, ou le texte tapé : le serveur tranche.
 // Sur téléphone, la saisie reste collée en bas de l'écran (maquette N9).
 import { computed, onBeforeUnmount, ref, useId, watch } from 'vue';
 import DofusImage from '@/components/dofus/DofusImage.vue';
+import TaverneHead from '@/components/taverne/TaverneHead.vue';
 import { taverne } from '@/services/taverneApi';
 import { serverImg } from '@/utils/taverne';
 
 const props = defineProps({
-  kind: { type: String, required: true, validator: (v) => ['monsters', 'members', 'fragment', 'items', 'resources'].includes(v) },
+  // `text` : une saisie libre, sans liste (Panoplie, spec 10.1, § 4 : le serveur rapproche le nom).
+  kind: { type: String, required: true, validator: (v) => ['monsters', 'members', 'fragment', 'items', 'resources', 'text'].includes(v) },
   level: { type: String, default: null },
   placeholder: { type: String, default: '' },
   disabled: { type: Boolean, default: false },
@@ -73,6 +86,11 @@ const emit = defineEmits(['submit']);
 const uid = useId();
 const inputId = `gi-${uid}`;
 const listId = `gi-list-${uid}`;
+// Ce que lit un lecteur d'écran pour une suggestion (Erebordle : la sous-ligne et les infos à droite).
+const optionLabel = (item) => (props.kind === 'members'
+  ? [item.name, item.className, item.arrival && `arrivée en ${item.arrival}`, item.recruiter && `recruteur : ${item.recruiter}`].filter(Boolean).join(', ')
+  : item.name);
+const isText = computed(() => props.kind === 'text');
 const listLabel = computed(() => ({ monsters: 'Monstres', members: 'Membres', fragment: 'Boss et classes', items: 'Pièces de panoplie', resources: 'Ressources' }[props.kind]));
 
 const input = ref(null);
@@ -89,7 +107,7 @@ function onInput() {
   active.value = -1;
   clearTimeout(timer);
   const q = text.value.trim();
-  if (q.length < 1) {
+  if (isText.value || q.length < 1) {
     items.value = [];
     return;
   }
@@ -199,7 +217,10 @@ defineExpose({ reset, focus: () => input.value?.focus() });
 }
 .gi-option { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 12px; font-size: 16px; color: var(--er-text); cursor: pointer; }
 .gi-option.is-active, .gi-option:hover { background: var(--er-panel-2); color: var(--er-gold-pale); }
-.gi-name { display: flex; flex-direction: column; }
+.gi-name { display: flex; flex-direction: column; min-width: 0; }
+.gi-meta { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; font-size: 13px; color: var(--er-muted); text-align: right; white-space: nowrap; }
+.gi-meta strong { color: var(--er-text-soft); font-weight: 600; }
+.gi-option.is-active .gi-meta strong, .gi-option:hover .gi-meta strong { color: var(--er-gold-pale); }
 .gi-sub { font-size: 12px; color: var(--er-muted); }
 .gi-img { width: 32px; height: 32px; object-fit: contain; }
 .gi-msg { margin: 8px 0 0; font-size: 15px; color: var(--er-gold-pale); }

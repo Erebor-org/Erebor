@@ -22,6 +22,10 @@ export const REGISTRE_TOOLS = [
     icon: 'M5 4 H15 L19 8 V20 H5 Z M15 4 V8 H19 M8.5 13 L12 16.5 L15.5 13 M12 9 V16',
   },
   {
+    key: 'erebordle', to: '/fiches-a-completer', label: 'Fiches à compléter', hint: 'Pour entrer dans Erebordle', roles: ADMIN,
+    icon: 'M6 3 H15 L19 7 V21 H6 Z M15 3 V7 H19 M9 12 H16 M9 16 H13 M15.5 15.5 L17 17 L20 14',
+  },
+  {
     key: 'warnings', to: '/avertissements', label: 'Avertissements', hint: 'Tous les avertissements', roles: TABLE_RONDE,
     icon: 'M12 3.5 L21 19.5 H3 Z M12 9.5 V14 M12 16.8 V17',
   },

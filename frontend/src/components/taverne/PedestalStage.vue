@@ -2,7 +2,8 @@
   <div ref="rootRef" class="ps" @pointermove="onMove" @pointerleave="onLeave">
     <!-- La plaque et l'ornement, au-dessus de la tête (HTML : lisibles, hors de la 3D) -->
     <div class="ps-plate">
-      <DofusOrnament :asset-id="ornament" :pseudo="pseudo" :titre="title || ''" :width="ornamentWidth" />
+      <!-- « À l'essai » : chaque essai rejoue l'animation une fois (nouvelle clé). -->
+      <DofusOrnament :key="replay" :asset-id="ornament" :pseudo="pseudo" :titre="title || ''" :width="ornamentWidth" />
     </div>
     <div v-show="status !== 'fallback'" class="ps-stage">
       <canvas ref="canvasRef" class="ps-canvas" role="img" :aria-label="label" />
@@ -39,6 +40,8 @@ const props = defineProps({
   breedId: { type: Number, default: null },
   sex: { type: Number, default: 0 },
   ornamentWidth: { type: Number, default: 420 },
+  /** Change à chaque essai d'une récompense : l'ornement rejoue son animation (spec 10.1, § 6). */
+  replay: { type: Number, default: 0 },
 });
 
 const rootRef = ref(null);

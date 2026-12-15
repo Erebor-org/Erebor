@@ -32,6 +32,7 @@ class FreeRunController extends AbstractController
         private readonly PlayView $view,
         private readonly ParisDay $paris,
         #[Autowire(service: 'limiter.taverne_free')] private readonly RateLimiterFactoryInterface $limiter,
+        #[Autowire(service: 'limiter.taverne_probe')] private readonly RateLimiterFactoryInterface $probeLimiter,
     ) {
     }
 
@@ -66,7 +67,8 @@ class FreeRunController extends AbstractController
         return $this->run(function () use ($playId, $request, $user) {
             $userId = $this->activeId($user, $this->members);
             $this->limit($this->limiter, $userId);
-            $out = $this->runs->guess($userId, $playId, $this->body($request)['value'] ?? null);
+            $value = $this->body($request)['value'] ?? null;
+            $out = $this->probing($this->probeLimiter, $userId, fn () => $this->runs->guess($userId, $playId, $value));
 
             return $this->view->free($out['play'], $this->paris->now()) + [
                 'last' => ['guess' => $out['result']->guess, 'feedback' => $out['result']->feedback, 'correct' => $out['result']->correct],

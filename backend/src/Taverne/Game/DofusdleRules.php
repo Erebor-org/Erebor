@@ -16,7 +16,8 @@ use App\Taverne\TaverneVocabulary as V;
  * silhouette (ordre du 14 déc. 2026). 15 essais ;
  * en partie du jour, un indice gratuit s'ouvre tous les 4 essais ratés (décision du 14 déc. 2026).
  *
- * Un essai est un monstre **du vivier du niveau** (Normal : boss et recherchés seulement), donné
+ * Un essai est un monstre **du vivier du niveau** (Normal : les boss de donjon seulement, spec
+ * 10.1, § 2 ; Expert : tout le bestiaire), donné
  * par son id ou son nom ; deux homonymes comptent pour un (le plus petit id, comme au tirage).
  */
 final class DofusdleRules implements GameRules
@@ -53,7 +54,7 @@ final class DofusdleRules implements GameRules
     public function evaluate(array $puzzle, mixed $value, array $guesses = []): GuessResult
     {
         $level = $puzzle['level'];
-        $guess = $this->monster($this->resolve($value, $level));
+        $guess = $this->monster($this->resolve($value, $level, $puzzle['answer_ref']));
         $answer = $this->monster($puzzle['answer_ref']);
         $correct = Feedback::fold($guess['name']) === Feedback::fold($answer['name']);
 
@@ -105,13 +106,13 @@ final class DofusdleRules implements GameRules
      *
      * @throws TaverneError hors du vivier ou inconnu
      */
-    public function resolve(mixed $value, string $level): int
+    public function resolve(mixed $value, string $level, ?int $answer = null): int
     {
         $types = V::DOFUSDLE_POOLS[$level] ?? throw TaverneError::invalid('Niveau inconnu.');
 
         return $this->monsters->resolve($value, $types, $level === V::LEVEL_NORMAL
-            ? 'En Normal, seuls les boss de donjon et les monstres recherchés sont en jeu.'
-            : 'Ce monstre n\'est pas en jeu.');
+            ? 'En Normal, seuls les boss de donjon sont en jeu.'
+            : 'Ce monstre n\'est pas en jeu.', V::DOFUSDLE, $answer);
     }
 
     private function monster(int $id): array

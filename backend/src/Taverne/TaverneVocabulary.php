@@ -107,7 +107,7 @@ final class TaverneVocabulary
 
     /** Le vivier de chaque niveau de Dofusdle. */
     public const DOFUSDLE_POOLS = [
-        self::LEVEL_NORMAL => [self::MONSTER_BOSS, self::MONSTER_AVIS],
+        self::LEVEL_NORMAL => [self::MONSTER_BOSS],
         self::LEVEL_EXPERT => [self::MONSTER_ARCHI, self::MONSTER_AVIS, self::MONSTER_BOSS, self::MONSTER_QUETE, self::MONSTER_MONSTRE],
     ];
 

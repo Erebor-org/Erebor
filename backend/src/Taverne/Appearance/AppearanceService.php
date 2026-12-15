@@ -40,10 +40,13 @@ final class AppearanceService
         if ($userIds === []) {
             return [];
         }
+        // La couronne des champions du mois d'avant (spec 10.1, § 11), dans la même requête.
+        $crownSeason = ParisDay::previousSeason(ParisDay::season($this->paris->today()));
         $rows = $this->db->fetchAllAssociative(<<<'SQL'
             SELECT u.id AS user_id, c.id AS character_id, c.pseudo, c.class, c.sex,
                    a.skin, a.title_gender, COALESCE(a.ladder_hidden, false) AS ladder_hidden,
-                   t.code AS title_code, t.title_m, t.title_f, o.code AS ornament_code, o.ornament_asset_id
+                   t.code AS title_code, t.title_m, t.title_f, o.code AS ornament_code, o.ornament_asset_id,
+                   sc.rank AS crown_rank
             FROM "user" u
             JOIN characters c ON c.id = u.character_id
             LEFT JOIN member_appearance a ON a.user_id = u.id
@@ -51,8 +54,9 @@ final class AppearanceService
                 AND EXISTS (SELECT 1 FROM member_reward mr WHERE mr.user_id = u.id AND mr.reward_code = t.code)
             LEFT JOIN reward o ON o.code = a.ornament_code
                 AND EXISTS (SELECT 1 FROM member_reward mr WHERE mr.user_id = u.id AND mr.reward_code = o.code)
+            LEFT JOIN season_champion sc ON sc.user_id = u.id AND sc.season = :crownSeason
             WHERE u.id IN (:ids)
-            SQL, ['ids' => $userIds], ['ids' => ArrayParameterType::INTEGER]);
+            SQL, ['ids' => $userIds, 'crownSeason' => $crownSeason], ['ids' => ArrayParameterType::INTEGER]);
 
         $out = [];
         foreach ($rows as $r) {
@@ -70,6 +74,7 @@ final class AppearanceService
                 'ornament' => $r['ornament_asset_id'] !== null ? (int) $r['ornament_asset_id'] : null,
                 'skin' => $this->validSkin($r['skin'], $breed) ? $r['skin'] : $this->defaultSkin($breed, $sex),
                 'ladderHidden' => (bool) $r['ladder_hidden'],
+                'crown' => $r['crown_rank'] !== null ? ['rank' => (int) $r['crown_rank'], 'season' => $crownSeason] : null,
             ];
         }
 
@@ -80,7 +85,7 @@ final class AppearanceService
     public static function forLadder(?array $card, bool $isMe): array
     {
         if ($card === null || ($card['ladderHidden'] && !$isMe)) {
-            return ['userId' => null, 'characterId' => null, 'pseudo' => self::HIDDEN_NAME, 'class' => null, 'breedId' => null, 'sex' => 0, 'title' => null, 'ornament' => null, 'skin' => null, 'hidden' => true];
+            return ['userId' => null, 'characterId' => null, 'pseudo' => self::HIDDEN_NAME, 'class' => null, 'breedId' => null, 'sex' => 0, 'title' => null, 'ornament' => null, 'skin' => null, 'crown' => null, 'hidden' => true];
         }
         unset($card['ladderHidden']);
 

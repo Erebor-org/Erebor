@@ -6,7 +6,7 @@ import { dofusFile, monsterImg } from './dofusAssets';
 export const GAMES = {
   DOFUSDLE: {
     slug: 'dofusdle', label: 'Dofusdle', to: '/taverne/dofusdle', ready: true, sub: 'Normal · Expert ×1,5',
-    blurb: 'Devine le monstre du jour. Deux énigmes : Normal (boss et recherchés) et Expert (tout le bestiaire, archimonstres compris, points ×1,5).',
+    blurb: 'Devine le monstre du jour. Deux énigmes : Normal (les boss de donjon) et Expert (tout le bestiaire, archimonstres compris, points ×1,5).',
   },
   EREBORDLE: {
     slug: 'erebordle', label: 'Erebordle', to: '/taverne/erebordle', ready: true, sub: 'Personnage principal',
@@ -44,8 +44,8 @@ export function gameArt(game) {
 export const duelArt = () => dofusFile('images/kolizeum/1vs1.webp');
 
 export const LEVELS = {
-  NORMAL: { label: 'Normal', pool: 'Boss de donjon et monstres recherchés (avis de recherche)', placeholder: 'Un boss ou un recherché : Kimbo, Mekamouth…' },
-  EXPERT: { label: 'Expert', pool: 'Tout le bestiaire, archimonstres et monstres de quête compris', placeholder: 'N’importe quel monstre du bestiaire' },
+  NORMAL: { label: 'Normal', pool: 'Les boss de donjon', placeholder: 'Un boss de donjon : Kimbo, Mekamouth…' },
+  EXPERT: { label: 'Expert', pool: 'Tout le bestiaire, archimonstres compris, points ×1,5', placeholder: 'N’importe quel monstre du bestiaire' },
 };
 
 /** Les noms des difficultés (niveaux du jour de Dofusdle, difficultés du mode libre). */
@@ -70,7 +70,13 @@ export const FREE_MODES = {
     levels: { NORMAL: 'Un morceau d’image, qui s’élargit à chaque essai raté', EXPERT: 'La silhouette seule, qui ne change pas' },
   },
   PANOPLIE: { noun: 'pièces', levels: { NORMAL: 'Les panoplies du niveau 100 à 200 ; chaque pièce trouvée compte' } },
-  ARTISAN: { noun: 'maillons', levels: { NORMAL: 'Des objets jusqu’au niveau 100 ; chaque maillon trouvé compte' } },
+  ARTISAN: {
+    noun: 'maillons',
+    levels: {
+      NORMAL: 'Des objets jusqu’au niveau 100 ; les ressources communes sont cachées, les autres visibles',
+      DIFFICILE: 'Toutes les ressources des deux recettes sont cachées : seules les quantités restent',
+    },
+  },
   EREBORDLE: { noun: 'membres', levels: { NORMAL: 'Les membres actifs, par leur personnage principal' } },
   AVIS: { noun: 'cibles', levels: { NORMAL: 'Les monstres recherchés et les boss de donjon' } },
 };
@@ -102,7 +108,7 @@ export const HINT_LABELS = {
   SORTDLE: ['Élément', 'Coût en PA', 'Première lettre'],
   FRAGMENT: ['Famille', 'Première lettre', 'Silhouette'],
   PANOPLIE: ['Niveau', 'Les emplacements', 'Premières lettres'],
-  ARTISAN: ['Métiers', 'Quantités', 'Premières lettres'],
+  ARTISAN: ['Les métiers', 'Le type de la ressource', 'La première lettre'],
   // Fragment Expert (mode libre) : la silhouette est le plateau, le dernier indice dit la longueur du nom.
   'FRAGMENT:EXPERT': ['Famille', 'Première lettre', 'Longueur du nom'],
   AVIS: ['Famille', 'Butin', 'Silhouette'],

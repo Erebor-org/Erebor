@@ -2,7 +2,7 @@
   <div class="th">
     <ol class="th-list">
       <li v-for="entry in thread" :key="`${entry.kind}-${entry.id}`" class="th-entry" :class="`th-entry--${entry.kind}`">
-        <img v-if="entry.author.class" :src="getClassIcon(entry.author.class, entry.author)" alt="" class="th-avatar" />
+        <MemberPortrait v-if="entry.author.class" :character-id="entry.author.characterId" :pseudo="entry.author.pseudo"><img :src="getClassIcon(entry.author.class, entry.author)" alt="" class="th-avatar" /></MemberPortrait>
         <span v-else class="th-avatar th-avatar--blank"></span>
         <div class="th-body">
           <p class="th-head">
@@ -56,6 +56,7 @@
 </template>
 
 <script setup>
+import MemberPortrait from '@/components/royaume/MemberPortrait.vue';
 import { ref } from 'vue';
 import { getClassIcon } from '@/config/classIcons';
 import { relativeDay } from '@/utils/dashboardFormat';

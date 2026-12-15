@@ -6,6 +6,7 @@ use App\Entity\Characters;
 use App\Taverne\Play\GameRules;
 use App\Taverne\Play\GuessResult;
 use App\Taverne\Play\Norm;
+use App\Taverne\Draw\Eligibility;
 use App\Taverne\TaverneError;
 use App\Taverne\TaverneVocabulary as V;
 use Doctrine\DBAL\Connection;
@@ -20,18 +21,19 @@ use Doctrine\DBAL\Connection;
  * réponse ; un rang de fonction (Conseiller, Main du roi…) n'a pas de place dans cet ordre, donc
  * pas de flèche.
  *
- * Un essai est un principal non archivé, donné par son id ou son pseudo.
+ * Un essai est un principal non archivé et complet (spec 10.1, § 1), donné par son id ou son pseudo.
  */
 final class ErebordleRules implements GameRules
 {
     public const MAX_GUESSES = Norm::MAX_MISSES;
     public const HINT_EVERY = Norm::HINT_EVERY;
     private const MONTHS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+    private const MONTHS_LONG = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 
     /** @var array<int, array> */
     private array $cache = [];
 
-    public function __construct(private readonly Connection $db)
+    public function __construct(private readonly Connection $db, private readonly Eligibility $eligibility)
     {
     }
 
@@ -58,7 +60,7 @@ final class ErebordleRules implements GameRules
 
     public function evaluate(array $puzzle, mixed $value, array $guesses = []): GuessResult
     {
-        $guess = $this->member($this->resolve($value));
+        $guess = $this->member($this->resolve($value, $puzzle['answer_ref']));
         $answer = $this->member($puzzle['answer_ref']);
 
         if ($guess['rankId'] === $answer['rankId']) {
@@ -110,8 +112,11 @@ final class ErebordleRules implements GameRules
         return null;
     }
 
-    /** L'id du principal essayé (non archivé). */
-    public function resolve(mixed $value): int
+    /**
+     * L'id du principal essayé : non archivé et dont la fiche est complète (spec 10.1, § 1 ; un
+     * membre incomplet répond comme un pseudo inconnu), ou la réponse de l'énigme en cours.
+     */
+    public function resolve(mixed $value, ?int $answer = null): int
     {
         if (is_int($value) || (is_string($value) && ctype_digit($value))) {
             $id = $this->db->fetchOne('SELECT id FROM characters WHERE id = ? AND is_archived = false', [(int) $value]);
@@ -120,7 +125,7 @@ final class ErebordleRules implements GameRules
         } else {
             throw TaverneError::invalid('Propose un membre.');
         }
-        if ($id === false) {
+        if ($id === false || ((int) $id !== $answer && !$this->eligibility->accepts(V::EREBORDLE, (int) $id))) {
             throw TaverneError::invalid('Ce membre n\'est pas dans le registre.');
         }
 
@@ -164,11 +169,11 @@ final class ErebordleRules implements GameRules
         ];
     }
 
-    /** « 2025-12 » → « déc. 2025 ». */
-    public static function monthLabel(string $month): string
+    /** « 2025-12 » → « déc. 2025 » (ou « décembre 2025 » avec $long). */
+    public static function monthLabel(string $month, bool $long = false): string
     {
         [$y, $m] = explode('-', $month) + [1 => '01'];
 
-        return self::MONTHS[max(0, min(11, (int) $m - 1))] . ' ' . $y;
+        return ($long ? self::MONTHS_LONG : self::MONTHS)[max(0, min(11, (int) $m - 1))] . ' ' . $y;
     }
 }

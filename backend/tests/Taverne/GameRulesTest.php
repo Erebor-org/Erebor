@@ -70,12 +70,14 @@ class GameRulesTest extends TaverneTestCase
         }
     }
 
-    public function testDofusdleNormalOnlyAcceptsBossesAndWanted(): void
+    public function testDofusdleNormalOnlyAcceptsBosses(): void
     {
         $this->monsters();
         $puzzle = $this->setPuzzle(V::DOFUSDLE, V::LEVEL_NORMAL, 1);
-        $this->assertFalse($this->dofusdle()->evaluate($puzzle, 'Dragoeuf Ardoise')->correct, 'un recherché : accepté');
-        foreach (['Bouftou', 'Kwak de Glace'] as $outside) {
+        $this->assertFalse($this->dofusdle()->evaluate($puzzle, 'Tofu Royal')->correct, 'un boss : accepté');
+        $expert = $this->setPuzzle(V::DOFUSDLE, V::LEVEL_EXPERT, 1);
+        $this->assertFalse($this->dofusdle()->evaluate($expert, 'Dragoeuf Ardoise')->correct, 'un avis de recherche : accepté en Expert');
+        foreach (['Dragoeuf Ardoise', 'Bouftou'] as $outside) {
             try {
                 $this->dofusdle()->evaluate($puzzle, $outside);
                 $this->fail($outside . ' hors du vivier Normal');
@@ -109,9 +111,9 @@ class GameRulesTest extends TaverneTestCase
         $gardien = $this->makeRank('Gardien', 122);
         $conseiller = $this->makeRank('Conseiller', null, true, true);
         $this->em->flush();
-        $recruiter = $this->makeCharacter('Siisko', $gardien, '-400 days');
+        $recruiter = $this->makeCharacter('Siisko', $gardien, '-400 days', $this->founder);
         $answer = $this->makeCharacter('Bardrum', $gardien, '2026-06-10', $recruiter);
-        $guess = $this->makeCharacter('Murdrab', $neophyte, '2026-03-02');
+        $guess = $this->makeCharacter('Murdrab', $neophyte, '2026-03-02', $this->founder);
         $lead = $this->makeCharacter('Lyra', $conseiller, '2026-09-20', $recruiter);
         $guess->setClass('cra');
         $this->makeMule('Mule1', $answer);
@@ -133,7 +135,7 @@ class GameRulesTest extends TaverneTestCase
         $this->assertSame(['cra', F::BAD], [$r->feedback['class']['value'], $r->feedback['class']['state']]);
         $this->assertSame(['Néophyte', F::BAD, F::UP], array_values($r->feedback['rank']), 'Gardien est au-dessus de Néophyte');
         $this->assertSame(['mars 2026', F::BAD, F::UP], array_values($r->feedback['arrival']), 'arrivée plus tard');
-        $this->assertSame([null, F::BAD], [$r->feedback['recruiter']['value'], $r->feedback['recruiter']['state']]);
+        $this->assertSame(['Fondateur', F::BAD], [$r->feedback['recruiter']['value'], $r->feedback['recruiter']['state']]);
         $this->assertSame(['Paysan'], $r->feedback['jobs']['value']);
         $this->assertSame(F::PARTIAL, $r->feedback['jobs']['state']);
         $this->assertSame([1, F::BAD, F::UP], array_values($r->feedback['mules']));

@@ -45,6 +45,9 @@ export function navFor(roles = [], { sealed = false } = {}) {
   sections.push({ key: 'entraide', label: 'Entraide', to: '/entraide' });
   // Lot 10 : la Taverne (jeux du jour, classements, Apparence), pour tous les membres.
   sections.push({ key: 'taverne', label: 'La Taverne', to: '/taverne' });
+  // Lot 10.1 : les classements (Ascension, Précision, entraide, records), juste après la Taverne ;
+  // grisés pendant une partie d'Erebordle, comme le registre (le serveur les scelle).
+  sections.push({ key: 'ladders', label: 'Classements', to: '/classements', locked: sealed });
   if (staff) {
     sections.push({
       key: 'tools',

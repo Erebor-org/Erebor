@@ -7,6 +7,7 @@ use App\Entity\Characters;
 use App\Notification\TaverneNotifier;
 use App\Taverne\Appearance\AppearanceService;
 use App\Taverne\ParisDay;
+use App\Taverne\Season\SeasonService;
 use App\Taverne\TaverneVocabulary as V;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
@@ -91,7 +92,11 @@ final class RewardAnnouncer
         }
 
         foreach ($byUser as $userId => $items) {
-            $this->bell($userId, $items);
+            // Les Gargandyas ont leur propre cloche, envoyée par la clôture du mois (spec 10.1, § 11).
+            $items = array_values(array_filter($items, fn (array $i) => !in_array($i['code'], SeasonService::PODIUM, true)));
+            if ($items !== []) {
+                $this->bell($userId, $items);
+            }
         }
         $this->notifier->rewards($discord);
 

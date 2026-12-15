@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Ornement et plaque du pseudo (visuels du jeu)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&amp;family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="position: relative; width: {{boxW}}px; height: {{boxH}}px; font-family: 'Alegreya Sans', 'Trebuchet MS', sans-serif">
+<div style="position: absolute; left: {{offX}}px; top: 0; width: {{natW}}px; height: {{natH}}px; transform: scale({{scale}}); transform-origin: 0 0">
+<sc-if value="{{hasBg}}" hint-placeholder-val="{{ true }}"><div style="position: absolute; left: {{plate.x}}px; top: {{plate.y}}px; width: {{plate.w}}px; height: {{plate.h}}px; box-sizing: border-box; border-style: solid; border-width: {{bg.bw}}; border-image-source: url({{bg.u}}); border-image-slice: {{bg.slice}} fill; border-image-repeat: stretch"></div></sc-if>
+<sc-if value="{{noBg}}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: {{plate.x}}px; top: {{plate.y}}px; width: {{plate.w}}px; height: {{plate.h}}px; box-sizing: border-box; background: linear-gradient(180deg,#0f0a12,#1a1220); border: 3px solid #4b4f8a; border-radius: 6px"></div></sc-if>
+<sc-for list="{{pieces}}" as="p" hint-placeholder-count="4"><img src="{{p.u}}" alt="" width="{{p.w}}" height="{{p.h}}" style="position: absolute; left: {{p.x}}px; top: {{p.y}}px; width: {{p.w}}px; height: {{p.h}}px; pointer-events: none"></sc-for>
+<div style="position: absolute; left: {{plate.x}}px; top: {{plate.y}}px; width: {{plate.w}}px; height: {{plate.h}}px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-align: center">
+<strong style="font-size: 34px; line-height: 1.05; color: #ffffff; text-shadow: 0 2px 3px rgba(0,0,0,.8)">{{pseudo}}</strong>
+<sc-if value="{{hasTitre}}" hint-placeholder-val="{{ true }}"><span style="font-size: 25px; line-height: 1.1; color: #9be07a; text-shadow: 0 2px 3px rgba(0,0,0,.8)">« {{titre}} »</span></sc-if>
+</div>
+</div>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"orn": {"editor": "enum", "options": ["honorable", "venerable", "glorieux", "or", "garg1", "draconiros", "omega", "omega125", "songeur13", "recrue", "veteran", "heros"], "default": "venerable"}, "pseudo": {"editor": "text", "default": "Siisko"}, "titre": {"editor": "text", "default": "Score vénérable"}, "w": {"editor": "int", "default": 420}, "$preview": {"width": 440, "height": 340}}'>
+
+class Component extends DCLogic {
+  renderVals() {
+    const LAY = {"honorable": {"pad": [15.0, 25.0, 15.0, 15.0], "bg": {"u": "/_blob/d019d8647ccffd3b3e828bcf9d17117c", "w": 380, "h": 169, "b": [53.0, 51.0, 53.0, 65.0]}, "top": {"u": "/_blob/0b2882228558e736b997bafc10f5b565", "w": 116, "h": 107, "dx": 0.0, "dy": 27.0, "a": 1}}, "venerable": {"pad": [5.0, 5.0, 5.0, 5.0], "bg": {"u": "/_blob/5aa5100d68753d4679cc3e76b7e02659", "w": 339, "h": 99, "b": [22.0, 22.0, 22.0, 22.0]}, "top": {"u": "/_blob/f8b500b380cc06f894c7861e70e25d15", "w": 412, "h": 197, "dx": 0.0, "dy": 10.0, "a": 1}, "bottom": {"u": "/_blob/8f2880323057b5778efc0ec98dc31d5b", "w": 366, "h": 105, "dx": 0.0, "dy": -7.0, "a": 1}, "left": {"u": "/_blob/2833adb080ed0645bc28a3eafd13a30d", "w": 116, "h": 193, "dx": 0.0, "dy": 0.0, "a": 1}, "right": {"u": "/_blob/ddd03d6ceb974fbbc03bc2fad0f1b781", "w": 116, "h": 193, "dx": 0.0, "dy": 0.0, "a": 1}}, "glorieux": {"pad": [5.0, 5.0, 5.0, 5.0], "bg": {"u": "/_blob/acb80a2cf1229cea32bfac9ed154adf8", "w": 339, "h": 99, "b": [22.0, 22.0, 22.0, 22.0]}, "top": {"u": "/_blob/cb418c6cfc6b3533aefff6b8f19d6ae5", "w": 296, "h": 75, "dx": 0.0, "dy": 10.0, "a": 1}, "bottom": {"u": "/_blob/cb820fe9b9f86267526bb58ba0a29abc", "w": 297, "h": 85, "dx": 0.0, "dy": -2.0, "a": 1}, "left": {"u": "/_blob/c0702949259183405d112179980229b2", "w": 263, "h": 303, "dx": 30.0, "dy": -100.0, "a": 0}, "right": {"u": "/_blob/a43c1b5c3a33518e78a4b25014de7907", "w": 263, "h": 303, "dx": -30.0, "dy": -100.0, "a": 0}}, "or": {"pad": [5.0, 5.0, 5.0, 5.0], "bg": {"u": "/_blob/0bf7014dc906c3d0f5b2c6d182797cc5", "w": 339, "h": 99, "b": [22.0, 22.0, 22.0, 22.0]}, "top": {"u": "/_blob/d0261efc626fdc32db0a174c6e3d7eb9", "w": 212, "h": 116, "dx": 0.0, "dy": 4.0, "a": 1}, "bottom": {"u": "/_blob/0f613728e6d098f87b440db3437495e1", "w": 166, "h": 91, "dx": 0.0, "dy": -2.0, "a": 1}, "left": {"u": "/_blob/453485cca5a8ed52e46f962c932ece8d", "w": 66, "h": 145, "dx": 0.0, "dy": 0.0, "a": 1}, "right": {"u": "/_blob/c5c8035d072f38fa3ba0d58578aa9ebd", "w": 66, "h": 145, "dx": 0.0, "dy": 0.0, "a": 1}}, "garg1": {"pad": [5.0, 5.0, 5.0, 5.0], "bg": {"u": "/_blob/5c3f56fab12ccce8d674be0fca92356e", "w": 339, "h": 99, "b": [22.0, 22.0, 22.0, 22.0]}, "top": {"u": "/_blob/3d0a0a14d3b5e0ccf94a51471cab2cff", "w": 397, "h": 154, "dx": 0.0, "dy": 11.0, "a": 1}, "bottom": {"u": "/_blob/9709ebf3b7596288ded81fa967283479", "w": 613, "h": 140, "dx": 0.0, "dy": -12.0, "a": 1}, "left": {"u": "/_blob/3883c1bf53ab5dd7fe23e8cc11863dd7", "w": 88, "h": 108, "dx": 6.0, "dy": -6.0, "a": 1}, "right": {"u": "/_blob/ae313c486a9c85e216c8ddc741b479f2", "w": 88, "h": 108, "dx": -6.0, "dy": -6.0, "a": 1}}, "draconiros": {"pad": [3.0, 3.0, 3.0, 3.0], "bg": {"u": "/_blob/e510a4b52bf37934fc1e8c6d999640d2", "w": 339, "h": 99, "b": [22.0, 22.0, 22.0, 22.0]}, "top": {"u": "/_blob/93aefc31249cd072e6e0adfb9ae29fab", "w": 387, "h": 182, "dx": 0.0, "dy": 8.0, "a": 1}, "bottom": {"u": "/_blob/0cf642da52c194bfbf8d024a6962fb19", "w": 452, "h": 107, "dx": 0.0, "dy": -4.0, "a": 1}, "left": {"u": "/_blob/2ae92a00a2dee0f4ae3c86cec91af176", "w": 216, "h": 203, "dx": 5.0, "dy": -18.0, "a": 1}, "right": {"u": "/_blob/dc3c8cef105c2bfc0cc34e5d9109c142", "w": 216, "h": 203, "dx": -5.0, "dy": -18.0, "a": 1}}, "omega": {"pad": [2.0, 5.0, 2.0, 4.0], "bg": {"u": "/_blob/242b044959db83bc0ae8208e4b12c859", "w": 339, "h": 99, "b": [22.0, 22.0, 22.0, 22.0]}, "top": {"u": "/_blob/359b9111050691e3562d25fe1a54641f", "w": 254, "h": 103, "dx": 0.0, "dy": 0.0, "a": 1}, "bottom": {"u": "/_blob/9586bdecfc5e00a011f3ccc61d4adf04", "w": 117, "h": 76, "dx": 0.0, "dy": 0.0, "a": 1}, "left": {"u": "/_blob/0da87ef5edce0251ce51add725f3ea3b", "w": 39, "h": 84, "dx": -4.0, "dy": 0.0, "a": 1}, "right": {"u": "/_blob/f806ebccd39bde30c4ed4bdbc12098d5", "w": 39, "h": 83, "dx": 4.0, "dy": 0.0, "a": 1}}, "omega125": {"pad": [3.0, 3.0, 3.0, 3.0], "bg": {"u": "/_blob/0a7593685974d3a318f774ff813d55b9", "w": 339, "h": 99, "b": [22.0, 22.0, 22.0, 22.0]}, "top": {"u": "/_blob/81e6de33173ab8e8870e7e02677b2b77", "w": 175, "h": 121, "dx": 0.0, "dy": 9.0, "a": 1}, "bottom": {"u": "/_blob/40ca06fbd02d12cc32b41761ae3af8d2", "w": 150, "h": 61, "dx": 0.0, "dy": -2.0, "a": 1}, "left": {"u": "/_blob/a65c56b7004c4ff33c425665f7b54df6", "w": 28, "h": 93, "dx": -6.0, "dy": 0.0, "a": 1}, "right": {"u": "/_blob/17bc25bce21090d1c0ec4fd42708851a", "w": 30, "h": 93, "dx": 6.0, "dy": 0.0, "a": 1}}, "songeur13": {"pad": [3.0, 3.0, 3.0, 3.0], "bg": {"u": "/_blob/aba45be5023f6864129ed8f7cd7430da", "w": 339, "h": 99, "b": [22.0, 22.0, 22.0, 22.0]}, "top": {"u": "/_blob/21c2ec255a5e0c2ac2aa0a51cdbc15c4", "w": 763, "h": 150, "dx": -12.0, "dy": 7.0, "a": 1}, "bottom": {"u": "/_blob/ad42955eab554e4edba730f35076e327", "w": 546, "h": 104, "dx": 0.0, "dy": 2.0, "a": 1}, "left": {"u": "/_blob/af96c82f370c55343993288b1f2a0d3e", "w": 261, "h": 163, "dx": -2.0, "dy": 0.0, "a": 1}, "right": {"u": "/_blob/78a519fdcb0d972e63ca3fbac938921e", "w": 254, "h": 163, "dx": 2.0, "dy": 0.0, "a": 1}}, "recrue": {"pad": [5.0, 5.0, 5.0, 5.0], "bg": {"u": "/_blob/81ca42a4c4ab39fd223c29f07f38fa19", "w": 339, "h": 99, "b": [22.0, 22.0, 22.0, 22.0]}, "top": {"u": "/_blob/b6fdf0025e62efae56f0bbfa077224da", "w": 383, "h": 107, "dx": 0.0, "dy": 12.0, "a": 1}, "bottom": {"u": "/_blob/979284e74a444d980ee5e1b1297b697d", "w": 384, "h": 60, "dx": 0.0, "dy": -3.0, "a": 1}, "left": {"u": "/_blob/394a835d7558fbeff9f6db095cf9b3e8", "w": 92, "h": 79, "dx": 8.0, "dy": 25.0, "a": 0}, "right": {"u": "/_blob/a92d0bb10c04035f78cd4986303d49cd", "w": 92, "h": 79, "dx": -7.0, "dy": 25.0, "a": 0}}, "veteran": {"pad": [2.0, 2.0, 2.0, 2.0], "bg": {"u": "/_blob/16922c6256066617294f5d7bad3599bd", "w": 339, "h": 99, "b": [22.0, 22.0, 22.0, 22.0]}, "top": {"u": "/_blob/19061814683e6c6e1128308a3eac6986", "w": 469, "h": 181, "dx": 0.0, "dy": 7.0, "a": 1}, "bottom": {"u": "/_blob/4ec93690370e7a7d0a26654ce2130d03", "w": 400, "h": 116, "dx": 0.0, "dy": -3.0, "a": 1}, "left": {"u": "/_blob/5dc8d029da87f733f726023f0a2013df", "w": 147, "h": 151, "dx": 0.0, "dy": 0.0, "a": 1}, "right": {"u": "/_blob/422a0ebf360df4f47a56ad6da8bea08e", "w": 147, "h": 151, "dx": 0.0, "dy": 0.0, "a": 1}}, "heros": {"pad": [5.0, 5.0, 5.0, 5.0], "bg": {"u": "/_blob/b80b0c3424f5dae52d765110e754900b", "w": 339, "h": 99, "b": [22.0, 22.0, 22.0, 22.0]}, "top": {"u": "/_blob/1506fcc10d41f237ddb0f8a24fd9c12f", "w": 601, "h": 228, "dx": 0.0, "dy": 2.0, "a": 1}, "bottom": {"u": "/_blob/5d568c8dadac3dd3dc1543eadd02542d", "w": 391, "h": 112, "dx": 0.0, "dy": 0.0, "a": 1}, "left": {"u": "/_blob/ef9a1650a556d07fa90b60deef16fdac", "w": 168, "h": 174, "dx": 0.0, "dy": 0.0, "a": 1}, "right": {"u": "/_blob/b1bb7b6c619f5cbb647e4657450d0af7", "w": 168, "h": 174, "dx": 0.0, "dy": 0.0, "a": 1}}};
+    const key = LAY[this.props.orn] ? this.props.orn : 'venerable';
+    const o = LAY[key];
+    const pad = o.pad;
+    const pw = 300 + pad[0] + pad[2], ph = 70 + pad[1] + pad[3];
+    const items = [];
+    const sideY = p => (p.a === 0 ? -ph / 2 : p.a === 2 ? ph / 2 - p.h : -p.h / 2) + p.dy;
+    if (o.top) items.push({ u: o.top.u, w: o.top.w, h: o.top.h, x: -o.top.w / 2 + o.top.dx, y: -ph / 2 - o.top.h + o.top.dy });
+    if (o.bottom) items.push({ u: o.bottom.u, w: o.bottom.w, h: o.bottom.h, x: -o.bottom.w / 2 + o.bottom.dx, y: ph / 2 + o.bottom.dy });
+    if (o.left) items.push({ u: o.left.u, w: o.left.w, h: o.left.h, x: -pw / 2 - o.left.w + o.left.dx, y: sideY(o.left) });
+    if (o.right) items.push({ u: o.right.u, w: o.right.w, h: o.right.h, x: pw / 2 + o.right.dx, y: sideY(o.right) });
+    let minX = -pw / 2, minY = -ph / 2, maxX = pw / 2, maxY = ph / 2;
+    items.forEach(p => { minX = Math.min(minX, p.x); minY = Math.min(minY, p.y); maxX = Math.max(maxX, p.x + p.w); maxY = Math.max(maxY, p.y + p.h); });
+    const natW = Math.ceil(maxX - minX), natH = Math.ceil(maxY - minY);
+    const W = Number(this.props.w ?? 420);
+    const scale = Math.max(W / natW, W * 0.62 / pw);
+    const offX = Math.round((W - natW * scale) / 2);
+    const pieces = items.map(p => ({ u: p.u, w: p.w, h: p.h, x: Math.round(p.x - minX), y: Math.round(p.y - minY) }));
+    const t = this.props.titre ?? 'Score vénérable';
+    const bg = o.bg ? { u: o.bg.u, bw: o.bg.b[3] + 'px ' + o.bg.b[2] + 'px ' + o.bg.b[1] + 'px ' + o.bg.b[0] + 'px', slice: o.bg.b[3] + ' ' + o.bg.b[2] + ' ' + o.bg.b[1] + ' ' + o.bg.b[0] } : { u: '', bw: '0', slice: '0' };
+    return { boxW: Math.round(W), boxH: Math.round(natH * scale), offX, natW, natH, scale: scale.toFixed(4), pieces, hasBg: !!o.bg, noBg: !o.bg, bg,
+      plate: { x: Math.round(-pw / 2 - minX), y: Math.round(-ph / 2 - minY), w: Math.round(pw), h: Math.round(ph) },
+      pseudo: this.props.pseudo ?? 'Siisko', titre: t, hasTitre: !!t };
+  }
+}
+</script>
+</body>
+</html>
