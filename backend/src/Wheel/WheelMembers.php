@@ -5,7 +5,7 @@ namespace App\Wheel;
 use App\Entity\Characters;
 use App\Taverne\Appearance\AppearanceService;
 use App\Taverne\ParisDay;
-use App\Taverne\Reward\RewardCatalog;
+use App\Taverne\Reward\SeniorityRanks;
 use App\Taverne\Season\ChampionService;
 use Doctrine\DBAL\Connection;
 
@@ -45,9 +45,9 @@ final class WheelMembers
             SQL, ['today' => ParisDay::format($this->paris->today())]);
 
         $userIds = array_values(array_filter(array_map(fn (array $r) => $r['user_id'] !== null ? (int) $r['user_id'] : null, $rows)));
-        $cards = $this->appearance->cards($userIds);
+        $ladder = SeniorityRanks::ladderOf($ranks);
+        $cards = $this->appearance->cards($userIds, $ladder);
         $crowns = $this->champions->crowns();
-        $ladder = self::seniorityLadder($ranks);
 
         $members = [];
         foreach ($rows as $r) {
@@ -62,7 +62,13 @@ final class WheelMembers
                 'breedId' => Characters::BREEDS[$class] ?? null,
                 'sex' => $sex,
                 'rank' => ['id' => (int) $r['rank_id'], 'name' => $r['rank_name']],
-                'appearance' => $card !== null ? ['skin' => $card['skin'], 'title' => $card['title'], 'ornament' => $card['ornament']] : null,
+                // Ce que le membre a équipé, sans le titre ni l'ornement de son rang que la carte
+                // montre par défaut : la roue les reçoit à part (rankLook) et le signale.
+                'appearance' => $card !== null ? [
+                    'skin' => $card['skin'],
+                    'title' => $card['titleFromRank'] ? null : $card['title'],
+                    'ornament' => $card['ornamentFromRank'] ? null : $card['ornament'],
+                ] : null,
                 'rankLook' => self::rankLook(self::seniorityRank($ladder, (int) $r['days']), $sex),
                 'crown' => $crowns[$id] ?? null,
             ];
@@ -74,34 +80,10 @@ final class WheelMembers
         ];
     }
 
-    /**
-     * Les rangs que l'ancienneté donne, du seuil le plus haut au plus bas.
-     *
-     * @return list<array{name: string, days: int}>
-     */
-    private static function seniorityLadder(array $ranks): array
-    {
-        $ladder = [];
-        foreach ($ranks as $r) {
-            if (!$r['lead'] && $r['required_days'] !== null) {
-                $ladder[] = ['name' => $r['name'], 'days' => (int) $r['required_days']];
-            }
-        }
-        usort($ladder, fn ($a, $b) => $b['days'] <=> $a['days']);
-
-        return $ladder;
-    }
-
     /** Le rang d'ancienneté : le seuil le plus haut atteint, avec au moins un jour (règle de l'accueil). */
     public static function seniorityRank(array $ladder, int $days): ?string
     {
-        foreach ($ladder as $step) {
-            if ($step['days'] <= max($days, 1)) {
-                return $step['name'];
-            }
-        }
-
-        return null;
+        return SeniorityRanks::rankOf($ladder, $days);
     }
 
     /**
@@ -112,11 +94,8 @@ final class WheelMembers
      */
     public static function rankLook(?string $rank, int $sex): ?array
     {
-        if ($rank === null || !isset(RewardCatalog::RANK_TITLES[$rank])) {
-            return null;
-        }
-        $feminine = RewardCatalog::RANK_TITLES[$rank][0];
+        $look = SeniorityRanks::look($rank, $sex === 1 ? 'F' : 'M');
 
-        return ['title' => $sex === 1 && $feminine !== null ? $feminine : $rank, 'ornament' => RewardCatalog::RANK_ORNAMENTS[$rank]];
+        return $look === null ? null : ['title' => $look['title'], 'ornament' => $look['ornament']];
     }
 }

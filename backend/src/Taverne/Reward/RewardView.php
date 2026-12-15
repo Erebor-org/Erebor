@@ -31,6 +31,7 @@ final class RewardView
         private readonly AppearanceService $appearance,
         private readonly ParisDay $paris,
         private readonly ChampionService $champions,
+        private readonly SeniorityRanks $seniority,
     ) {
     }
 
@@ -226,6 +227,11 @@ final class RewardView
             if ($r['season'] !== '') {
                 $out[$code]['seasons'][] = $r['season'];
             }
+        }
+        // Les rangs atteints sont débloqués par l'ancienneté, même sans avoir joué (pas de date :
+        // ils seront donnés pour de bon à la prochaine évaluation des récompenses).
+        foreach ($this->seniority->reachedCodesOf($userId) as $code) {
+            $out[$code] ??= ['at' => null, 'seasons' => []];
         }
 
         return $out;

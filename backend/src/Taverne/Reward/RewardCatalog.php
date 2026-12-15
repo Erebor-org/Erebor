@@ -152,7 +152,7 @@ final class RewardCatalog
         // sont aussi ceux que la roue des membres montre par défaut (spec 11, § 4.5).
         $tier = 0;
         foreach (self::RANK_TITLES as $rank => [$f, $rarity]) {
-            $add('RANG_' . self::slug($rank), self::RANG, ++$tier, self::RANK_ORNAMENTS[$rank], $rank, $f, $rarity, ['type' => self::C_RANK, 'rank' => $rank]);
+            $add(self::rankCode($rank), self::RANG, ++$tier, self::RANK_ORNAMENTS[$rank], $rank, $f, $rarity, ['type' => self::C_RANK, 'rank' => $rank]);
         }
 
         return $out;
@@ -167,6 +167,12 @@ final class RewardCatalog
             $index < (int) round(2 * $count / 3) => V::RARE,
             default => V::EPIQUE,
         };
+    }
+
+    /** Le code de la récompense d'un rang d'ancienneté (« Vétéran » → RANG_VETERAN). */
+    public static function rankCode(string $rank): string
+    {
+        return 'RANG_' . self::slug($rank);
     }
 
     private static function slug(string $name): string

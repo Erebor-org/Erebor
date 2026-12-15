@@ -65,8 +65,11 @@ class AppearanceApiTest extends TaverneTestCase
         $this->assertSame(['81_0', 'ENTRAIDE_4', 'ENTRAIDE_4', 'F'], [$ok['skin'], $ok['titleCode'], $ok['ornamentCode'], $ok['titleGender']]);
         $this->assertSame(['Héroïne de guilde', 180], [$ok['card']['title'], $ok['card']['ornament']]);
 
+        // Équiper son rang actuel, c'est le suivre (rien d'enregistré) ; sans ornement, celui du rang.
         $ok = $this->requestAs($this->player, 'PUT', '/me/appearance', ['titleCode' => 'RANG_NEOPHYTE', 'ornamentCode' => null]);
-        $this->assertSame(['Néophyte', null, '81_0'], [$ok['card']['title'], $ok['card']['ornament'], $ok['skin']], 'les champs absents ne changent pas');
+        $this->assertSame([null, null, 'RANG_NEOPHYTE'], [$ok['titleCode'], $ok['ornamentCode'], $ok['rankCode']]);
+        $this->assertSame(['Néophyte', 1, true, true], [$ok['card']['title'], $ok['card']['ornament'], $ok['card']['titleFromRank'], $ok['card']['ornamentFromRank']]);
+        $this->assertSame('81_0', $ok['skin'], 'les champs absents ne changent pas');
 
         $fav = $this->requestAs($this->player, 'PUT', '/me/appearance/favorites', ['codes' => ['SCORE_10', 'HF_SIX_DOFUS']]);
         $this->assertSame(['SCORE_10', 'HF_SIX_DOFUS'], $fav['favorites']);
@@ -78,6 +81,53 @@ class AppearanceApiTest extends TaverneTestCase
         $this->assertSame(['Néophyte', '81_0', 'iop'], [$tab['card']['title'], $tab['card']['skin'], $tab['card']['class']]);
         $this->assertSame(['ENTRAIDE_4', 'RANG_NEOPHYTE'], array_column($tab['rewards'], 'code'), 'la plus rare d\'abord');
         $this->assertArrayNotHasKey('ladderHidden', $tab['card']);
+    }
+
+    /**
+     * Décision du 15 décembre 2026 : les fiches montrent par défaut le titre et l'ornement du rang
+     * d'ancienneté, débloqués même sans avoir joué ; chacun n'est remplacé que par un choix du membre.
+     */
+    public function testCardsShowTheSeniorityRankUntilTheMemberChoosesOtherwise(): void
+    {
+        $this->makeRank('Gardien', 130);
+        $this->em->flush();
+        $kaelith = $this->member('Kaelith', '-200 days');
+        $this->db->executeStatement('UPDATE characters SET sex = 1 WHERE id = ?', [$kaelith->getCharacterId()]);
+        $this->assertSame(0, $this->countSql('SELECT count(*) FROM member_reward WHERE user_id = ?', [$kaelith->getId()]), 'jamais joué');
+
+        $me = $this->requestAs($kaelith, 'GET', '/me/appearance');
+        $this->assertSame([null, null, 'RANG_GARDIEN'], [$me['titleCode'], $me['ornamentCode'], $me['rankCode']]);
+        $this->assertSame(['Gardienne', 23, true, true], [$me['card']['title'], $me['card']['ornament'], $me['card']['titleFromRank'], $me['card']['ornamentFromRank']]);
+
+        // Les rangs atteints sont débloqués (sans date) ; les autres récompenses restent à obtenir.
+        $items = array_column($this->requestAs($kaelith, 'GET', '/rewards')['items'], null, 'code');
+        $this->assertSame([true, null], [$items['RANG_GARDIEN']['owned'], $items['RANG_GARDIEN']['obtainedAt']]);
+        $this->assertTrue($items['RANG_NEOPHYTE']['owned']);
+        $this->assertFalse($items['RANG_LEGENDE']['owned']);
+        $this->assertFalse($items['ENTRAIDE_1']['owned']);
+
+        // Un ornement choisi remplace celui du rang, le titre du rang reste.
+        $ok = $this->requestAs($kaelith, 'PUT', '/me/appearance', ['ornamentCode' => 'RANG_NEOPHYTE']);
+        $this->assertSame(200, $this->status(), 'un rang passé se porte sans avoir joué');
+        $this->assertSame(['Gardienne', 1, true, false], [$ok['card']['title'], $ok['card']['ornament'], $ok['card']['titleFromRank'], $ok['card']['ornamentFromRank']]);
+        static::getContainer()->get(RewardService::class)->grant($kaelith->getId(), 'ENTRAIDE_1');
+        $ok = $this->requestAs($kaelith, 'PUT', '/me/appearance', ['titleCode' => 'ENTRAIDE_1']);
+        $this->assertSame(['Recrue de guilde', 1, false], [$ok['card']['title'], $ok['card']['ornament'], $ok['card']['titleFromRank']]);
+
+        // Les autres le voient sur sa fiche.
+        $tab = $this->requestAs($this->player, 'GET', '/members/' . $kaelith->getCharacterId() . '/taverne');
+        $this->assertSame(['Recrue de guilde', 1], [$tab['card']['title'], $tab['card']['ornament']]);
+
+        // Revenir à son rang actuel : rien d'enregistré, il suivra sa prochaine promotion.
+        $ok = $this->requestAs($kaelith, 'PUT', '/me/appearance', ['ornamentCode' => 'RANG_GARDIEN', 'titleCode' => null]);
+        $this->assertSame([null, null], [$ok['ornamentCode'], $ok['titleCode']]);
+        $this->assertSame(['Gardienne', 23], [$ok['card']['title'], $ok['card']['ornament']]);
+
+        // Un ornement équipé mais plus obtenu (récompense retirée) laisse revenir celui du rang.
+        $this->requestAs($kaelith, 'PUT', '/me/appearance', ['ornamentCode' => 'ENTRAIDE_1']);
+        $this->db->executeStatement('DELETE FROM member_reward WHERE user_id = ?', [$kaelith->getId()]);
+        $card = $this->requestAs($kaelith, 'GET', '/me/appearance')['card'];
+        $this->assertSame([23, true, 'Gardienne'], [$card['ornament'], $card['ornamentFromRank'], $card['title']]);
     }
 
     public function testCatalogHidesSecretRewardsAndShowsProgressAndRarity(): void
