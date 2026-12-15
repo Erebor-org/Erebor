@@ -158,13 +158,13 @@ class TaverneDiscordTest extends TaverneTestCase
         $this->assertCount(1, $this->bells($b));
     }
 
-    public function testSeasonRewardsRingTheBellButLeaveDiscordToThePodium(): void
+    public function testSeasonRewardsLeaveDiscordToThePodiumAndTheBellToTheClosing(): void
     {
         $user = $this->member('Championne');
         $this->rewards()->grant($user->getId(), 'GARG_1', '2026-11');
         $this->assertSame(1, $this->announcer()->flush());
         $this->assertSame([], $this->posts());
-        $this->assertCount(1, $this->bells($user));
+        $this->assertCount(0, $this->bells($user), 'la cloche des champions part de la clôture du mois (spec 10.1, § 11)');
     }
 
     public function testARolledBackRewardIsNotAnnounced(): void
@@ -317,7 +317,11 @@ class TaverneDiscordTest extends TaverneTestCase
             ['name' => 'L\'entraide', 'value' => '🥇 **Aide** · 60', 'inline' => false],
         ], $embed['fields']);
         $this->assertSame([], array_values(array_filter($this->posts(), fn ($m) => $m['event'] === 'taverne_reward')), 'Gargandyas : annoncé par le podium seulement');
-        $this->assertCount(1, $this->bells($first), 'mais la cloche sonne pour le gagnant');
+        $champion = $this->db->fetchAllAssociative("SELECT payload FROM member_notification WHERE user_id = ? AND type = 'CHAMPION'", [$first->getId()]);
+        $this->assertCount(1, $champion, 'mais la cloche sonne pour le gagnant');
+        // « 1ᵉʳ » ou « 1ʳᵉ » selon le sexe affiché du principal.
+        $this->assertMatchesRegularExpression('/^Tu finis 1(ᵉʳ|ʳᵉ) de l\'Ascension en décembre : l\'ornement Gargandyas #1 et la couronne sont à toi jusqu\'au 31 janvier\.$/u', json_decode($champion[0]['payload'], true)['text']);
+        $this->assertSame([], $this->bells($first), 'pas de seconde cloche générique');
 
         $this->moveClockTo('2026-12-31 23:06:00');
         $this->midnight()->run();

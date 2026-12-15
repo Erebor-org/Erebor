@@ -9,6 +9,7 @@ use App\Entity\Member\MemberProfile;
 use App\Entity\User;
 use App\Entraide\EntraideVocabulary as V;
 use App\Member\HelpVocabulary;
+use App\Taverne\Season\ChampionService;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
@@ -36,6 +37,7 @@ final class HelpRequestView
         private readonly HelpRequestQueries $queries,
         private readonly ClockInterface $clock,
         private readonly DofusAssets $assets,
+        private readonly ChampionService $champions,
     ) {
     }
 
@@ -168,7 +170,7 @@ final class HelpRequestView
             return null;
         }
 
-        return ['userId' => $card['userId'], 'characterId' => $card['characterId'], 'pseudo' => $card['pseudo'], 'class' => $card['class'], 'sex' => $card['sex'], 'level' => $card['level']];
+        return ['userId' => $card['userId'], 'characterId' => $card['characterId'], 'pseudo' => $card['pseudo'], 'class' => $card['class'], 'sex' => $card['sex'], 'level' => $card['level'], 'crown' => $this->champions->crownOf($card['characterId'])];
     }
 
     // ---------------------------------------------------------------- le détail

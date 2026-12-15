@@ -13,6 +13,7 @@ use App\Taverne\Reward\RewardView;
 use App\Taverne\Renown\GamesLadder;
 use App\Taverne\Renown\LadderView;
 use App\Taverne\Renown\MonthPodium;
+use App\Taverne\Season\ChampionService;
 use App\Taverne\Search\TaverneSearch;
 use App\Taverne\TaverneError;
 use App\Taverne\TaverneMembers;
@@ -192,6 +193,15 @@ class TaverneController extends AbstractController
 
             return ['items' => $search->search($kind, (string) $request->query->get('q', ''), $kind === 'monsters' ? self::level($request) : null)];
         });
+    }
+
+    /**
+     * Le Panthéon des champions du mois (spec 10.1, § 11) : l'onglet Records de /classements.
+     */
+    #[Route('/ladders/pantheon', name: 'taverne_pantheon', methods: ['GET'], priority: 10)]
+    public function pantheon(#[CurrentUser] User $user, ChampionService $champions): JsonResponse
+    {
+        return $this->run(fn () => $champions->pantheon($this->activeId($user, $this->members)));
     }
 
     /**

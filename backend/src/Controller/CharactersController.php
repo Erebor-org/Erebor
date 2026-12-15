@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Taverne\Season\ChampionService;
 use App\Entity\Characters;
 use App\Entity\GuildEvent;
 use App\Entity\Mule;
@@ -31,7 +32,7 @@ class CharactersController extends AbstractController
     private HttpClientInterface $httpClient;
     private NotificationService $notificationService;
 
-    public function __construct(HttpClientInterface $httpClient, NotificationService $notificationService)
+    public function __construct(HttpClientInterface $httpClient, NotificationService $notificationService, private readonly ChampionService $champions)
     {
         $this->httpClient = $httpClient;
         $this->notificationService = $notificationService;
@@ -124,6 +125,8 @@ class CharactersController extends AbstractController
                 'recruiter' => $character->getRank()->getRecruiter(),
             ] : null,
             'mules' => $muleList,
+            // La couronne des champions du mois d'avant (spec 10.1, § 11) : une table en cache.
+            'crown' => $this->champions->crownOf($character->getId()),
         ];
         if ($withNotes) {
             $data['notes'] = $character->getNotes();

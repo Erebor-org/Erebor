@@ -5,6 +5,7 @@ namespace App\Taverne\Reward;
 use App\Taverne\Appearance\AppearanceService;
 use App\Taverne\ParisDay;
 use App\Taverne\Renown\LadderQueries;
+use App\Taverne\Season\ChampionService;
 use App\Taverne\TaverneError;
 use App\Taverne\TaverneVocabulary as V;
 use Doctrine\DBAL\Connection;
@@ -29,6 +30,7 @@ final class RewardView
         private readonly LadderQueries $ladders,
         private readonly AppearanceService $appearance,
         private readonly ParisDay $paris,
+        private readonly ChampionService $champions,
     ) {
     }
 
@@ -132,7 +134,7 @@ final class RewardView
     {
         $userId = $this->db->fetchOne('SELECT id FROM "user" WHERE character_id = ?', [$characterId]);
         if ($userId === false) {
-            return ['card' => null, 'renown' => null, 'rewards' => [], 'curve' => []];
+            return ['card' => null, 'renown' => null, 'rewards' => [], 'curve' => [], 'palmares' => []];
         }
         $userId = (int) $userId;
         $card = $this->appearance->cards([$userId])[$userId] ?? null;
@@ -171,6 +173,8 @@ final class RewardView
             'rewards' => $rewards,
             'rewardsTotal' => count($all),
             'curve' => $this->curve($userId),
+            // Le palmarès : une ligne par podium de l'Ascension, pour toujours (spec 10.1, § 11).
+            'palmares' => $this->champions->palmares($userId, (int) ($card['sex'] ?? 0)),
         ];
     }
 
