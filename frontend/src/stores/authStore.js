@@ -2,6 +2,10 @@ import { defineStore } from 'pinia';
 import axios, { startDisconnectPolling } from '@/config/axios';
 import router from '@/router'; // ✅ Import router globally
 const API_URL = import.meta.env.VITE_API_URL;
+// syncRoles : lecture en cours, et heure de la dernière lecture réussie.
+const SYNC_FRESH_MS = 30_000;
+let syncInFlight = null;
+let lastSyncAt = 0;
 export const useAuthStore = defineStore('auth', {
   state: () => {
     // Clean up invalid data first
@@ -77,6 +81,7 @@ export const useAuthStore = defineStore('auth', {
       }
       this.token = token;
       this.user = user;
+      lastSyncAt = Date.now();
       localStorage.setItem('token', token);
       localStorage.setItem('user', JSON.stringify(user));
       startDisconnectPolling();
@@ -119,6 +124,7 @@ export const useAuthStore = defineStore('auth', {
     },
 
     logout() {
+      lastSyncAt = 0;
       this.token = null;
       this.user = null;
       localStorage.removeItem('token');
@@ -129,20 +135,34 @@ export const useAuthStore = defineStore('auth', {
     // Refresh the user's roles from the backend. The copy in localStorage can be stale
     // (roles changed since login) or edited by hand, so it must not be trusted for access
     // decisions. Returns true only if the backend answered.
-    async syncRoles() {
-      if (!this.token) return false;
-      try {
-        const response = await axios.get(`${API_URL}/user/profile`);
-        if (!response.data?.username) return false;
-        this.user = response.data;
-        localStorage.setItem('user', JSON.stringify(this.user));
-        return true;
-      } catch (error) {
-        // Expired or invalid token: log out instead of keeping the stale roles from localStorage
-        // (the axios interceptor deliberately lets /user/profile 401s through without redirecting)
-        if (error.response?.status === 401) this.logout();
-        return false;
-      }
+    //
+    // Une seule lecture à la fois, et une lecture de moins de SYNC_FRESH_MS suffit : au
+    // démarrage, l'application, le routeur et la page la demandaient chacun, et chaque
+    // ouverture d'une page de gestion attendait une nouvelle lecture avant de s'afficher
+    // (audit des lenteurs). Le serveur vérifie de toute façon les droits à chaque appel.
+    // `force` : relire même si la copie est récente (le verrou d'Erebordle peut tomber à tout moment).
+    syncRoles({ force = false } = {}) {
+      if (!this.token) return Promise.resolve(false);
+      if (syncInFlight) return syncInFlight;
+      if (!force && Date.now() - lastSyncAt < SYNC_FRESH_MS) return Promise.resolve(true);
+      syncInFlight = (async () => {
+        try {
+          const response = await axios.get(`${API_URL}/user/profile`);
+          if (!response.data?.username) return false;
+          this.user = response.data;
+          localStorage.setItem('user', JSON.stringify(this.user));
+          lastSyncAt = Date.now();
+          return true;
+        } catch (error) {
+          // Expired or invalid token: log out instead of keeping the stale roles from localStorage
+          // (the axios interceptor deliberately lets /user/profile 401s through without redirecting)
+          if (error.response?.status === 401) this.logout();
+          return false;
+        } finally {
+          syncInFlight = null;
+        }
+      })();
+      return syncInFlight;
     },
 
     async fetchUserProfile() {

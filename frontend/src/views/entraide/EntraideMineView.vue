@@ -149,12 +149,16 @@ watch(() => route.query.onglet, (value) => {
   if (key !== tab.value) tab.value = key;
 });
 
+// Seule la dernière lecture lancée compte (une plus ancienne ne remet pas une ligne déjà partie).
+let loadSeq = 0;
 async function load() {
+  const seq = ++loadSeq;
   error.value = '';
   try {
-    lists.value = await myEntraide.requests();
+    const data = await myEntraide.requests();
+    if (seq === loadSeq) lists.value = data;
   } catch (e) {
-    error.value = entraideError(e, 'Tes demandes n’ont pas pu être lues.');
+    if (seq === loadSeq) error.value = entraideError(e, 'Tes demandes n’ont pas pu être lues.');
   }
 }
 load();
@@ -169,12 +173,24 @@ function meta(r) {
   return parts.join(' · ');
 }
 
-async function act(key, id, action, fallback) {
+// Après un geste réussi, la ligne quitte sa liste tout de suite (`move` : la liste d'où elle part,
+// et celle où elle arrive) ; les listes et les chiffres se relisent ensuite, sans faire attendre
+// le bouton (audit des lenteurs).
+function moveRow(id, from, to) {
+  if (!lists.value) return;
+  const row = (lists.value[from] || []).find((r) => r.id === id);
+  const next = { ...lists.value, [from]: (lists.value[from] || []).filter((r) => r.id !== id) };
+  if (row && to) next[to] = [row, ...(next[to] || []).filter((r) => r.id !== id)];
+  lists.value = next;
+}
+
+async function act(key, id, action, fallback, move = null) {
   busy.value = key;
   rowError.value = { ...rowError.value, [id]: '' };
   try {
     await action();
-    await load();
+    if (move) moveRow(id, move[0], move[1]);
+    load();
     loadEntraideSummary(true).catch(() => {});
     return true;
   } catch (e) {
@@ -186,9 +202,9 @@ async function act(key, id, action, fallback) {
 }
 
 async function close(r) {
-  if (await act(`close:${r.id}`, r.id, () => helpRequests.close(r.id), 'La demande n’a pas pu être close.')) confirmClose.value = null;
+  if (await act(`close:${r.id}`, r.id, () => helpRequests.close(r.id), 'La demande n’a pas pu être close.', ['mine', null])) confirmClose.value = null;
 }
-const leave = (r) => act(`leave:${r.id}`, r.id, () => helpRequests.leave(r.id), 'Le retrait n’a pas pu être enregistré.');
+const leave = (r) => act(`leave:${r.id}`, r.id, () => helpRequests.leave(r.id), 'Le retrait n’a pas pu être enregistré.', ['joined', null]);
 // Accepter avec le personnage principal (le serveur le choisit) ; un autre personnage se choisit
 // sur la demande elle-même.
 const answer = (r, accept) => act(
@@ -196,6 +212,7 @@ const answer = (r, accept) => act(
   r.id,
   () => (accept ? helpRequests.acceptInvitation(r.id, {}) : helpRequests.declineInvitation(r.id)),
   'La réponse n’a pas pu être envoyée.',
+  ['invitations', null],
 );
 </script>
 
