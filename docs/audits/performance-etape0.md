@@ -240,3 +240,29 @@ ce qui reste, c'est le coût de chaque page même vide.
 - `EntraideMembers::snapshots` (aperçu de l'assistant, publication, détail pour l'auteur : tous les
   membres) : les jointures `ON p.character_id = c.id OR p.mule_id = m.id` deviennent deux branches
   `UNION ALL`, même résultat (`SnapshotTest`).
+
+## 9. Étape 5 faite (15 déc. 2026) : le front
+
+Vérifié dans le navigateur en local (compte de Siisko, sans aucun clic qui écrit) : accueil,
+Taverne, Classements, Apparence, Mes demandes, registre, Veille, statistiques, sans erreur.
+
+| Point | Avant | Après |
+|---|---|---|
+| Paquet JS principal | 1,08 Mo | 523 Ko (190 Ko compressé) |
+| Affichage au démarrage | après la sonde du pack Dofus (jusqu'à 1,5 s) | tout de suite |
+| `/user/profile` | au démarrage (×2), à chaque page de gestion, avant la fiche d'un membre | une fois toutes les 30 s au plus |
+| Classements, premier affichage | 2 appels | 1 appel ; une période déjà vue s'affiche tout de suite |
+| Apparence, onglet Ornements | toutes les images d'un coup | à l'approche de l'écran (9 → 37 sur 56 au fil du défilement) |
+| Mes demandes, après un clic | le bouton attend la relecture de toute la liste | la ligne part dès la réponse ; relecture en fond |
+| Transitions | 300 ms sur tous les éléments | 150 ms sur liens, boutons, onglets et champs ; rien sous `prefers-reduced-motion` |
+
+- Après un déploiement, un onglet resté ouvert recharge la page une fois (morceau introuvable) au
+  lieu de laisser le clic sans effet (`router.onError`, `vite:preloadError`).
+- La carte Taverne de l'accueil partage l'état du jour avec la Taverne.
+- Laissé tel quel, après mesure : la fiche d'un membre hors du registre charge `/characters/`
+  (2 à 3 requêtes, 0,2 s sur la base de dev) ; un point d'accès dédié n'apporterait presque rien.
+  Ce qui la ralentissait, c'était la relecture du profil avant chaque chargement.
+- L'Apparence n'est pas gardée d'une page à l'autre : une partie peut débloquer une récompense, la
+  page la relit donc à chaque visite (un appel).
+- Reste pour l'étape 6 : chaque appel à l'API part vers un autre domaine et paie une requête
+  `OPTIONS` préalable (visible sur chaque changement de classement).
