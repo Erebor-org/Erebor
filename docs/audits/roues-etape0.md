@@ -256,3 +256,12 @@ Un commit par sous-étape, rien sur `main`.
 4. **Un ornement par rang d'ancienneté**, pour que chacun ait un ornement sans jouer aux mini-jeux : les 8 récompenses `RANG_*` (série « Assiduité », aujourd'hui un titre seul) reçoivent chacune un ornement **différent**, de plus en plus prestigieux de Néophyte à Légende, choisi parmi les ornements libres du pack. Il devient équipable dans la page Apparence, et c'est lui que la roue montre par défaut (`rankLook.ornament`). Les ornements d'entraide 177 à 180 restent aux récompenses d'entraide. Damien choisit les 8 sur une planche d'aperçus (fin de l'étape 1). Le changement se fait **dans `feature/roues`** (catalogue `RewardCatalog`, synchronisé par `RewardCatalogWriter`, avec ses tests), à l'étape 2.
 5. Titre ou ornement équipé à moitié : on complète **seulement ce qui manque**, avec une ligne adaptée.
 6. `rankLook` calculé par le serveur : **oui**.
+
+## 5. Étape 1 : la roue (15 décembre 2026)
+
+- Commits `0c72764` (`wheelMath`), `4ee749d` (`wheelFace`, `useWheelSave`), `24b2231` (scène Three.js, `WheelStage3D`, `WheelFallback2D`, `WheelTicker`, démo `/styleguide#sg-wheel`). 30 nouveaux tests Vitest ; toute la suite passe.
+- Le guide de style a déjà la montagne : pour garder une scène 3D par page, on y affiche l'une **ou** l'autre (bouton « Afficher la roue » / « Afficher la montagne »).
+- Captures : `docs/design/captures/roues-etape1/` (12 et 150 parts, 48 parts à 375 px, un tirage en 7 images, le repli à plat à 375 px).
+- Mesures (navigateur de l'app, Mac, DPR 2, pendant un tirage) : **60 images/s** à 12 et à 150 parts, image la plus longue 19 ms ; en émulation mobile (375 × 812, DPR 2) : **60 images/s** aux deux tailles. L'émulation ne bride pas le processeur : à revérifier sur un vrai téléphone d'entrée de gamme.
+- Le morceau `wheelScene` pèse 5,5 Ko (Three.js est déjà un morceau partagé).
+- Planche des 112 ornements libres : `ornements-libres-1.png` à `-6.png` (rendus par `DofusOrnament`, numéro sous chacun).
