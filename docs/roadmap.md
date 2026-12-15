@@ -44,6 +44,7 @@
 - [ ] 2.7 Gazette et chronologie d'un membre (le journal `GuildEvent` et le fil d'activité existent déjà : il reste les pages)
 - [x] 2.8 **Statistiques** : « Le recensement d'Erebor », filtres combinés, paliers cliquables, figures, arrivées et départs, graphiques partagés avec bulle et vue tableau. Spec `docs/specs/07-statistiques.md` (10 décembre 2026)
 - [x] 2.8b **Roues** (lot 11) : une vraie roue 3D (Three.js, repli 2D) commune aux trois roues, tirage au sort `crypto` avant l'animation, roue des membres sur `GET /roues/membres` (scellé pendant Erebordle) avec portraits par sexe, apparence, couronne, fiche et révélation en pied, un ornement par rang d'ancienneté, roues des classes (en pied, deux apparences) et des nombres (0 à 9999, 200 au plus), choix gardés sur l'appareil, ancien code et `canvas-confetti` retirés. Spec `docs/specs/11-roues.md`, PR `docs/audits/roues-pr.md` (15 décembre 2026)
+- [x] 2.8c **Ornement de rang par défaut** : partout où l'apparence s'affiche (fiche, profil, classements, podium), le titre et l'ornement du rang d'ancienneté sont montrés tant que le membre n'en a pas choisi d'autres ; rangs atteints débloqués sans avoir joué ; la page Apparence s'ouvre sur « Obtenus ». Spec `docs/specs/10-mini-jeux.md` § 6, PR `docs/audits/ornement-de-rang-pr.md` (15 décembre 2026)
 
 ## Phase 3 : nouvelles données communautaires
 

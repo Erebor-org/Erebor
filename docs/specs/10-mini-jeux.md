@@ -236,6 +236,8 @@ Onglets **Skins, Titres, Ornements** ; à gauche le personnage sur son socle ave
 ### Où s'affiche l'apparence
 Le titre et l'ornement équipés : **fiche publique** (parchemin, lot 08), **profil**, **classements**, **podium**.
 
+**Par défaut, ceux du rang d'ancienneté** (décision du 15 décembre 2026) : sans titre ni ornement équipé, une carte montre le titre et l'ornement de la récompense RANG_* du rang d'ancienneté (calculé comme sur l'accueil et la roue). Chacun n'est remplacé que lorsque le membre en a choisi un autre ; « Remettre celui du rang » y revient. Les rangs atteints sont **débloqués même sans avoir joué**, et équiper son rang actuel n'enregistre rien (le membre suit son rang à la promotion). La page Apparence s'ouvre sur le filtre **Obtenus**.
+
 **Quand le personnage est debout** (fiche publique, Apparence, podium, téléphone) : **la plaque et son ornement flottent au-dessus de sa tête**, comme en jeu, jamais par-dessus le personnage. Le bloc de l'ornement est **ancré par le bas** juste au-dessus de la tête (quelques pixels d'écart), et la zone du personnage est assez haute pour l'ornement le plus haut (environ 0,8 × la largeur de l'ornement) ; s'il manque de place, on réduit la largeur de l'ornement, jamais on ne le pose sur le personnage. Voir `mini-jeux-n8-fiche-progression.jpg` et `mini-jeux-n7-apparence.jpg`. Sur les cartes du registre : le titre seul (l'ornement surchargerait les cartes). Le skin : page Apparence, fiche publique, podium.
 
 ## 7. Les droits
