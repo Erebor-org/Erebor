@@ -19,6 +19,7 @@ use Doctrine\DBAL\Connection;
 final class RewardView
 {
     public const MYSTERY = '???';
+    public const SECRET_HOW_TO = 'Un haut fait de la Taverne : il se révèle quand tu l\'obtiens.';
     private const CURVE_DAYS = 365;
     private const PROGRESS_SERIES = [RewardCatalog::SCORE, RewardCatalog::OMEGA, RewardCatalog::SONGEUR, RewardCatalog::ENTRAIDE, RewardCatalog::RANG];
 
@@ -39,6 +40,7 @@ final class RewardView
         $rarity = $this->rarities();
         $rankDays = $this->rankDays();
         $feats = $this->featsCount($owned);
+        $best = $this->bestPlays($userId);
 
         $items = [];
         foreach (RewardCatalog::all() as $code => $r) {
@@ -66,6 +68,11 @@ final class RewardView
                 'pct' => $rarity[$code] ?? null,
                 'pctLabel' => isset($rarity[$code]) ? RarityService::label($rarity[$code]) : null,
                 'progress' => $progress,
+                // Comment la débloquer (spec 10.1, § 7) : pour une récompense pas encore obtenue.
+                'howTo' => $mine !== null ? null : ($secret ? self::SECRET_HOW_TO : self::howTo($r['condition'])),
+                'rarityPct' => $rarity[$code] ?? null,
+                'cta' => $mine !== null || $secret ? null : self::cta($r['condition']),
+                'best' => $mine !== null || $secret ? null : ($best[$r['condition']['type']] ?? null),
             ];
         }
 
@@ -259,7 +266,8 @@ final class RewardView
         }
         $target = $c['type'] === RewardCatalog::C_RANK ? ($rankDays[$c['rank']] ?? null) : ($c['min'] ?? null);
 
-        return $target === null ? null : ['value' => min($value, $target), 'target' => $target];
+        // `have` et `need` (spec 10.1, § 7) ; `value` et `target` restent pour les pages existantes.
+        return $target === null ? null : ['value' => min($value, $target), 'target' => $target, 'have' => min($value, $target), 'need' => $target];
     }
 
     /** @return array<array<string, mixed>> */
@@ -271,6 +279,77 @@ final class RewardView
             'day' => (string) $r['day'], 'renownGames' => (int) $r['renown_games'], 'renownHelp' => (int) $r['renown_help'],
             'daysPlayed' => (int) $r['days_played'], 'rewardsCount' => (int) $r['rewards_count'],
         ], $this->db->fetchAllAssociative('SELECT day, renown_games, renown_help, days_played, rewards_count FROM member_progress_day WHERE user_id = ? AND day >= ? ORDER BY day', [$userId, $since]));
+    }
+
+    /**
+     * La meilleure partie du membre, pour les récompenses qui en dépendent (spec 10.1, § 7) :
+     * Draconiros, le Dofusdle Expert du jour trouvé au premier essai. Le moins d'essais, puis le
+     * plus récent : « Ta meilleure partie : 3 essais, le 12 déc. ».
+     *
+     * @return array<string, string>
+     */
+    private function bestPlays(int $userId): array
+    {
+        $row = $this->db->fetchAssociative(<<<'SQL'
+            SELECT jsonb_array_length(p.guesses) AS tries, z.day
+            FROM taverne_play p JOIN taverne_puzzle z ON z.id = p.puzzle_id
+            WHERE p.user_id = ? AND p.mode = 'DAILY' AND p.status = 'GAGNEE' AND z.game = 'DOFUSDLE' AND z.level = 'EXPERT'
+            ORDER BY jsonb_array_length(p.guesses) ASC, z.day DESC
+            LIMIT 1
+            SQL, [$userId]);
+        if ($row === false) {
+            return [];
+        }
+        $tries = (int) $row['tries'];
+        $months = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+        [, $m, $d] = explode('-', substr((string) $row['day'], 0, 10));
+
+        return [RewardCatalog::C_DRACONIROS => sprintf('Ta meilleure partie : %d essai%s, le %d %s', $tries, $tries > 1 ? 's' : '', (int) $d, $months[(int) $m - 1])];
+    }
+
+    /** Comment débloquer une récompense, en une phrase claire (spec 10.1, § 7). */
+    public static function howTo(array $c): string
+    {
+        $n = fn (int $v) => number_format($v, 0, ',', "\u{202F}");
+
+        return match ($c['type']) {
+            RewardCatalog::C_RENOWN_GAMES => sprintf('Atteindre %s de Renommée des jeux (cumulée, jamais remise à zéro).', $n($c['min'])),
+            RewardCatalog::C_DUELS_PLAYED => 'Jouer un premier duel (les duels arrivent bientôt).',
+            RewardCatalog::C_ELO_PEAK => sprintf('Atteindre une cote de %s en duel.', $n($c['min'])),
+            RewardCatalog::C_SEASON_PODIUM => $c['place'] === 1
+                ? 'Finir 1ᵉʳ de l\'Ascension d\'un mois (la Renommée des jeux du mois).'
+                : sprintf('Finir %dᵉ de l\'Ascension d\'un mois (la Renommée des jeux du mois).', $c['place']),
+            RewardCatalog::C_SEASON_DUEL_FIRST => 'Finir 1ᵉʳ d\'un classement de duel un mois.',
+            RewardCatalog::C_DAYS_PLAYED => sprintf('Jouer au moins une énigme du jour pendant %s jours.', $n($c['min'])),
+            RewardCatalog::C_STREAK => sprintf('Jouer au moins une énigme du jour %s jours d\'affilée.', $n($c['min'])),
+            RewardCatalog::C_HELP_OUTINGS => $c['min'] === 1 ? 'Aider lors d\'une sortie d\'entraide.' : sprintf('Aider lors de %s sorties d\'entraide.', $n($c['min'])),
+            RewardCatalog::C_SIX_DOFUS => 'Réussir les 7 jeux du jour le même jour.',
+            RewardCatalog::C_DRACONIROS => 'Trouver le Dofusdle Expert du jour au premier essai, sans indice.',
+            RewardCatalog::C_BEAT_TOP_ELO => 'Battre le n°1 d\'un classement de duel.',
+            RewardCatalog::C_FREE_RANK => $c['top'] === 1 ? 'Détenir le record d\'un mode libre.' : sprintf('Entrer dans le top %d d\'un mode libre.', $c['top']),
+            RewardCatalog::C_FEATS => $c['min'] === 1 ? 'Obtenir un autre haut fait de la Taverne.' : sprintf('Obtenir %d autres hauts faits de la Taverne.', $c['min']),
+            RewardCatalog::C_EVENT => 'Jouer les énigmes spéciales de l\'événement, quand il revient.',
+            RewardCatalog::C_RANK => sprintf('Atteindre le rang %s par l\'ancienneté dans la guilde.', $c['rank']),
+            default => self::conditionLabel($c),
+        };
+    }
+
+    /**
+     * Où aller pour la débloquer (spec 10.1, § 7), ou null quand rien ne s'y joue encore (duels,
+     * événements) ou que seul le temps compte (rangs).
+     *
+     * @return array{label: string, to: string}|null
+     */
+    public static function cta(array $c): ?array
+    {
+        return match ($c['type']) {
+            RewardCatalog::C_DRACONIROS => ['label' => 'Jouer le Dofusdle Expert', 'to' => '/taverne/dofusdle?niveau=expert'],
+            RewardCatalog::C_RENOWN_GAMES, RewardCatalog::C_DAYS_PLAYED, RewardCatalog::C_STREAK, RewardCatalog::C_SIX_DOFUS, RewardCatalog::C_FEATS => ['label' => 'Aller à la Taverne', 'to' => '/taverne'],
+            RewardCatalog::C_SEASON_PODIUM => ['label' => 'Voir l\'Ascension', 'to' => '/taverne/classements'],
+            RewardCatalog::C_FREE_RANK => ['label' => 'Jouer en mode libre', 'to' => '/taverne/dofusdle?mode=libre'],
+            RewardCatalog::C_HELP_OUTINGS => ['label' => 'Voir l\'entraide', 'to' => '/entraide'],
+            default => null,
+        };
     }
 
     /** La condition d'une récompense, en clair. */
