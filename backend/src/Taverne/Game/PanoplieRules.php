@@ -7,6 +7,7 @@ use App\Taverne\Play\BoardData;
 use App\Taverne\Play\GameRules;
 use App\Taverne\Play\GuessResult;
 use App\Taverne\Play\Norm;
+use App\Taverne\Draw\Eligibility;
 use App\Taverne\TaverneError;
 use App\Taverne\TaverneVocabulary as V;
 use Doctrine\DBAL\ArrayParameterType;
@@ -38,6 +39,7 @@ final class PanoplieRules implements GameRules, BoardData
     public function __construct(
         private readonly DofusAssets $assets,
         private readonly Connection $db,
+        private readonly Eligibility $eligibility,
     ) {
     }
 
@@ -67,33 +69,23 @@ final class PanoplieRules implements GameRules, BoardData
     }
 
     /**
-     * Les panoplies tirables entre deux niveaux : au moins 4 pièces, aucune d'apparat, toutes avec
-     * leur icône dans le pack.
+     * Les panoplies tirables entre deux niveaux : au moins 4 pièces, aucune d'apparat, et complètes
+     * (spec 10.1, § 1 : chaque pièce avec nom, icône du pack et type).
      *
      * @return int[]
      */
     public function pool(int $minLevel, int $maxLevel): array
     {
-        $rows = $this->db->fetchAllAssociative(<<<'SQL'
-            SELECT s.id, array_to_json(array_agg(i.icon_id)) AS icons
+        return array_map('intval', $this->db->fetchFirstColumn(<<<'SQL'
+            SELECT s.id
             FROM dofus_item_set s
             JOIN dofus_item i ON i.set_id = s.id AND i.is_active
-            JOIN dofus_item_type t ON t.id = i.type_id
-            WHERE s.is_active AND s.level BETWEEN :min AND :max
+            LEFT JOIN dofus_item_type t ON t.id = i.type_id
+            WHERE s.is_active AND s.level BETWEEN :min AND :max AND s.id = ANY(CAST(:ok AS int[]))
             GROUP BY s.id
-            HAVING count(*) >= :pieces AND bool_and(t.super_type_id NOT IN (:cosmetic))
+            HAVING count(*) >= :pieces AND bool_and(coalesce(t.super_type_id, 0) NOT IN (:cosmetic))
             ORDER BY s.id
-            SQL, ['min' => $minLevel, 'max' => $maxLevel, 'pieces' => self::MIN_PIECES, 'cosmetic' => self::COSMETIC_SUPER_TYPES], ['cosmetic' => ArrayParameterType::INTEGER]);
-
-        $ids = [];
-        foreach ($rows as $r) {
-            $icons = json_decode((string) $r['icons'], true) ?: [];
-            if (array_filter($icons, fn ($icon) => $icon === null || !$this->assets->has(self::icon((int) $icon))) === []) {
-                $ids[] = (int) $r['id'];
-            }
-        }
-
-        return $ids;
+            SQL, ['min' => $minLevel, 'max' => $maxLevel, 'pieces' => self::MIN_PIECES, 'cosmetic' => self::COSMETIC_SUPER_TYPES, 'ok' => Eligibility::sqlArray($this->eligibility->ids(V::PANOPLIE))], ['cosmetic' => ArrayParameterType::INTEGER]));
     }
 
     /**

@@ -3,6 +3,7 @@
 namespace App\Taverne\Search;
 
 use App\Dofus\DofusAssets;
+use App\Taverne\Draw\Eligibility;
 use App\Taverne\Game\Feedback;
 use App\Taverne\Game\ArtisanRules;
 use App\Taverne\Game\FragmentRules;
@@ -22,7 +23,8 @@ use Doctrine\DBAL\Connection;
  * - `items` : les pièces de panoplie hors apparat (Panoplie), avec leur icône et leur type ;
  * - `members` : le pseudo seul des principaux actifs (décision du 14 décembre : aucun portrait,
  *   aucune autre information).
- * Les noms qui commencent par la saisie passent devant ; accents ignorés.
+ * Les noms qui commencent par la saisie passent devant ; accents ignorés. Seules les cibles
+ * complètes sont proposées (spec 10.1, § 1).
  */
 final class TaverneSearch
 {
@@ -33,6 +35,7 @@ final class TaverneSearch
         private readonly DofusAssets $assets,
         private readonly FragmentRules $fragmentRules,
         private readonly ArtisanRules $artisanRules,
+        private readonly Eligibility $eligibility,
     ) {
     }
 
@@ -57,19 +60,19 @@ final class TaverneSearch
     }
 
     /** @param string[]|null $types les types, sinon ceux du niveau de Dofusdle */
-    private function monsters(string $like, string $prefix, string $level, ?array $types = null): array
+    private function monsters(string $like, string $prefix, string $level, ?array $types = null, string $game = V::DOFUSDLE): array
     {
         $types ??= V::DOFUSDLE_POOLS[$level] ?? throw TaverneError::invalid('Niveau inconnu.');
         $fold = Feedback::foldSql('name');
         $rows = $this->db->fetchAllAssociative(sprintf(<<<'SQL'
             SELECT id, name, gfx_id FROM dofus_monster WHERE id IN (
                 SELECT min(id) FROM dofus_monster
-                WHERE is_active AND is_visible AND type IN (:types) AND %1$s LIKE :like
+                WHERE is_active AND is_visible AND type IN (:types) AND id = ANY(CAST(:ok AS int[])) AND %1$s LIKE :like
                 GROUP BY lower(name)
             )
             ORDER BY (%1$s LIKE :prefix) DESC, name ASC
             LIMIT %2$d
-            SQL, $fold, self::LIMIT), ['types' => $types, 'like' => $like, 'prefix' => $prefix], ['types' => ArrayParameterType::STRING]);
+            SQL, $fold, self::LIMIT), ['types' => $types, 'ok' => Eligibility::sqlArray($this->eligibility->ids($game)), 'like' => $like, 'prefix' => $prefix], ['types' => ArrayParameterType::STRING]);
 
         return array_map(fn (array $r) => [
             'id' => (int) $r['id'],
@@ -81,12 +84,12 @@ final class TaverneSearch
     private function fragment(string $like, string $prefix, string $q): array
     {
         $classes = [];
-        foreach ($this->fragmentRules->breeds() as $id => $name) {
+        foreach ($this->fragmentRules->playableBreeds() as $id => $name) {
             if (str_contains(Feedback::fold($name), $q)) {
                 $classes[] = ['id' => -$id, 'name' => $name, 'prefix' => str_starts_with(Feedback::fold($name), $q)];
             }
         }
-        $monsters = array_map(fn (array $m) => ['id' => $m['id'], 'name' => $m['name'], 'prefix' => str_starts_with(Feedback::fold($m['name']), $q)], $this->monsters($like, $prefix, V::LEVEL_NORMAL, V::FRAGMENT_MONSTERS));
+        $monsters = array_map(fn (array $m) => ['id' => $m['id'], 'name' => $m['name'], 'prefix' => str_starts_with(Feedback::fold($m['name']), $q)], $this->monsters($like, $prefix, V::LEVEL_NORMAL, V::FRAGMENT_MONSTERS, V::FRAGMENT));
         $all = array_merge($classes, $monsters);
         usort($all, fn (array $a, array $b) => [$b['prefix'], $a['name']] <=> [$a['prefix'], $b['name']]);
 
@@ -136,10 +139,10 @@ final class TaverneSearch
         $fold = Feedback::foldSql('pseudo');
         $rows = $this->db->fetchAllAssociative(sprintf(<<<'SQL'
             SELECT id, pseudo FROM characters
-            WHERE is_archived = false AND %1$s LIKE :like
+            WHERE is_archived = false AND id = ANY(CAST(:ok AS int[])) AND %1$s LIKE :like
             ORDER BY (%1$s LIKE :prefix) DESC, pseudo ASC
             LIMIT %2$d
-            SQL, $fold, self::LIMIT), ['like' => $like, 'prefix' => $prefix]);
+            SQL, $fold, self::LIMIT), ['ok' => Eligibility::sqlArray($this->eligibility->ids(V::EREBORDLE)), 'like' => $like, 'prefix' => $prefix]);
 
         return array_map(fn (array $r) => ['id' => (int) $r['id'], 'name' => $r['pseudo']], $rows);
     }

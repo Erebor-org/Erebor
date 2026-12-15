@@ -7,6 +7,7 @@ use App\Taverne\Play\BoardData;
 use App\Taverne\Play\GameRules;
 use App\Taverne\Play\GuessResult;
 use App\Taverne\Play\Norm;
+use App\Taverne\Draw\Eligibility;
 use App\Taverne\TaverneError;
 use App\Taverne\TaverneVocabulary as V;
 use Doctrine\DBAL\Connection;
@@ -28,8 +29,8 @@ final class ArtisanRules implements GameRules, BoardData
     public const LINKS = 3;
     /** Le tirage du jour (« Facile ») : des objets jusqu'au niveau 100. */
     public const DAILY_MAX_LEVEL = 100;
-    /** La forgemagie (des runes, pas des fabrications) et l'élevage (des croisements de montures). */
-    private const EXCLUDED_JOBS = [44, 48, 62, 63, 64, 74, 79];
+    /** La forgemagie, l'élevage et « Base » (voir Eligibility). */
+    private const EXCLUDED_JOBS = Eligibility::ARTISAN_EXCLUDED_JOBS;
 
     /** @var array<int, array{id: int, name: string, iconId: int, level: int, job: string, ingredients: array<int, int>}>|null */
     private ?array $recipes = null;
@@ -42,6 +43,7 @@ final class ArtisanRules implements GameRules, BoardData
         private readonly DofusAssets $assets,
         private readonly Connection $db,
         #[Autowire(service: 'taverne.cache')] private readonly CacheInterface $cache,
+        private readonly Eligibility $eligibility,
     ) {
     }
 
@@ -75,8 +77,8 @@ final class ArtisanRules implements GameRules, BoardData
         if ($this->recipes === null) {
             // Vérifier des milliers d'icônes à chaque essai coûte cher : la table se garde en cache,
             // sous une clé qui change avec le pack et avec la synchro des recettes et des objets.
-            $stamp = $this->db->fetchOne('SELECT concat((SELECT count(*) FROM dofus_recipe), \'|\', (SELECT max(synced_at) FROM dofus_recipe), \'|\', (SELECT max(synced_at) FROM dofus_item))');
-            $key = 'artisan_recipes_' . md5($this->assets->version() . '|' . $stamp);
+            $stamp = $this->db->fetchOne('SELECT concat((SELECT count(*) FROM dofus_recipe), \'|\', (SELECT max(synced_at) FROM dofus_recipe), \'|\', (SELECT count(*) FROM dofus_item), \'|\', (SELECT max(synced_at) FROM dofus_item))');
+            $key = 'artisan_recipes_v2_' . md5($this->assets->version() . '|' . $stamp);
             [$this->recipes, $this->usedIn] = $this->cache->get($key, fn () => $this->buildRecipes());
         }
 
@@ -96,15 +98,16 @@ final class ArtisanRules implements GameRules, BoardData
             WHERE r.is_active AND r.job_id NOT IN (%s) AND i.icon_id IS NOT NULL
             ORDER BY r.result_id
             SQL, implode(', ', self::EXCLUDED_JOBS)));
-        $icons = $this->ingredientIcons();
         foreach ($rows as $r) {
-            if (!$this->assets->has(PanoplieRules::icon((int) $r['icon_id']))) {
+            // Une recette incomplète (objet ou ressource sans nom ni icône) est écartée tout entière :
+            // en retirer la ressource fautive montrerait une recette fausse (spec 10.1, § 1).
+            if (!$this->eligibility->accepts(V::ARTISAN, (int) $r['result_id'])) {
                 continue;
             }
             $ingredients = [];
             foreach (json_decode((string) $r['ingredients'], true) ?: [] as $ing) {
                 $id = (int) ($ing['itemId'] ?? 0);
-                if ($id > 0 && isset($icons[$id])) {
+                if ($id > 0) {
                     $ingredients[$id] = (int) ($ing['qty'] ?? 1);
                 }
             }
@@ -295,23 +298,6 @@ final class ArtisanRules implements GameRules, BoardData
         }
 
         return null;
-    }
-
-    /** @return array<int, true> les ressources qui ont une icône dans le pack */
-    private function ingredientIcons(): array
-    {
-        $icons = [];
-        foreach ($this->db->fetchAllAssociative(<<<'SQL'
-            SELECT DISTINCT i.id, i.icon_id FROM dofus_item i
-            JOIN (SELECT DISTINCT (e->>'itemId')::int AS id FROM dofus_recipe r, jsonb_array_elements(r.ingredients) e WHERE r.is_active) u ON u.id = i.id
-            WHERE i.icon_id IS NOT NULL
-            SQL) as $r) {
-            if ($this->assets->has(PanoplieRules::icon((int) $r['icon_id']))) {
-                $icons[(int) $r['id']] = true;
-            }
-        }
-
-        return $icons;
     }
 
     /** @return array{id: int, name: string, image: ?string} */

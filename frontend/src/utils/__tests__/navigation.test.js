@@ -28,12 +28,12 @@ describe('navFor', () => {
   it('donne aux enrôleurs le lien Membres seul, puis l’onglet Outils', () => {
     expect(keys(ENROLEUR)).toEqual(['home', 'members', 'entraide', 'taverne', 'tools', 'stats', 'wheels']);
     expect(section(ENROLEUR, 'members')).toEqual({ key: 'members', label: 'Membres', to: '/membres', locked: false });
-    expect(itemKeys(section(ENROLEUR, 'tools'))).toEqual(['blacklist', 'ghosts', 'archive']);
+    expect(itemKeys(section(ENROLEUR, 'tools'))).toEqual(['blacklist', 'ghosts', 'archive', 'erebordle']);
   });
 
   it('ajoute les avertissements pour la table ronde, rangs et utilisateurs pour les Meneurs', () => {
-    expect(itemKeys(section(TABLE_RONDE, 'tools'))).toEqual(['blacklist', 'ghosts', 'archive', 'warnings']);
-    expect(itemKeys(section(MENEUR, 'tools'))).toEqual(['blacklist', 'ghosts', 'archive', 'warnings', 'ranks', 'users']);
+    expect(itemKeys(section(TABLE_RONDE, 'tools'))).toEqual(['blacklist', 'ghosts', 'archive', 'erebordle', 'warnings']);
+    expect(itemKeys(section(MENEUR, 'tools'))).toEqual(['blacklist', 'ghosts', 'archive', 'erebordle', 'warnings', 'ranks', 'users']);
   });
 
   it('garde « Blacklist », marque la Veille en bêta et relie chaque outil à son compteur', () => {

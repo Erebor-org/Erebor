@@ -9,6 +9,7 @@ use App\Taverne\Play\BonusRound;
 use App\Taverne\Play\GameRules;
 use App\Taverne\Play\GuessResult;
 use App\Taverne\Play\Norm;
+use App\Taverne\Draw\Eligibility;
 use App\Taverne\TaverneError;
 use App\Taverne\TaverneVocabulary as V;
 use Doctrine\DBAL\Connection;
@@ -44,6 +45,7 @@ final class SortdleRules implements GameRules, BoardImage, BoardData, BonusRound
     public function __construct(
         private readonly DofusAssets $assets,
         private readonly Connection $db,
+        private readonly Eligibility $eligibility,
     ) {
     }
 
@@ -125,6 +127,17 @@ final class SortdleRules implements GameRules, BoardImage, BoardData, BonusRound
     }
 
     /**
+     * Les sorts en jeu : complets (spec 10.1, § 1 : nom et PA ; « aucun » élément est valable),
+     * plus la réponse de l'énigme en cours ($keep), qui reste jouable.
+     *
+     * @return array<int, array{id: int, name: string, iconId: int, breedId: int, ap: ?int, order: ?int, elements: string[]}>
+     */
+    public function playable(?int $keep = null): array
+    {
+        return array_filter($this->spells(), fn (int $id) => $id === $keep || $this->eligibility->accepts(V::SORTDLE, $id), ARRAY_FILTER_USE_KEY);
+    }
+
+    /**
      * Le vivier : tous les sorts de classe, ou les premiers de chaque classe (Facile).
      *
      * @return int[]
@@ -132,7 +145,7 @@ final class SortdleRules implements GameRules, BoardImage, BoardData, BonusRound
     public function pool(?int $maxOrder = null): array
     {
         $ids = [];
-        foreach ($this->spells() as $id => $s) {
+        foreach ($this->playable() as $id => $s) {
             if ($maxOrder === null || ($s['order'] !== null && $s['order'] <= $maxOrder)) {
                 $ids[] = $id;
             }
@@ -158,7 +171,7 @@ final class SortdleRules implements GameRules, BoardImage, BoardData, BonusRound
             return new GuessResult(false, $guess, [], miss: !$right);
         }
 
-        $id = $this->resolveSpell($value, $spell['breedId']);
+        $id = $this->resolveSpell($value, $spell['breedId'], $spell['id']);
         $right = $id === $spell['id'];
         $guess = ['id' => $id, 'name' => $this->spells()[$id]['name'], 'step' => self::STEP_SPELL, 'right' => $right];
         $last = self::spellTries($guesses) + 1 >= self::BONUS_TRIES;
@@ -227,7 +240,7 @@ final class SortdleRules implements GameRules, BoardImage, BoardData, BonusRound
         if ($data['step'] === self::STEP_SPELL) {
             $breedId = $this->spell($puzzle['answer_ref'])['breedId'];
             $names = [];
-            foreach ($this->spells() as $s) {
+            foreach ($this->playable($puzzle['answer_ref']) as $s) {
                 if ($s['breedId'] === $breedId) {
                     $names[] = ['id' => $s['id'], 'name' => $s['name']];
                 }
@@ -283,16 +296,17 @@ final class SortdleRules implements GameRules, BoardImage, BoardData, BonusRound
         throw TaverneError::invalid('Choisis une classe.');
     }
 
-    private function resolveSpell(mixed $value, int $breedId): int
+    private function resolveSpell(mixed $value, int $breedId, int $answer): int
     {
         $class = $this->breeds()[$breedId] ?? '';
+        $spells = $this->playable($answer);
         if (is_int($value) || (is_string($value) && ctype_digit($value))) {
-            $s = $this->spells()[(int) $value] ?? null;
+            $s = $spells[(int) $value] ?? null;
 
             return $s !== null && $s['breedId'] === $breedId ? $s['id'] : throw TaverneError::invalid(sprintf('Ce n\'est pas un sort de %s.', $class));
         }
         if (is_string($value)) {
-            foreach ($this->spells() as $id => $s) {
+            foreach ($spells as $id => $s) {
                 if ($s['breedId'] === $breedId && Feedback::fold($s['name']) === Feedback::fold($value)) {
                     return $id;
                 }

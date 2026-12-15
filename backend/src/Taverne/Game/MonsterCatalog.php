@@ -2,6 +2,7 @@
 
 namespace App\Taverne\Game;
 
+use App\Taverne\Draw\Eligibility;
 use App\Taverne\TaverneError;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
@@ -9,62 +10,71 @@ use Doctrine\DBAL\Connection;
 /**
  * Les monstres tels que les lisent les jeux (Dofusdle, Avis de recherche, Fragment) : un monstre
  * et ce qu'en montrent colonnes et indices, et l'essai d'un joueur ramené à un monstre d'un
- * vivier. Seulement des monstres actifs et tirables ; deux homonymes comptent pour un (le plus
- * petit id, comme au tirage).
+ * vivier. Seulement des monstres actifs, tirables et complets pour le jeu (spec 10.1, § 1) ;
+ * deux homonymes comptent pour un (le plus petit id, comme au tirage).
  */
 final class MonsterCatalog
 {
     /** @var array<int, array> */
     private array $cache = [];
 
-    public function __construct(private readonly Connection $db)
+    public const UNKNOWN = 'Ce monstre n\'existe pas dans le bestiaire.';
+
+    public function __construct(private readonly Connection $db, private readonly Eligibility $eligibility)
     {
     }
 
     /**
-     * Les représentants (un par nom) des monstres de ces types ; avec $withZone, seulement ceux
-     * dont on connaît au moins une zone (l'affiche de l'Avis de recherche en a besoin).
+     * Les représentants (un par nom) des monstres complets pour ce jeu (spec 10.1, § 1) parmi ces
+     * types.
      *
      * @param string[] $types
      *
      * @return int[]
      */
-    public function pool(array $types, bool $withZone = false): array
+    public function pool(array $types, string $game): array
     {
         if ($types === []) {
             return [];
         }
-        $zone = $withZone ? "AND (subarea_ids <> '[]' OR area_ids <> '[]')" : '';
 
-        return array_map('intval', $this->db->fetchFirstColumn(<<<SQL
+        return array_map('intval', $this->db->fetchFirstColumn(<<<'SQL'
             SELECT min(id) FROM dofus_monster
-            WHERE is_active AND is_visible AND type IN (:types) $zone
+            WHERE is_active AND is_visible AND type IN (:types) AND id = ANY(CAST(:ok AS int[]))
             GROUP BY lower(name)
             ORDER BY 1
-            SQL, ['types' => $types], ['types' => ArrayParameterType::STRING]));
+            SQL, ['types' => $types, 'ok' => Eligibility::sqlArray($this->eligibility->ids($game))], ['types' => ArrayParameterType::STRING]));
     }
 
     /**
-     * L'id du monstre essayé (par son id ou son nom), ramené au représentant de son nom parmi ces
-     * types.
+     * L'id du monstre essayé (par son id ou son nom), ramené au représentant de son nom parmi les
+     * monstres complets de ces types. Un monstre incomplet répond comme un nom inconnu ; la
+     * réponse de l'énigme en cours ($keep) reste toujours acceptée (une énigme tirée reste
+     * jouable même si sa cible est devenue incomplète).
      *
      * @param string[] $types
      *
-     * @throws TaverneError inconnu, ou hors de ces types ($outside)
+     * @throws TaverneError inconnu, incomplet, ou hors de ces types ($outside)
      */
-    public function resolve(mixed $value, array $types, string $outside): int
+    public function resolve(mixed $value, array $types, string $outside, string $game, ?int $keep = null): int
     {
         $name = $this->nameOf($value);
         if ($name === null) {
-            throw TaverneError::invalid('Ce monstre n\'existe pas dans le bestiaire.');
+            throw TaverneError::invalid(self::UNKNOWN);
         }
-        $id = $this->db->fetchOne(
-            'SELECT min(id) FROM dofus_monster WHERE is_active AND is_visible AND lower(name) = lower(:name) AND type IN (:types)',
-            ['name' => $name, 'types' => $types],
-            ['types' => ArrayParameterType::STRING],
-        );
-        if ($id === null || $id === false) {
+        $params = ['name' => $name, 'types' => $types];
+        $kinds = ['types' => ArrayParameterType::STRING];
+        $sql = 'SELECT min(id) FROM dofus_monster WHERE is_active AND is_visible AND lower(name) = lower(:name) AND type IN (:types)';
+        $any = $this->db->fetchOne($sql, $params, $kinds);
+        if ($any === null || $any === false) {
             throw TaverneError::invalid($outside);
+        }
+        if ($keep !== null && Feedback::fold($this->get($keep)['name']) === Feedback::fold($name)) {
+            return $keep;
+        }
+        $id = $this->db->fetchOne($sql . ' AND id = ANY(CAST(:ok AS int[]))', $params + ['ok' => Eligibility::sqlArray($this->eligibility->ids($game))], $kinds);
+        if ($id === null || $id === false) {
+            throw TaverneError::invalid(self::UNKNOWN);
         }
 
         return (int) $id;

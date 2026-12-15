@@ -2,9 +2,11 @@
 
 namespace App\Tests\Taverne;
 
+use App\Entity\Characters;
 use App\Entity\Ranks;
 use App\Entity\User;
 use App\Taverne\Draw\DofusdlePool;
+use App\Taverne\Draw\Eligibility;
 use App\Taverne\Draw\ErebordlePool;
 use App\Taverne\Draw\PuzzleDrawer;
 use App\Taverne\ParisDay;
@@ -35,6 +37,8 @@ abstract class TaverneTestCase extends DatabaseTestCase
 
     protected Connection $db;
     protected Ranks $rank;
+    /** Le recruteur des membres de test (archivé : il n'entre dans aucun jeu ni aucun classement). */
+    protected Characters $founder;
 
     protected function setUp(): void
     {
@@ -45,6 +49,8 @@ abstract class TaverneTestCase extends DatabaseTestCase
         static::getContainer()->get('cache.discord_rate_limiter_test')->clear();
         $this->db = $this->em->getConnection();
         $this->rank = $this->makeRank('Néophyte', 1);
+        $this->founder = $this->makeCharacter('Fondateur', $this->rank, '-3000 days');
+        $this->founder->setIsArchived(true);
         $this->em->flush();
         static::getContainer()->get(RewardCatalogWriter::class)->write();
     }
@@ -54,26 +60,43 @@ abstract class TaverneTestCase extends DatabaseTestCase
         static::mockTime($utc . ' UTC');
     }
 
-    /** Un membre actif : un compte relié à son principal non archivé. */
+    /**
+     * Un membre actif : un compte relié à son principal non archivé, à la fiche complète (recrue
+     * du fondateur : spec 10.1, § 1).
+     */
     protected function member(string $pseudo, string $recruitedAt = '-30 days'): User
     {
         // Après une requête HTTP, l'EntityManager a été vidé : le rang est repris par référence.
         $rank = $this->em->contains($this->rank) ? $this->rank : $this->em->getReference(Ranks::class, $this->rank->getId());
-        $character = $this->makeCharacter($pseudo, $rank, $recruitedAt);
+        $founder = $this->em->contains($this->founder) ? $this->founder : $this->em->getReference(Characters::class, $this->founder->getId());
+        $character = $this->makeCharacter($pseudo, $rank, $recruitedAt, $founder);
         $this->em->flush();
         $user = $this->makeUser(strtolower($pseudo), ['ROLE_USER'], $character);
         $this->em->flush();
+        $this->forgetEligibility();
 
         return $user;
     }
 
-    /** Un monstre du bestiaire (tirable par défaut). */
-    protected function monster(int $id, string $name, string $type, bool $visible = true, bool $active = true): void
+    /**
+     * Un monstre du bestiaire (tirable par défaut), complet pour Dofusdle (spec 10.1, § 1) : une
+     * famille, une région et une zone, et son image dans le pack de test (monstres 1 à 30 et 5001).
+     * Avec $complete = false, sans région ni zone.
+     */
+    protected function monster(int $id, string $name, string $type, bool $visible = true, bool $active = true, bool $complete = true): void
     {
+        $this->db->executeStatement("INSERT INTO dofus_monster_race (id, name, super_race_id, is_active, synced_at) VALUES (1, 'Famille d''essai', 1, true, now()) ON CONFLICT (id) DO NOTHING");
         $this->db->executeStatement(<<<'SQL'
             INSERT INTO dofus_monster (id, name, gfx_id, race_id, super_race_id, level_min, level_max, type, area_ids, subarea_ids, dungeon_id, drops, is_visible, is_active, synced_at)
-            VALUES (?, ?, ?, 1, 1, 10, 20, ?, '[]', '[]', NULL, '[]', CAST(? AS boolean), CAST(? AS boolean), now())
-            SQL, [$id, $name, $id, $type, $visible ? 'true' : 'false', $active ? 'true' : 'false']);
+            VALUES (?, ?, ?, 1, 1, 10, 20, ?, CAST(? AS jsonb), CAST(? AS jsonb), NULL, '[]', CAST(? AS boolean), CAST(? AS boolean), now())
+            SQL, [$id, $name, $id, $type, $complete ? '[1]' : '[]', $complete ? '[11]' : '[]', $visible ? 'true' : 'false', $active ? 'true' : 'false']);
+        $this->forgetEligibility();
+    }
+
+    /** Les cibles complètes se gardent le temps d'une requête : un test qui en ajoute les oublie. */
+    protected function forgetEligibility(): void
+    {
+        static::getContainer()->get(Eligibility::class)->forget();
     }
 
     /**
@@ -95,6 +118,7 @@ abstract class TaverneTestCase extends DatabaseTestCase
             INSERT INTO dofus_monster (id, name, gfx_id, race_id, super_race_id, level_min, level_max, type, area_ids, subarea_ids, dungeon_id, drops, is_visible, is_active, synced_at)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, CAST(? AS jsonb), CAST(? AS jsonb), NULL, '[]', true, true, now())
             SQL, [$id, $name, $gfx ?? $id, $race, $superRace, $level, $level + 10, $type, json_encode($areas), json_encode($subareas)]);
+        $this->forgetEligibility();
     }
 
     /** Une énigme du jour posée à la main (pour viser une réponse connue). */
@@ -117,7 +141,9 @@ abstract class TaverneTestCase extends DatabaseTestCase
 
     protected function drawer(?\Random\Randomizer $random = null): PuzzleDrawer
     {
-        return new PuzzleDrawer($this->db, $this->paris(), [new DofusdlePool($this->db, 120), new ErebordlePool($this->db, 30)], $random);
+        $container = static::getContainer();
+
+        return new PuzzleDrawer($this->db, $this->paris(), [$container->get(DofusdlePool::class), $container->get(ErebordlePool::class)], $random);
     }
 
     /** Le service des parties, avec les règles factices de Dofusdle et d'Erebordle. */

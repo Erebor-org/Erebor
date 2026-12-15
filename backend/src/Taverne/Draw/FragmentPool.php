@@ -28,8 +28,8 @@ final class FragmentPool implements TargetPool
     public function candidates(string $level): array
     {
         return array_merge(
-            array_map(fn (int $id) => -$id, array_keys($this->rules->breeds())),
-            $this->monsters->pool(V::FRAGMENT_MONSTERS),
+            array_map(fn (int $id) => -$id, array_keys($this->rules->playableBreeds())),
+            $this->monsters->pool(V::FRAGMENT_MONSTERS, V::FRAGMENT),
         );
     }
 

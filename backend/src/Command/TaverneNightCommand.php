@@ -3,6 +3,7 @@
 namespace App\Command;
 
 use App\Taverne\TaverneNight;
+use App\Taverne\TaverneVocabulary as V;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -33,10 +34,19 @@ class TaverneNightCommand extends Command
     {
         $r = $this->night->run((bool) $input->getOption('force'));
         $show = fn ($v) => $v === null ? 'déjà fait' : (string) $v;
-        (new SymfonyStyle($input, $output))->text(sprintf(
+        $io = new SymfonyStyle($input, $output);
+        $io->text(sprintf(
             'Jour %s · nouvelles récompenses : %s (annoncées : %d) · raretés recalculées : %s · lignes de progression : %s',
             $r['day'], $show($r['rewards']), $r['announced'], $show($r['rarity']), $show($r['progress']),
         ));
+        $lines = [];
+        foreach ($r['excluded'] ?? [] as $game => $e) {
+            $reasons = implode(', ', array_map(fn (string $why, int $n) => sprintf('%s : %d', $why, $n), array_keys($e['reasons']), $e['reasons']));
+            $lines[] = sprintf('%s : %d écartées sur %d%s', V::GAME_LABELS[$game] ?? $game, $e['excluded'], $e['total'], $reasons !== '' ? ' (' . $reasons . ')' : '');
+        }
+        if ($lines !== []) {
+            $io->text(['Cibles incomplètes, écartées des jeux :', ...array_map(fn (string $l) => '  ' . $l, $lines)]);
+        }
 
         return Command::SUCCESS;
     }

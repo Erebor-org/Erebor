@@ -50,6 +50,7 @@ parameters:
     - '^/me/help-requests(/|$)'
     - '^/notifications(/|$)'
     - '^/taverne/ladders(/|$)'
+    - '^/registre/outils/erebordle(/|$)'
 
 services:
   # default configuration for services in *this* file

@@ -7,6 +7,7 @@ use App\Taverne\Play\BoardImage;
 use App\Taverne\Play\GameRules;
 use App\Taverne\Play\GuessResult;
 use App\Taverne\Play\Norm;
+use App\Taverne\Draw\Eligibility;
 use App\Taverne\TaverneError;
 use App\Taverne\TaverneVocabulary as V;
 use Doctrine\DBAL\Connection;
@@ -34,6 +35,7 @@ final class FragmentRules implements GameRules, BoardImage
         private readonly MonsterCatalog $monsters,
         private readonly DofusAssets $assets,
         private readonly Connection $db,
+        private readonly Eligibility $eligibility,
     ) {
     }
 
@@ -78,28 +80,45 @@ final class FragmentRules implements GameRules, BoardImage
         return $this->breeds;
     }
 
-    /** L'essai ramené à une cible : -id d'une classe, ou id d'un boss. */
-    public function resolve(mixed $value): int
+    /**
+     * Les classes en jeu : avec leur illustration, et complètes (spec 10.1, § 1).
+     *
+     * @return array<int, string>
+     */
+    public function playableBreeds(): array
     {
+        return array_filter($this->breeds(), fn (int $id) => $this->eligibility->accepts(V::FRAGMENT, -$id), ARRAY_FILTER_USE_KEY);
+    }
+
+    /**
+     * L'essai ramené à une cible : -id d'une classe, ou id d'un boss. Une cible incomplète répond
+     * comme un nom inconnu, sauf la réponse de l'énigme en cours ($answer).
+     */
+    public function resolve(mixed $value, ?int $answer = null): int
+    {
+        $breeds = $this->playableBreeds();
+        if ($answer !== null && $answer < 0 && isset($this->breeds()[-$answer])) {
+            $breeds[-$answer] = $this->breeds()[-$answer];
+        }
         if (is_int($value) || (is_string($value) && preg_match('/^-\d+$/', $value))) {
             if ((int) $value < 0) {
-                return isset($this->breeds()[-(int) $value]) ? (int) $value : throw TaverneError::invalid('Cette classe n\'existe pas.');
+                return isset($breeds[-(int) $value]) ? (int) $value : throw TaverneError::invalid('Cette classe n\'existe pas.');
             }
         }
         if (is_string($value)) {
-            foreach ($this->breeds() as $id => $name) {
+            foreach ($breeds as $id => $name) {
                 if (Feedback::fold($name) === Feedback::fold($value)) {
                     return -$id;
                 }
             }
         }
 
-        return $this->monsters->resolve($value, V::FRAGMENT_MONSTERS, 'Fragment ne montre que des boss de donjon et des classes.');
+        return $this->monsters->resolve($value, V::FRAGMENT_MONSTERS, 'Fragment ne montre que des boss de donjon et des classes.', V::FRAGMENT, $answer !== null && $answer > 0 ? $answer : null);
     }
 
     public function evaluate(array $puzzle, mixed $value, array $guesses = []): GuessResult
     {
-        $id = $this->resolve($value);
+        $id = $this->resolve($value, $puzzle['answer_ref']);
         $target = $this->target($id);
 
         return new GuessResult($id === $puzzle['answer_ref'], ['id' => $id, 'name' => $target['name'], 'image' => $target['image']], []);
