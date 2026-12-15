@@ -9,7 +9,11 @@
       les classements et l’annuaire d’entraide restent fermés.
     </p>
     <p class="sn-text">Ils rouvrent dès que tu trouves, que tu abandonnes ou que le chrono s’arrête.</p>
-    <RouterLink v-if="resume" :to="RESUME_PATH" class="sn-btn">Reprendre ma partie</RouterLink>
+    <div v-if="resume || $slots.actions" class="sn-actions">
+      <RouterLink v-if="resume" :to="RESUME_PATH" class="sn-btn">Reprendre ma partie</RouterLink>
+      <!-- D'autres issues selon la page (la roue des membres renvoie à la roue des classes) -->
+      <slot name="actions" />
+    </div>
   </section>
 </template>
 
@@ -61,7 +65,9 @@ onMounted(() => {
 .sn-seal svg { width: 38px; height: 38px; }
 .sn-title { margin: 0; font-family: var(--er-font-display); font-size: 24px; font-weight: 700; line-height: 1.25; color: var(--er-ink); }
 .sn-text { margin: 0; font-size: 16px; line-height: 1.55; color: var(--er-ink-soft); }
-.sn-btn {
+.sn-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.sn-btn,
+.sn-actions :slotted(a) {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -72,6 +78,8 @@ onMounted(() => {
   text-decoration: none;
   border: 1px solid var(--er-parchment-line);
 }
-.sn-btn:hover { background: var(--er-parchment-light); }
-.sn-btn:focus-visible { outline: 2px solid var(--er-ink-red); outline-offset: 2px; }
+.sn-btn:hover,
+.sn-actions :slotted(a:hover) { background: var(--er-parchment-light); }
+.sn-btn:focus-visible,
+.sn-actions :slotted(a:focus-visible) { outline: 2px solid var(--er-ink-red); outline-offset: 2px; }
 </style>
