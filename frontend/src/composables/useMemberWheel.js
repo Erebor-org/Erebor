@@ -32,7 +32,8 @@ export function useMemberWheel({ rng, persist = () => {}, timers = globalThis } 
   const inPlay = computed(() => members.value.filter((m) => selected.has(m.characterId) && !outSet.value.has(m.characterId)));
   const segments = computed(() => inPlay.value.map(memberSegment));
   const canSpin = computed(() => !spinning.value && inPlay.value.length >= 2);
-  const highlight = computed(() => (pickedId.value == null ? -1 : inPlay.value.findIndex((m) => m.characterId === pickedId.value)));
+  /** La part tirée passe en or à l'arrêt de la roue, jamais pendant qu'elle tourne (ce serait dévoiler le tirage). */
+  const highlight = computed(() => (pickedId.value == null || phase.value === 'spinning' ? -1 : inPlay.value.findIndex((m) => m.characterId === pickedId.value)));
   const winnerMember = computed(() => (winner.value ? byId.value.get(winner.value.id) ?? null : null));
   const eliminatedMembers = computed(() => eliminated.value.map((id) => byId.value.get(id)).filter(Boolean));
 

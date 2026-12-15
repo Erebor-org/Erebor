@@ -77,8 +77,9 @@ describe('useMemberWheel', () => {
     const { w, persist } = setup({ rng: fixed(0) });
     w.setSelected([1, 2, 3], true);
     const k = w.spin();
-    expect(w.highlight.value).toBe(k);
+    expect(w.highlight.value).toBe(-1, 'rien en or tant que la roue tourne');
     w.onDone(k);
+    expect(w.highlight.value).toBe(k);
     expect(w.status.value).toBe('Kaelith quitte la roue…');
     expect(w.spinning.value).toBe(true);
     vi.advanceTimersByTime(LEAVE_MS);
