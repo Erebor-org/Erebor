@@ -51,7 +51,7 @@ local.
 - Écartés après mesure : cache du manifeste des visuels, index trigramme de la recherche, cache des
   classements côté serveur, point d'accès dédié à la fiche d'un membre. Chacun coûtait moins que
   ce qu'il aurait ajouté de complexité (détail dans l'audit).
-- Délai maximum des appels du front : 30 s plutôt que 15 (imports et synchros longues).
+- Délai maximum des appels du front : 30 s plutôt que 15.
 
 ## À configurer
 
