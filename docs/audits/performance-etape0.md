@@ -219,3 +219,24 @@ chaud, ce que vit la prod entre deux minuits.
 - Index trigramme pour la recherche : une requête de 40 à 130 ms sur la base de dev, et
   il faudrait l'extension `pg_trgm` en prod.
 - Cache des classements : 2 requêtes, 80 ms.
+
+## 8. Étape 4 faite (15 déc. 2026) : l'entraide côté serveur
+
+Mesures sur la base de dev, qui n'a aucune demande d'entraide (comme la prod, ouverte le 14 déc.) :
+ce qui reste, c'est le coût de chaque page même vide.
+
+| Appel | Avant | Après |
+|---|---|---|
+| `GET /me/help-summary` (badge des onglets, chaque page de l'entraide) | 12 requêtes, 0,43 s | 3 requêtes, 0,13 s |
+| `GET /help-requests` (tableau) | 10 requêtes, 0,39 s | 1 requête, 0,05 à 0,09 s |
+| `GET /directory/can-help` (« Je peux aider ») | 18 requêtes, 0,63 à 0,87 s | 9 requêtes, 0,33 s |
+| `GET /me/help-requests` (« Mes demandes ») | 13 requêtes, 0,52 s | 4 requêtes, 0,17 s |
+
+- `HelpRequestView::cards` ne lit plus rien quand il n'y a aucune carte (profil du lecteur,
+  fiches).
+- `HelpRequestView::matchCount` : le badge compte les demandes où le membre a sa place sans
+  construire les cartes (profil du lecteur et succès des demandes seulement).
+- « Je peux aider » réutilise le profil du lecteur déjà lu par le contrôleur.
+- `EntraideMembers::snapshots` (aperçu de l'assistant, publication, détail pour l'auteur : tous les
+  membres) : les jointures `ON p.character_id = c.id OR p.mule_id = m.id` deviennent deux branches
+  `UNION ALL`, même résultat (`SnapshotTest`).
