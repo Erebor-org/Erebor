@@ -76,6 +76,11 @@ export function drawWheelFace(ctx, segments, { size = FACE_SIZE, highlight = -1,
   const hasImages = segments.some((s) => s.image);
   const layout = faceLayout(n, hasImages);
   if (!n) {
+    // Personne dans la roue : une face de pierre unie, pour que la roue ne paraisse pas vide.
+    ctx.beginPath();
+    ctx.arc(c, c, R, 0, Math.PI * 2);
+    ctx.fillStyle = FACE_COLORS.stone;
+    ctx.fill();
     drawHub(ctx, c, R);
     return layout;
   }

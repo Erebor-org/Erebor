@@ -95,6 +95,7 @@ describe('drawWheelFace', () => {
     const ctx = fakeCtx();
     expect(() => drawWheelFace(ctx, [])).not.toThrow();
     expect(ctx.calls.fills).toContain(FACE_COLORS.hub);
+    expect(ctx.calls.fills).toContain(FACE_COLORS.stone, 'une face de pierre, pas un trou noir');
   });
 });
 

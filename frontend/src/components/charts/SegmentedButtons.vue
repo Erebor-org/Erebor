@@ -9,6 +9,7 @@
       :class="{ 'is-on': opt.value === modelValue }"
       :aria-checked="opt.value === modelValue ? 'true' : 'false'"
       :tabindex="opt.value === modelValue ? 0 : -1"
+      :disabled="disabled"
       @click="$emit('update:modelValue', opt.value)"
     >
       {{ opt.label }}
@@ -26,12 +27,14 @@ const props = defineProps({
   /** [{ value, label }] */
   options: { type: Array, required: true },
   ariaLabel: { type: String, required: true },
+  /** Tout le groupe inactif (pendant un tirage des Roues, par exemple). */
+  disabled: { type: Boolean, default: false },
 });
 const emit = defineEmits(['update:modelValue']);
 const group = ref(null);
 
 function onKey(e) {
-  if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+  if (props.disabled || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
   e.preventDefault();
   const i = props.options.findIndex((o) => o.value === props.modelValue);
   const next = (i + (e.key === 'ArrowRight' ? 1 : -1) + props.options.length) % props.options.length;
@@ -64,5 +67,8 @@ function onKey(e) {
 .seg-btn:last-child { border-right: 0; }
 .seg-btn:hover { background: color-mix(in srgb, var(--er-gold) 12%, transparent); }
 .seg-btn.is-on { background: color-mix(in srgb, var(--er-gold) 28%, transparent); color: var(--er-gold-pale); }
+.seg-btn:disabled { cursor: not-allowed; opacity: .55; }
+.seg-btn:disabled:hover { background: transparent; }
+.seg-btn.is-on:disabled:hover { background: color-mix(in srgb, var(--er-gold) 28%, transparent); }
 .seg-btn:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
 </style>
