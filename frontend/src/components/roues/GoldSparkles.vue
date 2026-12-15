@@ -5,8 +5,8 @@
 </template>
 
 <script setup>
-// Des paillettes d'or qui tombent quelques secondes (spec 11, § 4.5), en CSS, à la place de
-// canvas-confetti. Rien si l'on réduit les animations. `burst` change : elles retombent.
+// Des paillettes d'or qui tombent quelques secondes (spec 11, § 4.5), en CSS.
+// Rien si l'on réduit les animations. `burst` change : elles retombent.
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 
 const props = defineProps({
