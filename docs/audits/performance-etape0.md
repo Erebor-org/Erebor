@@ -266,3 +266,27 @@ Taverne, Classements, Apparence, Mes demandes, registre, Veille, statistiques, s
   page la relit donc à chaque visite (un appel).
 - Reste pour l'étape 6 : chaque appel à l'API part vers un autre domaine et paie une requête
   `OPTIONS` préalable (visible sur chaque changement de classement).
+
+## 10. Étape 6 faite (15 déc. 2026) : l'API sur le domaine du site
+
+- nginx (`frontend/nginx/conf.d/front.conf`) relaie `erebor-dofus.fr/api/…` directement à
+  PHP-FPM, avec `SCRIPT_NAME=/api/index.php` : Symfony prend `/api` pour préfixe et route la suite
+  comme sur `api.erebor-dofus.fr`. Rien à changer dans la passerelle : les deux domaines arrivent
+  déjà sur le même nginx.
+- Le build du front appelle `/api` (`VITE_API_BASE`, par défaut `/api` dans
+  `frontend/docker/Dockerfile.prod` ; vide pour revenir à l'ancien domaine). La variable GitHub
+  `VITE_API_URL` ne change pas.
+- La connexion Discord part toujours d'`api.erebor-dofus.fr` (`VITE_AUTH_URL`) : son cookie d'état
+  est posé sur le domaine où Discord renvoie (`DISCORD_REDIRECT_URI`). La liaison depuis le profil
+  reçoit déjà son adresse du serveur.
+- `api.erebor-dofus.fr` reste en place (Discord, liens déjà envoyés, onglets restés ouverts).
+
+Testé avec l'image de prod construite en local et la conf nginx du dépôt : sous `/api` et sur
+`api.erebor-dofus.fr`, mêmes réponses (401 sans jeton, « Invalid JWT Token » avec un faux jeton,
+405 sur une mauvaise méthode, 404 sur une route inconnue, corps JSON transmis), et plus aucun
+en-tête CORS sous `/api`. Le paquet construit avec `VITE_API_URL=/api` n'appelle plus que `/api`,
+sauf le bouton Discord.
+
+Gain attendu en prod : la requête `OPTIONS` avant chaque appel qui porte le jeton (soit la moitié
+des allers-retours, chacun à 0,3 s ou plus d'après les mesures de Cloudflare du § 1) et la seconde
+connexion TLS.
