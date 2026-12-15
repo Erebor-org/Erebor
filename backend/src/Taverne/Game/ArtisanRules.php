@@ -8,8 +8,10 @@ use App\Taverne\Play\GameRules;
 use App\Taverne\Play\GuessResult;
 use App\Taverne\Play\Norm;
 use App\Taverne\Draw\Eligibility;
+use App\Taverne\ReferentialStamp;
 use App\Taverne\TaverneError;
 use App\Taverne\TaverneVocabulary as V;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\Cache\CacheInterface;
@@ -48,11 +50,15 @@ final class ArtisanRules implements GameRules, BoardData
     /** @var array<int, int[]|null> */
     private array $chains = [];
 
+    /** @var array<int, array{id: int, name: string, image: ?string}> ressources déjà lues */
+    private array $resources = [];
+
     public function __construct(
         private readonly DofusAssets $assets,
         private readonly Connection $db,
         #[Autowire(service: 'taverne.cache')] private readonly CacheInterface $cache,
         private readonly Eligibility $eligibility,
+        private readonly ReferentialStamp $referential,
     ) {
     }
 
@@ -86,7 +92,7 @@ final class ArtisanRules implements GameRules, BoardData
         if ($this->recipes === null) {
             // Vérifier des milliers d'icônes à chaque essai coûte cher : la table se garde en cache,
             // sous une clé qui change avec le pack et avec la synchro des recettes et des objets.
-            $stamp = $this->db->fetchOne('SELECT concat((SELECT count(*) FROM dofus_recipe), \'|\', (SELECT max(synced_at) FROM dofus_recipe), \'|\', (SELECT count(*) FROM dofus_item), \'|\', (SELECT max(synced_at) FROM dofus_item))');
+            $stamp = $this->referential->get();
             $key = 'artisan_recipes_v2_' . md5($this->assets->version() . '|' . $stamp);
             [$this->recipes, $this->usedIn] = $this->cache->get($key, fn () => $this->buildRecipes());
         }
@@ -280,6 +286,15 @@ final class ArtisanRules implements GameRules, BoardData
         $current = min(self::LINKS - 1, self::solved($guesses));
         $hard = $puzzle['level'] === V::DIFF_DIFFICILE;
 
+        // Toutes les ressources que le plateau peut montrer, lues d'un coup.
+        $wanted = array_merge(array_keys($recipes[$items[$current]]['ingredients'] ?? []), array_keys($recipes[$items[$current + 1]]['ingredients'] ?? []));
+        if ($finished) {
+            for ($k = 0; $k < self::LINKS; $k++) {
+                $wanted = array_merge($wanted, $this->common($items[$k], $items[$k + 1]));
+            }
+        }
+        $this->loadResources(array_map('intval', $wanted));
+
         $links = [];
         $found = [];
         for ($k = 0; $k < self::LINKS; $k++) {
@@ -398,12 +413,28 @@ final class ArtisanRules implements GameRules, BoardData
     /** @return array{id: int, name: string, image: ?string} */
     private function resource(int $id): array
     {
-        $row = $this->db->fetchAssociative('SELECT id, name, icon_id FROM dofus_item WHERE id = ?', [$id]);
-        if ($row === false) {
-            throw TaverneError::notFound('Ressource introuvable.');
+        if (!isset($this->resources[$id])) {
+            $this->loadResources([$id]);
         }
 
-        return ['id' => (int) $row['id'], 'name' => (string) $row['name'], 'image' => $row['icon_id'] !== null ? $this->assets->path(PanoplieRules::icon((int) $row['icon_id'])) : null];
+        return $this->resources[$id] ?? throw TaverneError::notFound('Ressource introuvable.');
+    }
+
+    /**
+     * Lit en une requête les ressources pas encore lues (le plateau en montre une vingtaine : une
+     * requête chacune auparavant, à chaque affichage et à chaque essai).
+     *
+     * @param int[] $ids
+     */
+    private function loadResources(array $ids): void
+    {
+        $ids = array_values(array_unique(array_filter($ids, fn (int $id) => !isset($this->resources[$id]))));
+        if ($ids === []) {
+            return;
+        }
+        foreach ($this->db->fetchAllAssociative('SELECT id, name, icon_id FROM dofus_item WHERE id IN (:ids)', ['ids' => $ids], ['ids' => ArrayParameterType::INTEGER]) as $row) {
+            $this->resources[(int) $row['id']] = ['id' => (int) $row['id'], 'name' => (string) $row['name'], 'image' => $row['icon_id'] !== null ? $this->assets->path(PanoplieRules::icon((int) $row['icon_id'])) : null];
+        }
     }
 
     /**

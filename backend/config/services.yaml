@@ -37,6 +37,9 @@ parameters:
   # Audit des lenteurs (docs/audits/performance-etape0.md) : un appel plus long que cela (en ms,
   # démarrage de PHP compris) est journalisé avec ses requêtes SQL (SlowRequestListener).
   app.perf.slow_ms: 1000
+  # Taverne : le tampon du référentiel (App\Taverne\ReferentialStamp) est gardé ce nombre de
+  # secondes ; 0 en test (relu à chaque fois).
+  app.taverne.stamp_ttl: 60
   # Taverne : pendant une partie d'Erebordle, ces routes répondent 423 « sealed » au seul joueur
   # (plan de l'étape 0, § 3.9). Expressions rationnelles sur le chemin, toutes méthodes.
   app.taverne.sealed_paths:
@@ -109,6 +112,7 @@ when@test:
   parameters:
     # Les tests datent leurs recrues librement : le début du suivi est testé à part.
     app.retention_since: "2000-01-01"
+    app.taverne.stamp_ttl: 0
   services:
     # NotificationService poste sur les webhooks n8n de prod (URLs en dur) : jamais en test.
     App\Tests\Support\HttpRecorder: ~
