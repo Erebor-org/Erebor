@@ -15,7 +15,8 @@ use Symfony\Contracts\Cache\ItemInterface;
  * - **La saison vient du serveur** : `ParisDay::season($paris->today())`, la même que la page
  *   Classements et que la clôture du 1er. Le navigateur n'envoie aucune date.
  * - **Début de mois** : tant qu'un classement n'a pas 3 classés dans la saison en cours, il montre
- *   le podium final de la saison précédente (`fallback`). Chaque classement bascule seul.
+ *   le podium final de la saison précédente (`fallback`) ; si celle-ci est vide aussi, les premiers
+ *   de la saison en cours, places libres comprises. Chaque classement bascule seul.
  * - **Les champions du mois d'avant** : les 3 premiers de l'Ascension de la saison précédente ; la
  *   ligne est vide pendant que l'Ascension montre encore leur podium en grand.
  * - **Cache** : `taverne.cache`, 5 minutes, la saison dans la clé. Les cartes sont mises en forme
@@ -72,10 +73,14 @@ final class MonthPodium
         $before = $this->ladder->standings($previous);
 
         $ascension = $this->top3($current, GamesLadder::ASCENSION);
-        $ascFallback = count($ascension) < 3;
         $precision = $this->top3($current, GamesLadder::PRECISION);
-        $precFallback = count($precision) < 3;
         $previousAscension = $this->top3($before, GamesLadder::ASCENSION);
+        $previousPrecision = $this->top3($before, GamesLadder::PRECISION);
+        // Le repli ne vaut que s'il y a un podium à montrer : si le mois précédent est vide aussi,
+        // on montre déjà les premiers du mois en cours, avec des places libres (décision du
+        // 15 décembre : « Toi : 1ᵉʳ » et un podium vide se contredisaient).
+        $ascFallback = count($ascension) < 3 && $previousAscension !== [];
+        $precFallback = count($precision) < 3 && $previousPrecision !== [];
 
         $ranks = [];
         foreach ($current as $id => $r) {
@@ -85,7 +90,7 @@ final class MonthPodium
         return [
             'season' => $season,
             'ascension' => ['season' => $ascFallback ? $previous : $season, 'fallback' => $ascFallback, 'top3' => $ascFallback ? $previousAscension : $ascension],
-            'precision' => ['season' => $precFallback ? $previous : $season, 'fallback' => $precFallback, 'top3' => $precFallback ? $this->top3($before, GamesLadder::PRECISION) : $precision],
+            'precision' => ['season' => $precFallback ? $previous : $season, 'fallback' => $precFallback, 'top3' => $precFallback ? $previousPrecision : $precision],
             // La ligne des champions du mois d'avant : masquée quand leur podium est déjà en grand.
             'champions' => ['season' => $previous, 'top3' => $ascFallback ? [] : $previousAscension],
             'ranks' => $ranks,

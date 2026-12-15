@@ -84,6 +84,17 @@ class MonthPodiumTest extends TaverneTestCase
         $this->assertSame([2, null], [$p['me']['ascension'], $p['me']['precision']]);
     }
 
+    public function testWithAnEmptyPreviousMonthTheCurrentLeadersShow(): void
+    {
+        // Janvier : décembre est vide, deux membres ont déjà joué.
+        $this->moveClockTo('2027-01-02 10:00:00');
+        $this->play($this->m['Discret'], '2027-01-01', 50);
+        $this->play($this->m['Cendre'], '2027-01-01', 40);
+        $p = $this->podium($this->m['Cendre']);
+        $this->assertSame(['2027-01', false, ['Discret', 'Cendre']], [$p['ascension']['season'], $p['ascension']['fallback'], array_column($p['ascension']['top3'], 'pseudo')], 'pas de podium de décembre : les premiers de janvier, avec une place libre');
+        $this->assertSame([2, null], [$p['me']['ascension'], $p['me']['precision']]);
+    }
+
     public function testTheApiRouteIsTheMonthPodium(): void
     {
         $this->moveClockTo('2026-12-02 10:00:00');
