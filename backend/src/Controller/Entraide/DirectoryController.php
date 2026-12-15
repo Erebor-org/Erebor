@@ -112,7 +112,7 @@ class DirectoryController extends AbstractController
         $when = $this->when($request, ['ANY', 'TONIGHT']);
         $me = $this->members->snapshots([$user->getId()])[$user->getId()] ?? new MemberSnapshot($user->getId());
 
-        $requests = array_values(array_filter($this->view->cards($this->queries->board($user, null, 'ALL', null), $user), fn (array $c) => $c['match'] !== null && $c['status'] === 'OUVERTE'));
+        $requests = array_values(array_filter($this->view->cards($this->queries->board($user, null, 'ALL', null), $user, $me), fn (array $c) => $c['match'] !== null && $c['status'] === 'OUVERTE'));
         if ($when === 'TONIGHT') {
             $tonight = array_flip($this->directory->availableTonight(array_map(fn (array $c) => $c['author']['userId'] ?? 0, $requests)));
             $requests = array_values(array_filter($requests, fn (array $c) => isset($tonight[$c['author']['userId'] ?? 0])));
