@@ -10,7 +10,7 @@
             <img v-if="images[i]" :src="images[i]" alt="Silhouette du monstre à trouver" />
             <span v-else class="tv-note">{{ imageError[i] ? 'La silhouette n’a pas pu être chargée.' : 'Chargement…' }}</span>
           </div>
-          <p v-else-if="hints[i].kind === 'letter'" class="hb-value">Commence par « {{ hints[i].value }} »</p>
+          <p v-else-if="hints[i].kind === 'letter'" class="hb-value">Commence par « {{ shown(hints[i]) }} »</p>
           <p v-else-if="hints[i].kind === 'zone'" class="hb-value">
             <template v-if="hints[i].empty">{{ hints[i].empty }}</template>
             <template v-else>{{ hints[i].value.join(', ') }}<template v-if="hints[i].more"> (et {{ hints[i].more }} autre{{ hints[i].more > 1 ? 's' : '' }})</template></template>
@@ -27,7 +27,7 @@
             <template v-else>{{ hints[i].empty }}</template>
           </p>
           <p v-else-if="hints[i].kind === 'recruiter'" class="hb-value">{{ hints[i].value || 'Personne : arrivé·e sans recruteur' }}</p>
-          <p v-else class="hb-value">{{ hints[i].value }}</p>
+          <p v-else class="hb-value">{{ shown(hints[i]) }}</p>
         </template>
         <span v-else class="hb-label hb-label--locked">{{ label }}</span>
       </div>
@@ -67,7 +67,16 @@ const props = defineProps({
   misses: { type: Number, default: 0 },
   disabled: { type: Boolean, default: false },
   finished: { type: Boolean, default: false },
+  /** Chaîne d'artisan : le maillon en cours ; un indice qui porte `links` montre celui de ce maillon. */
+  current: { type: Number, default: null },
 });
+
+// Un indice donné maillon par maillon (Chaîne d'artisan) : seulement celui du maillon en cours.
+function shown(h) {
+  if (!Array.isArray(h.links) || props.current == null) return h.value;
+  const v = h.links[props.current];
+  return Array.isArray(v) ? v.join(' ⟷ ') : v;
+}
 defineEmits(['take']);
 
 const locked = (i) => props.unlocks[i] != null && props.misses < props.unlocks[i];

@@ -10,7 +10,7 @@
         <h1 class="tv-h1 er-carved">{{ mode === 'libre' ? 'Le plus de maillons en 90 secondes' : 'Relie les objets par leurs recettes' }}</h1>
         <p class="tv-intro">
           <template v-if="mode === 'libre'">Chaque maillon fermé compte ; la chaîne complète, la suivante arrive. Jamais celle du jour.</template>
-          <template v-else>Quatre objets, trois maillons. Pour chaque maillon, nomme une ressource présente dans les recettes des deux objets voisins.</template>
+          <template v-else>Quatre objets, trois maillons. Pour chaque maillon, trouve la ressource qui entre dans les deux recettes.</template>
         </p>
         <GameModeBar :mode="mode" :locked="running" @mode="setMode" />
       </header>
@@ -21,7 +21,7 @@
         slug="artisan"
         kind="resources"
         intro-title="Relie les quatre objets du jour"
-        placeholder="Une ressource : blé, plume de Tofu…"
+        placeholder="Une ressource : Laine de Bouftou, Corne de Bouftou…"
         :swatches="false"
         start-on-play
         @update="onUpdate"
@@ -56,10 +56,15 @@
 
         <template #side>
           <FramePanel variant="gradient">
-            <h2 class="tv-h2">Comment ça marche ?</h2>
-            <p class="tv-note av-text">Les maillons se ferment dans l’ordre, de gauche à droite.</p>
-            <p class="tv-note av-text">Une ressource absente de l’une des deux recettes est un essai raté.</p>
-            <p class="tv-note">Les indices montrent les métiers des objets, puis les quantités d’une ressource commune dans les deux recettes, puis sa première lettre.</p>
+            <h2 class="tv-h2">Ce que tu vois</h2>
+            <ul class="tv-note av-list">
+              <li>Les deux recettes du maillon, avec leurs ressources et leurs quantités.</li>
+              <li>Les ressources <strong>communes</strong> sont cachées dans les deux recettes : case « ? » dorée, quantité visible.</li>
+              <li>Une ressource déjà trouvée reste affichée pour la suite.</li>
+              <li>Toute ressource commune aux deux recettes ferme le maillon.</li>
+            </ul>
+            <p class="tv-note av-text">Les indices du maillon : les métiers des deux objets, puis le type de la ressource commune, puis sa première lettre.</p>
+            <p class="tv-note">En mode libre, Difficile cache <strong>toutes</strong> les ressources des deux recettes (seules les quantités restent).</p>
           </FramePanel>
         </template>
       </DailyPlay>
@@ -69,7 +74,7 @@
         game="ARTISAN"
         slug="artisan"
         kind="resources"
-        placeholder="Une ressource : blé, plume de Tofu…"
+        placeholder="Une ressource : Laine de Bouftou, Corne de Bouftou…"
         @running="running = $event"
       >
         <template #board-top="{ view: v }">
@@ -84,9 +89,10 @@
 </template>
 
 <script setup>
-// Chaîne d'artisan (maquette N4) : quatre objets reliés par trois maillons. Le serveur dit les
-// maillons fermés et le maillon en cours (boardData) ; les indices (métiers, quantités, lettres)
-// s'inscrivent sur la chaîne.
+// Chaîne d'artisan (maquette N4, rendue explicite par la spec 10.1, § 5) : quatre objets reliés par
+// trois maillons. Le serveur donne la chaîne, le maillon en cours et ses deux recettes, ressources
+// communes masquées (boardData) ; chaque essai dit dans quelle recette est la ressource proposée.
+// Les indices (métiers, type, première lettre) sont ceux du maillon en cours.
 import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import Kicker from '@/components/royaume/Kicker.vue';
@@ -126,6 +132,7 @@ const endKicker = computed(() => ({ GAGNEE: 'Chaîne complète !', PERDUE: 'Perd
 .av-head .tv-intro { margin: 0; }
 .av-kicker { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .av-text { margin-bottom: 8px; color: var(--er-text-soft); }
+.av-list { display: flex; flex-direction: column; gap: 6px; margin: 0 0 10px; padding-left: 18px; color: var(--er-text-soft); }
 .av-answer-img { width: 96px; height: 96px; object-fit: contain; }
 .av-answer-name { margin: 2px 0; font-family: var(--er-font-display); font-size: 26px; font-weight: 700; color: var(--er-gold-pale); }
 

@@ -37,7 +37,8 @@ final class FreeRunService
         V::SORTDLE => [V::DIFF_FACILE, V::DIFF_DIFFICILE, V::DIFF_EXPERT],
         V::FRAGMENT => [V::LEVEL_NORMAL, V::LEVEL_EXPERT],
         V::PANOPLIE => [V::LEVEL_NORMAL],
-        V::ARTISAN => [V::LEVEL_NORMAL],
+        // Chaîne d'artisan Difficile (spec 10.1, § 5) : toutes les ressources des deux recettes masquées.
+        V::ARTISAN => [V::LEVEL_NORMAL, V::DIFF_DIFFICILE],
         V::EREBORDLE => [V::LEVEL_NORMAL],
         V::AVIS => [V::LEVEL_NORMAL],
     ];

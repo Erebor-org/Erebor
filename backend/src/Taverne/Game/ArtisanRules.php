@@ -20,13 +20,22 @@ use Symfony\Contracts\Cache\CacheInterface;
  * ressource présente dans les recettes des deux objets voisins : toute ressource commune compte.
  * Une ressource juste ferme le maillon (jamais ratée) ; fausse, c'est un essai raté.
  *
+ * Le jeu est explicite (spec 10.1, § 5) : le plateau montre les deux recettes du maillon en cours,
+ * avec les quantités, et masque les ressources qui ferment un maillon (boardData) ; chaque essai
+ * dit dans quelle recette est la ressource proposée (where). Mode libre Difficile : toutes les
+ * ressources des deux recettes sont masquées.
+ *
  * La chaîne se déduit de l'objet tiré (`answer_ref`), de façon déterministe : l'énigme ne garde
- * qu'un id. Indices (après 4, 8 et 12 essais ratés), pour chaque maillon : les métiers des objets,
- * puis les quantités d'une ressource commune dans les deux recettes, puis sa première lettre.
+ * qu'un id. Indices (après 4, 8 et 12 essais ratés), pour chaque maillon : les métiers des deux
+ * objets, puis le type d'une ressource commune, puis sa première lettre.
  */
 final class ArtisanRules implements GameRules, BoardData
 {
     public const LINKS = 3;
+    public const BOTH = 'BOTH';
+    public const A_ONLY = 'A_ONLY';
+    public const B_ONLY = 'B_ONLY';
+    public const NONE = 'NONE';
     /** Le tirage du jour (« Facile ») : des objets jusqu'au niveau 100. */
     public const DAILY_MAX_LEVEL = 100;
     /** La forgemagie, l'élevage et « Base » (voir Eligibility). */
@@ -177,34 +186,63 @@ final class ArtisanRules implements GameRules, BoardData
         $items = $this->chainOf($puzzle);
         $link = self::solved($guesses);
         $resource = $this->resolve($value);
-        $right = in_array($resource['id'], $this->common($items[$link], $items[$link + 1]), true);
-        $guess = ['id' => $resource['id'], 'name' => $resource['name'], 'image' => $resource['image'], 'step' => $link, 'right' => $right];
+        $recipes = $this->recipes();
+        $where = self::where($resource['id'], $recipes[$items[$link]], $recipes[$items[$link + 1]]);
+        $right = $where === self::BOTH;
+        $guess = [
+            'id' => $resource['id'],
+            'name' => $resource['name'],
+            'image' => $resource['image'],
+            'step' => $link,
+            'right' => $right,
+            // Dans quelle recette est la ressource proposée (spec 10.1, § 5) : les deux (maillon
+            // fermé), celle de A seulement, celle de B seulement, ou aucune.
+            'where' => $where,
+            'between' => [$recipes[$items[$link]]['name'], $recipes[$items[$link + 1]]['name']],
+        ];
 
         return new GuessResult($right && $link + 1 >= self::LINKS, $guess, [], miss: !$right);
     }
 
+    /** BOTH, A_ONLY, B_ONLY ou NONE : la ressource dans les recettes des deux objets du maillon. */
+    public static function where(int $resource, array $a, array $b): string
+    {
+        $inA = isset($a['ingredients'][$resource]);
+        $inB = isset($b['ingredients'][$resource]);
+
+        return $inA && $inB ? self::BOTH : ($inA ? self::A_ONLY : ($inB ? self::B_ONLY : self::NONE));
+    }
+
+    /**
+     * Les indices (après 4, 8 et 12 essais ratés), maillon par maillon : le plateau montre celui du
+     * maillon en cours. I les métiers des deux objets, II le type de la ressource commune
+     * (« Laine », « Corne »…), III sa première lettre. Les quantités sont toujours visibles
+     * (spec 10.1, § 5) : ce n'est plus un indice.
+     */
     public function hint(array $puzzle, int $n): array
     {
         $items = $this->chainOf($puzzle);
         $recipes = $this->recipes();
         if ($n === 1) {
-            $jobs = array_map(fn (int $id) => $recipes[$id]['job'], $items);
+            $jobs = [];
+            for ($k = 0; $k < self::LINKS; $k++) {
+                $jobs[] = [$recipes[$items[$k]]['job'], $recipes[$items[$k + 1]]['job']];
+            }
 
-            return ['kind' => 'jobs', 'label' => 'Métiers', 'value' => implode(' → ', $jobs), 'jobs' => $jobs];
+            return ['kind' => 'jobs', 'label' => 'Les métiers', 'value' => implode(' · ', array_map(fn (array $j) => implode(' ⟷ ', $j), $jobs)), 'links' => $jobs];
         }
         $picked = [];
         for ($k = 0; $k < self::LINKS; $k++) {
-            $res = $this->common($items[$k], $items[$k + 1])[0];
-            $picked[] = ['res' => $res, 'a' => $recipes[$items[$k]]['ingredients'][$res], 'b' => $recipes[$items[$k + 1]]['ingredients'][$res]];
+            $picked[] = $this->common($items[$k], $items[$k + 1])[0];
         }
         if ($n === 2) {
-            $qty = array_map(fn (array $p) => sprintf('×%d et ×%d', $p['a'], $p['b']), $picked);
+            $types = array_map(fn (int $res) => $this->resourceType($res) ?? 'Ressource', $picked);
 
-            return ['kind' => 'quantities', 'label' => 'Quantités', 'value' => implode(' · ', $qty), 'quantities' => $qty];
+            return ['kind' => 'type', 'label' => 'Le type de la ressource', 'value' => implode(' · ', $types), 'links' => $types];
         }
-        $letters = array_map(fn (array $p) => Feedback::firstLetter($this->resource($p['res'])['name']), $picked);
+        $letters = array_map(fn (int $res) => Feedback::firstLetter($this->resource($res)['name']), $picked);
 
-        return ['kind' => 'letters', 'label' => 'Premières lettres', 'value' => implode(' · ', $letters), 'letters' => $letters];
+        return ['kind' => 'letter', 'label' => 'La première lettre', 'value' => implode(' · ', $letters), 'links' => $letters];
     }
 
     public function answer(array $puzzle): array
@@ -225,28 +263,69 @@ final class ArtisanRules implements GameRules, BoardData
     }
 
     /**
-     * Le plateau : les quatre objets, les maillons fermés (la ressource trouvée) et le maillon en
-     * cours ; à la fin, toutes les ressources communes de chaque maillon.
+     * Le plateau (spec 10.1, § 5) : les quatre objets et leur métier, les maillons (la ressource
+     * trouvée), le maillon en cours et **ses deux recettes**, ressource par ressource, avec leur
+     * quantité. Pendant la partie, une ressource qui ferme un maillon pas encore fermé est masquée :
+     * ni id, ni nom, ni icône, seulement sa quantité et sa place.
+     * - `common` : commune aux deux recettes du maillon en cours (la case « ? » dorée) ;
+     * - `later` : la réponse d'un maillon suivant (la montrer maintenant le donnerait d'avance) ;
+     * - `hidden` : en mode libre Difficile, toutes les ressources sont masquées.
+     * Une ressource déjà trouvée reste visible. À la fin, tout est montré, avec les ressources
+     * communes de chaque maillon.
      */
     public function boardData(array $puzzle, array $guesses, bool $finished): array
     {
         $items = $this->chainOf($puzzle);
+        $recipes = $this->recipes();
+        $current = min(self::LINKS - 1, self::solved($guesses));
+        $hard = $puzzle['level'] === V::DIFF_DIFFICILE;
+
         $links = [];
+        $found = [];
         for ($k = 0; $k < self::LINKS; $k++) {
-            $found = null;
+            $hit = null;
             foreach ($guesses as $g) {
                 if (($g['guess']['step'] ?? null) === $k && ($g['guess']['right'] ?? false)) {
-                    $found = ['id' => $g['guess']['id'], 'name' => $g['guess']['name'], 'image' => $g['guess']['image'] ?? null];
+                    $hit = ['id' => $g['guess']['id'], 'name' => $g['guess']['name'], 'image' => $g['guess']['image'] ?? null];
+                    $found[$g['guess']['id']] = true;
                 }
             }
-            $link = ['found' => $found];
+            $link = ['found' => $hit];
             if ($finished) {
                 $link['common'] = array_map(fn (int $id) => $this->resource($id), $this->common($items[$k], $items[$k + 1]));
             }
             $links[] = $link;
         }
 
-        return ['items' => array_map(fn (int $id) => $this->item($id), $items), 'links' => $links, 'current' => min(self::LINKS - 1, self::solved($guesses))];
+        // Les réponses encore à trouver : celles du maillon en cours, puis celles des suivants.
+        $open = [];
+        if (!$finished) {
+            for ($k = self::LINKS - 1; $k >= $current; $k--) {
+                foreach ($this->common($items[$k], $items[$k + 1]) as $res) {
+                    $open[$res] = $k === $current ? 'common' : 'later';
+                }
+            }
+        }
+        $recipe = function (int $itemId) use ($recipes, $finished, $hard, $open, $found): array {
+            $r = $recipes[$itemId];
+            $out = [];
+            foreach ($r['ingredients'] as $res => $qty) {
+                $masked = !$finished && !isset($found[$res]) && ($hard || isset($open[$res]));
+                $out[] = $masked
+                    ? ['hidden' => true, 'kind' => $hard ? 'hidden' : $open[$res], 'qty' => $qty]
+                    : $this->resource($res) + ['qty' => $qty, 'found' => isset($found[$res])];
+            }
+
+            return ['item' => $this->item($itemId) + ['job' => $r['job']], 'ingredients' => $out];
+        };
+
+        return [
+            'items' => array_map(fn (int $id) => $this->item($id) + ['job' => $recipes[$id]['job']], $items),
+            'links' => $links,
+            'current' => $current,
+            'hard' => $hard,
+            'recipes' => [$recipe($items[$current]), $recipe($items[$current + 1])],
+        ];
     }
 
     private static function solved(array $guesses): int
@@ -306,6 +385,14 @@ final class ArtisanRules implements GameRules, BoardData
         $r = $this->recipes()[$id] ?? throw TaverneError::notFound('Objet introuvable.');
 
         return ['id' => $id, 'name' => $r['name'], 'image' => $this->assets->path(PanoplieRules::icon($r['iconId']))];
+    }
+
+    /** Le type d'une ressource (« Laine », « Corne »…), pour l'indice II. */
+    private function resourceType(int $id): ?string
+    {
+        $type = $this->db->fetchOne('SELECT t.name FROM dofus_item i JOIN dofus_item_type t ON t.id = i.type_id WHERE i.id = ?', [$id]);
+
+        return $type === false || trim((string) $type) === '' ? null : (string) $type;
     }
 
     /** @return array{id: int, name: string, image: ?string} */

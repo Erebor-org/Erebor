@@ -70,7 +70,13 @@ export const FREE_MODES = {
     levels: { NORMAL: 'Un morceau d’image, qui s’élargit à chaque essai raté', EXPERT: 'La silhouette seule, qui ne change pas' },
   },
   PANOPLIE: { noun: 'pièces', levels: { NORMAL: 'Les panoplies du niveau 100 à 200 ; chaque pièce trouvée compte' } },
-  ARTISAN: { noun: 'maillons', levels: { NORMAL: 'Des objets jusqu’au niveau 100 ; chaque maillon trouvé compte' } },
+  ARTISAN: {
+    noun: 'maillons',
+    levels: {
+      NORMAL: 'Des objets jusqu’au niveau 100 ; les ressources communes sont cachées, les autres visibles',
+      DIFFICILE: 'Toutes les ressources des deux recettes sont cachées : seules les quantités restent',
+    },
+  },
   EREBORDLE: { noun: 'membres', levels: { NORMAL: 'Les membres actifs, par leur personnage principal' } },
   AVIS: { noun: 'cibles', levels: { NORMAL: 'Les monstres recherchés et les boss de donjon' } },
 };
@@ -102,7 +108,7 @@ export const HINT_LABELS = {
   SORTDLE: ['Élément', 'Coût en PA', 'Première lettre'],
   FRAGMENT: ['Famille', 'Première lettre', 'Silhouette'],
   PANOPLIE: ['Niveau', 'Les emplacements', 'Premières lettres'],
-  ARTISAN: ['Métiers', 'Quantités', 'Premières lettres'],
+  ARTISAN: ['Les métiers', 'Le type de la ressource', 'La première lettre'],
   // Fragment Expert (mode libre) : la silhouette est le plateau, le dernier indice dit la longueur du nom.
   'FRAGMENT:EXPERT': ['Famille', 'Première lettre', 'Longueur du nom'],
   AVIS: ['Famille', 'Butin', 'Silhouette'],
