@@ -32,16 +32,20 @@
               <dd>
                 <span :class="{ 'av-title': shownTitle }">{{ shownTitle ? `« ${shownTitle} »` : 'Aucun' }}</span>
                 <span v-if="trying.title !== undefined" class="av-trying">à l’essai</span>
+                <span v-else-if="fromRank.title" class="av-default">celui de ton rang</span>
               </dd>
-              <button v-if="shown.titleCode" type="button" class="tv-link" @click="remove('title')">Retirer</button>
+              <button v-if="shown.titleCode && me.rankCode" type="button" class="tv-link" @click="remove('title')">Remettre celui du rang</button>
+              <button v-else-if="shown.titleCode" type="button" class="tv-link" @click="remove('title')">Retirer</button>
             </div>
             <div class="av-row">
               <dt>Ornement</dt>
               <dd>
                 {{ shownOrnamentName || 'Aucun' }}
                 <span v-if="trying.ornament !== undefined" class="av-trying">à l’essai</span>
+                <span v-else-if="fromRank.ornament" class="av-default">celui de ton rang</span>
               </dd>
-              <button v-if="shown.ornamentCode" type="button" class="tv-link" @click="remove('ornament')">Retirer</button>
+              <button v-if="shown.ornamentCode && me.rankCode" type="button" class="tv-link" @click="remove('ornament')">Remettre celui du rang</button>
+              <button v-else-if="shown.ornamentCode" type="button" class="tv-link" @click="remove('ornament')">Retirer</button>
             </div>
           </dl>
           <!-- À la sélection d'une récompense pas encore obtenue : comment la débloquer (spec 10.1, § 7). -->
@@ -185,6 +189,8 @@
 // et l'ornement au-dessus de la tête ; onglets Skins, Titres, Ornements ; filtres, tri, accord ;
 // un clic pour essayer, un double clic (ou « Équiper ») pour équiper ; étoile des favoris. Le
 // serveur n'accepte que ce que le membre a obtenu, et les skins de la classe de son principal.
+// Sans titre ni ornement équipé, on porte ceux de son rang d'ancienneté (me.rankCode), débloqués
+// d'office ; la liste s'ouvre sur ce qui est obtenu.
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
 import Kicker from '@/components/royaume/Kicker.vue';
 import FramePanel from '@/components/royaume/FramePanel.vue';
@@ -217,7 +223,7 @@ const busy = ref(false);
 const saveMessage = ref('');
 
 const tab = ref('ornaments');
-const filter = ref('all');
+const filter = ref('owned');
 const sort = ref('rarity');
 const showPast = ref(false);
 const favorites = ref([]);
@@ -255,14 +261,23 @@ const shown = computed(() => ({
   titleCode: trying.title !== undefined ? trying.title : me.value?.titleCode,
   ornamentCode: trying.ornament !== undefined ? trying.ornament : me.value?.ornamentCode,
 }));
+// Ce qui se porte vraiment : l'équipé (ou l'essai), sinon la récompense du rang d'ancienneté.
+const worn = (code) => code || me.value?.rankCode || null;
+const fromRank = computed(() => ({
+  title: !shown.value.titleCode && !!me.value?.rankCode,
+  ornament: !shown.value.ornamentCode && !!me.value?.rankCode,
+}));
 const titleOf = (code) => {
   const r = code ? byCode.value[code] : null;
   if (!r) return '';
   return (gender.value === 'F' ? r.titleF : r.titleM) || r.titleM || r.titleF || '';
 };
-const shownTitle = computed(() => titleOf(shown.value.titleCode));
-const shownOrnament = computed(() => (shown.value.ornamentCode ? byCode.value[shown.value.ornamentCode]?.ornament ?? null : null));
-const shownOrnamentName = computed(() => titleOf(shown.value.ornamentCode));
+const shownTitle = computed(() => titleOf(worn(shown.value.titleCode)));
+const shownOrnament = computed(() => {
+  const code = worn(shown.value.ornamentCode);
+  return code ? byCode.value[code]?.ornament ?? null : null;
+});
+const shownOrnamentName = computed(() => titleOf(worn(shown.value.ornamentCode)));
 const skinSex = computed(() => {
   const s = me.value?.skins?.find((x) => x.code === shown.value.skin);
   return s ? s.sex : (me.value?.card?.sex ?? 0);
@@ -295,13 +310,13 @@ function tryReward(item) {
   trials.value += 1;
   if (tab.value === 'ornaments') {
     // Titre et ornement s'équipent à part, comme en jeu.
-    trying.ornament = item.code === me.value.ornamentCode ? undefined : item.code;
+    trying.ornament = item.code === worn(me.value.ornamentCode) ? undefined : item.code;
   } else {
-    trying.title = item.code === me.value.titleCode ? undefined : item.code;
+    trying.title = item.code === worn(me.value.titleCode) ? undefined : item.code;
   }
 }
-const isTrying = (item) => (tab.value === 'ornaments' ? shown.value.ornamentCode === item.code : shown.value.titleCode === item.code);
-const isEquipped = (item) => (tab.value === 'ornaments' ? me.value.ornamentCode === item.code : me.value.titleCode === item.code);
+const isTrying = (item) => (tab.value === 'ornaments' ? worn(shown.value.ornamentCode) : worn(shown.value.titleCode)) === item.code;
+const isEquipped = (item) => (tab.value === 'ornaments' ? worn(me.value.ornamentCode) : worn(me.value.titleCode)) === item.code;
 
 function revert() {
   trying.skin = undefined;
@@ -398,6 +413,7 @@ const stageOrnamentWidth = computed(() => (narrow.value ? 300 : 440));
 .av-row { display: grid; grid-template-columns: 90px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 44px; border-bottom: 1px solid var(--er-line-soft); }
 .av-row dt { font-size: 15px; color: var(--er-muted); }
 .av-row dd { margin: 0; font-size: 15px; font-weight: 700; color: var(--er-text); }
+.av-default { margin-left: 6px; font-size: 13px; font-weight: 400; color: var(--er-muted); }
 .av-title { color: var(--success); }
 .av-trying { margin-left: 6px; font-family: var(--er-font-display); font-size: 11px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: var(--er-gold-light); }
 .av-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }

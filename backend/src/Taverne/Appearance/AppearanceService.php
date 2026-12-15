@@ -5,6 +5,7 @@ namespace App\Taverne\Appearance;
 use App\Dofus\DofusAssets;
 use App\Entity\Characters;
 use App\Taverne\ParisDay;
+use App\Taverne\Reward\SeniorityRanks;
 use App\Taverne\TaverneError;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
@@ -15,6 +16,9 @@ use Doctrine\DBAL\Connection;
  * seulement, un skin **de la classe du principal** (les deux sexes), présent dans le pack.
  *
  * Les cartes (cards) servent partout où l'apparence s'affiche : classements, podium, fiche.
+ * **Par défaut, une carte montre le titre et l'ornement du rang d'ancienneté** (décision du
+ * 15 décembre 2026) ; chacun n'est remplacé que par un titre ou un ornement que le membre a équipé.
+ * Les rangs atteints comptent comme obtenus, même sans avoir joué à la Taverne.
  */
 final class AppearanceService
 {
@@ -26,16 +30,20 @@ final class AppearanceService
         private readonly Connection $db,
         private readonly DofusAssets $assets,
         private readonly ParisDay $paris,
+        private readonly SeniorityRanks $seniority,
     ) {
     }
 
     /**
      * Ce qu'il faut pour afficher des membres : pseudo, classe, sexe, titre, ornement, skin.
+     * `titleFromRank` et `ornamentFromRank` disent que le titre ou l'ornement est celui du rang,
+     * montré faute d'autre équipé ; `rankCode` est la récompense RANG_* du rang actuel.
      *
      * @param int[] $userIds
+     * @param list<array{name: string, days: int}>|null $ladder les rangs d'ancienneté, si l'appelant les a déjà lus
      * @return array<int, array<string, mixed>> par id de compte
      */
-    public function cards(array $userIds): array
+    public function cards(array $userIds, ?array $ladder = null): array
     {
         if ($userIds === []) {
             return [];
@@ -44,25 +52,33 @@ final class AppearanceService
         $crownSeason = ParisDay::previousSeason(ParisDay::season($this->paris->today()));
         $rows = $this->db->fetchAllAssociative(<<<'SQL'
             SELECT u.id AS user_id, c.id AS character_id, c.pseudo, c.class, c.sex,
+                   CAST(:today AS date) - c.recruited_at::date AS days,
                    a.skin, a.title_gender, COALESCE(a.ladder_hidden, false) AS ladder_hidden,
                    t.code AS title_code, t.title_m, t.title_f, o.code AS ornament_code, o.ornament_asset_id,
+                   EXISTS (SELECT 1 FROM member_reward mr WHERE mr.user_id = u.id AND mr.reward_code = t.code) AS title_owned,
+                   EXISTS (SELECT 1 FROM member_reward mr WHERE mr.user_id = u.id AND mr.reward_code = o.code) AS ornament_owned,
                    sc.rank AS crown_rank
             FROM "user" u
             JOIN characters c ON c.id = u.character_id
             LEFT JOIN member_appearance a ON a.user_id = u.id
-            LEFT JOIN reward t ON t.code = a.title_code
-                AND EXISTS (SELECT 1 FROM member_reward mr WHERE mr.user_id = u.id AND mr.reward_code = t.code)
-            LEFT JOIN reward o ON o.code = a.ornament_code
-                AND EXISTS (SELECT 1 FROM member_reward mr WHERE mr.user_id = u.id AND mr.reward_code = o.code)
+            LEFT JOIN reward t ON t.code = a.title_code AND (t.title_m IS NOT NULL OR t.title_f IS NOT NULL)
+            LEFT JOIN reward o ON o.code = a.ornament_code AND o.ornament_asset_id IS NOT NULL
             LEFT JOIN season_champion sc ON sc.user_id = u.id AND sc.season = :crownSeason
             WHERE u.id IN (:ids)
-            SQL, ['ids' => $userIds, 'crownSeason' => $crownSeason], ['ids' => ArrayParameterType::INTEGER]);
+            SQL, ['ids' => $userIds, 'crownSeason' => $crownSeason, 'today' => $this->seniority->today()], ['ids' => ArrayParameterType::INTEGER]);
+        $ladder ??= $this->seniority->ladder();
 
         $out = [];
         foreach ($rows as $r) {
             $sex = Characters::displaySexOf($r['sex'] !== null ? (int) $r['sex'] : null, (int) $r['character_id']);
             $breed = Characters::BREEDS[strtolower((string) $r['class'])] ?? null;
             $gender = $r['title_gender'] ?? ($sex === 1 ? 'F' : 'M');
+            $days = $r['days'] !== null ? (int) $r['days'] : null;
+            $reached = SeniorityRanks::reachedCodes($ladder, $days);
+            $rank = SeniorityRanks::look(SeniorityRanks::rankOf($ladder, $days), $gender);
+            // Équipé et obtenu (en jouant, ou par l'ancienneté pour les rangs) : sinon, celui du rang.
+            $hasTitle = $r['title_code'] !== null && ($r['title_owned'] || in_array($r['title_code'], $reached, true));
+            $hasOrnament = $r['ornament_code'] !== null && ($r['ornament_owned'] || in_array($r['ornament_code'], $reached, true));
             $out[(int) $r['user_id']] = [
                 'userId' => (int) $r['user_id'],
                 'characterId' => (int) $r['character_id'],
@@ -70,8 +86,11 @@ final class AppearanceService
                 'class' => strtolower((string) $r['class']),
                 'breedId' => $breed,
                 'sex' => $sex,
-                'title' => $r['title_code'] !== null ? (($gender === 'F' ? $r['title_f'] : null) ?? $r['title_m'] ?? $r['title_f']) : null,
-                'ornament' => $r['ornament_asset_id'] !== null ? (int) $r['ornament_asset_id'] : null,
+                'title' => $hasTitle ? (($gender === 'F' ? $r['title_f'] : null) ?? $r['title_m'] ?? $r['title_f']) : ($rank['title'] ?? null),
+                'ornament' => $hasOrnament ? (int) $r['ornament_asset_id'] : ($rank['ornament'] ?? null),
+                'titleFromRank' => !$hasTitle && $rank !== null,
+                'ornamentFromRank' => !$hasOrnament && $rank !== null,
+                'rankCode' => $rank['code'] ?? null,
                 'skin' => $this->validSkin($r['skin'], $breed) ? $r['skin'] : $this->defaultSkin($breed, $sex),
                 'ladderHidden' => (bool) $r['ladder_hidden'],
                 'crown' => $r['crown_rank'] !== null ? ['rank' => (int) $r['crown_rank'], 'season' => $crownSeason] : null,
@@ -85,7 +104,7 @@ final class AppearanceService
     public static function forLadder(?array $card, bool $isMe): array
     {
         if ($card === null || ($card['ladderHidden'] && !$isMe)) {
-            return ['userId' => null, 'characterId' => null, 'pseudo' => self::HIDDEN_NAME, 'class' => null, 'breedId' => null, 'sex' => 0, 'title' => null, 'ornament' => null, 'skin' => null, 'crown' => null, 'hidden' => true];
+            return ['userId' => null, 'characterId' => null, 'pseudo' => self::HIDDEN_NAME, 'class' => null, 'breedId' => null, 'sex' => 0, 'title' => null, 'ornament' => null, 'titleFromRank' => false, 'ornamentFromRank' => false, 'rankCode' => null, 'skin' => null, 'crown' => null, 'hidden' => true];
         }
         unset($card['ladderHidden']);
 
@@ -102,6 +121,8 @@ final class AppearanceService
             'skin' => $card['skin'],
             'titleCode' => $row['title_code'] ?? null,
             'ornamentCode' => $row['ornament_code'] ?? null,
+            // La récompense du rang d'ancienneté : le titre et l'ornement montrés par défaut.
+            'rankCode' => $card['rankCode'],
             'titleGender' => $row['title_gender'] ?? ($card['sex'] === 1 ? 'F' : 'M'),
             'favorites' => json_decode((string) ($row['favorites'] ?? '[]'), true) ?: [],
             'ladderHidden' => (bool) ($row['ladder_hidden'] ?? false),
@@ -111,13 +132,17 @@ final class AppearanceService
     }
 
     /**
-     * Équiper : `skin`, `titleCode`, `ornamentCode` (null pour retirer), `titleGender` (M | F),
-     * `ladderHidden`. Les champs absents ne changent pas.
+     * Équiper : `skin`, `titleCode`, `ornamentCode` (null pour revenir à ceux du rang),
+     * `titleGender` (M | F), `ladderHidden`. Les champs absents ne changent pas.
      */
     public function update(int $userId, array $body): array
     {
         $current = $this->get($userId);
-        $owned = $this->db->fetchFirstColumn('SELECT DISTINCT reward_code FROM member_reward WHERE user_id = ?', [$userId]);
+        // Obtenu en jouant, ou débloqué par l'ancienneté (les rangs atteints).
+        $owned = [
+            ...$this->db->fetchFirstColumn('SELECT DISTINCT reward_code FROM member_reward WHERE user_id = ?', [$userId]),
+            ...$this->seniority->reachedCodesOf($userId),
+        ];
         $next = [
             'skin' => $current['skin'],
             'title_code' => $current['titleCode'],
@@ -157,6 +182,13 @@ final class AppearanceService
                 throw TaverneError::invalid('ladderHidden : vrai ou faux.');
             }
             $next['ladder_hidden'] = $body['ladderHidden'];
+        }
+
+        // Le rang actuel n'est pas figé : l'équiper, c'est suivre son rang (il change à la promotion).
+        foreach (['title_code', 'ornament_code'] as $k) {
+            if ($next[$k] !== null && $next[$k] === $current['rankCode']) {
+                $next[$k] = null;
+            }
         }
 
         $this->db->executeStatement(<<<'SQL'
