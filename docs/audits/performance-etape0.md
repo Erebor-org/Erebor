@@ -187,3 +187,35 @@ est élevé, la base est loin du cluster.
   les range une à une sur le verrou de la demande.
 - En test, `NotificationService` est maintenant câblé comme en prod (pile des requêtes, journal) :
   les tests HTTP existants vérifient les messages après `kernel.terminate`.
+
+## 7. Étape 3 faite (15 déc. 2026) : la Taverne côté serveur
+
+Mesures sur la base de dev (≈ 35 ms par aller-retour SQL ; en prod, une base dans le cluster est
+bien plus proche, mais le nombre de requêtes compte de la même façon). « Régime normal » = cache
+chaud, ce que vit la prod entre deux minuits.
+
+| Appel | Avant | Après |
+|---|---|---|
+| `GET /taverne/today` (régime normal) | 55 requêtes, 2,0 s | 18 requêtes, 0,7 s |
+| `GET /taverne/today` (premier appel du jour) | 73 requêtes, 4,9 s | 40 requêtes, 2,9 s |
+| Plateau de la Chaîne d'artisan (affichage, chaque essai) | 9 requêtes, 0,35 s | 1 à 2 requêtes, 0,03 à 0,08 s |
+| Recherche (chaque frappe), premier appel d'un processus | 4 requêtes dont les 9 comptages du référentiel | 1 requête (tampon gardé 60 s) |
+
+- 3a : énigmes du jour, parties du membre et nombres de joueurs lus en une requête chacun
+  (`PlayService::todayPuzzles`, `playsOf`, `playerCounts`) ; réponses d'hier en cache jusqu'au
+  lendemain (5 min si la liste est vide) ; `progressOf(brief: true)` sans la courbe ni les totaux
+  de toujours.
+- 3b : une énigme qui manque n'est retirée qu'une fois par 5 minutes (`DRAW_RETRY_SECONDS`), au lieu
+  de relancer le tirage à chaque visite et à chaque partie.
+- 3c : un seul tampon du référentiel (`App\Taverne\ReferentialStamp`) pour Eligibility, la Chaîne
+  d'artisan et la Panoplie, gardé 60 s (`app.taverne.stamp_ttl`, 0 en test). Une synchro dofusdb se
+  voit en moins d'une minute.
+- 3d : ressources du plateau de l'Artisan lues d'un coup ; meilleur rang du mode libre calculé sur
+  les seuls classements où le membre a joué (index `idx_taverne_play_ladder` déjà en place).
+
+Écartés après mesure :
+- Manifeste des fichiers du pack : un `is_file` coûte quelques microsecondes sur le disque du
+  conteneur.
+- Index trigramme pour la recherche : une requête de 40 à 130 ms sur la base de dev, et
+  il faudrait l'extension `pg_trgm` en prod.
+- Cache des classements : 2 requêtes, 80 ms.
