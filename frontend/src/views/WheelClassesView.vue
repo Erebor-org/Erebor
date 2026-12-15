@@ -1,374 +1,170 @@
 <template>
-  <div class="min-h-screen">
-    <div class="container mx-auto px-4 py-8">
-      <!-- Page Header -->
-      <div class="text-center mb-8">
-        <h1 class="text-4xl md:text-5xl font-serif font-bold brand-gradient-text mb-4">Roue des Classes</h1>
-        <div class="w-24 h-1 rounded-full mx-auto" style="background-image: linear-gradient(90deg, var(--primary), var(--accent));"></div>
-        <p class="text-theme-text-muted mt-4">Tirage aléatoire parmi les classes sélectionnées</p>
-      </div>
-
-      <div class="flex justify-center mb-8">
-        <div class="inline-flex rounded-xl bg-theme-bg-muted p-1 border border-theme-border">
-          <RouterLink to="/roue/membres" class="wheel-tab">Membres</RouterLink>
-          <RouterLink to="/roue/classes" class="wheel-tab wheel-tab--active">Classes</RouterLink>
-          <RouterLink to="/roue/nombres" class="wheel-tab">Nombres</RouterLink>
-        </div>
-      </div>
-
-      <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-        <!-- Sélection des classes -->
-        <div class="glass-card rounded-2xl p-6">
-          <div class="flex items-center justify-between mb-4">
-            <span class="text-sm font-semibold text-theme-text">Classes à inclure</span>
-            <button @click="toggleSelectAll" class="text-theme-primary hover:text-theme-primary-hover text-xs font-semibold">
-              {{ selectedClasses.length === classList.length ? 'Tout désélectionner' : 'Tout sélectionner' }}
-            </button>
-          </div>
-
-          <div class="grid grid-cols-3 sm:grid-cols-4 gap-3">
-            <button
-              v-for="cls in classList"
-              :key="cls.key"
-              type="button"
-              @click="toggleClass(cls.key)"
-              class="wheel-class-tile"
-              :class="{ 'wheel-class-tile--active': selectedClasses.includes(cls.key) }"
-            >
-              <img :src="cls.icon" :alt="cls.label" class="w-10 h-10 rounded-lg" />
-              <span class="text-xs font-medium mt-1.5">{{ cls.label }}</span>
-              <div v-if="selectedClasses.includes(cls.key)" class="wheel-class-check">
-                <svg class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" /></svg>
-              </div>
-            </button>
-          </div>
-        </div>
-
-        <!-- Roue -->
-        <div class="glass-card rounded-2xl p-6 flex flex-col items-center justify-center">
-          <div class="wheel-ring">
-            <canvas ref="wheelCanvas" width="384" height="384"></canvas>
-          </div>
-
-          <button class="wheel-spin-btn mt-6" :disabled="selectedClasses.length < 2 || spinning" @click="spinWheel">
-            {{ spinning ? 'Tirage en cours...' : 'Lancer la roue' }}
-          </button>
-
-          <transition name="winner-pop">
-            <div v-if="winner && !spinning" class="mt-6 text-center">
-              <div class="text-xl font-serif font-bold brand-gradient-text">🎉 Classe gagnante : {{ winner.label }} 🎉</div>
-              <img :src="winner.icon" :alt="winner.label" class="w-16 h-16 mx-auto mt-2 rounded-full border-2 border-theme-primary" />
-            </div>
-          </transition>
-        </div>
-      </div>
+  <WheelPage
+    ref="pageRef"
+    title="La roue des classes"
+    intro="Ton prochain personnage, un reroll ou un défi : retire les classes dont tu ne veux pas et laisse la roue choisir."
+    left-title="Les classes"
+    right-title="La classe tirée"
+  >
+    <WheelStage3D
+      :segments="segments"
+      :highlight="d.highlight.value"
+      :spin-request="d.spinRequest.value"
+      :size="560"
+      @done="onDone"
+    />
+    <div class="wc-launch">
+      <ButtonRoyal size="lg" :disabled="!d.canSpin.value" @click="launch">
+        Lancer la roue <kbd class="wc-kbd">Espace</kbd>
+      </ButtonRoyal>
+      <p class="wc-status" aria-live="polite">{{ status }}</p>
     </div>
-  </div>
 
-  <div v-if="spinning" class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm">
-    <div class="flex flex-col items-center justify-center">
-      <div class="wheel-ring wheel-ring--big">
-        <canvas ref="wheelCanvas" width="800" height="800" style="max-width:85vw; max-height:85vh;"></canvas>
+    <template #left-meta>
+      <span class="wc-count">{{ onList.length }} sur {{ WHEEL_CLASSES.length }}</span>
+    </template>
+    <template #left>
+      <div class="wc-row">
+        <ButtonRoyal variant="secondary" size="sm" :disabled="d.spinning.value" @click="setAll(true)">Toutes</ButtonRoyal>
+        <ButtonRoyal variant="secondary" size="sm" :disabled="d.spinning.value" @click="setAll(false)">Aucune</ButtonRoyal>
       </div>
-      <div class="mt-8 text-theme-text text-xl font-serif font-bold animate-pulse">Tirage en cours...</div>
-    </div>
-  </div>
+      <div class="wc-grid">
+        <button
+          v-for="c in WHEEL_CLASSES"
+          :key="c.key"
+          type="button"
+          class="wc-tile"
+          :aria-pressed="String(!off.has(c.key))"
+          :title="classTitle(c)"
+          :disabled="d.spinning.value"
+          @click="toggle(c.key)"
+        >
+          <img :src="classIcon(c.key)" alt="" width="48" height="48" />
+          <span>{{ c.label }}</span>
+          <svg v-if="!off.has(c.key)" class="wc-ck" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 13l4 4L19 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+      </div>
+      <p class="wc-note">Les portraits viennent du jeu. Un clic retire ou remet une classe ; ton choix reste si tu reviens plus tard.</p>
+    </template>
+
+    <template #right>
+      <ClassResult :cls="shown" :can-spin="d.canSpin.value" @again="launch" />
+      <div class="wc-hist">
+        <span class="wc-tk">Derniers tirages</span>
+        <ol v-if="d.history.value.length" class="wc-chips">
+          <li v-for="(h, i) in d.history.value" :key="i" class="wc-chip">
+            <img :src="classIcon(h.item.key)" alt="" width="22" height="22" />{{ h.item.label }}
+          </li>
+        </ol>
+        <p v-else class="wc-note">Aucun tirage pour l’instant.</p>
+      </div>
+    </template>
+  </WheelPage>
 </template>
 
-<script setup lang="ts">
-import { ref, nextTick } from 'vue';
-import confetti from 'canvas-confetti';
-import { classIcons } from '@/config/classIcons';
-import { RouterLink } from 'vue-router';
-import {
-  getWheelSliceColors,
-  getWheelSliceGradient,
-  getWheelConfettiColors,
-  drawWheelRimBezel,
-  drawWheelHub,
-  drawWheelPointer,
-} from '@/utils/wheelPalette';
+<script setup>
+// La roue des classes (spec 11, § 5 ; maquette P2). Le tirage est fait par useDrawWheel avant
+// l'animation ; WheelStage3D ne fait que le montrer. Les classes retirées restent sur l'appareil.
+import { computed, defineAsyncComponent, reactive, ref } from 'vue';
+import ButtonRoyal from '@/components/royaume/ButtonRoyal.vue';
+import ClassResult from '@/components/roues/ClassResult.vue';
+import WheelPage from '@/components/roues/WheelPage.vue';
+import { useDrawWheel } from '@/composables/useDrawWheel';
+import { useWheelHotkey } from '@/composables/useWheelHotkey';
+import { useWheelSave } from '@/composables/useWheelSave';
+import { classIcon } from '@/utils/classes';
+import { HISTORY_SIZE, SAVE_KEY, WHEEL_CLASSES, classSegment, classStatus, classTitle, sanitizeClassSave } from '@/utils/wheelClasses';
 
-const classList = [
-  { key: 'iop', label: 'Iop', icon: classIcons.iop },
-  { key: 'enutrof', label: 'Enutrof', icon: classIcons.enutrof },
-  { key: 'cra', label: 'Cra', icon: classIcons.cra },
-  { key: 'sram', label: 'Sram', icon: classIcons.sram },
-  { key: 'osamodas', label: 'Osamodas', icon: classIcons.osamodas },
-  { key: 'sacrieur', label: 'Sacrieur', icon: classIcons.sacrieur },
-  { key: 'pandawa', label: 'Pandawa', icon: classIcons.pandawa },
-  { key: 'ecaflip', label: 'Ecaflip', icon: classIcons.ecaflip },
-  { key: 'eniripsa', label: 'Eniripsa', icon: classIcons.eniripsa },
-  { key: 'feca', label: 'Féca', icon: classIcons.feca },
-  { key: 'xelor', label: 'Xélor', icon: classIcons.xelor },
-  { key: 'sadida', label: 'Sadida', icon: classIcons.sadida },
-  { key: 'roublard', label: 'Roublard', icon: classIcons.roublard },
-  { key: 'steamer', label: 'Steamer', icon: classIcons.steamer },
-  { key: 'ouginak', label: 'Ouginak', icon: classIcons.ouginak },
-  { key: 'huppermage', label: 'Huppermage', icon: classIcons.huppermage },
-  { key: 'eliotrope', label: 'Eliotrope', icon: classIcons.eliotrope },
-  { key: 'forgelance', label: 'Forgelance', icon: classIcons.forgelance },
-  { key: 'zobal', label: 'Zobal', icon: classIcons.zobal },
-  { key: 'bellaphone', label: 'Bellaphone', icon: classIcons.bellaphone },
-];
+// La scène Three.js n'est chargée qu'ici, à la demande.
+const WheelStage3D = defineAsyncComponent(() => import('@/components/roues/WheelStage3D.vue'));
 
-const selectedClasses = ref<string[]>(classList.map(c => c.key));
-const spinning = ref(false);
-const winner = ref<{ key: string; label: string; icon: string } | null>(null);
-const wheelCanvas = ref<HTMLCanvasElement | null>(null);
-let spinOrder: typeof classList = [];
-let selectedIndex = 0;
-let spinPlayersCount = 0;
-let animationFrame: number | null = null;
-let targetAngle = 0;
-let spinStart = 0;
-let spinDuration = 0;
-let currentAngle = 0;
+const store = useWheelSave(SAVE_KEY, { version: 1, sanitize: sanitizeClassSave });
+const off = reactive(new Set(store.load()?.off ?? []));
+const onList = computed(() => WHEEL_CLASSES.filter((c) => !off.has(c.key)));
+const segments = computed(() => onList.value.map(classSegment));
+const d = useDrawWheel({ items: onList, historySize: HISTORY_SIZE });
+const pageRef = ref(null);
 
-function toggleClass(key: string) {
-  if (selectedClasses.value.includes(key)) {
-    selectedClasses.value = selectedClasses.value.filter(k => k !== key);
-  } else {
-    selectedClasses.value.push(key);
-  }
+/** Le résultat n'est montré qu'à l'arrêt de la roue. */
+const shown = computed(() => (d.spinning.value ? null : d.result.value?.item ?? null));
+const status = computed(() => classStatus({ count: onList.value.length, spinning: d.spinning.value, result: shown.value }));
+
+function save() {
+  store.save({ off: [...off] });
 }
 
-function toggleSelectAll() {
-  selectedClasses.value = selectedClasses.value.length === classList.length
-    ? []
-    : classList.map(c => c.key);
+function toggle(key) {
+  if (d.spinning.value) return;
+  if (off.has(key)) off.delete(key);
+  else off.add(key);
+  save();
 }
 
-function spinWheel() {
-  if (spinning.value || selectedClasses.value.length < 2) return;
-  spinning.value = true;
-  winner.value = null;
-  // Prépare la liste des classes sélectionnées
-  spinOrder = classList.filter(c => selectedClasses.value.includes(c.key));
-  spinPlayersCount = spinOrder.length;
-  selectedIndex = Math.floor(Math.random() * spinPlayersCount);
-  const seg = (2 * Math.PI) / spinPlayersCount;
-  const baseTurns = 5 + Math.floor(Math.random() * 2); // 5–6 tours
-  targetAngle = baseTurns * 2 * Math.PI - (selectedIndex + 0.5) * seg - Math.PI / 2;
-  spinStart = performance.now();
-  spinDuration = 3200 + Math.random() * 800;
-  animateWheel();
+function setAll(on) {
+  if (d.spinning.value) return;
+  off.clear();
+  if (!on) WHEEL_CLASSES.forEach((c) => off.add(c.key));
+  save();
 }
 
-function animateWheel(now?: number) {
-  if (!now) now = performance.now();
-  const elapsed = now - spinStart;
-  const t = Math.min(elapsed / spinDuration, 1);
-  currentAngle = (1 - Math.pow(1 - t, 3)) * targetAngle;
-  drawWheel(currentAngle, spinPlayersCount, spinOrder);
-  if (t < 1) {
-    animationFrame = requestAnimationFrame(animateWheel);
-  } else {
-    // Fin du spin : sélectionne la classe gagnante
-    winner.value = spinOrder[selectedIndex];
-    spinning.value = false;
-    nextTick(() => {
-      confetti({
-        particleCount: 120,
-        spread: 80,
-        origin: { y: 0.6 },
-        zIndex: 9999,
-        colors: getWheelConfettiColors()
-      });
-    });
-    drawWheel(0, undefined, undefined);
-  }
+function launch() {
+  d.spin();
 }
 
-function drawWheel(angle = 0, nOverride?: number, classesOverride?: typeof classList | null) {
-  const canvas = wheelCanvas.value;
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return;
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  const classes = classesOverride ?? classList.filter(c => selectedClasses.value.includes(c.key));
-  const n = nOverride || classes.length;
-  if (n === 0) return;
-  const centerX = canvas.width / 2;
-  const centerY = canvas.height / 2;
-  const radius = Math.min(centerX, centerY) - 10;
-  const hubRadius = radius * 0.14;
-  const iconSize = canvas.width / 9.6;
-  const fontSize = canvas.width / 26;
-  const sliceColors = getWheelSliceColors(n);
-  for (let i = 0; i < n; i++) {
-    const angleStart = (i / n) * 2 * Math.PI + angle;
-    const angleEnd = ((i + 1) / n) * 2 * Math.PI + angle;
-    ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(centerX, centerY);
-    ctx.arc(centerX, centerY, radius, angleStart, angleEnd);
-    ctx.closePath();
-    ctx.fillStyle = getWheelSliceGradient(ctx, centerX, centerY, hubRadius, radius, sliceColors[i]);
-    ctx.fill();
-    ctx.lineWidth = Math.max(1.5, canvas.width / 400);
-    ctx.strokeStyle = 'rgba(0,0,0,0.35)';
-    ctx.stroke();
-    ctx.restore();
-    // Position radiale pour l’icône et le texte
-    const midAngle = angleStart + (angleEnd - angleStart) / 2;
-    const iconRadius = radius * 0.7;
-    const iconX = centerX + Math.cos(midAngle) * iconRadius - iconSize / 2;
-    const iconY = centerY + Math.sin(midAngle) * iconRadius - iconSize / 2;
-    // Icône de classe
-    const icon = new window.Image();
-    icon.src = classes[i].icon;
-    icon.onload = () => {
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(iconX + iconSize / 2, iconY + iconSize / 2, iconSize / 2, 0, 2 * Math.PI);
-      ctx.closePath();
-      ctx.clip();
-      ctx.drawImage(icon, iconX, iconY, iconSize, iconSize);
-      ctx.restore();
-    };
-    if (icon.complete) {
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(iconX + iconSize / 2, iconY + iconSize / 2, iconSize / 2, 0, 2 * Math.PI);
-      ctx.closePath();
-      ctx.clip();
-      ctx.drawImage(icon, iconX, iconY, iconSize, iconSize);
-      ctx.restore();
-    }
-    // Texte nom de la classe SOUS l’icône
-    const textRadius = radius * 0.82;
-    const textX = centerX + Math.cos(midAngle) * textRadius;
-    const textY = centerY + Math.sin(midAngle) * textRadius;
-    ctx.save();
-    ctx.font = `bold ${fontSize}px ui-serif, Georgia, serif`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.translate(textX, textY);
-    ctx.rotate(midAngle + Math.PI / 2);
-    let label = classes[i].label;
-    if (ctx.measureText(label).width > iconSize * 2.2) {
-      while (label.length > 0 && ctx.measureText(label + '…').width > iconSize * 2.2) {
-        label = label.slice(0, -1);
-      }
-      label += '…';
-    }
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = 'rgba(0,0,0,0.55)';
-    ctx.strokeText(label, 0, 0);
-    ctx.fillStyle = '#ffffff';
-    ctx.fillText(label, 0, 0);
-    ctx.restore();
-  }
-  drawWheelRimBezel(ctx, centerX, centerY, radius);
-  drawWheelHub(ctx, centerX, centerY, hubRadius);
-  drawWheelPointer(ctx, centerX, centerY, radius);
+function onDone(k) {
+  d.onDone(k);
+  // Sur téléphone, le résultat est dans un volet : on l'ouvre.
+  if (pageRef.value?.open) pageRef.value.open.right = true;
 }
+
+useWheelHotkey(launch, computed(() => true));
 </script>
 
 <style scoped>
-.wheel-tab {
-  padding: 0.6rem 1.6rem;
-  font-size: 0.85rem;
-  font-weight: 600;
-  border-radius: 0.6rem;
-  color: var(--text-muted);
-  transition: background-color 0.2s, color 0.2s;
+.wc-launch { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.wc-kbd {
+  margin-left: 10px; padding: 1px 6px; font: 600 11px/1.6 var(--er-font-display); letter-spacing: .08em;
+  border: 1px solid color-mix(in srgb, var(--er-on-gold) 45%, transparent); color: inherit; background: transparent;
 }
-.wheel-tab:hover {
-  color: var(--text);
+.wc-status { margin: 0; min-height: 1.5em; font-size: 16px; color: var(--er-text-soft); text-align: center; }
+.wc-count {
+  padding: 1px 8px; font-size: 13px; white-space: nowrap; color: var(--er-gold-pale);
+  background: color-mix(in srgb, var(--er-gold) 18%, transparent); border: 1px solid color-mix(in srgb, var(--er-gold) 40%, transparent);
 }
-.wheel-tab--active {
-  background-image: linear-gradient(140deg, var(--accent), var(--primary));
-  color: #fff;
+.wc-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.wc-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.wc-tile {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 44px; padding: 8px 4px 6px;
+  background: color-mix(in srgb, var(--er-bg) 55%, transparent); border: 1px solid var(--er-line-soft);
+  color: var(--er-muted); font: inherit; font-size: 12px; letter-spacing: -.01em; cursor: pointer; text-align: center;
 }
+.wc-tile span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wc-tile img { width: 48px; height: 48px; border-radius: 50%; filter: grayscale(1) brightness(.6); transition: filter .2s; }
+.wc-tile:hover:not(:disabled) { border-color: var(--er-gold); }
+.wc-tile:focus-visible { outline: 2px solid var(--er-gold-pale); outline-offset: 2px; }
+.wc-tile[aria-pressed='true'] { background: color-mix(in srgb, var(--er-red) 32%, transparent); border-color: var(--er-gold); color: var(--er-text); }
+.wc-tile[aria-pressed='true'] img { filter: none; box-shadow: 0 0 0 2px var(--er-gold); }
+.wc-tile:disabled { cursor: not-allowed; }
+.wc-ck { position: absolute; top: 4px; right: 4px; padding: 1px; background: var(--er-gold-light); color: var(--er-on-gold); }
+.wc-note { margin: 0; font-size: 14px; color: var(--er-muted); }
+.wc-hist { display: flex; flex-direction: column; gap: 6px; }
+.wc-tk { font-family: var(--er-font-display); font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--er-gold-light); }
+.wc-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.wc-chip {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 10px; font-size: 14px; color: var(--er-text);
+  background: color-mix(in srgb, var(--er-bg) 60%, transparent); border: 1px solid var(--er-line);
+}
+.wc-chip img { width: 22px; height: 22px; border-radius: 50%; }
 
-.wheel-class-tile {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 0.85rem 0.5rem;
-  border-radius: 0.85rem;
-  border: 2px solid var(--border);
-  background-color: rgba(255, 255, 255, 0.02);
-  transition: border-color 0.2s, background-color 0.2s, transform 0.15s;
+@media (max-width: 1279.98px) {
+  .wc-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
-.wheel-class-tile:hover {
-  border-color: var(--primary);
-  transform: translateY(-1px);
+@media (max-width: 1023.98px) {
+  .wc-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
-.wheel-class-tile--active {
-  border-color: var(--primary);
-  background-color: rgba(var(--primary-rgb), 0.12);
-}
-.wheel-class-check {
-  position: absolute;
-  top: -0.4rem;
-  right: -0.4rem;
-  width: 1.25rem;
-  height: 1.25rem;
-  border-radius: 9999px;
-  background-image: linear-gradient(140deg, var(--accent), var(--primary));
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
-}
-
-.wheel-ring {
-  display: inline-flex;
-  padding: 6px;
-  border-radius: 9999px;
-  background-image: conic-gradient(from 200deg, var(--accent), transparent 40%, var(--primary), var(--accent));
-}
-.wheel-ring canvas {
-  border-radius: 9999px;
-  background-color: var(--bg);
-  display: block;
-}
-.wheel-ring--big {
-  padding: 10px;
-}
-
-.wheel-spin-btn {
-  width: 100%;
-  max-width: 20rem;
-  padding: 0.75rem 1.5rem;
-  border-radius: 0.75rem;
-  font-weight: 700;
-  color: #fff;
-  background-image: linear-gradient(140deg, var(--accent), var(--primary));
-  transition: filter 0.2s, opacity 0.2s;
-}
-.wheel-spin-btn:hover:not(:disabled) {
-  filter: brightness(1.08);
-}
-.wheel-spin-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.winner-pop-enter-active {
-  transition: all 0.5s cubic-bezier(.68,-0.55,.27,1.55);
-}
-.winner-pop-leave-active {
-  transition: all 0.3s ease;
-}
-.winner-pop-enter-from {
-  opacity: 0;
-  transform: scale(0.7) rotate(-10deg);
-}
-.winner-pop-enter-to {
-  opacity: 1;
-  transform: scale(1) rotate(0deg);
-}
-.winner-pop-leave-from {
-  opacity: 1;
-  transform: scale(1);
-}
-.winner-pop-leave-to {
-  opacity: 0;
-  transform: scale(0.7) rotate(10deg);
+@media (max-width: 420px) {
+  .wc-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 </style>

@@ -70,6 +70,8 @@ security:
     - { path: ^/dashboard, roles: ROLE_USER }
     - { path: ^/api/characters, roles: ROLE_USER }
     - { path: ^/ranks, roles: ROLE_USER }
+    # Lot 11 : les Roues (GET /roues/membres, sans rien de privé ; scellé pendant Erebordle).
+    - { path: ^/roues(/|$), roles: ROLE_USER }
     - { path: ^/user, roles: ROLE_USER }
     - { path: ^/hello, roles: ROLE_USER }
     # Référentiels Dofus 3 copiés depuis dofusdb (métiers, donjons, succès) : lecture seule

@@ -66,6 +66,22 @@ final class RewardCatalog
         'Légende' => [null, V::LEGENDAIRE],
     ];
 
+    /**
+     * L'ornement de chaque rang d'ancienneté (assetId du pack), choisi par Damien le 15 décembre 2026
+     * parmi les ornements qui ne récompensaient rien : Néophyte, la plaque simple ; Explorateur, la
+     * carte ; Sentinelle, la hallebarde ; puis de plus en plus riches jusqu'aux ailes de Légende.
+     */
+    public const RANK_ORNAMENTS = [
+        'Néophyte' => 1,
+        'Explorateur' => 7,
+        'Sentinelle' => 22,
+        'Gardien' => 23,
+        'Vétéran' => 21,
+        'Seigneur' => 125,
+        'Héro' => 74,
+        'Légende' => 80,
+    ];
+
     /** @return array<string, array{code: string, series: string, tier: int, asset: ?int, m: ?string, f: ?string, rarity: string, condition: array, hidden: bool, seasonal: bool}> */
     public static function all(): array
     {
@@ -131,10 +147,12 @@ final class RewardCatalog
         $add('SAISON_NOWEL', self::SAISONNIER, 2, 133, 'Nowel', null, V::EPIQUE, ['type' => self::C_EVENT, 'event' => 'NOWEL']);
         $add('SAISON_PWAK', self::SAISONNIER, 3, 136, 'Pwâk', null, V::EPIQUE, ['type' => self::C_EVENT, 'event' => 'PWAK']);
 
-        // Les rangs d'ancienneté : un titre sans ornement (décision du 14 décembre).
+        // Les rangs d'ancienneté : un titre et, depuis le lot 11 (décision du 15 décembre 2026), un
+        // ornement par rang, de plus en plus prestigieux, pour que chacun en ait un sans jouer. Ce
+        // sont aussi ceux que la roue des membres montre par défaut (spec 11, § 4.5).
         $tier = 0;
         foreach (self::RANK_TITLES as $rank => [$f, $rarity]) {
-            $add('RANG_' . self::slug($rank), self::RANG, ++$tier, null, $rank, $f, $rarity, ['type' => self::C_RANK, 'rank' => $rank]);
+            $add('RANG_' . self::slug($rank), self::RANG, ++$tier, self::RANK_ORNAMENTS[$rank], $rank, $f, $rarity, ['type' => self::C_RANK, 'rank' => $rank]);
         }
 
         return $out;

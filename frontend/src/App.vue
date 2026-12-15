@@ -43,7 +43,11 @@ onBeforeUnmount(() => {
     <!-- Conteneur défilant de la page : le registre (/membres) le retrouve par cette classe. -->
     <div class="h-[calc(100vh-128px)] overflow-auto app-scroll">
       <div class="app-realm">
-        <SealedNotice v-if="sealedHere" page class="app-page" />
+        <SealedNotice v-if="sealedHere" page class="app-page">
+          <template v-if="route.name === 'Wheel'" #actions>
+            <RouterLink :to="{ name: 'WheelClasses' }">Aller à la roue des classes</RouterLink>
+          </template>
+        </SealedNotice>
         <RouterView v-else class="app-page" />
         <AppFooter />
         <!-- Montagnes en illustration au bas de la page (thème Royaume, index.css) -->

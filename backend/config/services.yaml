@@ -61,6 +61,8 @@ parameters:
     - '^/notifications(/|$)'
     - '^/taverne/ladders(/|$)'
     - '^/registre/outils/erebordle(/|$)'
+    # Lot 11 : la roue des membres (les roues des classes et des nombres n'appellent pas le serveur).
+    - '^/roues/membres(/|$)'
 
 services:
   # default configuration for services in *this* file

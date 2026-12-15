@@ -37,7 +37,13 @@ class RewardTest extends TaverneTestCase
         $this->assertSame([500, 1500, 3000, 5000, 8000, 15000, 25000, 40000, 60000, 90000], array_map(fn ($r) => $r['condition']['min'], array_values(array_filter($all, fn ($r) => $r['series'] === RewardCatalog::SCORE))));
         $this->assertSame('Héroïne de guilde', $all['ENTRAIDE_4']['f']);
         $this->assertTrue($all['HF_SIX_DOFUS']['hidden']);
-        $this->assertNull($all['RANG_LEGENDE']['asset'], 'les rangs : un titre sans ornement');
+        // Les rangs : un titre et un ornement chacun (lot 11), tous différents et absents des autres séries.
+        $this->assertSame(80, $all['RANG_LEGENDE']['asset']);
+        $this->assertSame(1, $all['RANG_NEOPHYTE']['asset']);
+        $rankAssets = array_column(array_filter($all, fn ($r) => $r['series'] === RewardCatalog::RANG), 'asset');
+        $this->assertCount(8, array_unique($rankAssets));
+        $others = array_column(array_filter($all, fn ($r) => $r['series'] !== RewardCatalog::RANG), 'asset');
+        $this->assertSame([], array_values(array_intersect($rankAssets, $others)), 'un ornement de rang ne récompense rien d\'autre');
         // Omega (15) : 5 Communs, 5 Rares, 4 Épiques, 1 Légendaire ; Songeur (13) : 4, 5, 3, 1.
         $omega = array_count_values(array_map(fn ($r) => $r['rarity'], array_filter($all, fn ($r) => $r['series'] === RewardCatalog::OMEGA)));
         $this->assertSame([V::COMMUN => 5, V::RARE => 5, V::EPIQUE => 4, V::LEGENDAIRE => 1], $omega);

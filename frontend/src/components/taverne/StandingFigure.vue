@@ -1,5 +1,5 @@
 <template>
-  <figure class="sf" :class="[`sf--${tone}`, { 'sf--compact': compact }]" :style="{ '--sf-w': `${width}px`, '--sf-h': `${figureHeight}px` }">
+  <figure class="sf" :class="[`sf--${tone}`, { 'sf--compact': compact, 'sf--breathe': breathe }]" :style="{ '--sf-w': `${width}px`, '--sf-h': `${figureHeight}px` }">
     <!-- La plaque et l'ornement flottent au-dessus de la tête, ancrés par le bas (spec 10, § 6) -->
     <div class="sf-plate">
       <DofusOrnament v-if="showPlate" :asset-id="ornament" :pseudo="pseudo" :titre="title || ''" :width="ornamentWidth" />
@@ -50,6 +50,8 @@ const props = defineProps({
   showPlate: { type: Boolean, default: true },
   tone: { type: String, default: 'stone', validator: (v) => ['stone', 'parchment'].includes(v) },
   compact: { type: Boolean, default: false },
+  /** Une respiration lente du personnage (révélation des Roues) ; coupée si l'on réduit les animations. */
+  breathe: { type: Boolean, default: false },
 });
 
 const figureSrc = computed(() => skinImg(props.skin) || idle(props.breedId, props.sex, 0) || classHead(props.breedId, props.sex, 'big'));
@@ -105,6 +107,14 @@ const alt = computed(() => (props.pseudo ? `${props.pseudo}, debout sur son socl
 .sf--parchment .sf-top::after { background: color-mix(in srgb, var(--er-parchment) 25%, transparent); }
 .sf--parchment .sf-front { background: linear-gradient(90deg, var(--er-ink), var(--er-ink-soft) 50%, var(--er-ink)); }
 .sf--parchment .sf-glow { background: radial-gradient(closest-side, var(--er-parchment-fold), transparent); }
+.sf--breathe .sf-figure { transform-origin: 50% 92%; animation: sf-breathe 3.4s 1s ease-in-out infinite; }
+@keyframes sf-breathe {
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(1.012, 1.026) translateY(-2px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sf--breathe .sf-figure { animation: none; }
+}
 .sf-caption { margin-top: 8px; text-align: center; }
 .sf--compact .sf-pedestal { height: 44px; }
 .sf--compact .sf-front { height: 28px; }

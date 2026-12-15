@@ -18,7 +18,7 @@ class SealApiTest extends TaverneTestCase
         '/members/{id}/help-profile', '/members/{id}/profile', '/members/{id}/taverne',
         '/statistics', '/dashboard/home', '/dashboard/activity', '/recruitment/dashboard', '/ghost/current', '/mules',
         '/warnings', '/admin/users', '/admin/special-ranks', '/directory/counts', '/help-requests', '/me/help-requests',
-        '/notifications', '/taverne/ladders/JEUX',
+        '/notifications', '/taverne/ladders/JEUX', '/roues/membres',
     ];
 
     private User $player;

@@ -43,7 +43,7 @@
 - [x] 2.6b **Dashboard recruteur** : « Le tableau du recrutement » restylé bloc par bloc (semaine, podium, qui reste, recrues à surveiller, départs, mois par mois, réglages des Meneurs), mode TV supprimé, droits inchangés (`RecruitmentAccess`). Spec `docs/specs/07-statistiques.md` (10 décembre 2026)
 - [ ] 2.7 Gazette et chronologie d'un membre (le journal `GuildEvent` et le fil d'activité existent déjà : il reste les pages)
 - [x] 2.8 **Statistiques** : « Le recensement d'Erebor », filtres combinés, paliers cliquables, figures, arrivées et départs, graphiques partagés avec bulle et vue tableau. Spec `docs/specs/07-statistiques.md` (10 décembre 2026)
-- [ ] 2.8b Roues
+- [x] 2.8b **Roues** (lot 11) : une vraie roue 3D (Three.js, repli 2D) commune aux trois roues, tirage au sort `crypto` avant l'animation, roue des membres sur `GET /roues/membres` (scellé pendant Erebordle) avec portraits par sexe, apparence, couronne, fiche et révélation en pied, un ornement par rang d'ancienneté, roues des classes (en pied, deux apparences) et des nombres (0 à 9999, 200 au plus), choix gardés sur l'appareil, ancien code et `canvas-confetti` retirés. Spec `docs/specs/11-roues.md`, PR `docs/audits/roues-pr.md` (15 décembre 2026)
 
 ## Phase 3 : nouvelles données communautaires
 

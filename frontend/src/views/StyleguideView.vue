@@ -126,7 +126,11 @@
           </label>
           <label class="sg-inline"><input v-model="mountainFallback" type="checkbox" /> Forcer la version de secours</label>
         </div>
-        <div class="sg-mountain">
+        <p v-if="scene3d !== 'montagne'" class="sg-note">
+          Une seule scène 3D par page : la roue est affichée.
+          <ButtonRoyal size="sm" variant="secondary" @click="scene3d = 'montagne'">Afficher la montagne</ButtonRoyal>
+        </p>
+        <div v-else class="sg-mountain">
           <RankList
             layout="row"
             :ranks="ranks"
@@ -145,6 +149,51 @@
             :force-fallback="mountainFallback"
           />
         </div>
+      </section>
+
+      <!-- Roue 3D (spec 11, § 3) -->
+      <section class="sg-section" aria-labelledby="sg-wheel">
+        <SectionTitle id="sg-wheel">Roue 3D</SectionTitle>
+        <p class="sg-body">
+          <code>WheelStage3D</code> : la roue des trois pages Roues, en Three.js chargé à la demande. Le tirage est décidé
+          avant l'animation (<code>pickIndex</code>) ; la roue ne fait que le montrer. Portraits et libellés jusqu'à 48 parts,
+          portraits seuls jusqu'à 80, parts seules au-delà ; le bandeau « Sous le pointeur » rend tout lisible.
+        </p>
+        <p v-if="scene3d !== 'roue'" class="sg-note">
+          Une seule scène 3D par page : la montagne est affichée.
+          <ButtonRoyal size="sm" variant="secondary" @click="scene3d = 'roue'">Afficher la roue</ButtonRoyal>
+        </p>
+        <template v-else>
+          <div class="sg-row" role="group" aria-label="Nombre de parts">
+            <ButtonRoyal
+              v-for="n in wheelCounts"
+              :key="n"
+              size="sm"
+              :variant="wheelCount === n ? 'primary' : 'secondary'"
+              :aria-pressed="wheelCount === n ? 'true' : 'false'"
+              :disabled="wheelSpinning"
+              @click="setWheelCount(n)"
+            >
+              {{ n }} parts
+            </ButtonRoyal>
+          </div>
+          <div class="sg-row">
+            <label class="sg-inline"><input v-model="wheelImages" type="checkbox" :disabled="wheelSpinning" /> Portraits</label>
+            <label class="sg-inline"><input v-model="wheelHighlightOn" type="checkbox" :disabled="wheelSpinning" /> Une part en valeur</label>
+            <label class="sg-inline"><input v-model="wheelFallback" type="checkbox" /> Forcer la version à plat</label>
+          </div>
+          <div class="sg-wheel">
+            <WheelStage3D
+              :segments="wheelSegments"
+              :highlight="wheelHighlight"
+              :spin-request="wheelSpin"
+              :force-fallback="wheelFallback"
+              @done="onWheelDone"
+            />
+            <ButtonRoyal size="lg" :disabled="wheelSpinning" @click="spinDemo">Lancer la roue</ButtonRoyal>
+            <p class="sg-note" aria-live="polite">{{ wheelStatus }}</p>
+          </div>
+        </template>
       </section>
 
       <!-- Cartes de l'accueil -->
@@ -235,8 +284,11 @@ import RankBadge from '@/components/RankBadge.vue';
 import DofusOrnament from '@/components/dofus/DofusOrnament.vue';
 import { useAuthStore } from '@/stores/authStore';
 import { rankLogo } from '@/utils/rankTiers';
+import { CLASS_KEYS, classIcon } from '@/utils/classes';
+import { pickIndex } from '@/utils/wheelMath';
 // Chargée à la demande : Three.js n'est téléchargé que si la section est affichée.
 const Mountain3D = defineAsyncComponent(() => import('@/components/royaume/Mountain3D.vue'));
+const WheelStage3D = defineAsyncComponent(() => import('@/components/roues/WheelStage3D.vue'));
 
 const themeStore = useThemeStore();
 const authStore = useAuthStore();
@@ -306,6 +358,42 @@ const council = [
 ];
 const avatars = [{ name: 'Kaelith' }, { name: 'Oxalis' }, { name: 'Vorgan' }, { name: 'Lunesang' }];
 const icons = ['event', 'scroll', 'roundtable', 'stairs', 'help', 'chest'];
+
+// Roue 3D : une seule scène 3D par page, montagne ou roue au choix.
+const scene3d = ref('montagne');
+const wheelCounts = [2, 12, 48, 80, 150];
+const wheelCount = ref(12);
+const wheelImages = ref(true);
+const wheelHighlightOn = ref(false);
+const wheelFallback = ref(false);
+const wheelSpin = ref(null);
+const wheelSpinning = ref(false);
+const wheelResult = ref(-1);
+const wheelNames = ranks.flatMap((r) => r.sample);
+const wheelSegments = computed(() => Array.from({ length: wheelCount.value }, (_, i) => {
+  const name = wheelNames[i % wheelNames.length] + (i >= wheelNames.length ? ` ${Math.floor(i / wheelNames.length) + 1}` : '');
+  return { key: i, label: name, image: wheelImages.value ? classIcon(CLASS_KEYS[i % CLASS_KEYS.length], { id: i }) : null };
+}));
+const wheelHighlight = computed(() => (wheelResult.value >= 0 ? wheelResult.value : (wheelHighlightOn.value ? 0 : -1)));
+const wheelStatus = computed(() => {
+  if (wheelSpinning.value) return 'La roue tourne…';
+  if (wheelResult.value >= 0) return `Tiré au sort : ${wheelSegments.value[wheelResult.value]?.label}`;
+  return `${wheelCount.value} parts en lice`;
+});
+function setWheelCount(n) {
+  wheelCount.value = n;
+  wheelResult.value = -1;
+}
+function spinDemo() {
+  if (wheelSpinning.value) return;
+  wheelResult.value = -1;
+  wheelSpinning.value = true;
+  wheelSpin.value = { id: (wheelSpin.value?.id || 0) + 1, index: pickIndex(wheelSegments.value.length) };
+}
+function onWheelDone(k) {
+  wheelSpinning.value = false;
+  wheelResult.value = k;
+}
 const colors = [
   { name: 'Fond', var: '--er-bg' },
   { name: 'Panneau', var: '--er-panel' },
@@ -371,6 +459,7 @@ const colors = [
   background: var(--er-panel);
   border: 1px solid var(--er-line);
 }
+.sg-wheel { display: flex; flex-direction: column; align-items: center; gap: 16px; max-width: 620px; margin: 0 auto; width: 100%; }
 .sg-mountain {
   display: flex;
   flex-direction: column;
