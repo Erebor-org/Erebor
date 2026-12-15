@@ -13,7 +13,7 @@ Spec : `docs/specs/11-roues.md`. Audit et suivi : `docs/audits/roues-etape0.md`.
   - révélation en pied avec skin, plaque, titre et ornement au-dessus de la tête (ceux du rang d'ancienneté par défaut), paillettes d'or ;
   - sélection, éliminations et mode gardés sur l'appareil.
 - **Un ornement par rang d'ancienneté** (`RewardCatalog::RANK_ORNAMENTS`), ajouté aux récompenses RANG_*.
-- **La roue des classes** (`/roue/classes`) : les 20 classes du pack, rôle au survol, classes retirées gardées sur l'appareil, la classe tirée en pied (homme ou femme), les 6 derniers tirages.
+- **La roue des classes** (`/roue/classes`) : les 20 classes du pack, rôle au survol, classes retirées gardées sur l'appareil, la classe tirée en pied (« Changer d'apparence » montre l'autre apparence), les 6 derniers tirages.
 - **La roue des nombres** (`/roue/nombres`) : de 0 à 9999, 200 nombres au plus, raccourcis, validation dans le panneau, le nombre gravé sur une tablette, les 8 derniers tirages. La plage par défaut reste 6 à 30.
 - **Retirés** : `WheelCanvas.vue`, `memberWheelStore.ts`, `characterService.ts`, `wheelPalette.js` (plus importés) et la dépendance `canvas-confetti`. Les routes `/roue/*` et les redirections `/wheel*` ne changent pas.
 

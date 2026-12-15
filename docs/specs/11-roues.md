@@ -256,7 +256,7 @@ Une réponse légère, à la place de `GET /characters/` et de `GET /ranks`, au 
 - **À droite, « La classe tirée »** :
   - **la classe en pied sur son socle** : la pose d'attente du pack (`idle(breedId, sexe, 0)`), sinon `classFigure`, sinon le portrait ;
   - la plaque avec le nom de la classe ;
-  - le bouton **« Voir la femme » / « Voir l'homme »** (affichage seulement, le tirage ne change pas) ;
+  - le bouton **« Changer d'apparence »** (affichage seulement, le tirage ne change pas). Le libellé reste neutre et ne nomme pas l'apparence montrée (Damien, 15 décembre 2026) ;
   - « Relancer » ;
   - **« Derniers tirages »** : les 6 derniers résultats de la session.
 - La part de la classe tirée reste en or jusqu'au tirage suivant.

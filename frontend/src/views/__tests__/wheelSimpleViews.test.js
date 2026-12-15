@@ -94,14 +94,18 @@ describe('WheelClassesView', () => {
     w.unmount();
   });
 
-  it('change la figure de sexe sans toucher au tirage', async () => {
+  it('change d’apparence sans toucher au tirage', async () => {
     const w = await setup(WheelClassesView, '/roue/classes');
     await launch(w).trigger('click');
     w.findComponent({ name: 'WheelStage3D' }).vm.$emit('done', spins[0].index);
     await flushPromises();
-    const swap = w.findAll('button').find((b) => b.text() === 'Voir la femme');
-    await swap.trigger('click');
-    expect(w.findAll('button').some((b) => b.text() === 'Voir l’homme')).toBe(true);
+    const swap = () => w.findAll('button').find((b) => b.text() === 'Changer d’apparence');
+    const src = () => w.find('.cr-img').attributes('src');
+    const before = src();
+    expect(swap().attributes('aria-pressed')).toBe('false');
+    await swap().trigger('click');
+    expect(swap().attributes('aria-pressed')).toBe('true');
+    expect(src()).not.toBe(before);
     expect(spins).toHaveLength(1);
     expect(w.findAll('.wc-chip')).toHaveLength(1);
     w.unmount();

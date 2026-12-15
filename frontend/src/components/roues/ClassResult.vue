@@ -13,7 +13,7 @@
     <p class="cr-line">{{ classTitle(cls) }}</p>
     <div class="cr-actions">
       <ButtonRoyal variant="secondary" size="sm" :aria-pressed="String(sex === 1)" @click="sex = sex === 1 ? 0 : 1">
-        {{ sex === 1 ? 'Voir l’homme' : 'Voir la femme' }}
+        Changer d’apparence
       </ButtonRoyal>
       <ButtonRoyal size="sm" :disabled="!canSpin" @click="$emit('again')">Relancer</ButtonRoyal>
     </div>
@@ -23,7 +23,8 @@
 
 <script setup>
 // La classe tirée (spec 11, § 5) : en pied sur son socle (fausse 3D), la plaque à son nom, et
-// « Voir la femme » / « Voir l'homme » (affichage seulement : le tirage ne change pas).
+// « Changer d'apparence » : l'autre apparence de la classe (affichage seulement : le tirage
+// ne change pas). Le libellé reste neutre, il ne nomme pas l'apparence montrée.
 // La figure : la pose d'attente du pack, sinon la figure du dépôt (classFigure), sinon le portrait.
 import { computed, ref, watch } from 'vue';
 import ButtonRoyal from '@/components/royaume/ButtonRoyal.vue';
@@ -47,7 +48,7 @@ watch(() => props.cls?.key, () => { sex.value = 0; });
 const packSrc = computed(() => (props.cls ? idle(props.cls.breedId, sex.value, 0) : null));
 const packFallback = computed(() => [classHead(props.cls?.breedId, sex.value, 'big'), classIcon(props.cls?.key, { sex: sex.value })].filter(Boolean));
 const repoFigure = computed(() => (props.cls ? classFigure(props.cls.key) : null));
-const alt = computed(() => (props.cls ? `${props.cls.label}, ${sex.value === 1 ? 'femme' : 'homme'}, en pied` : ''));
+const alt = computed(() => (props.cls ? `${props.cls.label}, en pied` : ''));
 </script>
 
 <style scoped>
