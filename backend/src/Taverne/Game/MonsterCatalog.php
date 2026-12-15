@@ -49,8 +49,10 @@ final class MonsterCatalog
     /**
      * L'id du monstre essayé (par son id ou son nom), ramené au représentant de son nom parmi les
      * monstres complets de ces types. Un monstre incomplet répond comme un nom inconnu ; la
-     * réponse de l'énigme en cours ($keep) reste toujours acceptée (une énigme tirée reste
-     * jouable même si sa cible est devenue incomplète).
+     * réponse de l'énigme en cours ($keep) reste toujours acceptée, même hors de ces types ou
+     * devenue incomplète : une énigme tirée reste jouable quand le vivier change après le tirage
+     * (le 15 décembre 2026, l'avis de recherche « Gein », tiré en Normal à minuit, ne pouvait plus
+     * être proposé une fois Normal réduit aux boss de donjon).
      *
      * @param string[] $types
      *
@@ -62,15 +64,15 @@ final class MonsterCatalog
         if ($name === null) {
             throw TaverneError::invalid(self::UNKNOWN);
         }
+        if ($keep !== null && Feedback::fold($this->get($keep)['name']) === Feedback::fold($name)) {
+            return $keep;
+        }
         $params = ['name' => $name, 'types' => $types];
         $kinds = ['types' => ArrayParameterType::STRING];
         $sql = 'SELECT min(id) FROM dofus_monster WHERE is_active AND is_visible AND lower(name) = lower(:name) AND type IN (:types)';
         $any = $this->db->fetchOne($sql, $params, $kinds);
         if ($any === null || $any === false) {
             throw TaverneError::invalid($outside);
-        }
-        if ($keep !== null && Feedback::fold($this->get($keep)['name']) === Feedback::fold($name)) {
-            return $keep;
         }
         $id = $this->db->fetchOne($sql . ' AND id = ANY(CAST(:ok AS int[]))', $params + ['ok' => Eligibility::sqlArray($this->eligibility->ids($game))], $kinds);
         if ($id === null || $id === false) {

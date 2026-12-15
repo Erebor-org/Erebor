@@ -90,6 +90,18 @@ class GameRulesTest extends TaverneTestCase
         $this->dofusdle()->evaluate($puzzle, 'Wa Wobot');
     }
 
+    public function testDofusdleAnswerDrawnBeforeAPoolChangeStaysPlayable(): void
+    {
+        // Un avis de recherche tiré en Normal avant que Normal ne soit réduit aux boss de donjon.
+        $this->monsters();
+        $puzzle = $this->setPuzzle(V::DOFUSDLE, V::LEVEL_NORMAL, 3);
+        $this->assertFalse($this->dofusdle()->evaluate($puzzle, 'Tofu Royal')->correct, 'les boss restent des essais');
+        $this->assertTrue($this->dofusdle()->evaluate($puzzle, 'dragoeuf ardoise')->correct, 'la réponse se propose par son nom');
+        $this->assertTrue($this->dofusdle()->evaluate($puzzle, 3)->correct, 'ou par son id');
+        $this->expectExceptionObject(TaverneError::invalid('En Normal, seuls les boss de donjon sont en jeu.'));
+        $this->dofusdle()->evaluate($puzzle, 'Bouftou');
+    }
+
     public function testDofusdleHints(): void
     {
         $this->monsters();
