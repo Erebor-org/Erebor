@@ -81,8 +81,12 @@ final class RewardView
         return ['items' => $items, 'categories' => array_values(array_unique(RewardCatalog::CATEGORIES))];
     }
 
-    /** GET /me/taverne/progress */
-    public function progressOf(int $userId): array
+    /**
+     * GET /me/taverne/progress. En bref (`$brief`, pour GET /taverne/today, qui n'en lit que la
+     * Renommée du jour et de la saison, les séries de jours et la prochaine récompense) : sans la
+     * courbe ni les totaux de toujours, trois requêtes de moins à chaque visite.
+     */
+    public function progressOf(int $userId, bool $brief = false): array
     {
         $owned = $this->owned($userId);
         $stats = $this->rules->stats([$userId])[$userId] ?? throw TaverneError::inactive();
@@ -115,17 +119,17 @@ final class RewardView
 
         return [
             'renown' => [
-                'games' => $this->ladders->total($userId, V::LADDER_GAMES),
+                'games' => $brief ? null : $this->ladders->total($userId, V::LADDER_GAMES),
                 'gamesSeason' => $this->ladders->total($userId, V::LADDER_GAMES, $season),
                 'gamesToday' => $this->ladders->ofDay($userId, V::LADDER_GAMES, $this->paris->today()),
-                'help' => $this->ladders->total($userId, V::LADDER_HELP),
+                'help' => $brief ? null : $this->ladders->total($userId, V::LADDER_HELP),
             ],
             'daysPlayed' => $stats['daysPlayed'],
             'bestStreak' => $stats['bestStreak'],
             'streak' => $this->streak($userId),
             'rewardsCount' => count($owned),
             'series' => $series,
-            'curve' => $this->curve($userId),
+            'curve' => $brief ? [] : $this->curve($userId),
         ];
     }
 
