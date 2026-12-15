@@ -5,7 +5,11 @@
       <li v-for="(g, i) in ordered" :key="`${g.guess.id}-${i}`" class="gl-item" :class="right(g) ? 'is-good' : 'is-bad'">
         <DofusImage v-if="g.guess.image" :src="serverImg(g.guess.image)" alt="" width="40" height="40" class="gl-img" placeholder />
         <span v-else class="gl-img gl-img--none" aria-hidden="true" />
-        <span class="gl-name">{{ g.guess.name }}<small v-if="stepLabels[g.guess.step] || g.guess.type" class="gl-step">{{ stepLabels[g.guess.step] || g.guess.type }}</small></span>
+        <span class="gl-name">
+          {{ g.guess.name }}
+          <small v-if="stepLabels[g.guess.step] || g.guess.type" class="gl-step">{{ stepLabels[g.guess.step] || g.guess.type }}</small>
+          <small v-if="g.guess.typed" class="gl-typed">« {{ g.guess.typed }} » · {{ typedNote(g) }}</small>
+        </span>
         <span class="gl-mark">
           <span aria-hidden="true">{{ right(g) ? '✓' : '×' }}</span>
           <span class="sr-only">{{ right(g) ? 'trouvé' : 'raté' }}</span>
@@ -16,7 +20,7 @@
 </template>
 
 <script setup>
-// Les essais d'un jeu « juste ou non » (Avis de recherche, Fragment, Sortdle) : le plus récent en
+// Les essais d'un jeu « juste ou non » (Avis de recherche, Fragment, Sortdle, Panoplie) : le plus récent en
 // haut. Chaque essai dit trouvé ou raté par un symbole, jamais par la couleur seule. Un jeu en
 // étapes (Sortdle) dit si l'essai est juste par `guess.right` et nomme l'étape (stepLabels).
 import { computed } from 'vue';
@@ -30,6 +34,12 @@ const props = defineProps({
   stepLabels: { type: Object, default: () => ({}) },
 });
 const right = (g) => g.guess.right ?? g.correct;
+// Panoplie (saisie libre) : ce qui a été écrit, et ce que le serveur en a compris.
+function typedNote(g) {
+  if (!right(g)) return 'objet reconnu, pas dans la panoplie';
+  const n = g.guess.fixes || 0;
+  return n === 0 ? 'reconnu' : `reconnu malgré ${n === 1 ? 'une faute' : `${n} fautes`}`;
+}
 const ordered = computed(() => [...props.guesses].reverse());
 </script>
 
@@ -41,6 +51,7 @@ const ordered = computed(() => [...props.guesses].reverse());
 .gl-img--none { display: block; }
 .gl-name { display: flex; flex-direction: column; font-size: 16px; font-weight: 600; color: var(--er-text); }
 .gl-step { font-size: 12px; font-weight: 400; color: var(--er-muted); }
+.gl-typed { font-size: 13px; font-weight: 400; color: var(--er-faint); overflow-wrap: anywhere; }
 .gl-mark { font-size: 18px; font-weight: 700; color: var(--er-gold-pale); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 </style>

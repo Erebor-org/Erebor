@@ -54,6 +54,26 @@ trait TaverneJson
         return $user->getId();
     }
 
+    /**
+     * Un essai qui peut ne rien désigner (Panoplie, spec 10.1, § 4) : une telle saisie ne compte
+     * pas d'essai mais consomme la limite `taverne_probe` ; la limite épuisée, on attend.
+     */
+    private function probing(RateLimiterFactoryInterface $probe, int $userId, callable $guess): mixed
+    {
+        $limiter = $probe->create('user-' . $userId);
+        if ($limiter->consume(0)->getRemainingTokens() <= 0) {
+            throw TaverneError::tooManyProbes();
+        }
+        try {
+            return $guess();
+        } catch (TaverneError $e) {
+            if ($e->probe) {
+                $limiter->consume();
+            }
+            throw $e;
+        }
+    }
+
     private function limit(RateLimiterFactoryInterface $limiter, int $userId): void
     {
         if (!$limiter->create('user-' . $userId)->consume()->isAccepted()) {

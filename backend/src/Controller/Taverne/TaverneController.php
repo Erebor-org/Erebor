@@ -44,6 +44,7 @@ class TaverneController extends AbstractController
         private readonly PlayService $plays,
         private readonly PlayView $view,
         #[Autowire(service: 'limiter.taverne_play')] private readonly RateLimiterFactoryInterface $limiter,
+        #[Autowire(service: 'limiter.taverne_probe')] private readonly RateLimiterFactoryInterface $probeLimiter,
     ) {
     }
 
@@ -74,7 +75,7 @@ class TaverneController extends AbstractController
             $this->limit($this->limiter, $userId);
             $body = $this->body($request);
             $level = self::level($request, $body);
-            $play = $this->plays->guess($userId, self::game($game), $level, $body['value'] ?? null);
+            $play = $this->probing($this->probeLimiter, $userId, fn () => $this->plays->guess($userId, self::game($game), $level, $body['value'] ?? null));
             $view = $this->view->daily($userId, $this->plays->todayPuzzle(self::game($game), $level));
 
             return $view + ['last' => end($view['guesses']) ?: null, 'rewards' => RewardView::brief($this->plays->lastRewards())] + ['playId' => $play['id']];

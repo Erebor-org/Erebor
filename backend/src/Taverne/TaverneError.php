@@ -8,9 +8,24 @@ namespace App\Taverne;
  */
 final class TaverneError extends \RuntimeException
 {
-    public function __construct(public readonly string $error, string $message, public readonly int $status = 400)
+    /**
+     * @param bool $probe une saisie qui ne désigne rien (Panoplie : aucun objet, ou plusieurs) ; elle
+     *                    ne compte pas d'essai mais consomme la limite `taverne_probe`, contre le sondage
+     */
+    public function __construct(public readonly string $error, string $message, public readonly int $status = 400, public readonly bool $probe = false)
     {
         parent::__construct($message);
+    }
+
+    /** Une saisie qui ne désigne aucun objet, ou plusieurs (Panoplie) : pas d'essai compté. */
+    public static function probe(string $message): self
+    {
+        return new self('invalid', $message, 400, true);
+    }
+
+    public static function tooManyProbes(): self
+    {
+        return new self('too_many_requests', 'Trop de noms sans objet reconnu en une minute : vérifie l\'orthographe et réessaie dans un instant.', 429);
     }
 
     public static function notFound(string $message = 'Énigme introuvable.'): self

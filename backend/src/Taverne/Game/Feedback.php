@@ -60,6 +60,18 @@ final class Feedback
         return strtr($s, ['à' => 'a', 'â' => 'a', 'ä' => 'a', 'é' => 'e', 'è' => 'e', 'ê' => 'e', 'ë' => 'e', 'î' => 'i', 'ï' => 'i', 'ô' => 'o', 'ö' => 'o', 'ù' => 'u', 'û' => 'u', 'ü' => 'u', 'ç' => 'c', 'œ' => 'oe', 'æ' => 'ae', '’' => "'"]);
     }
 
+    /**
+     * Pour rapprocher une saisie libre d'un nom (Panoplie, spec 10.1, § 4) : fold(), puis les
+     * apostrophes et les tirets deviennent des espaces, les espaces multiples sont réduits et ceux
+     * des bords retirés. « Amulette  du Bouftou-Royal » → « amulette du bouftou royal ».
+     */
+    public static function loose(string $s): string
+    {
+        $s = str_replace(["'", '‘', '`', '-', '‐', '–', '—'], ' ', self::fold($s));
+
+        return trim((string) preg_replace('/\s+/u', ' ', $s));
+    }
+
     /** La même chose en SQL (PostgreSQL), sur une expression. */
     public static function foldSql(string $expr): string
     {

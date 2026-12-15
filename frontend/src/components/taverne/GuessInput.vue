@@ -9,24 +9,24 @@
           v-model="text"
           type="text"
           class="gi-input"
-          role="combobox"
+          :role="isText ? undefined : 'combobox'"
           autocomplete="off"
           autocapitalize="off"
           spellcheck="false"
           maxlength="120"
           :placeholder="placeholder"
           :disabled="disabled"
-          :aria-expanded="open ? 'true' : 'false'"
-          :aria-controls="listId"
+          :aria-expanded="isText ? undefined : (open ? 'true' : 'false')"
+          :aria-controls="isText ? undefined : listId"
           :aria-activedescendant="active >= 0 ? `${listId}-${active}` : undefined"
-          aria-autocomplete="list"
+          :aria-autocomplete="isText ? undefined : 'list'"
           @input="onInput"
           @keydown.down.prevent="move(1)"
           @keydown.up.prevent="move(-1)"
           @keydown.esc="close"
           @blur="onBlur"
         />
-        <ul v-show="open" :id="listId" class="gi-list" role="listbox" :aria-label="listLabel">
+        <ul v-if="!isText" v-show="open" :id="listId" class="gi-list" role="listbox" :aria-label="listLabel">
           <li
             v-for="(item, i) in items"
             :id="`${listId}-${i}`"
@@ -53,7 +53,7 @@
           </li>
         </ul>
       </div>
-      <button type="submit" class="gi-submit" :disabled="disabled || !text.trim()">Valider</button>
+      <button type="submit" class="gi-submit" :disabled="disabled || !text.trim()">{{ isText ? 'Proposer' : 'Valider' }}</button>
       <slot name="after" />
     </div>
     <p v-if="message" class="gi-msg" role="alert">{{ message }}</p>
@@ -73,7 +73,8 @@ import { taverne } from '@/services/taverneApi';
 import { serverImg } from '@/utils/taverne';
 
 const props = defineProps({
-  kind: { type: String, required: true, validator: (v) => ['monsters', 'members', 'fragment', 'items', 'resources'].includes(v) },
+  // `text` : une saisie libre, sans liste (Panoplie, spec 10.1, § 4 : le serveur rapproche le nom).
+  kind: { type: String, required: true, validator: (v) => ['monsters', 'members', 'fragment', 'items', 'resources', 'text'].includes(v) },
   level: { type: String, default: null },
   placeholder: { type: String, default: '' },
   disabled: { type: Boolean, default: false },
@@ -89,6 +90,7 @@ const listId = `gi-list-${uid}`;
 const optionLabel = (item) => (props.kind === 'members'
   ? [item.name, item.className, item.arrival && `arrivée en ${item.arrival}`, item.recruiter && `recruteur : ${item.recruiter}`].filter(Boolean).join(', ')
   : item.name);
+const isText = computed(() => props.kind === 'text');
 const listLabel = computed(() => ({ monsters: 'Monstres', members: 'Membres', fragment: 'Boss et classes', items: 'Pièces de panoplie', resources: 'Ressources' }[props.kind]));
 
 const input = ref(null);
@@ -105,7 +107,7 @@ function onInput() {
   active.value = -1;
   clearTimeout(timer);
   const q = text.value.trim();
-  if (q.length < 1) {
+  if (isText.value || q.length < 1) {
     items.value = [];
     return;
   }

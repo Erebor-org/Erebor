@@ -55,6 +55,12 @@ framework:
       policy: sliding_window
       limit: 90
       interval: "1 minute"
+    # Lot 10.1 : Panoplie, les noms qui ne désignent aucun objet (ou plusieurs) ne comptent pas
+    # d'essai ; cette limite empêche de sonder le vivier des pièces en tapant au hasard.
+    taverne_probe:
+      policy: sliding_window
+      limit: 10
+      interval: "1 minute"
 
 when@test:
   framework:
@@ -80,5 +86,10 @@ when@test:
       taverne_free:
         policy: sliding_window
         limit: 90
+        interval: "1 minute"
+        cache_pool: cache.discord_rate_limiter_test
+      taverne_probe:
+        policy: sliding_window
+        limit: 10
         interval: "1 minute"
         cache_pool: cache.discord_rate_limiter_test
