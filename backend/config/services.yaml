@@ -116,6 +116,8 @@ when@test:
       class: Symfony\Component\HttpClient\MockHttpClient
       arguments: ['@App\Tests\Support\HttpRecorder']
     App\Service\NotificationService:
+      autowire: true
+      autoconfigure: true
       arguments:
         $httpClient: "@test.null_http_client"
     # Discord sans réseau : les tests décident de l'identité renvoyée pour chaque code.
