@@ -81,7 +81,9 @@ export const members = {
 
 export const discordAuth = {
   /** Adresse de départ de « Se connecter avec Discord » (le serveur redirige vers Discord). */
-  loginUrl: () => `${API_URL}/auth/discord/start?mode=login`,
+  // L'adresse complète de l'API (VITE_AUTH_URL) : le cookie d'état doit être posé sur le domaine
+  // où Discord renvoie (DISCORD_REDIRECT_URI), même quand les appels passent par /api.
+  loginUrl: () => `${import.meta.env.VITE_AUTH_URL || API_URL}/auth/discord/start?mode=login`,
   exchange: (code) => post('/auth/discord/exchange', { code }),
   ticket: (ticket) => post('/auth/discord/ticket', { ticket }),
   linkTicket: (ticket) => post('/auth/discord/ticket/link', { ticket }),

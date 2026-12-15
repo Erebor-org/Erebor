@@ -1,10 +1,16 @@
 # Build stage
 FROM node:20 AS build-stage
 
-# Pass the build argument to the environment
+# VITE_API_URL (variable GitHub) : l'adresse complète de l'API, https://api.erebor-dofus.fr.
+# Le site appelle l'API sur son propre domaine, sous VITE_API_BASE (/api, relayé par nginx :
+# frontend/nginx/conf.d/front.conf), sans requête OPTIONS préalable (audit des lenteurs, étape 6).
+# Seule la connexion Discord part de l'adresse complète (VITE_AUTH_URL) : son cookie d'état est
+# posé sur api.erebor-dofus.fr, où Discord renvoie. Pour revenir en arrière : VITE_API_BASE vide.
 ARG VITE_API_URL
-ENV VITE_API_URL=$VITE_API_URL
-RUN echo "VITE_API_URL is set to: $VITE_API_URL"
+ARG VITE_API_BASE=/api
+ENV VITE_AUTH_URL=$VITE_API_URL
+ENV VITE_API_URL=${VITE_API_BASE:-$VITE_API_URL}
+RUN echo "VITE_API_URL is set to: $VITE_API_URL (Discord: $VITE_AUTH_URL)"
 WORKDIR /app
 
 COPY ./frontend/package*.json ./
