@@ -12,6 +12,7 @@ use App\Taverne\Play\PlayView;
 use App\Taverne\Reward\RewardView;
 use App\Taverne\Renown\GamesLadder;
 use App\Taverne\Renown\LadderView;
+use App\Taverne\Renown\MonthPodium;
 use App\Taverne\Search\TaverneSearch;
 use App\Taverne\TaverneError;
 use App\Taverne\TaverneMembers;
@@ -191,6 +192,16 @@ class TaverneController extends AbstractController
 
             return ['items' => $search->search($kind, (string) $request->query->get('q', ''), $kind === 'monsters' ? self::level($request) : null)];
         });
+    }
+
+    /**
+     * Le podium du mois de l'accueil (spec 10.1, § 9) : l'Ascension et la Précision, la saison du
+     * serveur, le repli sur le mois précédent. Sous /taverne/ladders : scellé pendant Erebordle.
+     */
+    #[Route('/ladders/podium', name: 'taverne_month_podium', methods: ['GET'], priority: 10)]
+    public function monthPodium(#[CurrentUser] User $user, MonthPodium $podium): JsonResponse
+    {
+        return $this->run(fn () => $podium->show($this->activeId($user, $this->members)));
     }
 
     /**

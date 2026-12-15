@@ -27,16 +27,19 @@ final class HelpRequestQueries
 
     /**
      * Le tableau : demandes ouvertes et complètes des autres membres, datées d'abord (par heure),
-     * puis « dès que possible » (par date de création).
+     * puis « dès que possible » (par date de création). Avec $includeMine, les miennes aussi
+     * (les sorties du jour de l'accueil, spec 10.1, § 9).
      *
      * @return HelpRequest[]
      */
-    public function board(User $viewer, ?string $type, string $when, ?string $search): array
+    public function board(User $viewer, ?string $type, string $when, ?string $search, bool $includeMine = false): array
     {
         $qb = $this->base()
-            ->where('r.status IN (:active) AND r.author <> :viewer')
-            ->setParameter('active', V::ACTIVE_STATUSES)
-            ->setParameter('viewer', $viewer);
+            ->where('r.status IN (:active)')
+            ->setParameter('active', V::ACTIVE_STATUSES);
+        if (!$includeMine) {
+            $qb->andWhere('r.author <> :viewer')->setParameter('viewer', $viewer);
+        }
         if ($type !== null) {
             $qb->andWhere('r.type = :type')->setParameter('type', $type);
         }
