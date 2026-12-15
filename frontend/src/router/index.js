@@ -2,25 +2,28 @@ import { createRouter, createWebHistory } from 'vue-router';
 import { useAuthStore } from '@/stores/authStore';
 import { setProfileTarget } from '@/services/profileApi';
 import HomeView from '../views/HomeView.vue';
-import RegistreView from '../views/RegistreView.vue';
-import Blacklist from '../views/CreateBlacklist.vue';
 import Register from '../views/RegisterPage.vue';
-import ManageWarnings from '../views/ManageWarnings.vue';
-import Statistiques from '../views/Statistiques.vue';
-import ThemeDemo from '../views/ThemeDemo.vue';
-import WheelView from '../views/WheelView.vue';
-import WheelClassesView from '../views/WheelClassesView.vue';
-import NumberWheelView from '../views/NumberWheelView.vue';
-import ManageUsers from '../views/ManageUsers.vue';
-import ManageSpecialRanks from '../views/ManageSpecialRanks.vue';
-import ProfileView from '../views/ProfileView.vue';
-import GhostMembers from '../views/GhostMembers.vue';
-import ArchiveFromLog from '../views/ArchiveFromLog.vue';
-import RecruitmentDashboard from '../views/RecruitmentDashboard.vue';
-import Gw2Characters from '../views/gw2/Gw2Characters.vue';
-import Gw2Inventory from '../views/gw2/Gw2Inventory.vue';
-import Gw2Legendaries from '../views/gw2/Gw2Legendaries.vue';
-import Gw2LegendaryDetail from '../views/gw2/Gw2LegendaryDetail.vue';
+// Les pages se chargent à la demande (audit des lenteurs) : le premier chargement ne télécharge plus
+// le registre, les statistiques, les roues, les pages de gestion et GW2. L'accueil et la page
+// d'inscription, les deux portes d'entrée, restent dans le paquet principal.
+const RegistreView = () => import('../views/RegistreView.vue');
+const Blacklist = () => import('../views/CreateBlacklist.vue');
+const ManageWarnings = () => import('../views/ManageWarnings.vue');
+const Statistiques = () => import('../views/Statistiques.vue');
+const ThemeDemo = () => import('../views/ThemeDemo.vue');
+const WheelView = () => import('../views/WheelView.vue');
+const WheelClassesView = () => import('../views/WheelClassesView.vue');
+const NumberWheelView = () => import('../views/NumberWheelView.vue');
+const ManageUsers = () => import('../views/ManageUsers.vue');
+const ManageSpecialRanks = () => import('../views/ManageSpecialRanks.vue');
+const ProfileView = () => import('../views/ProfileView.vue');
+const GhostMembers = () => import('../views/GhostMembers.vue');
+const ArchiveFromLog = () => import('../views/ArchiveFromLog.vue');
+const RecruitmentDashboard = () => import('../views/RecruitmentDashboard.vue');
+const Gw2Characters = () => import('../views/gw2/Gw2Characters.vue');
+const Gw2Inventory = () => import('../views/gw2/Gw2Inventory.vue');
+const Gw2Legendaries = () => import('../views/gw2/Gw2Legendaries.vue');
+const Gw2LegendaryDetail = () => import('../views/gw2/Gw2LegendaryDetail.vue');
 
 // Pages de gestion : le serveur refuse déjà ces appels aux simples membres, on évite d'afficher une page vide.
 const ADMIN_ROLES = ['ROLE_ADMIN', 'ROLE_SUPER_ADMIN', 'ROLE_OWNERS'];
@@ -153,5 +156,24 @@ router.beforeResolve((to) => {
   const onProfile = to.name === 'Profile' || to.name === 'ProfileJourney';
   setProfileTarget(onProfile && membre > 0 && membre !== useAuthStore().user?.characterId ? membre : null);
 });
+
+// Après un déploiement, un onglet resté ouvert demande des morceaux de page qui n'existent plus
+// (leurs noms changent à chaque version) : la page ne s'ouvrait pas et le clic « ne faisait
+// rien ». On recharge alors l'adresse visée, une fois (audit des lenteurs).
+const CHUNK_RELOAD_KEY = 'erebor.chunkReload';
+function isChunkError(error) {
+  return /Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module|Loading chunk .* failed/i
+    .test(String(error?.message || error));
+}
+export function reloadOnce(path) {
+  if (sessionStorage.getItem(CHUNK_RELOAD_KEY) === path) return false;
+  sessionStorage.setItem(CHUNK_RELOAD_KEY, path);
+  window.location.assign(path);
+  return true;
+}
+router.onError((error, to) => {
+  if (isChunkError(error)) reloadOnce(to?.fullPath || window.location.pathname);
+});
+router.afterEach(() => sessionStorage.removeItem(CHUNK_RELOAD_KEY));
 
 export default router;
