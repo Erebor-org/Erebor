@@ -247,3 +247,12 @@ Un commit par sous-étape, rien sur `main`.
    - ou prendre des ornements qui ne sont la récompense de rien. Sur les 179 du pack, le catalogue des récompenses (`RewardCatalog`) en utilise 67 : **112 sont libres** (1 à 95 presque tous, 109, 125, 138, 152 à 167 en partie, 175, 181 à 186). Je ne veux pas t'en proposer quatre sans les avoir regardés : si tu choisis cette voie, je te fais une planche d'aperçus des libres et tu choisis.
 5. **Titre ou ornement équipé à moitié** : un membre qui a un titre mais pas d'ornement (ou l'inverse). Je propose de compléter seulement ce qui manque (son titre avec l'ornement de son rang), avec une ligne adaptée (« Aucun ornement équipé : on montre celui de son rang. »). D'accord ?
 6. **`rankLook` calculé par le serveur** (titre accordé et ornement du palier) plutôt que par le front, pour n'avoir qu'une règle, testée en PHPUnit : d'accord ?
+
+## 4. Les réponses de Damien (15 décembre 2026)
+
+1. « Remettre tout le monde en lice » garde la sélection : **oui**.
+2. Nombres de 0 à 9999, 200 au plus : **oui**.
+3. Contrôleur dédié `WheelController` : **oui**.
+4. **Un ornement par rang d'ancienneté**, pour que chacun ait un ornement sans jouer aux mini-jeux : les 8 récompenses `RANG_*` (série « Assiduité », aujourd'hui un titre seul) reçoivent chacune un ornement **différent**, de plus en plus prestigieux de Néophyte à Légende, choisi parmi les ornements libres du pack. Il devient équipable dans la page Apparence, et c'est lui que la roue montre par défaut (`rankLook.ornament`). Les ornements d'entraide 177 à 180 restent aux récompenses d'entraide. Damien choisit les 8 sur une planche d'aperçus (fin de l'étape 1). Le changement se fait **dans `feature/roues`** (catalogue `RewardCatalog`, synchronisé par `RewardCatalogWriter`, avec ses tests), à l'étape 2.
+5. Titre ou ornement équipé à moitié : on complète **seulement ce qui manque**, avec une ligne adaptée.
+6. `rankLook` calculé par le serveur : **oui**.
