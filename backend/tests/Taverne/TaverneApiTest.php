@@ -21,10 +21,11 @@ class TaverneApiTest extends TaverneTestCase
         $this->bestiary();
         $this->fullMonster(1, 'Bouftou Royal', V::MONSTER_BOSS, 40, 101, 1, [1], [11, 12], 99001);
         $this->fullMonster(2, 'Tofu Royal', V::MONSTER_BOSS, 60, 102, 1, [1, 2], [12, 21]);
-        $this->fullMonster(3, 'Dragoeuf Ardoise', V::MONSTER_AVIS, 20, 201, 2, [2], [21]);
+        $this->fullMonster(3, 'Dragoeuf Ardoise', V::MONSTER_BOSS, 20, 201, 2, [2], [21]);
         $this->fullMonster(4, 'Bouftou', V::MONSTER_MONSTRE, 10, 101, 1, [1], [11, 12]);
         $this->fullMonster(5, 'Wa Wabbit', V::MONSTER_BOSS, 80, 102, 1, [2], [21]);
-        $this->fullMonster(6, 'Kardorim', V::MONSTER_AVIS, 30, 201, 2, [2], [21]);
+        $this->fullMonster(6, 'Kardorim', V::MONSTER_BOSS, 30, 201, 2, [2], [21]);
+        $this->fullMonster(7, 'Bandit recherché', V::MONSTER_AVIS, 30, 201, 2, [2], [21]);
         // Huit boss de plus, pour aller jusqu'à 12 essais ratés (le 3e indice).
         foreach (range(1, 8) as $i) {
             $this->fullMonster(10 + $i, 'Boss d\'essai ' . $i, V::MONSTER_BOSS, 50 + $i, 102, 1, [2], [21]);
@@ -136,10 +137,16 @@ class TaverneApiTest extends TaverneTestCase
 
     public function testNormalRefusesMonstersOutsideItsPool(): void
     {
-        $this->requestAs($this->player, 'POST', '/taverne/dofusdle/daily/guess', ['value' => 'Bouftou', 'level' => 'NORMAL']);
-        $this->assertSame(400, $this->status());
-        $this->assertSame('invalid', json_decode($this->raw(), true)['error']);
+        foreach (['Bouftou', 'Bandit recherché'] as $outside) {
+            $this->requestAs($this->player, 'POST', '/taverne/dofusdle/daily/guess', ['value' => $outside, 'level' => 'NORMAL']);
+            $this->assertSame(400, $this->status());
+            $this->assertSame(['invalid', 'En Normal, seuls les boss de donjon sont en jeu.'], [json_decode($this->raw(), true)['error'], json_decode($this->raw(), true)['message']]);
+        }
         $this->assertSame(0, $this->countSql('SELECT count(*) FROM taverne_play'));
+
+        // Un avis de recherche est accepté en Expert (spec 10.1, § 2).
+        $this->requestAs($this->player, 'POST', '/taverne/dofusdle/daily/guess', ['value' => 'Bandit recherché', 'level' => 'EXPERT']);
+        $this->assertSame(200, $this->status());
     }
 
     public function testImageTokensAreBoundToTheMemberThePlayAndTheHint(): void

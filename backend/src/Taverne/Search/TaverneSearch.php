@@ -15,7 +15,7 @@ use Doctrine\DBAL\Connection;
 
 /**
  * L'autocomplétion des jeux (spec 10, § 8 ; plan, § 3.4) :
- * - `monsters` : limitée au vivier du niveau (Normal : boss et recherchés seulement), un monstre
+ * - `monsters` : limitée au vivier du niveau (Normal : les boss de donjon seulement), un monstre
  *   par nom, avec son image (celle d'un essai, jamais une réponse) ;
  * - `fragment` : les boss de donjon et les classes de Fragment, **sans image** (une vignette
  *   se comparerait au cadre et donnerait la réponse) ; une classe a l'id opposé du sien ;

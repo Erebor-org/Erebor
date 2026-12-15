@@ -70,12 +70,14 @@ class GameRulesTest extends TaverneTestCase
         }
     }
 
-    public function testDofusdleNormalOnlyAcceptsBossesAndWanted(): void
+    public function testDofusdleNormalOnlyAcceptsBosses(): void
     {
         $this->monsters();
         $puzzle = $this->setPuzzle(V::DOFUSDLE, V::LEVEL_NORMAL, 1);
-        $this->assertFalse($this->dofusdle()->evaluate($puzzle, 'Dragoeuf Ardoise')->correct, 'un recherché : accepté');
-        foreach (['Bouftou', 'Kwak de Glace'] as $outside) {
+        $this->assertFalse($this->dofusdle()->evaluate($puzzle, 'Tofu Royal')->correct, 'un boss : accepté');
+        $expert = $this->setPuzzle(V::DOFUSDLE, V::LEVEL_EXPERT, 1);
+        $this->assertFalse($this->dofusdle()->evaluate($expert, 'Dragoeuf Ardoise')->correct, 'un avis de recherche : accepté en Expert');
+        foreach (['Dragoeuf Ardoise', 'Bouftou'] as $outside) {
             try {
                 $this->dofusdle()->evaluate($puzzle, $outside);
                 $this->fail($outside . ' hors du vivier Normal');

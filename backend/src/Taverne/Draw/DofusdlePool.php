@@ -7,8 +7,8 @@ use App\Taverne\Game\MonsterCatalog;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
- * Le vivier de Dofusdle : Normal = boss de donjon et recherchés ; Expert = tout le bestiaire
- * tirable (spec 10, § 5). Seulement des monstres actifs, tirables et complets (spec 10.1, § 1), et
+ * Le vivier de Dofusdle : Normal = les boss de donjon (spec 10.1, § 2) ; Expert = tout le
+ * bestiaire tirable, archimonstres et avis de recherche compris (spec 10, § 5). Seulement des monstres actifs, tirables et complets (spec 10.1, § 1), et
  * un seul par nom : deux homonymes rendraient la réponse ambiguë.
  */
 final class DofusdlePool implements TargetPool

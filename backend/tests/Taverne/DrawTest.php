@@ -54,13 +54,14 @@ class DrawTest extends TaverneTestCase
         $expert = array_map('intval', $this->db->fetchFirstColumn("SELECT DISTINCT answer_ref FROM taverne_puzzle WHERE game = 'DOFUSDLE' AND level = 'EXPERT'"));
         sort($normal);
         sort($expert);
-        $this->assertSame([1, 2], $normal, 'Normal : boss et recherchés seulement');
+        $this->assertSame([1], $normal, 'Normal : les boss de donjon seulement (spec 10.1, § 2)');
         $this->assertSame([1, 2, 3, 4], $expert, 'Expert : tout le bestiaire tirable, jamais un monstre caché ou disparu');
     }
 
     public function testNoRepeatInsideTheWindow(): void
     {
-        for ($id = 10; $id < 20; $id++) {
+        // Le boss 1 et onze boss de plus : 12 cibles possibles en Normal.
+        for ($id = 10; $id < 21; $id++) {
             $this->monster($id, 'Boss ' . $id, V::MONSTER_BOSS);
         }
         $drawer = $this->drawer();

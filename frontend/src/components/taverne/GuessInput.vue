@@ -52,7 +52,7 @@
 
 <script setup>
 // La saisie d'un essai avec autocomplétion (spec 10, § 5) : la liste vient du serveur, limitée au
-// vivier du niveau (Dofusdle Normal : boss et recherchés) ; pour Erebordle, le pseudo seul, sans
+// vivier du niveau (Dofusdle Normal : les boss de donjon) ; pour Erebordle, le pseudo seul, sans
 // portrait (décision 8). On envoie l'id choisi, ou le texte tapé : le serveur tranche.
 // Sur téléphone, la saisie reste collée en bas de l'écran (maquette N9).
 import { computed, onBeforeUnmount, ref, useId, watch } from 'vue';

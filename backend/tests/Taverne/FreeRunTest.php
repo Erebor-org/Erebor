@@ -22,7 +22,7 @@ class FreeRunTest extends TaverneTestCase
         $this->bestiary();
         $this->fullMonster(1, 'Bouftou Royal', V::MONSTER_BOSS, 40, 101, 1, [1], [11, 12], 99001);
         $this->fullMonster(2, 'Tofu Royal', V::MONSTER_BOSS, 60, 102, 1, [1, 2], [12, 21]);
-        $this->fullMonster(3, 'Dragoeuf Ardoise', V::MONSTER_AVIS, 20, 201, 2, [2], [21]);
+        $this->fullMonster(3, 'Dragoeuf Ardoise', V::MONSTER_BOSS, 20, 201, 2, [2], [21]);
         $this->fullMonster(5, 'Craqueleur Légendaire', V::MONSTER_BOSS, 80, 201, 2, [2], [21]);
         $this->fullMonster(6, 'Wa Wabbit', V::MONSTER_BOSS, 100, 102, 1, [1], [11]);
         $this->player = $this->member('Siisko');
