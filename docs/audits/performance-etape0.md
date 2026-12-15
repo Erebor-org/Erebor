@@ -173,3 +173,17 @@ journaux `rt=` / `urt=` diront, après déploiement, ce qui revient au serveur.
 À lire dans Lens après le déploiement (conteneur `symfony`, chercher « Appel lent ») : si `sqlMs`
 fait l'essentiel de `ms`, la base est en cause (nombre de requêtes ou distance) ; si `dbConnectMs`
 est élevé, la base est loin du cluster.
+
+## 6. Étape 2 faite (15 déc. 2026)
+
+- `NotificationService` (seul point d'envoi vers n8n) : pendant un appel HTTP, les messages sont
+  gardés et partent après la réponse (`kernel.terminate`, une fois `fastcgi_finish_request` passé),
+  tous ensemble. Le membre n'attend plus n8n. Hors appel HTTP (CronJobs, commandes), envoi immédiat
+  comme avant. Le corps du message est construit au moment de l'appel, pas à l'envoi.
+- Délai gardé à 5 s par message (et non 3 s comme prévu) : le membre n'attend plus, et un délai plus
+  court ferait perdre des messages quand n8n est lent.
+- Le journal « Appel lent » mesure le temps vu par le membre, sans les envois (il passe avant).
+- Publication d'une demande d'entraide : les invitations (7 au plus) partent ensemble ; le serveur
+  les range une à une sur le verrou de la demande.
+- En test, `NotificationService` est maintenant câblé comme en prod (pile des requêtes, journal) :
+  les tests HTTP existants vérifient les messages après `kernel.terminate`.
