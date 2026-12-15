@@ -93,6 +93,20 @@ final class ChampionService
         return $characterId !== null ? ($this->crowns()[$characterId] ?? null) : null;
     }
 
+    /**
+     * Les champions d'une saison close, dans l'ordre (la ligne « Champions de novembre » de
+     * l'accueil) : la Renommée du mois figée à la clôture.
+     *
+     * @return array<array{userId: int, rank: int, renown: int}>
+     */
+    public function ofSeason(string $season): array
+    {
+        return array_map(fn (array $r) => ['userId' => (int) $r['user_id'], 'rank' => (int) $r['rank'], 'renown' => (int) $r['renown']], $this->db->fetchAllAssociative(
+            'SELECT user_id, rank, renown FROM season_champion WHERE season = ? AND user_id IS NOT NULL ORDER BY rank',
+            [$season],
+        ));
+    }
+
     /** La saison vient d'être close : les couronnes changent tout de suite. */
     public function forget(string $season): void
     {

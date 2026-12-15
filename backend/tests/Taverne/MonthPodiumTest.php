@@ -70,6 +70,9 @@ class MonthPodiumTest extends TaverneTestCase
 
     public function testEachLadderSwitchesOnItsOwn(): void
     {
+        // Le 1er décembre, minuit a clos novembre : ses champions sont dans season_champion.
+        $this->moveClockTo('2026-11-30 23:01:00');
+        static::getContainer()->get(\App\Taverne\Season\SeasonService::class)->close('2026-11');
         $this->moveClockTo('2026-12-02 10:00:00');
         // Le 2 décembre : trois membres ont de la Renommée, mais personne n'a encore 10 énigmes.
         foreach (['Discret' => 50, 'Cendre' => 45, 'Bardrum' => 20] as $p => $score) {

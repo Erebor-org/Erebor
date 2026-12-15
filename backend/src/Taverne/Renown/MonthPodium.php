@@ -4,6 +4,7 @@ namespace App\Taverne\Renown;
 
 use App\Taverne\Appearance\AppearanceService;
 use App\Taverne\ParisDay;
+use App\Taverne\Season\ChampionService;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\Cache\CacheInterface;
 use Symfony\Contracts\Cache\ItemInterface;
@@ -31,6 +32,7 @@ final class MonthPodium
         private readonly AppearanceService $appearance,
         private readonly ParisDay $paris,
         #[Autowire(service: 'taverne.cache')] private readonly CacheInterface $cache,
+        private readonly ChampionService $champions,
     ) {
     }
 
@@ -91,8 +93,9 @@ final class MonthPodium
             'season' => $season,
             'ascension' => ['season' => $ascFallback ? $previous : $season, 'fallback' => $ascFallback, 'top3' => $ascFallback ? $previousAscension : $ascension],
             'precision' => ['season' => $precFallback ? $previous : $season, 'fallback' => $precFallback, 'top3' => $precFallback ? $previousPrecision : $precision],
-            // La ligne des champions du mois d'avant : masquée quand leur podium est déjà en grand.
-            'champions' => ['season' => $previous, 'top3' => $ascFallback ? [] : $previousAscension],
+            // La ligne des champions du mois d'avant (season_champion, écrite par la clôture du 1er) :
+            // masquée quand leur podium est déjà en grand.
+            'champions' => ['season' => $previous, 'top3' => $ascFallback ? [] : $this->champions->ofSeason($previous)],
             'ranks' => $ranks,
         ];
     }

@@ -481,7 +481,7 @@ async function toggleHidden(value) {
 .lv-num { text-align: right !important; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .lv-member { display: flex; align-items: center; gap: 12px; }
 .lv-name { display: flex; flex-direction: column; min-width: 0; }
-.lv-name strong { color: var(--er-text); }
+.lv-name strong { color: var(--er-text); white-space: nowrap; }
 .lv-foot { margin: 0; padding: 10px 14px; font-size: 13px; color: var(--er-faint); }
 
 .lv-text { margin-bottom: 10px; color: var(--er-text-soft); }
