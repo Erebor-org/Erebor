@@ -178,17 +178,27 @@ class TaverneApiTest extends TaverneTestCase
         $this->assertSame(404, $this->status(), 'jeton expiré (10 minutes)');
     }
 
-    public function testSearchIsLimitedToThePoolAndMembersShowOnlyTheirPseudo(): void
+    public function testSearchIsLimitedToThePoolAndMembersShowClassArrivalAndRecruiter(): void
     {
         $normal = $this->requestAs($this->player, 'GET', '/taverne/search/monsters?q=bouf&level=NORMAL');
         $this->assertSame(['Bouftou Royal'], array_column($normal['items'], 'name'));
         $expert = $this->requestAs($this->player, 'GET', '/taverne/search/monsters?q=BOUF&level=EXPERT');
         $this->assertSame(['Bouftou', 'Bouftou Royal'], array_column($expert['items'], 'name'));
 
-        $this->member('Élodie');
+        $this->db->executeStatement("INSERT INTO dofus_breed (id, name, short_name, spell_ids, is_active, synced_at) VALUES (8, 'Iop', 'Iop', '[]', true, now())");
+        $elodie = $this->member('Élodie', '2024-03-15');
         $members = $this->requestAs($this->player, 'GET', '/taverne/search/members?q=elo');
-        $this->assertSame([['id', 'name']], array_map('array_keys', $members['items']), 'le pseudo seul');
-        $this->assertSame('Élodie', $members['items'][0]['name']);
+        // Classe, sexe, mois d'arrivée et recruteur (spec 10.1, § 3), et rien d'autre.
+        $this->assertSame([[
+            'id' => $elodie->getCharacterId(),
+            'name' => 'Élodie',
+            'breedId' => 8,
+            'sex' => $members['items'][0]['sex'],
+            'className' => 'Iop',
+            'arrival' => 'mars 2024',
+            'recruiter' => 'Fondateur',
+        ]], $members['items']);
+        $this->assertContains($members['items'][0]['sex'], [0, 1]);
     }
 
     public function testInactiveMembersAndUnknownGamesAreRefused(): void

@@ -28,6 +28,7 @@ final class ErebordleRules implements GameRules
     public const MAX_GUESSES = Norm::MAX_MISSES;
     public const HINT_EVERY = Norm::HINT_EVERY;
     private const MONTHS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+    private const MONTHS_LONG = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 
     /** @var array<int, array> */
     private array $cache = [];
@@ -168,11 +169,11 @@ final class ErebordleRules implements GameRules
         ];
     }
 
-    /** « 2025-12 » → « déc. 2025 ». */
-    public static function monthLabel(string $month): string
+    /** « 2025-12 » → « déc. 2025 » (ou « décembre 2025 » avec $long). */
+    public static function monthLabel(string $month, bool $long = false): string
     {
         [$y, $m] = explode('-', $month) + [1 => '01'];
 
-        return self::MONTHS[max(0, min(11, (int) $m - 1))] . ' ' . $y;
+        return ($long ? self::MONTHS_LONG : self::MONTHS)[max(0, min(11, (int) $m - 1))] . ' ' . $y;
     }
 }

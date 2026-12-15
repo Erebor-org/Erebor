@@ -3,9 +3,11 @@
 namespace App\Taverne\Search;
 
 use App\Dofus\DofusAssets;
+use App\Entity\Characters;
 use App\Taverne\Draw\Eligibility;
 use App\Taverne\Game\Feedback;
 use App\Taverne\Game\ArtisanRules;
+use App\Taverne\Game\ErebordleRules;
 use App\Taverne\Game\FragmentRules;
 use App\Taverne\Game\PanoplieRules;
 use App\Taverne\TaverneError;
@@ -21,8 +23,10 @@ use Doctrine\DBAL\Connection;
  *   se comparerait au cadre et donnerait la réponse) ; une classe a l'id opposé du sien ;
  * - `resources` : les ressources des recettes de la Chaîne d'artisan, avec leur icône ;
  * - `items` : les pièces de panoplie hors apparat (Panoplie), avec leur icône et leur type ;
- * - `members` : le pseudo seul des principaux actifs (décision du 14 décembre : aucun portrait,
- *   aucune autre information).
+ * - `members` : les principaux actifs et complets, avec ce qui aide à choisir en connaissance de
+ *   cause (spec 10.1, § 3, qui remplace la décision du 14 décembre « pseudo seul ») : la classe et
+ *   le sexe du principal (pour son portrait), le nom de la classe, le mois d'arrivée et le pseudo
+ *   du recruteur. Rien d'autre (ni rang, ni métiers, ni mules : ce sont les colonnes du jeu).
  * Les noms qui commencent par la saisie passent devant ; accents ignorés. Seules les cibles
  * complètes sont proposées (spec 10.1, § 1).
  */
@@ -136,14 +140,28 @@ final class TaverneSearch
 
     private function members(string $like, string $prefix): array
     {
-        $fold = Feedback::foldSql('pseudo');
+        $fold = Feedback::foldSql('c.pseudo');
         $rows = $this->db->fetchAllAssociative(sprintf(<<<'SQL'
-            SELECT id, pseudo FROM characters
-            WHERE is_archived = false AND id = ANY(CAST(:ok AS int[])) AND %1$s LIKE :like
-            ORDER BY (%1$s LIKE :prefix) DESC, pseudo ASC
+            SELECT c.id, c.pseudo, c.class, c.sex, c.recruited_at, rc.pseudo AS recruiter
+            FROM characters c LEFT JOIN characters rc ON rc.id = c.recruiter_id
+            WHERE c.is_archived = false AND c.id = ANY(CAST(:ok AS int[])) AND %1$s LIKE :like
+            ORDER BY (%1$s LIKE :prefix) DESC, c.pseudo ASC
             LIMIT %2$d
             SQL, $fold, self::LIMIT), ['ok' => Eligibility::sqlArray($this->eligibility->ids(V::EREBORDLE)), 'like' => $like, 'prefix' => $prefix]);
+        $breeds = $this->db->fetchAllKeyValue('SELECT id, name FROM dofus_breed');
 
-        return array_map(fn (array $r) => ['id' => (int) $r['id'], 'name' => $r['pseudo']], $rows);
+        return array_map(function (array $r) use ($breeds) {
+            $breedId = Characters::BREEDS[strtolower(trim((string) $r['class']))] ?? null;
+
+            return [
+                'id' => (int) $r['id'],
+                'name' => (string) $r['pseudo'],
+                'breedId' => $breedId,
+                'sex' => Characters::displaySexOf($r['sex'] !== null ? (int) $r['sex'] : null, (int) $r['id']),
+                'className' => $breedId !== null && isset($breeds[$breedId]) ? (string) $breeds[$breedId] : ucfirst(strtolower((string) $r['class'])),
+                'arrival' => ErebordleRules::monthLabel(substr((string) $r['recruited_at'], 0, 7), long: true),
+                'recruiter' => $r['recruiter'],
+            ];
+        }, $rows);
     }
 }
