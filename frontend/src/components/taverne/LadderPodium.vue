@@ -19,6 +19,7 @@
           <span class="lp-place">{{ slot.place }}</span>
         </div>
         <p class="lp-points">{{ pointsText(slot.row) }}</p>
+        <p v-if="subText" class="lp-sub">{{ subText(slot.row) }}</p>
       </template>
       <div v-else class="lp-empty">
         <div class="lp-step" :style="{ height: `${STEP[slot.place]}px` }"><span class="lp-place">{{ slot.place }}</span></div>
@@ -38,6 +39,8 @@ import StandingFigure from './StandingFigure.vue';
 const props = defineProps({
   rows: { type: Array, default: () => [] },
   pointsText: { type: Function, required: true },
+  /** Une ligne sous la valeur (« 180 énigmes jouées »). */
+  subText: { type: Function, default: null },
 });
 
 const STEP = { 1: 110, 2: 80, 3: 62 };
@@ -73,6 +76,7 @@ const figureHeight = computed(() => (narrow.value ? 130 : 230));
 .lp-slot--1 .lp-step { background: linear-gradient(180deg, var(--er-medal-gold), var(--er-gold)); }
 .lp-place { font-family: var(--er-font-display); font-size: 34px; font-weight: 700; color: var(--er-on-gold); }
 .lp-points { margin: 10px 0 0; font-family: var(--er-font-display); font-size: 24px; font-weight: 700; color: var(--er-gold-pale); font-variant-numeric: tabular-nums; }
+.lp-sub { margin: 2px 0 0; font-size: 13px; color: var(--er-faint); text-align: center; }
 .lp-empty { display: flex; flex-direction: column; align-items: center; width: 100%; }
 @media (max-width: 640px) {
   .lp { gap: 8px; }

@@ -82,7 +82,9 @@ const routes = [
   { path: '/taverne/panoplie', name: 'Panoplie', component: () => import('../views/taverne/PanoplieView.vue'), meta: { requiresAuth: true } },
   { path: '/taverne/fragment', name: 'Fragment', component: () => import('../views/taverne/FragmentView.vue'), meta: { requiresAuth: true } },
   { path: '/taverne/avis', name: 'AvisDeRecherche', component: () => import('../views/taverne/AvisView.vue'), meta: { requiresAuth: true } },
-  { path: '/taverne/classements', name: 'TaverneLadders', component: () => import('../views/taverne/LaddersView.vue'), meta: { requiresAuth: true, sealed: true } },
+  // Lot 10.1 : les classements ont leur page, dans la barre de navigation ; l'ancienne adresse redirige.
+  { path: '/classements', name: 'Ladders', component: () => import('../views/taverne/LaddersView.vue'), meta: { requiresAuth: true, sealed: true } },
+  { path: '/taverne/classements', redirect: (to) => ({ path: '/classements', query: to.query }) },
   { path: '/taverne/apparence', name: 'TaverneAppearance', component: () => import('../views/taverne/AppearanceView.vue'), meta: { requiresAuth: true } },
   { path: '/profil', name: 'Profile', component: ProfileView, meta: { requiresAuth: true } },
   // Lot 08 : le parcours guidé du profil d'entraide (?etape=metiers…).

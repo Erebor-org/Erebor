@@ -32,7 +32,7 @@
               <p class="tv-note tv-how-text">
                 Pour être prévenu à minuit sur Discord, prends le rôle <strong>@Joueurs</strong> en réagissant au message épinglé du salon #taverne.
               </p>
-              <RouterLink to="/taverne/classements" class="tv-link">Voir les classements →</RouterLink>
+              <RouterLink to="/classements" class="tv-link">Voir les classements →</RouterLink>
             </FramePanel>
           </section>
 
@@ -105,7 +105,7 @@
         </FramePanel>
 
         <FramePanel variant="gradient">
-          <h2 class="tv-h2 tv-h2--row">Classement du jour <RouterLink :to="{ path: '/taverne/classements', query: { periode: 'jour' } }" class="tv-link">Tout voir</RouterLink></h2>
+          <h2 class="tv-h2 tv-h2--row">Classement du jour <RouterLink :to="{ path: '/classements', query: { periode: 'jour' } }" class="tv-link">Tout voir</RouterLink></h2>
           <p v-if="!dayRows.length" class="tv-note">Personne n’a encore fini d’énigme aujourd’hui. À toi de lancer la journée !</p>
           <ol v-else class="tv-rows">
             <li v-for="r in dayRows" :key="`${r.rank}-${r.pseudo}-${r.me}`" class="tv-row" :class="{ 'is-me': r.me }">

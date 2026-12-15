@@ -13,7 +13,7 @@ const itemKeys = (s) => sectionItems(s).map((i) => i.key);
 
 describe('navFor', () => {
   it('donne à un simple membre le lien Membres, sans onglet Outils', () => {
-    expect(keys(MEMBER)).toEqual(['home', 'members', 'entraide', 'taverne', 'stats', 'wheels']);
+    expect(keys(MEMBER)).toEqual(['home', 'members', 'entraide', 'taverne', 'ladders', 'stats', 'wheels']);
     expect(section(MEMBER, 'members')).toEqual({ key: 'members', label: 'Membres', to: '/membres', locked: false });
     expect(section(MEMBER, 'entraide')).toEqual({ key: 'entraide', label: 'Entraide', to: '/entraide' });
     expect(section(MEMBER, 'stats').to).toBe('/statistiques');
@@ -25,8 +25,13 @@ describe('navFor', () => {
     expect(navFor(MEMBER, { sealed: true }).find((s) => s.key === 'members').locked).toBe(true);
   });
 
+  it('ajoute « Classements » juste après la Taverne, grisé pendant une partie d’Erebordle (spec 10.1, § 8)', () => {
+    expect(section(MEMBER, 'ladders')).toEqual({ key: 'ladders', label: 'Classements', to: '/classements', locked: false });
+    expect(navFor(MEMBER, { sealed: true }).find((s) => s.key === 'ladders').locked).toBe(true);
+  });
+
   it('donne aux enrôleurs le lien Membres seul, puis l’onglet Outils', () => {
-    expect(keys(ENROLEUR)).toEqual(['home', 'members', 'entraide', 'taverne', 'tools', 'stats', 'wheels']);
+    expect(keys(ENROLEUR)).toEqual(['home', 'members', 'entraide', 'taverne', 'ladders', 'tools', 'stats', 'wheels']);
     expect(section(ENROLEUR, 'members')).toEqual({ key: 'members', label: 'Membres', to: '/membres', locked: false });
     expect(itemKeys(section(ENROLEUR, 'tools'))).toEqual(['blacklist', 'ghosts', 'archive', 'erebordle']);
   });
@@ -59,7 +64,7 @@ describe('navFor', () => {
 
   it('réserve GW2 à Dams', () => {
     expect(keys(MENEUR)).not.toContain('gw2');
-    expect(keys(DAMS)).toEqual(['home', 'members', 'entraide', 'taverne', 'tools', 'stats', 'wheels', 'gw2']);
+    expect(keys(DAMS)).toEqual(['home', 'members', 'entraide', 'taverne', 'ladders', 'tools', 'stats', 'wheels', 'gw2']);
     expect(sectionItems(section(DAMS, 'gw2')).map((i) => i.to)).toEqual(['/gw2/personnages', '/gw2/inventaire', '/gw2/legendaires']);
   });
 

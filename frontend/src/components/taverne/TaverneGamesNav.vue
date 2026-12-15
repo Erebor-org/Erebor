@@ -68,7 +68,7 @@
         <span class="tg-item-text"><strong>Classements</strong><span>Scellés pendant Erebordle</span></span>
         <svg class="tg-lock" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11 H18 V20 H6 Z M8.5 11 V8 A3.5 3.5 0 0 1 15.5 8 V11" /></svg>
       </span>
-      <RouterLink v-else to="/taverne/classements" class="tg-item">
+      <RouterLink v-else to="/classements" class="tg-item">
         <span class="tg-item-text"><strong>Classements</strong><span>Du jour, du mois, records</span></span>
       </RouterLink>
       <RouterLink to="/taverne/apparence" class="tg-item">

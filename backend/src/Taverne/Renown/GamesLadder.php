@@ -192,6 +192,9 @@ final class GamesLadder
             'period' => $period,
             'season' => $season,
             'day' => $period === V::PERIOD_DAY ? ParisDay::format($today) : null,
+            // Le jour de Paris (le compte à rebours de la saison : le navigateur ne calcule pas le mois).
+            'today' => ParisDay::format($today),
+            'currentSeason' => $current,
             // La Précision n'a pas de sens sur un jour (7 à 8 énigmes au plus).
             'precisionAvailable' => $period !== V::PERIOD_DAY,
             'precisionMin' => $this->min,
