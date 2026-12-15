@@ -1,0 +1,175 @@
+# Lenteurs en production : audit et plan (étape 0)
+
+15 décembre 2026. Constat de Damien : depuis les dernières PR (entraide, Taverne), le site met jusqu'à
+5 secondes à changer de page ou à réagir à un clic, surtout sur l'entraide et la Taverne.
+
+Plan validé par Damien le 15 déc. 2026 (« Oui, étape 1 »). Branche `fix/performance`.
+
+## 1. Mesures faites sur la prod (depuis le Mac, réseau du bureau, 12 h 30)
+
+| Requête | Temps avant le 1er octet |
+|---|---|
+| `GET /register/characters` (public, 8 Ko) | 0,56 à 3,3 s ; total jusqu'à 2,9 s |
+| `GET /taverne/today` sans jeton (401, PHP démarre puis refuse) | 0,54 à 1,9 s |
+| `OPTIONS` (préflight CORS, nginx répond seul) | 0,44 s |
+| `favicon.ico` déjà en cache chez Cloudflare (`cf-cache-status: HIT`) | 0,33 à 2,1 s |
+| `/cdn-cgi/trace` d'erebor-dofus.fr (répondu par Cloudflare, sans jamais toucher le serveur) | 0,33 à **7,4 s** |
+| `/cdn-cgi/trace` de discord.com, même PoP Cloudflare (CDG) | 0,03 s |
+| google.com, wikipedia.org | 0,07 s |
+
+Le réseau lui-même va bien (ping 6 ms, aucune perte vers l'IP Cloudflare du site).
+
+Deux lectures :
+- **Une part de la lenteur ne vient pas du code** : Cloudflare met 10 à 30 fois plus longtemps à
+  répondre pour erebor-dofus.fr que pour d'autres sites, même pour une page qu'il sert lui-même.
+  À confirmer depuis un autre réseau (chez soi), puis regarder le tableau de bord Cloudflare (§ 4).
+- **L'autre part vient du serveur et du front**, et s'additionne : chaque page lance 4 à 7 appels,
+  chacun paie ce coût réseau, plus un préflight CORS, plus le temps PHP.
+
+## 2. Causes trouvées dans le dépôt, par impact
+
+### Infrastructure (touche toutes les pages)
+
+1. **5 processus PHP pour tout le site.** L'image `php:8.3-fpm-alpine` garde son pool par défaut
+   (`pm.max_children = 5`), sur 1 pod limité à 1 CPU. Une page lance 4 à 7 appels, la cloche et le
+   contrôle de déconnexion tournent en fond pour chaque membre connecté : dès qu'un appel est lent,
+   les autres font la queue.
+2. **Aucun préchauffage du cache Symfony.** `composer install --no-scripts`, pas de `cache:warmup` :
+   le premier appel de chaque pod compile le conteneur et les proxys Doctrine. Pire : les CronJobs
+   `taverne-minuit` et `entraide-echeances` tournent toutes les 5 minutes dans un conteneur neuf et
+   recompilent tout à chaque passage, sur le même nœud.
+3. **Les webhooks n8n/Discord bloquent la requête** jusqu'à 5 s (`NotificationService::notify`,
+   `timeout => 5`, réponse attendue). Publier une demande d'entraide, proposer un passage, valider
+   un compte : l'utilisateur attend n8n.
+4. `server_version` absent de la config Doctrine : une requête de plus à chaque connexion (si
+   `DATABASE_URL` ne porte pas `serverVersion`).
+5. API sur un autre domaine (`api.erebor-dofus.fr`) : chaque adresse nouvelle (essai d'un jeu,
+   recherche à chaque frappe, fiche d'une demande) coûte un aller-retour `OPTIONS` en plus.
+
+### Taverne (serveur)
+
+6. **`GET /taverne/today` ≈ 80 requêtes SQL** : par énigme (8) un select, la partie du membre et un
+   `count(*)` ; la progression des récompenses (≈ 15 requêtes) ; les réponses d'hier recalculées à
+   chaque appel (dont la Chaîne d'artisan, une requête par ingrédient), alors qu'elles ne changent
+   plus après minuit.
+7. **Une énigme absente relance le tirage du jour à chaque appel** (`PlayService::todayPuzzle` →
+   `PuzzleDrawer::drawDay`, erreur avalée par `TodayView`). Le tirage de la Chaîne d'artisan
+   parcourt toutes les recettes. Si un jeu n'a pas de vivier, chaque visite le refait.
+8. **Le « meilleur rang en mode libre » balaie toute la table `taverne_play`** (fenêtre `rank()`
+   sur toutes les parties libres de tout le monde), à chaque `/today`, `/rewards`, fin de partie.
+   Faible aujourd'hui, croît avec le nombre de parties.
+9. **Le tampon du référentiel** (`Eligibility::stamp`, 9 `count(*)` sur les tables dofus, 4 de plus
+   pour l'Artisan) recalculé à chaque recherche (à chaque frappe), chaque essai, chaque `/today`.
+10. **Des milliers de `is_file`** par requête (`DofusAssets::has` sans mémoire ; Sortdle vérifie
+    chaque icône de sort, Fragment chaque illustration).
+11. Recherche de noms en `translate(lower(name))` : aucun index possible, balayage complet de
+    `dofus_monster` / `dofus_item` à chaque frappe.
+12. Plateau de la Chaîne d'artisan : une requête par ingrédient (30 à 40 par affichage et par essai).
+13. Classements recalculés à chaque appel (seul le podium du mois est en cache).
+
+### Entraide (serveur)
+
+14. Aperçu (`POST /help-requests/preview`, à chaque changement du formulaire) et publication :
+    profil de **tous** les membres chargé, jointure `ON … OR …` qui force des boucles imbriquées.
+15. `/me/help-summary` (sur chaque page de l'entraide) construit les cartes complètes juste pour
+    les compter.
+16. Publier avec des invités : une requête `POST` par invité, l'une après l'autre (front).
+
+### Front (toutes les pages)
+
+17. **Transition de 300 ms sur tous les éléments** (`index.css`, règle `*`) : chaque clic, onglet,
+    bouton désactivé « glisse » pendant 300 ms ; le navigateur suit des transitions sur des milliers
+    de nœuds.
+18. **Fiche d'un membre hors du registre** (portrait cliqué dans la Taverne, les Classements,
+    l'entraide) : attend `/user/profile`, puis charge **toute la guilde** (`/characters/`, rangs…),
+    puis 1 à 2 appels de plus.
+19. `/user/profile` appelé en double ou en série (App + Accueil au démarrage, verrou d'Erebordle,
+    profil suivi de `/user/check-disconnect` en série).
+20. Rien n'est gardé d'une page à l'autre : `/taverne/today` relu sur l'accueil et la Taverne,
+    `/me/help-summary` relu sur chaque page de l'entraide, Classements avec un appel en double.
+21. Page Apparence : les 181 ornements (883 images, 15 Mo) montés d'un coup.
+22. Démarrage : le site attend la sonde du pack Dofus (jusqu'à 1,5 s) avant de s'afficher ; chunk
+    principal de 1,08 Mo (20 vues importées d'office, chart.js entier, confettis).
+23. Après un déploiement, un onglet ouvert ne peut plus charger les pages Taverne/Entraide (anciens
+    chunks supprimés) : un clic « ne fait rien » jusqu'au rechargement.
+24. « Mes demandes » relit toute la liste après chaque clic au lieu de reprendre la réponse.
+
+## 3. Plan : une branche `fix/performance`, une étape à la fois
+
+**Étape 1 : infra (le plus gros gain, sans toucher au comportement)**
+- Pool PHP-FPM : `pm = dynamic`, `max_children = 20` (≈ 60 Mo chacun, tient dans les 2 Gi),
+  journal des requêtes lentes (> 2 s, avec la pile) sur la sortie d'erreur : on voit dans Lens ce
+  qui est lent, en vrai.
+- `cache:warmup` dans l'image (pod et CronJobs démarrent chauds).
+- nginx de l'API : temps de réponse PHP dans le journal d'accès (`$request_time`,
+  `$upstream_response_time`).
+- `serverVersion` Doctrine ; `axios` avec un délai maximum (15 s) au lieu d'un chargement infini.
+
+**Étape 2 : les notifications hors de la requête**
+- `NotificationService` envoie après la réponse (`kernel.terminate`, comme les récompenses), délai
+  ramené à 3 s. Pas de worker Messenger à déployer.
+- Invitations de l'entraide envoyées en parallèle.
+
+**Étape 3 : Taverne côté serveur**
+- `/today` : comptes et parties du membre en une requête groupée chacune ; réponses d'hier en
+  cache jusqu'à minuit ; tirage tenté une fois par jour et par jeu (plus de tirage à chaque visite).
+- Tampon du référentiel et manifeste des fichiers du pack en cache (invalidés par la synchro et la
+  version du pack).
+- Rang libre limité aux jeux du membre ; plateau de l'Artisan chargé en une requête ; classements en
+  cache 60 s ; noms « repliés » indexés pour la recherche (colonne + index trigramme, migration
+  rejouable).
+
+**Étape 4 : entraide côté serveur**
+- Profils des membres : jointure sans `OR`, cache court ; `/me/help-summary` en simple comptage.
+
+**Étape 5 : front**
+- Retirer la transition globale, la garder sur les seuls éléments interactifs (survol des boutons,
+  liens, cartes) : même rendu au survol, plus de retard après un clic.
+- `/user/profile` partagé (un seul appel en vol, gardé 60 s) ; fiche d'un membre sans attendre le
+  profil, puis une route légère `GET /members/{id}/sheet` au lieu de toute la guilde.
+- Données gardées entre les pages et rafraîchies en fond (`today`, résumé de l'entraide, apparence,
+  classements) ; « Mes demandes » mise à jour sur place.
+- Apparence : ornements chargés à l'approche de l'écran ; démarrage sans attendre la sonde ; toutes
+  les pages en chargement différé, chart.js allégé ; rechargement automatique sur un chunk disparu.
+
+**Étape 6 (à décider) : l'API sur le même domaine**
+- `erebor-dofus.fr/api/…` relayé par nginx vers Symfony : plus aucun préflight CORS, une seule
+  connexion TLS. Touche nginx, le build du front, la passerelle et Cloudflare ; `api.erebor-dofus.fr`
+  reste en place (OAuth Discord, vignettes des ornements).
+
+Chaque étape : tests verts (backend, vitest), vérification dans le navigateur, mesure avant/après,
+arrêt pour validation. Aucune fonctionnalité ne disparaît.
+
+## 4. À vérifier par Damien
+
+1. **Cloudflare** (tableau de bord, zone erebor-dofus.fr) : Workers routes, règles WAF / « Bot Fight
+   Mode », « Under Attack », Rocket Loader, règles de page. Et refaire la mesure depuis chez soi :
+   `curl -s -o /dev/null -w "%{time_starttransfer}\n" https://erebor-dofus.fr/cdn-cgi/trace`
+   (au-dessus de 0,1 s de façon répétée : le problème est chez Cloudflare, pas dans le site).
+2. **Où est la base de prod ?** (hôte de `DATABASE_URL`) Dans le cluster, chaque requête SQL coûte
+   moins d'1 ms ; ailleurs, les ≈ 80 requêtes de `/today` coûtent cher, et des connexions
+   persistantes deviennent utiles.
+3. **Ressources du nœud** : peut-on donner 2 CPU au conteneur Symfony, ou 2 répliques ?
+
+## 5. Étape 1 faite (15 déc. 2026)
+
+- Pool PHP-FPM à 20 processus (`backend/docker/php/zz-erebor-pool.conf`), vérifié dans l'image
+  construite (`php-fpm -tt`).
+- Cache Symfony préparé dans l'image (`cache:warmup`, 1,3 s au build) : une commande console démarre
+  en 0,09 s dans un conteneur neuf, CronJobs compris.
+- `server_version: '16'` dans `doctrine.yaml` (plus de question à la base à chaque connexion).
+- Journal des appels lents : au-delà d'1 s (`app.perf.slow_ms`), une ligne JSON « Appel lent »
+  dans les journaux du conteneur `symfony` avec `route`, `ms`, `sqlQueries`, `sqlMs`,
+  `dbConnections`, `dbConnectMs`, `memoryMb` (`SlowRequestListener`, `App\Perf\TimingMiddleware`).
+- Journal d'accès de l'API avec `rt=` (durée vue par nginx) et `urt=` (temps de PHP), conteneur
+  `nginx`.
+- `axios` : délai maximum de 30 s par appel.
+
+Mesure : l'image construite répond à `GET /taverne/today` sans jeton (401) en **3 à 5 ms** derrière
+nginx en local, contre **0,5 à 1,9 s** pour la même réponse en prod. L'écart ne vient pas du
+démarrage de PHP : réseau, Cloudflare, passerelle du cluster ou file d'attente des 5 processus. Les
+journaux `rt=` / `urt=` diront, après déploiement, ce qui revient au serveur.
+
+À lire dans Lens après le déploiement (conteneur `symfony`, chercher « Appel lent ») : si `sqlMs`
+fait l'essentiel de `ms`, la base est en cause (nombre de requêtes ou distance) ; si `dbConnectMs`
+est élevé, la base est loin du cluster.
