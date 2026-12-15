@@ -74,6 +74,33 @@
           </div>
         </div>
 
+        <!-- Records : le Panthéon des champions du mois (spec 10.1, § 11), puis les records du mode libre. -->
+        <FramePanel v-if="tab === 'libre' && pantheon" variant="gradient" class="lv-pantheon" aria-labelledby="lv-pantheon-title">
+          <h2 id="lv-pantheon-title" class="tv-h2">Le Panthéon</h2>
+          <p class="tv-note lv-text">Les champions de chaque mois : les 3 premiers de l’Ascension. C’est une archive : elle ne bouge plus.</p>
+          <ol class="lv-pantheon-list">
+            <li class="lv-pantheon-row lv-pantheon-row--current">
+              <strong class="lv-pantheon-month">{{ capitalize(seasonLabel(pantheon.current.season, true)) }}</strong>
+              <span class="tv-note">En cours · se décide le 1ᵉʳ {{ seasonLabel(pantheon.current.decidesOn.slice(0, 7)) }}</span>
+              <button type="button" class="tv-link" @click="go({ tab: undefined, classement: undefined, periode: undefined })">Voir l’Ascension →</button>
+            </li>
+            <li v-for="s in pantheon.seasons" :key="s.season" class="lv-pantheon-row">
+              <strong class="lv-pantheon-month">{{ capitalize(seasonLabel(s.season, true)) }}</strong>
+              <ul class="lv-pantheon-champions">
+                <li v-for="c in s.champions" :key="c.rank" class="lv-pantheon-champion">
+                  <MemberPortrait :character-id="c.characterId" :pseudo="c.pseudo" :list="s.champions.map((x) => x.characterId)"><TaverneHead :breed-id="c.breedId" :sex="c.sex" :cls="c.class" :pseudo="c.hidden ? '' : c.pseudo" /></MemberPortrait>
+                  <span class="lv-pantheon-name"><strong>{{ c.pseudo }}</strong><ChampionCrown :rank="c.crown.rank" :season="c.crown.season" /></span>
+                  <span class="tv-note">{{ fmt(c.renown) }}</span>
+                </li>
+              </ul>
+            </li>
+          </ol>
+          <p v-if="pantheon.mostCrowned" class="tv-note lv-pantheon-foot">
+            Le plus couronné : <strong>{{ pantheon.mostCrowned.pseudo }}</strong> ({{ pantheon.mostCrowned.count }} fois) · {{ pantheon.distinct }} champion{{ pantheon.distinct > 1 ? 's' : '' }} différent{{ pantheon.distinct > 1 ? 's' : '' }}
+          </p>
+          <p v-else class="tv-note lv-pantheon-foot">Aucun mois n’est encore clos : le premier podium s’inscrira ici le 1ᵉʳ du mois.</p>
+        </FramePanel>
+
         <p v-if="loading && !data" class="tv-state">Chargement du classement…</p>
         <p v-else-if="error" class="tv-error" role="alert">{{ error }} <button type="button" class="tv-link" @click="load">Réessayer</button></p>
         <FramePanel v-else-if="data?.comingSoon" variant="gradient">
@@ -111,7 +138,7 @@
                       <span class="lv-member">
                         <MemberPortrait :character-id="r.characterId" :pseudo="r.pseudo" :list="rowIds"><TaverneHead :breed-id="r.breedId" :sex="r.sex" :cls="r.class" :pseudo="r.hidden ? '' : r.pseudo" /></MemberPortrait>
                         <span class="lv-name">
-                          <strong>{{ r.pseudo }}<template v-if="r.me"> · toi</template></strong>
+                          <strong>{{ r.pseudo }}<ChampionCrown v-if="r.crown" :rank="r.crown.rank" :season="r.crown.season" /><template v-if="r.me"> · toi</template></strong>
                           <span v-if="r.title" class="tv-row-title">« {{ r.title }} »</span>
                         </span>
                       </span>
@@ -165,7 +192,7 @@
                       <span class="lv-member">
                         <MemberPortrait :character-id="r.characterId" :pseudo="r.pseudo" :list="rowIds"><TaverneHead :breed-id="r.breedId" :sex="r.sex" :cls="r.class" :pseudo="r.hidden ? '' : r.pseudo" /></MemberPortrait>
                         <span class="lv-name">
-                          <strong>{{ r.pseudo }}<template v-if="r.me"> · toi</template></strong>
+                          <strong>{{ r.pseudo }}<ChampionCrown v-if="r.crown" :rank="r.crown.rank" :season="r.crown.season" /><template v-if="r.me"> · toi</template></strong>
                           <span v-if="r.title" class="tv-row-title">« {{ r.title }} »</span>
                           <span v-if="r.me && r.gap" class="tv-note">{{ r.gap }}</span>
                         </span>
@@ -204,7 +231,7 @@
             Le 1ᵉʳ {{ nextSeasonLabel }}, les 3 premiers de <strong>l’Ascension</strong> deviennent les champions de {{ seasonLabel(currentSeason) }} :
           </p>
           <ul class="lv-medals">
-            <li v-for="(m, i) in ['#1', '#2', '#3']" :key="m"><span class="lv-medal" :style="{ background: MEDALS[i] }" aria-hidden="true" />À l’échelle de Gargandyas {{ m }}</li>
+            <li v-for="n in [1, 2, 3]" :key="n"><span class="lv-medal-crown" aria-hidden="true"><ChampionCrown :rank="n" :season="currentSeason || ''" /></span>À l’échelle de Gargandyas #{{ n }}</li>
           </ul>
           <p class="tv-note">En plus de l’ornement : la couronne à côté du pseudo pendant tout le mois suivant et une ligne dans le palmarès de la fiche. La Précision ne fait pas de champion : elle met en avant ceux qui jouent peu mais juste.</p>
         </FramePanel>
@@ -240,6 +267,7 @@
 </template>
 
 <script setup>
+import ChampionCrown from '@/components/royaume/ChampionCrown.vue';
 // Les classements (spec 10.1, § 8 ; maquettes retours-classements-*) : une page à part,
 // /classements. Les jeux ont deux classements, l'Ascension (la Renommée du mois : les champions)
 // et la Précision (points ÷ points possibles, lissés : pour l'honneur) ; puis l'entraide, les duels
@@ -268,7 +296,6 @@ const TABS = [
 ];
 // Un classement de records par jeu et par difficulté (mode libre de tous les jeux, 10b).
 const FREE_GAMES = Object.entries(GAMES).map(([game, g]) => ({ game, slug: g.slug, label: g.label, levels: freeLevels(game) }));
-const MEDALS = ['var(--er-medal-gold)', 'var(--er-medal-silver)', 'var(--er-medal-bronze)'];
 const PERIOD_API = { jour: 'JOUR', saison: 'SAISON', toujours: 'TOUJOURS' };
 
 const route = useRoute();
@@ -319,6 +346,14 @@ async function load() {
   }
 }
 watch(() => [tab.value, mode.value, period.value, freeGame.value, freeLevel.value], load, { immediate: true });
+
+// Le Panthéon (onglet Records) : chargé une fois, à la première visite de l'onglet.
+const pantheon = ref(null);
+watch(tab, async (t) => {
+  if (t !== 'libre' || pantheon.value) return;
+  try { pantheon.value = await taverne.pantheon(); } catch { /* le Panthéon reste caché */ }
+}, { immediate: true });
+const capitalize = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : '');
 
 // Les jeux : les lignes, et la mienne en dessous si elle n'y est pas.
 const gameRows = computed(() => {
@@ -456,7 +491,16 @@ async function toggleHidden(value) {
 .lv-def dt::after { content: ' = '; font-weight: 400; color: var(--er-faint); }
 .lv-def dd { display: inline; margin: 0; }
 .lv-medals { display: flex; flex-direction: column; gap: 6px; margin: 0 0 12px; padding: 0; list-style: none; font-size: 15px; color: var(--er-text); }
-.lv-medal { display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; }
+.lv-medal-crown { display: inline-flex; margin-right: 6px; pointer-events: none; }
+.lv-pantheon { display: flex; flex-direction: column; gap: 10px; }
+.lv-pantheon-list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.lv-pantheon-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; padding: 10px 12px; border: 1px solid var(--er-line-soft); }
+.lv-pantheon-row--current { border-style: dashed; border-color: var(--er-line); }
+.lv-pantheon-month { min-width: 150px; font-family: var(--er-font-display); color: var(--er-gold-pale); }
+.lv-pantheon-champions { display: flex; flex-wrap: wrap; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.lv-pantheon-champion { display: inline-flex; align-items: center; gap: 8px; }
+.lv-pantheon-name { display: inline-flex; align-items: center; color: var(--er-text); }
+.lv-pantheon-foot { margin: 0; }
 .lv-mine { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
 .lv-mine-box { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px; border: 1px solid var(--er-line-soft); text-align: center; }
 .lv-mine-kicker { font-family: var(--er-font-display); font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--er-gold-light); }

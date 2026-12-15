@@ -111,7 +111,7 @@
             <li v-for="r in dayRows" :key="`${r.rank}-${r.pseudo}-${r.me}`" class="tv-row" :class="{ 'is-me': r.me }">
               <span class="tv-row-rank">{{ r.rank }}</span>
               <MemberPortrait :character-id="r.characterId" :pseudo="r.pseudo" :list="dayRows.map((x) => x.characterId)"><TaverneHead :breed-id="r.breedId" :sex="r.sex" :cls="r.class" :pseudo="r.hidden ? '' : r.pseudo" /></MemberPortrait>
-              <span class="tv-row-name">{{ r.pseudo }}<template v-if="r.me"> (toi)</template></span>
+              <span class="tv-row-name">{{ r.pseudo }}<ChampionCrown v-if="r.crown" :rank="r.crown.rank" :season="r.crown.season" /><template v-if="r.me"> (toi)</template></span>
               <span class="tv-row-points">{{ fmt(r.points) }}</span>
             </li>
           </ol>
@@ -139,6 +139,7 @@
 </template>
 
 <script setup>
+import ChampionCrown from '@/components/royaume/ChampionCrown.vue';
 // La Taverne (maquette N1) : les jeux du jour, ma journée, le classement du jour, les réponses
 // d'hier. Les jeux de la 10b et les duels (10c) sont annoncés « bientôt ».
 import MemberPortrait from '@/components/royaume/MemberPortrait.vue';

@@ -36,7 +36,7 @@
       <div class="en-card-people">
         <span v-if="request.author" class="en-card-author">
           <MemberPortrait :character-id="request.author.characterId" :pseudo="request.author.pseudo"><span class="pf-portrait pf-portrait--sm"><img :src="classIcon(authorClass, request.author?.character || request.author)" alt="" /></span></MemberPortrait>
-          <span><strong>{{ authorName }}</strong><span class="en-muted"> · {{ classLevel(classLabel(authorClass), authorLevel) }}</span></span>
+          <span><strong>{{ authorName }}</strong><ChampionCrown v-if="request.author.crown" :rank="request.author.crown.rank" :season="request.author.crown.season" /><span class="en-muted"> · {{ classLevel(classLabel(authorClass), authorLevel) }}</span></span>
         </span>
         <span class="en-card-slots">
           <span v-if="request.members.length" class="en-avatars" aria-hidden="true">
@@ -50,6 +50,7 @@
 </template>
 
 <script setup>
+import ChampionCrown from '@/components/royaume/ChampionCrown.vue';
 import MemberPortrait from '@/components/royaume/MemberPortrait.vue';
 import { computed } from 'vue';
 import StateIcon from '@/components/profil/StateIcon.vue';

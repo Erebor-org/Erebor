@@ -52,7 +52,7 @@
             <MemberPortrait :character-id="r.author.characterId" :pseudo="r.author.pseudo"><span class="pf-portrait er-author-portrait"><img :src="classIcon(authorChar.class, authorChar)" alt="" /></span></MemberPortrait>
             <div class="er-author-text">
               <p class="er-author-name">
-                <strong>{{ authorChar.pseudo }}</strong>
+                <strong>{{ authorChar.pseudo }}</strong><ChampionCrown v-if="r.author.crown" :rank="r.author.crown.rank" :season="r.author.crown.season" />
                 <span class="en-muted"> · {{ classLevel(classLabel(authorChar.class), authorChar.level) }}<template v-if="r.author.rank?.name"> · {{ r.author.rank.name }}</template></span>
               </p>
               <p v-if="r.description" class="er-quote">« {{ r.description }} »</p>
@@ -73,7 +73,7 @@
               <li v-for="m in r.group" :key="m.userId" class="er-member">
                 <MemberPortrait :character-id="m.characterId" :pseudo="m.pseudo"><span class="pf-portrait pf-portrait--sm er-member-portrait"><img :src="classIcon(m.character?.class || m.class, m.character || m)" alt="" /></span></MemberPortrait>
                 <span class="er-member-text">
-                  <strong>{{ m.character?.pseudo || m.pseudo }}<template v-if="m.userId === myUserId"> (toi)</template></strong>
+                  <strong>{{ m.character?.pseudo || m.pseudo }}<template v-if="m.userId === myUserId"> (toi)</template></strong><ChampionCrown v-if="m.crown" :rank="m.crown.rank" :season="m.crown.season" />
                   <span class="en-muted">{{ classLevel(classLabel(m.character?.class || m.class), m.character?.level ?? m.level) }}</span>
                 </span>
                 <span v-if="m.role === 'AUTEUR'" class="er-member-role">Auteur</span>
@@ -271,6 +271,7 @@
 </template>
 
 <script setup>
+import ChampionCrown from '@/components/royaume/ChampionCrown.vue';
 import MemberPortrait from '@/components/royaume/MemberPortrait.vue';
 import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';

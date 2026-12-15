@@ -72,7 +72,7 @@
                       compact
                     />
                   </MemberPortrait>
-                  <span class="mp-step"><span class="mp-place">{{ slot.place }}</span> {{ value(slot.row) }}</span>
+                  <span class="mp-step"><span class="mp-place">{{ slot.place }}</span> {{ value(slot.row) }}<ChampionCrown v-if="slot.row.crown" :rank="slot.row.crown.rank" :season="slot.row.crown.season" /></span>
                   <small class="mp-sub">{{ sub(slot.row) }}</small>
                 </template>
                 <span v-else class="mp-step mp-step--free"><span class="mp-place">{{ slot.place }}</span> place libre</span>
@@ -88,7 +88,7 @@
         <ul class="mp-champions-list">
           <li v-for="c in data.champions.top3" :key="c.userId">
             <MemberPortrait :character-id="c.characterId" :pseudo="c.pseudo" :list="data.champions.top3.map((x) => x.characterId)"><TaverneHead :breed-id="c.breedId" :sex="c.sex" :cls="c.class" :pseudo="c.hidden ? '' : c.pseudo" /></MemberPortrait>
-            <strong>{{ c.pseudo }}</strong>
+            <strong>{{ c.pseudo }}</strong><ChampionCrown v-if="c.crown" :rank="c.crown.rank" :season="c.crown.season" />
           </li>
         </ul>
       </div>
@@ -102,6 +102,7 @@
 </template>
 
 <script setup>
+import ChampionCrown from '@/components/royaume/ChampionCrown.vue';
 // « Le podium du mois » de l'accueil (spec 10.1, § 9 ; maquettes retours-accueil-*) : les trois
 // premiers de l'Ascension et de la Précision, en fausse 3D (socles CSS, halo, braises ; la
 // montagne reste la seule scène Three.js de la page). La saison vient du serveur ; chaque

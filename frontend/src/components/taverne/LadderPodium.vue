@@ -20,7 +20,7 @@
         <div class="lp-step" :style="{ height: `${STEP[slot.place]}px` }">
           <span class="lp-place">{{ slot.place }}</span>
         </div>
-        <p class="lp-points">{{ pointsText(slot.row) }}</p>
+        <p class="lp-points">{{ pointsText(slot.row) }}<ChampionCrown v-if="slot.row.crown" :rank="slot.row.crown.rank" :season="slot.row.crown.season" :size="20" /></p>
         <p v-if="subText" class="lp-sub">{{ subText(slot.row) }}</p>
       </template>
       <div v-else class="lp-empty">
@@ -32,6 +32,7 @@
 </template>
 
 <script setup>
+import ChampionCrown from '@/components/royaume/ChampionCrown.vue';
 // Le podium d'un classement (maquette N6) : les trois premiers debout sur leurs socles, la plaque
 // et l'ornement au-dessus de la tête, sur des marches en fausse 3D (2e, 1er, 3e). Un membre
 // masqué reste « Un membre d'Erebor », sans classe ni apparence.
