@@ -101,11 +101,18 @@ final class TaverneVocabulary
         self::MONSTER_MONSTRE => 'Monstre',
     ];
 
-    /** Les cibles de l'Avis de recherche (les recherchés et les boss) et de Fragment (les boss, plus les classes). */
+    /** Les essais de l'Avis de recherche (les recherchés et les boss) et les cibles de Fragment (les boss, plus les classes). */
     public const AVIS_POOL = [self::MONSTER_AVIS, self::MONSTER_BOSS];
     public const FRAGMENT_MONSTERS = [self::MONSTER_BOSS];
 
-    /** Le vivier de chaque niveau de Dofusdle. */
+    /**
+     * Les seuls monstres qui tombent en énigme (du jour ou du mode libre), dans tous les jeux de
+     * monstres : les boss de donjon (décision du 15 décembre 2026). Les essais restent ouverts au
+     * vivier de chaque jeu et de chaque niveau (DOFUSDLE_POOLS, AVIS_POOL).
+     */
+    public const DRAWN_MONSTERS = [self::MONSTER_BOSS];
+
+    /** Les monstres acceptés en essai à chaque niveau de Dofusdle (les cibles : DRAWN_MONSTERS). */
     public const DOFUSDLE_POOLS = [
         self::LEVEL_NORMAL => [self::MONSTER_BOSS],
         self::LEVEL_EXPERT => [self::MONSTER_ARCHI, self::MONSTER_AVIS, self::MONSTER_BOSS, self::MONSTER_QUETE, self::MONSTER_MONSTRE],

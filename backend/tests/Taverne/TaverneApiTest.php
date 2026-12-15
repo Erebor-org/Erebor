@@ -67,6 +67,44 @@ class TaverneApiTest extends TaverneTestCase
         }
     }
 
+    public function testOnlyTheMeneurResetsADailyPuzzle(): void
+    {
+        $won = $this->requestAs($this->player, 'POST', '/taverne/dofusdle/daily/guess', ['value' => 'Bouftou Royal', 'level' => 'NORMAL']);
+        $this->assertSame(V::STATUS_WON, $won['status']);
+        $renown = $this->countSql('SELECT coalesce(sum(points), 0) FROM renown_entry WHERE user_id = ?', [$this->player->getId()]);
+        $this->assertGreaterThan(0, $renown);
+
+        $this->requestAs($this->player, 'POST', '/taverne/dofusdle/daily/reset', ['level' => 'NORMAL']);
+        $this->assertSame(403, $this->status(), 'un membre sans le rôle Meneur');
+
+        $meneur = $this->member('Meneur');
+        $meneur->setRoles(['ROLE_USER', 'ROLE_OWNERS']);
+        $this->em->flush();
+        $r = $this->requestAs($meneur, 'POST', '/taverne/dofusdle/daily/reset', ['level' => 'NORMAL']);
+        $this->assertSame(200, $this->status(), $this->raw());
+        $this->assertSame([1, null, false], [$r['erased'], $r['status'], $r['started']]);
+        $this->assertNotNull($r['resetAt']);
+        $this->assertStringNotContainsString('Bouftou Royal', $this->raw(), 'ni l\'ancienne ni la nouvelle réponse');
+
+        $first = (int) $this->db->fetchOne("SELECT answer_ref FROM taverne_puzzle WHERE game = 'DOFUSDLE' AND level = 'NORMAL' AND day = '2026-12-14'");
+        $this->assertNotSame(1, $first, 'une nouvelle cible');
+        $this->assertSame(V::MONSTER_BOSS, $this->db->fetchOne('SELECT type FROM dofus_monster WHERE id = ?', [$first]));
+        $this->assertTrue((bool) $this->db->fetchOne("SELECT x2 FROM taverne_puzzle WHERE game = 'DOFUSDLE' AND level = 'NORMAL' AND day = '2026-12-14'"), 'le ×2 reste');
+        $this->assertSame(0, $this->countSql("SELECT count(*) FROM taverne_play WHERE game = 'DOFUSDLE' AND difficulty = 'NORMAL'"), 'les parties de l\'ancienne énigme sont effacées');
+        $this->assertSame($renown, $this->countSql('SELECT coalesce(sum(points), 0) FROM renown_entry WHERE user_id = ?', [$this->player->getId()]), 'la Renommée gagnée reste acquise');
+
+        $again = $this->requestAs($this->player, 'GET', '/taverne/dofusdle/daily?level=NORMAL');
+        $this->assertSame([false, null], [$again['started'], $again['status']], 'le joueur rejoue');
+        $this->assertSame(1, $this->countSql("SELECT count(*) FROM taverne_puzzle WHERE game = 'EREBORDLE' AND answer_ref = ?", [$this->player->getCharacterId()]), 'les autres jeux ne bougent pas');
+
+        $this->requestAs($meneur, 'POST', '/taverne/dofusdle/daily/reset', ['level' => 'NORMAL']);
+        $second = (int) $this->db->fetchOne("SELECT answer_ref FROM taverne_puzzle WHERE game = 'DOFUSDLE' AND level = 'NORMAL' AND day = '2026-12-14'");
+        $this->assertNotContains($second, [1, $first], 'jamais une cible déjà retirée ce jour-là');
+
+        $this->requestAs($meneur, 'POST', '/taverne/fragment/daily/reset', ['level' => 'EXPERT']);
+        $this->assertSame(400, $this->status(), 'un niveau que ce jeu n\'a pas');
+    }
+
     public function testAFullDofusdleGameThroughTheApi(): void
     {
         $daily = $this->requestAs($this->player, 'GET', '/taverne/dofusdle/daily?level=NORMAL');

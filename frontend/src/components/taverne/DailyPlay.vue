@@ -3,6 +3,11 @@
     <div class="tv-main">
       <slot name="head" :view="view" />
 
+      <!-- Énigme réinitialisée par le Meneur : chacun le voit, sans jamais l'ancienne cible -->
+      <p v-if="view?.resetAt" class="dp-reset-banner" role="status">
+        L’énigme du jour a été remplacée par le Meneur à {{ resetTime }}. Les parties sur l’ancienne ont été effacées ; la Renommée déjà gagnée reste acquise.
+      </p>
+
       <p v-if="loading && !view" class="tv-state">Chargement de l’énigme…</p>
       <p v-else-if="error" class="tv-error" role="alert">
         {{ error }} <button type="button" class="tv-link" @click="load">Réessayer</button>
@@ -147,6 +152,18 @@
         <p class="tv-note dp-hint-note">{{ hintRule }}</p>
       </FramePanel>
       <slot name="side" :view="view" />
+
+      <!-- Meneur seulement (le serveur le vérifie aussi) : tirer une nouvelle cible pour ce jeu -->
+      <FramePanel v-if="view && isOwner" class="dp-reset" variant="gradient">
+        <h2 class="tv-h2 tv-h2--row">Meneur <span class="tv-tag">{{ resetScope }}</span></h2>
+        <p class="tv-note">Une nouvelle cible remplace celle du jour. Les parties de chacun sur l’énigme actuelle sont effacées (la Renommée gagnée reste acquise) et tout le monde rejoue.</p>
+        <button v-if="!resetConfirming" type="button" class="pf-btn dp-reset-btn" :disabled="busy" @click="resetConfirming = true">Réinitialiser l’énigme</button>
+        <span v-else class="dp-confirm" role="group" aria-label="Confirmer la réinitialisation">
+          <button type="button" class="pf-btn dp-reset-btn" :disabled="busy" @click="doReset">Oui, réinitialiser</button>
+          <button type="button" class="pf-btn dp-reset-btn" @click="resetConfirming = false">Non</button>
+        </span>
+        <p v-if="resetDone" class="tv-note dp-reset-done" role="status">{{ resetDone }}</p>
+      </FramePanel>
     </aside>
   </div>
 </template>
@@ -166,6 +183,7 @@ import GuessGrid from './GuessGrid.vue';
 import HintBar from './HintBar.vue';
 import TaverneHead from './TaverneHead.vue';
 import { useDailyGame } from '@/composables/useTaverneGame';
+import { useAuthStore } from '@/stores/authStore';
 import { HINT_LABELS, LEVELS, fmt, serverImg } from '@/utils/taverne';
 import './taverne.css';
 
@@ -186,8 +204,11 @@ const props = defineProps({
 });
 const emit = defineEmits(['update']);
 
-const { view, loading, error, message, busy, animate, rewards, finished, playing, misses, ifFound, load, guess, start, hint, giveUp } = useDailyGame(props.slug, toRef(props, 'level'));
+const { view, loading, error, message, busy, animate, rewards, finished, playing, misses, ifFound, load, guess, start, hint, giveUp, reset } = useDailyGame(props.slug, toRef(props, 'level'));
 const inputRef = ref(null);
+// Réinitialisation par le Meneur (plus bas) : déclarées ici, la montre du niveau les remet à zéro.
+const resetConfirming = ref(false);
+const resetDone = ref('');
 
 // L'écran de départ : partie ni commencée ni finie, et « Jouer » pas encore cliqué. Pour un jeu à
 // grille, cliquer ne commence rien côté serveur (la partie démarre au premier essai) ; pour un jeu
@@ -210,6 +231,8 @@ async function play() {
 watch(() => props.level, () => {
   rewards.value = [];
   ready.value = false;
+  resetConfirming.value = false;
+  resetDone.value = '';
   load();
 }, { immediate: true });
 watch(view, (v) => emit('update', v));
@@ -237,6 +260,24 @@ async function doGiveUp() {
   confirming.value = false;
 }
 
+// Réinitialisation (Meneur) en deux temps, comme l'abandon : nouvelle cible, parties effacées.
+const auth = useAuthStore();
+const isOwner = computed(() => auth.isOwner);
+const resetScope = computed(() => (props.game === 'DOFUSDLE' ? `Énigme ${LEVELS[props.level]?.label || ''}` : 'Énigme du jour'));
+const resetTime = computed(() => {
+  const at = view.value?.resetAt;
+  return at ? new Date(at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' }) : '';
+});
+async function doReset() {
+  const data = await reset();
+  resetConfirming.value = false;
+  if (!data) return;
+  ready.value = false;
+  confirming.value = false;
+  const n = data.erased || 0;
+  resetDone.value = `Énigme réinitialisée : ${n === 0 ? 'aucune partie à effacer' : n === 1 ? '1 partie effacée' : `${n} parties effacées`}.`;
+}
+
 defineExpose({ reload: load, guess: onGuess });
 </script>
 
@@ -248,6 +289,11 @@ defineExpose({ reload: load, guess: onGuess });
 .dp-giveup-row { display: flex; justify-content: flex-end; gap: 8px; }
 .dp-confirm { display: inline-flex; gap: 8px; }
 .dp-hint-note { margin-top: 12px; }
+.dp-reset { display: flex; flex-direction: column; gap: 12px; }
+.dp-reset .tv-h2 { margin-bottom: 0; }
+.dp-reset-btn { align-self: flex-start; }
+.dp-reset-done { color: var(--er-text-soft); }
+.dp-reset-banner { margin: 0; padding: 12px 14px; font-size: 16px; color: var(--er-text-soft); border-left: 3px solid var(--er-gold); background: color-mix(in srgb, var(--er-gold) 8%, transparent); }
 .dp-intro { display: flex; flex-direction: column; gap: 16px; }
 .dp-intro-title { margin: 0; font-family: var(--er-font-display); font-size: 30px; font-weight: 700; color: var(--er-gold-pale); }
 .dp-intro-facts { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 17px; color: var(--er-text-soft); }

@@ -65,7 +65,7 @@ class AvisFragmentTest extends TaverneTestCase
         $this->assertSame([1, 2], array_values(array_filter($fragment, fn ($id) => $id > 0)), 'les boss seulement');
 
         $this->fullMonster(7, 'Boss sans zone', V::MONSTER_BOSS, 70, 102, 1, [], []);
-        $this->assertSame([1, 2, 3], $c->get(AvisPool::class)->candidates(V::LEVEL_NORMAL), 'recherchés et boss avec une zone, pas les monstres');
+        $this->assertSame([1, 2], $c->get(AvisPool::class)->candidates(V::LEVEL_NORMAL), 'les boss avec une zone : ni les recherchés (décision du 15 décembre 2026) ni les monstres');
         $this->assertContains(7, $c->get(FragmentPool::class)->candidates(V::LEVEL_NORMAL), 'Fragment n\'a pas besoin de zone');
     }
 

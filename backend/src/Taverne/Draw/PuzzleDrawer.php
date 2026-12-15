@@ -3,6 +3,7 @@
 namespace App\Taverne\Draw;
 
 use App\Taverne\ParisDay;
+use App\Taverne\TaverneError;
 use App\Taverne\TaverneVocabulary as V;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
@@ -100,9 +101,48 @@ final class PuzzleDrawer
         return $choices[$this->random->getInt(0, count($choices) - 1)];
     }
 
-    private function drawTarget(TargetPool $pool, string $level, \DateTimeInterface $day): ?int
+    /**
+     * Réinitialise l'énigme du jour d'un jeu et d'un niveau (le Meneur, décision du 15 décembre
+     * 2026) : une nouvelle cible, jamais l'actuelle ni une cible déjà retirée ce jour-là, et les
+     * parties de l'ancienne effacées pour que chacun rejoue. La Renommée déjà gagnée reste acquise
+     * (le registre n'est jamais modifié). L'énigme garde son id et son ×2 ; ses données notent
+     * l'heure et l'auteur de la réinitialisation (le bandeau du jeu).
+     *
+     * @return int le nombre de parties effacées
+     *
+     * @throws TaverneError pas d'énigme ce jour-là, ou aucune autre cible possible
+     */
+    public function redraw(string $game, string $level, \DateTimeInterface $day, int $byUserId): int
     {
-        $candidates = $pool->candidates($level);
+        $pool = $this->pools[$game] ?? throw TaverneError::unknownGame();
+
+        return $this->db->transactional(function () use ($pool, $game, $level, $day, $byUserId) {
+            $row = $this->db->fetchAssociative(
+                'SELECT id, answer_ref, data FROM taverne_puzzle WHERE game = ? AND level = ? AND day = ? FOR UPDATE',
+                [$game, $level, ParisDay::format($day)],
+            ) ?: throw TaverneError::notFound('Pas encore d\'énigme du jour pour ce jeu.');
+            $data = json_decode((string) $row['data'], true) ?: [];
+            $retired = array_values(array_unique([...array_map('intval', $data['retired'] ?? []), (int) $row['answer_ref']]));
+            $target = $this->drawTarget($pool, $level, $day, $retired)
+                ?? throw TaverneError::invalid('Aucune autre cible possible pour ce jeu.');
+
+            $erased = $this->db->executeStatement('DELETE FROM taverne_play WHERE puzzle_id = ?', [(int) $row['id']]);
+            $data['retired'] = $retired;
+            $data['resetAt'] = $this->paris->now()->format(DATE_ATOM);
+            $data['resetBy'] = $byUserId;
+            $this->db->executeStatement(
+                'UPDATE taverne_puzzle SET answer_ref = ?, data = CAST(? AS jsonb) WHERE id = ?',
+                [$target, json_encode($data), (int) $row['id']],
+            );
+
+            return $erased;
+        });
+    }
+
+    /** @param int[] $exclude des cibles à ne pas tirer (les cibles retirées par une réinitialisation) */
+    private function drawTarget(TargetPool $pool, string $level, \DateTimeInterface $day, array $exclude = []): ?int
+    {
+        $candidates = array_values(array_diff($pool->candidates($level), $exclude));
         if ($candidates === []) {
             return null;
         }

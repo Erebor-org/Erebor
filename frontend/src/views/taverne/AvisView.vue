@@ -9,8 +9,8 @@
         </div>
         <h1 class="tv-h1 er-carved">{{ mode === 'libre' ? 'Le plus de cibles en 90 secondes' : 'Qui est recherché ?' }}</h1>
         <p class="tv-intro">
-          <template v-if="mode === 'libre'">Les recherchés et les boss de donjon, une affiche après l’autre. Jamais la cible du jour.</template>
-          <template v-else>Un monstre recherché ou un boss de donjon. L’affiche se complète au fil des essais ratés.</template>
+          <template v-if="mode === 'libre'">Des boss de donjon, une affiche après l’autre. Jamais la cible du jour.</template>
+          <template v-else>Un boss de donjon recherché. L’affiche se complète au fil des essais ratés.</template>
         </p>
         <GameModeBar :mode="mode" :locked="running" @mode="setMode" />
       </header>

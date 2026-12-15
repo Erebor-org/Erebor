@@ -3,11 +3,13 @@
 namespace App\Controller\Taverne;
 
 use App\Entity\User;
+use App\Taverne\Draw\PuzzleDrawer;
 use App\Taverne\Image\ImagePreparer;
 use App\Taverne\Image\ImageToken;
 use App\Taverne\Play\BoardImage;
 use App\Taverne\Play\FreeRunService;
 use App\Taverne\Play\PlayService;
+use App\Taverne\ParisDay;
 use App\Taverne\Play\PlayView;
 use App\Taverne\Reward\RewardView;
 use App\Taverne\Renown\GamesLadder;
@@ -120,6 +122,25 @@ class TaverneController extends AbstractController
             $this->plays->giveUp($userId, self::game($game), $level);
 
             return $this->view->daily($userId, $this->plays->todayPuzzle(self::game($game), $level)) + ['rewards' => RewardView::brief($this->plays->lastRewards())];
+        });
+    }
+
+    /**
+     * Réinitialiser l'énigme du jour d'un jeu : { level? } (Meneur seulement, décision du
+     * 15 décembre 2026). Une nouvelle cible est tirée, les parties de l'ancienne sont effacées
+     * (chacun rejoue) et la Renommée déjà gagnée reste acquise. Rend la partie du jour du Meneur.
+     */
+    #[IsGranted('ROLE_OWNERS')]
+    #[Route('/{game}/daily/reset', name: 'taverne_daily_reset', methods: ['POST'], requirements: ['game' => '[a-z]+'])]
+    public function reset(string $game, Request $request, #[CurrentUser] User $user, PuzzleDrawer $drawer, ParisDay $paris): JsonResponse
+    {
+        return $this->run(function () use ($game, $request, $user, $drawer, $paris) {
+            $game = self::game($game);
+            $level = self::level($request, $this->body($request));
+            $this->plays->todayPuzzle($game, $level); // jeu et niveau connus, énigme tirée si besoin
+            $erased = $drawer->redraw($game, $level, $paris->today(), (int) $user->getId());
+
+            return $this->view->daily($this->activeId($user, $this->members), $this->plays->todayPuzzle($game, $level)) + ['erased' => $erased];
         });
     }
 

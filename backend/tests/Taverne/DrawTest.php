@@ -55,7 +55,7 @@ class DrawTest extends TaverneTestCase
         sort($normal);
         sort($expert);
         $this->assertSame([1], $normal, 'Normal : les boss de donjon seulement (spec 10.1, § 2)');
-        $this->assertSame([1, 2, 3, 4], $expert, 'Expert : tout le bestiaire tirable, jamais un monstre caché ou disparu');
+        $this->assertSame([1], $expert, 'Expert aussi : seuls des boss tombent en énigme (décision du 15 décembre 2026)');
     }
 
     public function testNoRepeatInsideTheWindow(): void
