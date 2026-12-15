@@ -6,7 +6,9 @@
 
 <script setup>
 import { computed, onBeforeUnmount, ref, watch, nextTick } from 'vue';
-import Chart from 'chart.js/auto';
+// Chart.js (≈ 200 Ko) chargé à la demande, hors du paquet principal (audit des lenteurs).
+let chartModule = null;
+const loadChart = () => (chartModule ??= import('chart.js/auto').then((m) => m.default));
 import { useThemeStore } from '@/stores/themeStore';
 import { cssVar, monthLabel } from '@/utils/dashboardFormat';
 
@@ -64,8 +66,13 @@ const netLabels = {
   },
 };
 
-function render() {
+let renderSeq = 0;
+async function render() {
   if (!canvas.value) return;
+  const seq = ++renderSeq;
+  const Chart = await loadChart();
+  // Un rendu plus récent est parti pendant le chargement, ou la carte a disparu.
+  if (seq !== renderSeq || !canvas.value) return;
   chart?.destroy();
 
   const accent = cssVar('--accent', '#C9A227');
@@ -144,7 +151,10 @@ function render() {
 }
 
 watch(() => [props.monthly, themeStore.currentTheme], () => nextTick(render), { deep: true, immediate: true });
-onBeforeUnmount(() => chart?.destroy());
+onBeforeUnmount(() => {
+  renderSeq++;
+  chart?.destroy();
+});
 </script>
 
 <style scoped>

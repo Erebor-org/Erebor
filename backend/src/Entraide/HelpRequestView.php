@@ -47,12 +47,44 @@ final class HelpRequestView
      * @param HelpRequest[] $requests
      * @return list<array>
      */
-    public function cards(array $requests, User $viewer): array
+    /**
+     * @param MemberSnapshot|null $me le profil du lecteur, s'il est déjà lu (sinon il l'est ici)
+     */
+    public function cards(array $requests, User $viewer, ?MemberSnapshot $me = null): array
     {
-        $context = $this->context($requests, [$viewer->getId()]);
+        // Rien à montrer : ni profils ni fiches à lire (audit des lenteurs).
+        if ($requests === []) {
+            return [];
+        }
+        $context = $this->context($requests, [$viewer->getId()], [], $me);
         $me = $context['snapshots'][$viewer->getId()] ?? new MemberSnapshot($viewer->getId());
 
         return array_map(fn (HelpRequest $r) => $this->card($r, $context, $me), $requests);
+    }
+
+    /**
+     * Le nombre de demandes où le lecteur a sa place (`match` d'une carte), sans construire les
+     * cartes : son profil et les succès des demandes suffisent. Sert au badge des onglets de
+     * l'entraide (GET /me/help-summary), lu sur chaque page de l'entraide.
+     *
+     * @param HelpRequest[] $requests
+     */
+    public function matchCount(array $requests, User $viewer): int
+    {
+        $requests = array_values(array_filter($requests, fn (HelpRequest $r) => $r->getAuthor()->getId() !== $viewer->getId()));
+        if ($requests === []) {
+            return 0;
+        }
+        $achievements = [];
+        foreach ($this->em->getConnection()->fetchAllAssociative(
+            'SELECT request_id, achievement_id FROM help_request_achievement WHERE request_id IN (:ids)',
+            ['ids' => array_map(fn (HelpRequest $r) => $r->getId(), $requests)], ['ids' => ArrayParameterType::INTEGER],
+        ) as $row) {
+            $achievements[(int) $row['request_id']][] = (int) $row['achievement_id'];
+        }
+        $me = $this->members->snapshots([$viewer->getId()])[$viewer->getId()] ?? new MemberSnapshot($viewer->getId());
+
+        return count(array_filter($requests, fn (HelpRequest $r) => $this->matcher->reason($r, $achievements[$r->getId()] ?? [], $me) !== null));
     }
 
     /** Le détail d'une demande pour le lecteur : membre, ou auteur (inscriptions, membres qui correspondent). */
@@ -392,7 +424,7 @@ final class HelpRequestView
      * @param int[] $extraUserIds        membres dont il faut aussi la fiche et le profil
      * @param HelpRequestMember[] $participations participations déjà lues (détail), pour leurs personnages
      */
-    private function context(array $requests, array $extraUserIds, array $participations = []): array
+    private function context(array $requests, array $extraUserIds, array $participations = [], ?MemberSnapshot $viewer = null): array
     {
         $ids = array_values(array_filter(array_map(fn (HelpRequest $r) => $r->getId(), $requests)));
         $db = $this->em->getConnection();
@@ -442,7 +474,9 @@ final class HelpRequestView
 
         $context['cards'] = $this->members->cards($userIds);
         $context['played'] = $this->members->characters($characterIds, $muleIds);
-        $context['snapshots'] = $this->members->snapshots($extraUserIds);
+        $context['snapshots'] = $viewer !== null && $extraUserIds === [$viewer->userId]
+            ? [$viewer->userId => $viewer]
+            : $this->members->snapshots($extraUserIds);
         $context['playedByUser'] = $this->members->played(array_slice($extraUserIds, 0, 1));
 
         return $context;

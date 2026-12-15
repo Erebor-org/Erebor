@@ -27,7 +27,7 @@ const props = defineProps({
 });
 
 onMounted(() => {
-  if (props.page) useAuthStore().syncRoles();
+  if (props.page) useAuthStore().syncRoles({ force: true });
 });
 </script>
 

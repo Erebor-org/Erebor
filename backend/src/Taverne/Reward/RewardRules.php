@@ -92,12 +92,18 @@ final class RewardRules
 
         // Le meilleur rang du membre dans un classement du mode libre (meilleur score de chacun
         // par jeu et difficulté ; à égalité, le moins d'essais, puis la partie la plus courte).
+        // Seuls les classements où ces membres ont joué sont calculés (audit des lenteurs) : le
+        // résultat est le même, sans parcourir les parties libres de tous les jeux.
         foreach ($this->db->fetchAllAssociative(<<<'SQL'
             SELECT user_id, min(rnk) AS best FROM (
                 SELECT user_id, rank() OVER (PARTITION BY game, difficulty ORDER BY score DESC, tries ASC NULLS LAST, duration_ms ASC) AS rnk
                 FROM (
                     SELECT DISTINCT ON (user_id, game, difficulty) user_id, game, difficulty, score, CAST(state->>'tries' AS int) AS tries, duration_ms
                     FROM taverne_play WHERE mode = 'FREE' AND status <> 'EN_COURS' AND score > 0
+                      AND (game, difficulty) IN (
+                          SELECT game, difficulty FROM taverne_play
+                          WHERE user_id IN (:ids) AND mode = 'FREE' AND status <> 'EN_COURS' AND score > 0
+                      )
                     ORDER BY user_id, game, difficulty, score DESC, CAST(state->>'tries' AS int) ASC NULLS LAST, duration_ms ASC
                 ) best
             ) ranked WHERE user_id IN (:ids) GROUP BY user_id

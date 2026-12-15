@@ -9,8 +9,12 @@ use App\Taverne\Reward\RewardService;
 use App\Taverne\Scoring;
 use App\Taverne\TaverneError;
 use App\Taverne\TaverneVocabulary as V;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
+use Symfony\Contracts\Cache\CacheInterface;
+use Symfony\Contracts\Cache\ItemInterface;
 
 /**
  * Une partie du jour (spec 10, § 4) : une seule par membre et par énigme. Elle commence au
@@ -25,6 +29,13 @@ use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
  */
 final class PlayService
 {
+    /**
+     * Pendant la journée, une énigme qui manque n'est retirée qu'une fois par cette durée (en
+     * secondes) : un jeu sans vivier ne relance plus le tirage à chaque visite (audit des lenteurs,
+     * docs/audits/performance-etape0.md). Le CronJob de minuit passe aussi toutes les 5 minutes.
+     */
+    public const DRAW_RETRY_SECONDS = 300;
+
     /** @var array<string, GameRules> */
     private array $rules = [];
 
@@ -40,6 +51,8 @@ final class PlayService
         private readonly RenownLedger $renown,
         private readonly RewardService $rewards,
         #[AutowireIterator('app.taverne.rules')] iterable $rules,
+        // Sans cache (tests qui construisent le service), le tirage est tenté à chaque fois.
+        #[Autowire(service: 'taverne.cache')] private readonly ?CacheInterface $cache = null,
     ) {
         foreach ($rules as $r) {
             $this->rules[$r->game()] = $r;
@@ -67,11 +80,109 @@ final class PlayService
         $today = $this->paris->today();
         $puzzle = $this->puzzle($game, $level, $today);
         if ($puzzle === null) {
+            if (!$this->mayDraw($today)) {
+                throw TaverneError::notFound();
+            }
             $this->drawer->drawDay($today);
             $puzzle = $this->puzzle($game, $level, $today) ?? throw TaverneError::notFound();
         }
 
         return $puzzle;
+    }
+
+    /**
+     * Toutes les énigmes du jour en une requête (GET /taverne/today), tirées sur le moment s'il en
+     * manque (au plus une fois par DRAW_RETRY_SECONDS).
+     *
+     * @return array<string, array> par « JEU/NIVEAU »
+     */
+    public function todayPuzzles(): array
+    {
+        $today = $this->paris->today();
+        $puzzles = $this->puzzlesOfDay($today);
+        foreach ($this->drawer->games() as $game) {
+            foreach (V::DAILY_LEVELS[$game] ?? [V::LEVEL_NORMAL] as $level) {
+                if (!isset($puzzles[$game . '/' . $level])) {
+                    if ($this->mayDraw($today)) {
+                        $this->drawer->drawDay($today);
+                        $puzzles = $this->puzzlesOfDay($today);
+                    }
+                    break 2;
+                }
+            }
+        }
+
+        return $puzzles;
+    }
+
+    /** @return array<string, array> les énigmes d'un jour, par « JEU/NIVEAU » */
+    public function puzzlesOfDay(\DateTimeInterface $day): array
+    {
+        $out = [];
+        foreach ($this->db->fetchAllAssociative('SELECT * FROM taverne_puzzle WHERE day = ?', [ParisDay::format($day)]) as $row) {
+            $out[$row['game'] . '/' . $row['level']] = self::decodePuzzle($row);
+        }
+
+        return $out;
+    }
+
+    /**
+     * Les parties du membre sur ces énigmes, par id d'énigme.
+     *
+     * @param int[] $puzzleIds
+     * @return array<int, array>
+     */
+    public function playsOf(int $userId, array $puzzleIds): array
+    {
+        if ($puzzleIds === []) {
+            return [];
+        }
+        $out = [];
+        foreach ($this->db->fetchAllAssociative(
+            'SELECT * FROM taverne_play WHERE user_id = :user AND puzzle_id IN (:ids)',
+            ['user' => $userId, 'ids' => $puzzleIds],
+            ['ids' => ArrayParameterType::INTEGER],
+        ) as $row) {
+            $out[(int) $row['puzzle_id']] = self::decode($row);
+        }
+
+        return $out;
+    }
+
+    /**
+     * Nombre de joueurs de chaque énigme (parties commencées).
+     *
+     * @param int[] $puzzleIds
+     * @return array<int, int>
+     */
+    public function playerCounts(array $puzzleIds): array
+    {
+        if ($puzzleIds === []) {
+            return [];
+        }
+
+        return array_map('intval', $this->db->fetchAllKeyValue(
+            'SELECT puzzle_id, count(*) FROM taverne_play WHERE puzzle_id IN (:ids) GROUP BY puzzle_id',
+            ['ids' => $puzzleIds],
+            ['ids' => ArrayParameterType::INTEGER],
+        ));
+    }
+
+    /** Vrai si le tirage du jour peut être tenté maintenant (une fois par DRAW_RETRY_SECONDS). */
+    private function mayDraw(\DateTimeInterface $day): bool
+    {
+        if ($this->cache === null) {
+            return true;
+        }
+        $attempt = false;
+        $this->cache->get('taverne.draw_attempt.' . ParisDay::format($day), function (ItemInterface $item) use (&$attempt) {
+            $item->expiresAfter(self::DRAW_RETRY_SECONDS);
+            $attempt = true;
+
+            return true;
+        });
+
+        return $attempt;
     }
 
     /** La partie du membre sur une énigme, ou null s'il n'a pas commencé. */

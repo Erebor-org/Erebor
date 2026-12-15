@@ -26,6 +26,7 @@
           :pseudo="pseudo"
           :titre="titleText"
           :width="ornamentWidth"
+          lazy
         />
         <DofusOrnament v-else :asset-id="null" :pseudo="pseudo" :titre="titleText" :width="ornamentWidth" />
       </span>

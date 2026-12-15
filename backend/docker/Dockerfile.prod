@@ -56,6 +56,18 @@ WORKDIR /var/www/html
 # Copy application files
 COPY --from=builder /app /var/www/html
 COPY ./backend/docker/php/php.ini /usr/local/etc/php/conf.d/php.ini
+# Pool PHP-FPM : 20 processus au lieu des 5 de l'image (docs/audits/performance-etape0.md).
+COPY ./backend/docker/php/zz-erebor-pool.conf /usr/local/etc/php-fpm.d/zz-erebor-pool.conf
+
+RUN echo "APP_ENV=prod" > .env
+
+# Cache Symfony préparé dans l'image : sans lui, le premier appel de chaque pod compilait le
+# conteneur et les proxys Doctrine, et chaque CronJob (toutes les 5 minutes) recommençait.
+# Les variables sont lues à l'exécution, pas ici : les valeurs factices ne servent qu'à compiler,
+# et aucune connexion à la base n'est ouverte (server_version fixé dans doctrine.yaml).
+RUN APP_ENV=prod APP_DEBUG=0 APP_SECRET=build-only \
+    DATABASE_URL="postgresql://build:build@127.0.0.1:5432/build?serverVersion=16&charset=utf8" \
+    php bin/console cache:warmup --no-interaction
 
 # Create necessary directories and set permissions
 RUN mkdir -p /var/www/html/var \
@@ -64,8 +76,6 @@ RUN mkdir -p /var/www/html/var \
     && chown -R www-data:www-data /var/www/html \
     && chmod -R 755 /var/www/html \
     && chmod -R 777 /var/www/html/var
-
-RUN echo "APP_ENV=prod" > .env
 
 EXPOSE 9000
 

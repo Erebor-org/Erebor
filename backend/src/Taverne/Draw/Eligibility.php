@@ -5,6 +5,7 @@ namespace App\Taverne\Draw;
 use App\Dofus\DofusAssets;
 use App\Entity\Characters;
 use App\Taverne\Game\PanoplieRules;
+use App\Taverne\ReferentialStamp;
 use App\Taverne\TaverneVocabulary as V;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
@@ -78,6 +79,7 @@ final class Eligibility
         private readonly Connection $db,
         private readonly DofusAssets $assets,
         #[Autowire(service: 'taverne.cache')] private readonly CacheInterface $cache,
+        private readonly ReferentialStamp $referential,
     ) {
     }
 
@@ -469,20 +471,9 @@ final class Eligibility
         return $icons;
     }
 
-    /** Ce qui change avec la synchro du référentiel (et les tests, qui y écrivent à la main). */
+    /** Ce qui change avec la synchro du référentiel (ReferentialStamp, gardé une minute). */
     private function stamp(): string
     {
-        return $this->stamp ??= (string) $this->db->fetchOne(<<<'SQL'
-            SELECT concat_ws('|',
-                (SELECT concat(count(*), max(synced_at)) FROM dofus_monster),
-                (SELECT concat(count(*), max(synced_at)) FROM dofus_monster_race),
-                (SELECT concat(count(*), max(synced_at)) FROM dofus_item),
-                (SELECT concat(count(*), max(synced_at)) FROM dofus_item_set),
-                (SELECT concat(count(*), max(synced_at)) FROM dofus_item_type),
-                (SELECT concat(count(*), max(synced_at)) FROM dofus_recipe),
-                (SELECT concat(count(*), max(synced_at)) FROM dofus_spell),
-                (SELECT concat(count(*), max(synced_at)) FROM dofus_breed),
-                (SELECT concat(count(*), max(synced_at)) FROM dofus_job))
-            SQL);
+        return $this->stamp ??= $this->referential->get();
     }
 }

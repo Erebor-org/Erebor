@@ -8,12 +8,27 @@ use App\Entity\Warning;
 use App\Entity\Mule;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
+use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
+/**
+ * Envoie les messages aux webhooks n8n (un webhook par salon Discord).
+ *
+ * Pendant un appel HTTP, rien ne part tout de suite : les messages attendent la fin de la réponse
+ * (kernel.terminate, après fastcgi_finish_request) et partent ensemble. Le membre n'attend donc plus
+ * n8n, jusqu'à 5 s par message auparavant (audit des lenteurs, docs/audits/performance-etape0.md).
+ * Hors d'un appel HTTP (commandes, CronJobs, kernel.terminate lui-même), l'envoi reste immédiat.
+ */
+#[AsEventListener(event: KernelEvents::TERMINATE, method: 'flush', priority: -1024)]
 class NotificationService
 {
     private HttpClientInterface $httpClient;
     private LoggerInterface $logger;
+    private ?RequestStack $requestStack;
+    /** @var list<array{event: string, url: string, payload: array}> */
+    private array $pending = [];
     private array $webhookUrls = [
         'character_import' => 'https://n8n.neitosden.fr/webhook/import_character',
         'blacklist_added' => 'https://n8n.neitosden.fr/webhook/blacklist',
@@ -37,10 +52,11 @@ class NotificationService
         'taverne' => 'https://n8n.neitosden.fr/webhook/taverne',
     ];
 
-    public function __construct(HttpClientInterface $httpClient, ?LoggerInterface $logger = null)
+    public function __construct(HttpClientInterface $httpClient, ?LoggerInterface $logger = null, ?RequestStack $requestStack = null)
     {
         $this->httpClient = $httpClient;
         $this->logger = $logger ?? new NullLogger();
+        $this->requestStack = $requestStack;
     }
 
     public function notify(string $eventType, mixed $data): void
@@ -49,22 +65,53 @@ class NotificationService
             throw new \InvalidArgumentException(sprintf('Unsupported event type: %s', $eventType));
         }
 
-        $webhookUrl = $this->webhookUrls[$eventType];
-        $payload = $this->buildPayload($eventType, $data);
+        // Le corps est construit tout de suite : les entités peuvent changer avant la fin de l'appel.
+        $message = ['event' => $eventType, 'url' => $this->webhookUrls[$eventType], 'payload' => $this->buildPayload($eventType, $data)];
+        if ($this->requestStack?->getMainRequest() !== null) {
+            $this->pending[] = $message;
 
-        // Une notification ne doit jamais faire échouer l'action de l'utilisateur : si n8n ou
-        // Discord ne répond pas, on journalise et on continue.
-        try {
-            $response = $this->httpClient->request('POST', $webhookUrl, [
-                'json' => $payload,
-                'timeout' => 5,
-            ]);
-            $status = $response->getStatusCode();
-            if ($status >= 300) {
-                $this->logger->warning('Notification {event} refusée par n8n ({status}).', ['event' => $eventType, 'status' => $status]);
+            return;
+        }
+        $this->send([$message]);
+    }
+
+    /** Envoie les messages gardés pendant l'appel HTTP (kernel.terminate). */
+    public function flush(): void
+    {
+        $messages = $this->pending;
+        $this->pending = [];
+        $this->send($messages);
+    }
+
+    /**
+     * Les requêtes partent ensemble (le client HTTP est asynchrone), puis on lit les réponses.
+     * Une notification ne doit jamais faire échouer l'action de l'utilisateur : si n8n ou Discord
+     * ne répond pas, on journalise et on continue.
+     *
+     * @param list<array{event: string, url: string, payload: array}> $messages
+     */
+    private function send(array $messages): void
+    {
+        $responses = [];
+        foreach ($messages as $message) {
+            try {
+                $responses[] = [$message['event'], $this->httpClient->request('POST', $message['url'], [
+                    'json' => $message['payload'],
+                    'timeout' => 5,
+                ])];
+            } catch (\Throwable $e) {
+                $this->logger->warning('Notification {event} non envoyée : {message}', ['event' => $message['event'], 'message' => $e->getMessage()]);
             }
-        } catch (\Throwable $e) {
-            $this->logger->warning('Notification {event} non envoyée : {message}', ['event' => $eventType, 'message' => $e->getMessage()]);
+        }
+        foreach ($responses as [$event, $response]) {
+            try {
+                $status = $response->getStatusCode();
+                if ($status >= 300) {
+                    $this->logger->warning('Notification {event} refusée par n8n ({status}).', ['event' => $event, 'status' => $status]);
+                }
+            } catch (\Throwable $e) {
+                $this->logger->warning('Notification {event} non envoyée : {message}', ['event' => $event, 'message' => $e->getMessage()]);
+            }
         }
     }
 

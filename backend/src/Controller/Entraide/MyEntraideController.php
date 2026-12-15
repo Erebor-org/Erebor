@@ -95,11 +95,11 @@ class MyEntraideController extends AbstractController
     #[Route('/me/help-summary', name: 'me_help_summary', methods: ['GET'])]
     public function summary(#[CurrentUser] User $user): JsonResponse
     {
-        $matching = array_filter($this->view->cards($this->queries->board($user, null, 'ALL', null), $user), fn (array $c) => $c['match'] !== null);
+        $matching = $this->view->matchCount($this->queries->board($user, null, 'ALL', null), $user);
         $mine = $this->queries->mine($user);
 
         return $this->json([
-            'matching' => count($matching),
+            'matching' => $matching,
             'toValidate' => array_sum($this->queries->pendingCounts(array_map(fn ($r) => $r->getId(), $mine))),
             'invitations' => count($this->queries->participations($user, [V::MEMBER_INVITED])),
             'openRequests' => count($mine),

@@ -86,6 +86,10 @@ export function onSealed(handler) {
   sealedHandler = handler;
 }
 
+// Délai maximum d'un appel (docs/audits/performance-etape0.md) : sans lui, un appel bloqué côté
+// serveur laissait un chargement tourner sans fin. Large exprès : un appel légitime ne l'atteint pas.
+axios.defaults.timeout = 30000;
+
 // Configure axios to add JWT token to all requests
 axios.interceptors.request.use(
   (config) => {

@@ -5,54 +5,57 @@
 // production) avec l'arborescence du zip : images/<catégorie>/…, ornaments/<assetId>/….
 // Le paramètre ?v=<version> change à chaque nouveau pack, pour vider les caches.
 //
-// Le pack peut manquer (dev sans `make dofus-assets`) : probeDofusAssets(), appelé avant le
-// montage de l'application, le vérifie une fois. Sans pack, les helpers renvoient null et les
-// appelants prennent leur image de secours (les anciens fichiers du dépôt). Un fichier absent
-// du pack est rattrapé par le composant DofusImage (événement « error »).
+// Le pack peut manquer (dev sans `make dofus-assets`) : probeDofusAssets(), lancé au démarrage
+// en même temps que le montage de l'application (il ne le retarde plus : audit des lenteurs,
+// docs/audits/performance-etape0.md), le vérifie une fois. On part du pack présent ; l'état est
+// réactif, donc une réponse « absent » refait les adresses déjà affichées. Sans pack, les
+// helpers renvoient null et les appelants prennent leur image de secours (les anciens fichiers
+// du dépôt). Un fichier absent du pack est rattrapé par le composant DofusImage (« error »).
+import { ref } from 'vue';
 import meta from '@/data/dofus-assets.json';
 
 export const DOFUS_ASSETS_VERSION = meta.version;
 const BASE = '/dofus';
 
-let available = true;
+const state = ref(true);
 
 /** Indique si le pack est servi (mis par probeDofusAssets, ou par les tests). */
 export function setDofusAssetsAvailable(value) {
-  available = Boolean(value);
+  state.value = Boolean(value);
 }
 
 export function dofusAssetsAvailable() {
-  return available;
+  return state.value;
 }
 
 /**
  * Vérifie une fois que le pack attendu est servi (fichier VERSION écrit par fetch.sh).
  * Ne lève jamais : en cas de doute (réseau, délai), on considère le pack absent.
  */
-export async function probeDofusAssets({ fetchImpl = globalThis.fetch, timeoutMs = 1500 } = {}) {
+export async function probeDofusAssets({ fetchImpl = globalThis.fetch, timeoutMs = 5000 } = {}) {
   if (typeof fetchImpl !== 'function') {
-    available = false;
-    return available;
+    state.value = false;
+    return state.value;
   }
   const controller = typeof AbortController === 'function' ? new AbortController() : null;
   const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
   try {
     const res = await fetchImpl(`${BASE}/VERSION?v=${DOFUS_ASSETS_VERSION}`, { signal: controller?.signal });
     const text = res && res.ok ? (await res.text()).trim() : '';
-    available = text === DOFUS_ASSETS_VERSION;
+    state.value = text === DOFUS_ASSETS_VERSION;
   } catch {
-    available = false;
+    state.value = false;
   } finally {
     if (timer) clearTimeout(timer);
   }
-  return available;
+  return state.value;
 }
 
 const isId = (v) => v !== null && v !== undefined && v !== '' && Number.isFinite(Number(v)) && Number(v) >= 0;
 
 /** Adresse d'un fichier du pack (chemin relatif à la racine du zip), ou null sans pack. */
 export function dofusFile(path) {
-  if (!available || !path) return null;
+  if (!state.value || !path) return null;
   return `${BASE}/${String(path).replace(/^\/+/, '')}?v=${DOFUS_ASSETS_VERSION}`;
 }
 

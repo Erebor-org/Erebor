@@ -168,11 +168,17 @@ final class EntraideMembers
         $types = ['ids' => ArrayParameterType::INTEGER];
         $data = array_fill_keys($userIds, ['level' => null, 'dungeons' => [], 'targets' => [], 'jobs' => [], 'availability' => [], 'offer' => [], 'need' => []]);
 
+        // Le principal et ses mules non archivées. Une jointure « ON … OR … » forçait PostgreSQL à
+        // comparer chaque ligne à chaque autre (audit des lenteurs) : deux branches à la place.
         foreach ($this->db->fetchAllAssociative(<<<'SQL'
-            SELECT u.id AS user_id, MAX(p.level) AS level
+            SELECT u.id AS user_id, MAX(x.level) AS level
             FROM "user" u JOIN characters c ON c.id = u.character_id
-            LEFT JOIN mules m ON m.main_character_id = c.id AND m.is_archived = false
-            LEFT JOIN played_character_profile p ON p.character_id = c.id OR p.mule_id = m.id
+            LEFT JOIN (
+                SELECT p.character_id AS main_id, p.level FROM played_character_profile p WHERE p.character_id IS NOT NULL
+                UNION ALL
+                SELECT m.main_character_id, p.level FROM played_character_profile p
+                JOIN mules m ON m.id = p.mule_id AND m.is_archived = false
+            ) x ON x.main_id = c.id
             WHERE u.id IN (:ids) GROUP BY u.id
         SQL, $params, $types) as $row) {
             $data[(int) $row['user_id']]['level'] = $row['level'] !== null ? (int) $row['level'] : null;
@@ -187,11 +193,15 @@ final class EntraideMembers
             $data[(int) $row['user_id']]['targets'][(int) $row['achievement_id']] = true;
         }
         foreach ($this->db->fetchAllAssociative(<<<'SQL'
-            SELECT u.id AS user_id, j.job_id, MAX(j.level) AS level
+            SELECT u.id AS user_id, x.job_id, MAX(x.level) AS level
             FROM "user" u JOIN characters c ON c.id = u.character_id
-            LEFT JOIN mules m ON m.main_character_id = c.id AND m.is_archived = false
-            JOIN character_job j ON j.character_id = c.id OR j.mule_id = m.id
-            WHERE u.id IN (:ids) GROUP BY u.id, j.job_id
+            JOIN (
+                SELECT j.character_id AS main_id, j.job_id, j.level FROM character_job j WHERE j.character_id IS NOT NULL
+                UNION ALL
+                SELECT m.main_character_id, j.job_id, j.level FROM character_job j
+                JOIN mules m ON m.id = j.mule_id AND m.is_archived = false
+            ) x ON x.main_id = c.id
+            WHERE u.id IN (:ids) GROUP BY u.id, x.job_id
         SQL, $params, $types) as $row) {
             $data[(int) $row['user_id']]['jobs'][(int) $row['job_id']] = (int) $row['level'];
         }

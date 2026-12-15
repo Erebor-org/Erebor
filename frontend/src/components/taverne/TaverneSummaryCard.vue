@@ -28,12 +28,14 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import FramePanel from '@/components/royaume/FramePanel.vue';
 import ButtonRoyal from '@/components/royaume/ButtonRoyal.vue';
-import { taverne } from '@/services/taverneApi';
+import { useTaverneToday } from '@/composables/useTaverneToday';
 import { GAMES, fmt, isFinished } from '@/utils/taverne';
 import './taverne.css';
 
-const today = ref(null);
-const failed = ref(false);
+// L'état du jour partagé avec la Taverne : la carte montre tout de suite ce qui est déjà lu,
+// puis le relit (audit des lenteurs : ouvrir la Taverne depuis l'accueil ne refait plus attendre).
+const { today, error, load } = useTaverneToday();
+const failed = computed(() => error.value && !today.value);
 const countdown = ref('');
 
 function tick() {
@@ -43,14 +45,10 @@ function tick() {
   countdown.value = `${Math.floor(left / 60)} h ${String(left % 60).padStart(2, '0')}`;
 }
 let timer = null;
-onMounted(async () => {
+onMounted(() => {
   tick();
   timer = setInterval(tick, 30000);
-  try {
-    today.value = await taverne.today();
-  } catch {
-    failed.value = true;
-  }
+  load(true);
 });
 onBeforeUnmount(() => clearInterval(timer));
 

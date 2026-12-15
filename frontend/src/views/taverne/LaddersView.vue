@@ -325,7 +325,12 @@ const today = ref(null);
 const currentSeason = ref(null);
 const season = computed(() => data.value?.season || currentSeason.value);
 
+// Les classements déjà vus pendant la visite (audit des lenteurs) : revenir sur un onglet ou une
+// période le montre tout de suite, puis le relit en fond. Seule la dernière lecture lancée compte.
+const seen = new Map();
+let loadSeq = 0;
 async function load() {
+  const seq = ++loadSeq;
   loading.value = true;
   error.value = '';
   const params = { period: PERIOD_API[period.value] };
@@ -334,18 +339,25 @@ async function load() {
     params.game = freeGame.value.slug;
     params.difficulty = freeLevel.value;
   }
+  const key = JSON.stringify([tab.value, params]);
+  if (seen.has(key)) data.value = seen.get(key);
   try {
-    data.value = await taverne.ladder(tab.value, params);
-    if (data.value.today) today.value = data.value.today;
-    if (data.value.currentSeason) currentSeason.value = data.value.currentSeason;
+    const d = await taverne.ladder(tab.value, params);
+    if (seq !== loadSeq) return;
+    seen.set(key, d);
+    data.value = d;
+    if (d.today) today.value = d.today;
+    if (d.currentSeason) currentSeason.value = d.currentSeason;
   } catch (e) {
+    if (seq !== loadSeq) return;
     data.value = null;
     error.value = taverneError(e);
   } finally {
-    loading.value = false;
+    if (seq === loadSeq) loading.value = false;
   }
 }
-watch(() => [tab.value, mode.value, period.value, freeGame.value, freeLevel.value], load, { immediate: true });
+watch(() => [tab.value, mode.value, period.value, freeGame.value, freeLevel.value], load);
+const firstLoad = load();
 
 // Le Panthéon (onglet Records) : chargé une fois, à la première visite de l'onglet.
 const pantheon = ref(null);
@@ -403,6 +415,8 @@ const nextSeasonLabel = computed(() => {
   return seasonLabel(m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, '0')}`);
 });
 onMounted(async () => {
+  // Le premier classement donne déjà le jour et la saison : on ne le redemande que s'il ne les a pas.
+  await firstLoad;
   if (!today.value) {
     try {
       const d = await taverne.ladder('jeux', { period: 'JOUR', mode: ASCENSION });
@@ -424,6 +438,7 @@ async function toggleHidden(value) {
   hiddenError.value = '';
   try {
     hidden.value = (await appearance.update({ ladderHidden: value })).ladderHidden;
+    seen.clear();
     load();
   } catch (e) {
     hiddenError.value = taverneError(e);

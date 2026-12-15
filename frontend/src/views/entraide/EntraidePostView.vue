@@ -728,16 +728,10 @@ async function publish() {
       return;
     }
     const d = await helpRequests.create(body());
-    invitedCount.value = 0;
-    inviteErrors.value = 0;
-    for (const userId of invite.value) {
-      try {
-        await helpRequests.invite(d.id, userId);
-        invitedCount.value += 1;
-      } catch {
-        inviteErrors.value += 1;
-      }
-    }
+    // Les invitations partent ensemble (7 au plus) : le serveur les range une à une sur la demande.
+    const sent = await Promise.allSettled(invite.value.map((userId) => helpRequests.invite(d.id, userId)));
+    invitedCount.value = sent.filter((r) => r.status === 'fulfilled').length;
+    inviteErrors.value = sent.length - invitedCount.value;
     created.value = d;
     if (summary.value) summary.value.openRequests += 1;
     scrollToTop();

@@ -2,6 +2,7 @@
 
 namespace App\Taverne\Game;
 
+use App\Taverne\ReferentialStamp;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -33,6 +34,7 @@ final class ItemMatcher
     public function __construct(
         private readonly Connection $db,
         #[Autowire(service: 'taverne.cache')] private readonly CacheInterface $cache,
+        private readonly ReferentialStamp $referential,
     ) {
     }
 
@@ -150,7 +152,7 @@ final class ItemMatcher
     private function pool(): array
     {
         if ($this->pool === null) {
-            $stamp = $this->db->fetchOne("SELECT concat((SELECT count(*) FROM dofus_item), '|', (SELECT max(synced_at) FROM dofus_item), '|', (SELECT count(*) FROM dofus_item_set), '|', (SELECT max(synced_at) FROM dofus_item_set))");
+            $stamp = $this->referential->get();
             $this->pool = $this->cache->get('panoplie_pieces_' . md5((string) $stamp), function (): array {
                 $rows = $this->db->fetchAllAssociative(<<<'SQL'
                     SELECT i.id, i.name

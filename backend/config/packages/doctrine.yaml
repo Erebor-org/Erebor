@@ -4,9 +4,10 @@ doctrine:
         driver: 'pdo_pgsql'
         charset: utf8
 
-        # IMPORTANT: You MUST configure your server version,
-        # either here or in the DATABASE_URL env var (see .env file)
-        #server_version: '16'
+        # Version du serveur : sans elle, DBAL la demande à la base à chaque connexion, et le
+        # préchauffage du cache dans l'image (sans base) ne pourrait pas choisir sa plateforme.
+        # Un `serverVersion` dans DATABASE_URL reste prioritaire.
+        server_version: '16'
 
         profiling_collect_backtrace: '%kernel.debug%'
         use_savepoints: true

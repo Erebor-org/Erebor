@@ -2,7 +2,7 @@
   <div ref="rootRef" class="dofus-ornament" :class="`dofus-ornament--${play}`" :style="{ width: `${width}px`, height: `${box.h}px` }">
     <!-- Pièces du jeu, à leur taille d'origine, mises à l'échelle d'un bloc -->
     <div
-      v-if="layout"
+      v-if="layout && near"
       class="dofus-ornament__art"
       aria-hidden="true"
       :style="{ left: `${box.offX}px`, width: `${layout.natW}px`, height: `${layout.natH}px`, transform: `scale(${box.scale})` }"
@@ -49,6 +49,9 @@ const props = defineProps({
   titre: { type: String, default: '' },
   width: { type: Number, default: 420 },
   play: { type: String, default: 'once', validator: (v) => ['once', 'loop', 'none'].includes(v) },
+  // `lazy` : les images de l'ornement ne se chargent qu'à l'approche de l'écran (la page Apparence
+  // en montre 181, soit près de 900 images : audit des lenteurs). La place est gardée d'avance.
+  lazy: { type: Boolean, default: false },
 });
 
 // `once` attend que l'ornement soit à l'écran ; `loop` part tout de suite ; `none` jamais.
@@ -71,6 +74,25 @@ onMounted(() => {
   if (rootRef.value) observer.observe(rootRef.value);
 });
 onBeforeUnmount(() => observer?.disconnect());
+
+const near = ref(!props.lazy);
+let nearObserver = null;
+onMounted(() => {
+  if (near.value) return;
+  if (typeof IntersectionObserver === 'undefined') {
+    near.value = true;
+    return;
+  }
+  nearObserver = new IntersectionObserver((entries) => {
+    if (entries.some((e) => e.isIntersecting)) {
+      near.value = true;
+      nearObserver?.disconnect();
+      nearObserver = null;
+    }
+  }, { rootMargin: '400px 0px' });
+  if (rootRef.value) nearObserver.observe(rootRef.value);
+});
+onBeforeUnmount(() => nearObserver?.disconnect());
 
 const entry = ref(null);
 async function load() {

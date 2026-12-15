@@ -11,7 +11,7 @@ import { useAuthStore } from '@/stores/authStore';
 function refreshSeal(slug, playing) {
   if (slug !== 'erebordle') return;
   if (playing) setSealed(true);
-  else useAuthStore().syncRoles();
+  else useAuthStore().syncRoles({ force: true });
 }
 
 /**
