@@ -43,7 +43,7 @@ final class PotService
         }
         $update = new PotUpdate($e, $e->getPotKamas(), $kamas, $e->getPotItems(), $items, $note, $by, $this->clock->now());
         if (!$update->isIncrease()) {
-            $update->setAnnouncedAt($this->clock->now()); // une baisse (ou les objets seuls) n'est pas annoncée
+            $update->setAnnouncedAt($this->clock->now()); // une baisse (ou un objet retiré) n'est pas annoncée
         }
         $e->setPotKamas($kamas)->setPotItems($items)->touch($this->clock->now());
         $e->setPotItemList($itemList ?: null); // un texte libre remplace la liste

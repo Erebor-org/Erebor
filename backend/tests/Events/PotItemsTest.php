@@ -69,6 +69,14 @@ class PotItemsTest extends EventsTestCase
         $this->assertNull($this->em->find($e::class, $id)->getPotItemList());
     }
 
+    public function testAddedItemsCompareNamesAndQuantities(): void
+    {
+        $this->assertSame(['Fëanor'], PotItems::added(null, 'Fëanor'));
+        $this->assertSame(['2 × Coiffe du Bouftou', 'Wabbit'], PotItems::added('Fëanor, Coiffe du Bouftou', '3 × Coiffe du Bouftou, Fëanor, Wabbit'));
+        $this->assertSame([], PotItems::added('2 × Wabbit, Fëanor', 'Wabbit'), 'retirer n\'ajoute rien');
+        $this->assertSame([], PotItems::added('feanor', 'Fëanor'), 'accents et casse ignorés');
+    }
+
     public function testAFreeTextPotIsShownAsFreeLots(): void
     {
         $view = $this->service(PotItems::class)->view(null, "Familier Wabbit, Coiffe\nUn tour en donjon");

@@ -140,6 +140,43 @@ final class PotItems
     }
 
     /**
+     * Les objets ajoutés entre deux textes de la cagnotte (« 2 × Coiffe, Wabbit ») : un nouvel objet
+     * ou une quantité qui monte. Sert à annoncer un ajout d'objets, même sans kamas.
+     *
+     * @return list<string> « Fëanor », « 2 × Coiffe du Bouftou »
+     */
+    public static function added(?string $before, ?string $after): array
+    {
+        $old = self::quantities($before);
+        $out = [];
+        foreach (self::quantities($after) as $key => [$name, $quantity]) {
+            $more = $quantity - ($old[$key][1] ?? 0);
+            if ($more > 0) {
+                $out[] = ($more > 1 ? $more . ' × ' : '') . $name;
+            }
+        }
+
+        return $out;
+    }
+
+    /** @return array<string, array{string, int}> nom replié → [nom, quantité] */
+    private static function quantities(?string $text): array
+    {
+        $out = [];
+        foreach (preg_split('/\n|,/', (string) $text) as $part) {
+            $part = trim($part);
+            if ($part === '' || $part === '…') {
+                continue;
+            }
+            [$quantity, $name] = preg_match('/^(\d+)\s*[×x]\s*(.+)$/u', $part, $m) ? [(int) $m[1], trim($m[2])] : [1, $part];
+            $key = Feedback::fold($name);
+            $out[$key] = [$name, ($out[$key][1] ?? 0) + $quantity];
+        }
+
+        return $out;
+    }
+
+    /**
      * Ce que montre la page : la liste enregistrée, ou, pour une cagnotte saisie avant le sélecteur,
      * les lignes du texte libre comme des lots libres.
      *

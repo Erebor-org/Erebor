@@ -117,6 +117,28 @@ class EventDeadlinesTest extends EventsTestCase
         $this->assertCount(1, $this->channel());
     }
 
+    public function testAddingASingleItemWithoutKamasIsAnnouncedToo(): void
+    {
+        $animator = $this->member('Faldor', ['ROLE_ANIMATEUR']);
+        $e = $this->event(V::QUIZ, ['setPublishedAt' => static::paris('2026-12-01 10:00')]);
+        $pot = $this->service(PotService::class);
+        $first = $pot->update($e, 0, 'Fëanor', null, $animator);
+        $this->assertTrue($first->isIncrease(), 'un objet ajouté est une hausse, même à 0 kamas');
+        $this->assertNull($first->getAnnouncedAt());
+        $this->travel('2026-12-16 12:03');
+        $removed = $pot->update($e, 0, null, null, $animator);
+        $this->assertNotNull($removed->getAnnouncedAt(), 'un objet retiré ne s\'annonce pas');
+        $this->travel('2026-12-16 12:04');
+        $pot->update($e, 0, 'Fëanor, 2 × Coiffe du Bouftou', 'Don de Mirelune', $animator);
+
+        $this->travel('2026-12-16 12:16');
+        $this->assertSame(1, $this->deadlines()['potAnnounced']);
+        $embed = HttpRecorder::sentTo('/webhook/evenements')[0]['embeds'][0];
+        $this->assertSame('La cagnotte de « Quiz » s\'enrichit', str_replace($e->getTitle(), 'Quiz', $embed['title']));
+        $this->assertSame('Nouveaux objets : Fëanor, 2 × Coiffe du Bouftou. Merci (Don de Mirelune) !', $embed['description']);
+        $this->assertSame("• Fëanor\n• 2 × Coiffe du Bouftou", $embed['fields'][0]['value']);
+    }
+
     public function testOneHourBeforeTheChannelTheBellAndTheDirectMessages(): void
     {
         $e = $this->event(V::QUIZ, ['setPublishedAt' => static::paris('2026-12-01 10:00'), 'setLocation' => 'Taverne d\'Astrub']);

@@ -148,3 +148,4 @@ Aucune fonctionnalité existante retirée en dehors des 4 anciennes tables et de
 - La page de l'événement montre les objets en tuiles (icône dans un cadre doré, type, « ×2 ») ; le compte « plus N objets » tient compte des quantités.
 - Migration `Version20261216170000` : colonne `community_event.pot_item_list` (JSON). Le texte `pot_items` reste rempli (« 2 × Coiffe du Bouftou, Wabbit »), pour l'historique, Discord et les cagnottes déjà saisies, qui s'affichent en lots libres.
 - Nouvelle route `GET /admin/events/items?q=` (droit de gestion des événements, couvert par le test des routes de gestion).
+- Un objet ajouté seul, même sans kamas, est annoncé sur #évènements (regroupé par 15 minutes comme les kamas) : « La cagnotte de « X » s'enrichit », « Nouvel objet : Fëanor », et la liste « Dans la cagnotte ». Un objet retiré ne l'est pas.

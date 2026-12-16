@@ -7,6 +7,7 @@ use App\Entity\Events\Draw;
 use App\Entity\Events\PotUpdate;
 use App\Entity\User;
 use App\Events\EventFormat;
+use App\Events\PotItems;
 use App\Events\EventVocabulary as V;
 use App\Service\NotificationService;
 
@@ -65,17 +66,38 @@ final class CommunityEventNotifier
         ], [$this->button($e, 'Répondre au sondage', '#participer'), $this->view($e)]);
     }
 
-    /** Les hausses de la cagnotte des 15 dernières minutes, en un message. @param list<PotUpdate> $increases */
+    /**
+     * Les hausses de la cagnotte des 15 dernières minutes, en un message : des kamas en plus et/ou
+     * des objets ajoutés (un objet seul suffit). @param list<PotUpdate> $increases
+     */
     public function potIncreased(CommunityEvent $e, array $increases): void
     {
         $gain = array_sum(array_map(fn (PotUpdate $u) => max(0, $u->getKamas() - $u->getPreviousKamas()), $increases));
-        $notes = array_values(array_filter(array_map(fn (PotUpdate $u) => $u->getNote(), $increases)));
+        $notes = array_values(array_unique(array_filter(array_map(fn (PotUpdate $u) => $u->getNote(), $increases))));
+        // Les objets ajoutés sur toute la période : du texte d'avant la première mise à jour à celui d'aujourd'hui.
+        $added = PotItems::added($increases[0]->getPreviousItems(), $e->getPotItems());
+        $thanks = $notes !== [] ? ' (' . implode(', ', $notes) . ')' : '';
+
+        $lines = [];
+        if ($gain > 0) {
+            $lines[] = sprintf('+%s%s. Merci !', EventFormat::kamas($gain), $thanks);
+        }
+        if ($added !== []) {
+            $lines[] = sprintf('%s %s%s', count($added) > 1 ? 'Nouveaux objets :' : 'Nouvel objet :', implode(', ', $added), $gain > 0 ? '.' : '. Merci' . $thanks . ' !');
+        }
+        $fields = [];
+        if ($e->getPotItems()) {
+            $fields[] = ['name' => 'Dans la cagnotte', 'value' => DiscordPublisher::lines(array_map(fn (string $i) => '• ' . $i, array_map('trim', explode(',', $e->getPotItems()))), 12), 'inline' => false];
+        }
+
         $this->post($e, 'event_pot_increased', [
-            'title' => sprintf('La cagnotte de « %s » passe à %s', $e->getTitle(), EventFormat::kamas($e->getPotKamas())),
-            'description' => trim(sprintf('+%s%s. Merci !', EventFormat::kamas($gain), $notes !== [] ? ' (' . implode(', ', $notes) . ')' : '')
-                . ($e->getPotItems() ? "\nObjets : " . $e->getPotItems() : '')),
+            'title' => $gain > 0
+                ? sprintf('La cagnotte de « %s » passe à %s', $e->getTitle(), EventFormat::kamas($e->getPotKamas()))
+                : sprintf('La cagnotte de « %s » s\'enrichit', $e->getTitle()),
+            'description' => implode("\n", $lines) ?: 'La cagnotte s\'enrichit. Merci !',
             'color' => DiscordPublisher::GREEN,
-        ] + self::progress($e), [$this->participate($e), $this->view($e)]);
+            'fields' => array_merge($fields, self::progress($e)['fields'] ?? []),
+        ], [$this->participate($e), $this->view($e)]);
     }
 
     /**

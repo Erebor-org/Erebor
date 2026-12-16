@@ -17,7 +17,7 @@ Les `event` du salon :
 |---|---|
 | `event_published` | publication (ou créneau du sondage choisi) |
 | `event_poll_opened`, `event_poll_reminder` | sondage de date ouvert, relancé par l'animateur |
-| `event_pot_increased` | hausses de la cagnotte, regroupées sur 15 minutes (une baisse n'est pas annoncée) |
+| `event_pot_increased` | hausses de la cagnotte, regroupées sur 15 minutes : des kamas en plus et/ou des objets ajoutés (un objet seul suffit ; « La cagnotte de « X » s'enrichit » sans kamas). Une baisse ou un objet retiré n'est pas annoncé |
 | `event_closing_soon` | 24 h avant la clôture des inscriptions (ou du dépôt des skins) |
 | `event_registration_closed` | à la clôture : nombre d'inscrits et cagnotte finale |
 | `event_starting_soon` | 1 h avant le début |

@@ -1,6 +1,6 @@
 <template>
   <div class="eg-section">
-    <p class="eg-intro">Tu saisis le montant de la cagnotte et choisis ses objets dans la liste du jeu. Une hausse est annoncée sur #évènements (les hausses rapprochées sont regroupées par 15 minutes), une baisse ne l’est pas ; le message de clôture donne la cagnotte finale.</p>
+    <p class="eg-intro">Tu saisis le montant de la cagnotte et choisis ses objets dans la liste du jeu. Des kamas en plus ou un objet ajouté, même seul, sont annoncés sur #évènements (regroupés par 15 minutes) ; une baisse ou un objet retiré ne l’est pas ; le message de clôture donne la cagnotte finale.</p>
 
     <div class="mo-total">
       <KamasIcon :size="28" />
@@ -96,9 +96,9 @@ const closed = computed(() => ['CLOSED', 'CANCELLED'].includes(props.detail.stat
 const history = computed(() => props.detail.potHistory ?? []);
 const prizeTotal = computed(() => prizes.value.reduce((sum, p) => sum + (Number(p.percent) || 0), 0));
 
-/** Une hausse s'annonce (regroupée par 15 minutes), sauf si l'événement n'est pas annoncé sur Discord. */
+/** Une hausse (kamas en plus ou objet ajouté) s'annonce, regroupée par 15 minutes, sauf si l'événement n'est pas annoncé sur Discord. */
 function announceText(u) {
-  if (!u.increase) return 'non annoncé (pas une hausse)';
+  if (!u.increase) return 'non annoncé (ni kamas ni objet en plus)';
   if (u.announcedAt) return 'annoncé sur Discord';
   return props.detail.raw?.announceDiscord ? 'annonce dans les 15 minutes' : 'pas d’annonce Discord pour cet événement';
 }
