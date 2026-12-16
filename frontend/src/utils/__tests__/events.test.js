@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
-  actionLine, atText, cardCountLine, cardDateLine, cardStateLine, countdown, countdownText, dayText, drawLine, hasLaurel,
-  hourText, kamas, lotoNumbers, mediaUrl, momentPill, placeText, potItemsCount, potProgress, rankingCell, registeredText,
-  seasonLine, typeLabel, whenText, winnersText,
+  FAITHFUL_MIN, actionLine, atText, cardCountLine, cardDateLine, cardStateLine, countdown, countdownText, dayText, drawLine,
+  hasLaurel, homeCountdown, hourText, kamas, lotoNumbers, mediaUrl, momentPill, mySeason, placeText, potItemsCount, potProgress,
+  rankingCell, registeredText, seasonLine, seasonTabs, typeLabel, whenText, winnersText,
 } from '../events';
 
 const NOW = new Date('2026-12-16T11:00:00Z'); // mercredi 16 décembre, 12 h à Paris
@@ -99,6 +99,35 @@ describe('le classement', () => {
     expect(rankingCell(row, { id: 13, done: false })).toEqual({ kind: 'upcoming', text: '' });
   });
 
+  it('propose une saison par année, puis tous les temps', () => {
+    expect(seasonTabs([2026, 2027]).map((t) => t.key)).toEqual(['2026', '2027', 'all']);
+    expect(seasonTabs([]).at(-1).label).toBe('Tous les temps');
+  });
+
+  describe('ma saison', () => {
+    const events = [{ id: 10, title: 'Loto', done: true }, { id: 11, title: 'Quiz', done: true }, { id: 12, title: 'Skin', done: false }];
+    const line = (rank, points, over = {}) => ({ rank, points, participations: 2, kamas: 0, cells: {}, ...over });
+
+    it('donne l’écart avec le rang juste au-dessus, ex æquo compris', () => {
+      const me = line(4, 37, { me: true, cells: { 10: { place: 4, points: 17 }, 11: { place: null, points: 5 } }, kamas: 1500000 });
+      const rows = [line(1, 88), line(3, 63), line(3, 63), me];
+      const s = mySeason({ rows, events, me });
+      expect(s.gap).toBe('26 de moins que le 3ᵉ');
+      expect([s.played, s.closed]).toEqual([2, 2]);
+      expect(s.best).toBe('4ᵉ à « Loto »');
+      expect(s.kamas).toBe(`${kamas(1500000)} kamas`);
+      expect(s.toFaithful).toBe(FAITHFUL_MIN - 2);
+    });
+
+    it('dit « en tête » au premier, et rien sans place', () => {
+      const me = line(1, 30, { me: true, cells: { 11: { place: null, points: 5 } } });
+      expect(mySeason({ rows: [me], events, me })).toMatchObject({ gap: 'en tête', best: null, kamas: 'aucun pour l’instant' });
+      const tied = line(2, 30, { me: true });
+      expect(mySeason({ rows: [line(1, 30), tied], events, me: tied }).gap).toBe('à égalité de points avec le 1ᵉʳ');
+      expect(mySeason({ rows: [], events, me: null })).toBeNull();
+    });
+  });
+
   it('résume la saison d’un membre', () => {
     expect(seasonLine(row)).toBe('1 victoire · 2 participations');
     expect(seasonLine({ wins: 0, podiums: 2, participations: 4 })).toBe('2 podiums · 4 participations');
@@ -111,6 +140,15 @@ describe('l’accueil et le loto', () => {
     expect(actionLine({ kind: 'vote', remaining: 1 })).toEqual({ text: 'Vote ouvert : il te reste 1 vote', cta: 'Voter' });
     expect(actionLine({ kind: 'poll' }).cta).toBe('Répondre');
     expect(actionLine({ kind: 'register', deadline: '2026-12-17T18:30:00+01:00' }, NOW)).toEqual({ text: 'Les inscriptions ferment jeudi 17 décembre à 18 h 30', cta: 'M’inscrire' });
+  });
+
+  it('écrit le petit compte à rebours de la carte', () => {
+    expect(homeCountdown(event(), NOW)).toBe('clôture dans 3 j 06 h');
+    expect(homeCountdown(event({ moment: 'POLL', pollClosesAt: '2026-12-16T14:00:00+01:00' }), NOW)).toBe('sondage clos dans 2 h 00 min');
+    expect(homeCountdown(event({ type: 'SKIN', moment: 'LIVE', skinVoteEndsAt: '2026-12-16T12:20:00+01:00' }), NOW)).toBe('vote clos dans 20 min');
+    expect(homeCountdown(event({ moment: 'LIVE' }), NOW)).toBe('c’est maintenant');
+    expect(homeCountdown(event({ moment: 'REGISTRATION_CLOSED' }), NOW)).toBe('dans 4 j 09 h');
+    expect(homeCountdown(null)).toBe('');
   });
 
   it('retire de la roue les nombres déjà sortis', () => {
