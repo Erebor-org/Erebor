@@ -217,9 +217,66 @@ export function seasonLine(row) {
   return bits.join(' · ');
 }
 
+/** Les onglets du classement : une saison par année, puis « Tous les temps » (clé `all`). */
+export function seasonTabs(seasons = []) {
+  return [...seasons.map((s) => ({ key: String(s), label: `Saison ${s}` })), { key: 'all', label: 'Tous les temps' }];
+}
+
+/** Le nombre de participations qui vaut le titre « Fidèle des événements » (spec 12, § 13). */
+export const FAITHFUL_MIN = 8;
+
+/**
+ * « Ma saison » (§ 9.5) : ma place, l'écart avec le rang au-dessus, mes événements joués sur les
+ * clôturés, ma meilleure place et mes gains. `null` si je ne suis pas classé.
+ */
+export function mySeason(ranking) {
+  const me = ranking?.me;
+  if (!me) return null;
+  const rows = ranking.rows ?? [];
+  const above = rows.filter((r) => r.rank < me.rank).at(-1) ?? null;
+  let gap = 'en tête';
+  if (above) {
+    const diff = above.points - me.points;
+    gap = diff === 0 ? `à égalité de points avec le ${placeText(above.rank)}` : `${diff} de moins que le ${placeText(above.rank)}`;
+  }
+  const events = ranking.events ?? [];
+  let best = null;
+  for (const e of events) {
+    const cell = me.cells?.[e.id] ?? me.cells?.[String(e.id)];
+    if (cell?.place && (!best || cell.place < best.place)) best = { place: cell.place, title: e.title };
+  }
+  return {
+    rank: me.rank,
+    points: me.points,
+    gap,
+    played: me.participations,
+    closed: events.filter((e) => e.done).length,
+    best: best ? `${placeText(best.place)} à « ${best.title} »` : null,
+    kamas: me.kamas > 0 ? `${kamas(me.kamas)} kamas` : 'aucun pour l’instant',
+    toFaithful: Math.max(0, FAITHFUL_MIN - me.participations),
+  };
+}
+
 // ── L'accueil ──────────────────────────────────────────────────────────────────────────────────
 
-/** Une ligne d'action de la carte de l'accueil (§ 9.6) : { text, cta }. */
+/** Le petit compte à rebours de la carte de l'accueil : « clôture dans 3 j 06 h », « dans 2 h 15 min ». */
+export function homeCountdown(event, now = new Date()) {
+  if (!event) return '';
+  switch (event.moment) {
+    case 'POLL':
+      return event.pollClosesAt ? `sondage clos dans ${countdownText(event.pollClosesAt, now)}` : 'date à choisir';
+    case 'OPEN':
+      return event.registrationClosesAt ? `clôture dans ${countdownText(event.registrationClosesAt, now)}` : 'inscriptions ouvertes';
+    case 'LIVE':
+      return inSkinVote(event) ? `vote clos dans ${countdownText(event.skinVoteEndsAt, now)}` : 'c’est maintenant';
+    case 'RESULTS_PENDING':
+      return 'résultats à venir';
+    default:
+      return event.startsAt ? `dans ${countdownText(event.startsAt, now)}` : '';
+  }
+}
+
+/** Une ligne d'action de la carte de l'accueil (§ 9.6) : { text, cta }. `action` : { kind, slug, type, title, deadline, remaining? }. */
 export function actionLine(action, now = new Date()) {
   switch (action.kind) {
     case 'vote':

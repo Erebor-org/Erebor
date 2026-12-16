@@ -372,24 +372,37 @@ final class EventView
                 $left = $e->getSkinVotesPerMember() - count($this->skins->myVotes($e, $viewer));
                 $isEntrant = $this->skins->mine($e, $viewer) !== null;
                 if ($left > 0 && count($this->skins->entries($e)) > ($isEntrant ? 1 : 0)) {
-                    $actions[] = ['kind' => 'vote', 'slug' => $e->getSlug(), 'title' => $e->getTitle(), 'remaining' => $left, 'deadline' => self::iso($e->getSkinVoteEndsAt())];
+                    $actions[] = ['kind' => 'vote', 'slug' => $e->getSlug(), 'type' => $e->getType(), 'title' => $e->getTitle(), 'remaining' => $left, 'deadline' => self::iso($e->getSkinVoteEndsAt())];
                 }
             } elseif ($moment === V::M_POLL && $this->polls->isOpen($e)) {
                 $answered = array_filter($this->polls->tallies($this->events->slots($e), $viewer), fn (array $t) => $t['mine'] !== null);
                 if ($answered === []) {
-                    $actions[] = ['kind' => 'poll', 'slug' => $e->getSlug(), 'title' => $e->getTitle(), 'deadline' => self::iso($e->getPollClosesAt())];
+                    $actions[] = ['kind' => 'poll', 'slug' => $e->getSlug(), 'type' => $e->getType(), 'title' => $e->getTitle(), 'deadline' => self::iso($e->getPollClosesAt())];
                 }
             } elseif ($moment === V::M_OPEN && !($registration?->isActive())) {
                 $closes = $e->getRegistrationClosesAt();
                 if ($closes !== null && $closes->getTimestamp() - $now->getTimestamp() <= 72 * 3600) {
-                    $actions[] = ['kind' => $e->isSkin() ? 'skin' : 'register', 'slug' => $e->getSlug(), 'title' => $e->getTitle(), 'deadline' => self::iso($closes)];
+                    $actions[] = ['kind' => $e->isSkin() ? 'skin' : 'register', 'slug' => $e->getSlug(), 'type' => $e->getType(), 'title' => $e->getTitle(), 'deadline' => self::iso($closes)];
                 }
             }
         }
         usort($actions, fn ($a, $b) => [$a['deadline'] === null, $a['deadline']] <=> [$b['deadline'] === null, $b['deadline']]);
 
+        // Le prochain événement : ce qui se joue maintenant, sinon le prochain à venir ; un
+        // événement joué qui attend ses résultats ne passe qu'en dernier recours.
+        $featured = null;
+        foreach ([V::M_LIVE, null, V::M_RESULTS_PENDING] as $wanted) {
+            foreach ($candidates as $e) {
+                $moment = EventMoment::of($e, $now);
+                if ($wanted === null ? EventMoment::group($moment) === V::G_UPCOMING : $moment === $wanted) {
+                    $featured = $e;
+                    break 2;
+                }
+            }
+        }
+
         return [
-            'event' => $candidates !== [] ? $this->cards([$candidates[0]], $viewer)[0] : null,
+            'event' => $featured !== null ? $this->cards([$featured], $viewer)[0] : null,
             'actions' => array_slice($actions, 0, 2),
         ];
     }

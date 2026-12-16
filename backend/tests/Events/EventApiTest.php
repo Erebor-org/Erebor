@@ -275,11 +275,16 @@ class EventApiTest extends EventsTestCase
         $next = $this->requestAs($member, 'GET', '/events/next');
         $this->assertSame('Skins', $next['event']['title'], 'le dépôt des skins est ouvert depuis le 1ᵉʳ');
         $this->assertSame(['register'], array_column($next['actions'], 'kind'), 'seules les inscriptions qui ferment sous 3 jours');
-        $this->assertSame($soon->getSlug(), $next['actions'][0]['slug']);
+        $this->assertSame([$soon->getSlug(), V::QUIZ], [$next['actions'][0]['slug'], $next['actions'][0]['type']]);
 
         $this->travel('2026-12-20 12:00');
         $next = $this->requestAs($member, 'GET', '/events/next');
         $this->assertSame([['vote', 3]], array_map(fn ($a) => [$a['kind'], $a['remaining']], $next['actions']));
+        $this->assertSame('Skins', $next['event']['title'], 'ce qui se joue maintenant passe devant');
+
+        $this->travel('2026-12-24 12:00');
+        $next = $this->requestAs($member, 'GET', '/events/next');
+        $this->assertSame('Plus tard', $next['event']['title'], 'un événement joué qui attend ses résultats passe après le prochain à venir');
     }
 
     public function testTypePollAndIdeas(): void

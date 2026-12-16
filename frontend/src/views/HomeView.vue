@@ -258,11 +258,9 @@
         />
       </section>
 
-      <!-- 5. L'entraide (lot 09) et ce qui arrive bientôt -->
-      <section class="soon-grid" aria-label="Entraide, Taverne et bientôt sur le site">
-        <ComingSoonCard icon="event" kicker="Événements" title="Les événements de guilde">
-          Bientôt : les événements de guilde, avec inscription en un clic. En attendant, tout se passe dans le salon #évènements.
-        </ComingSoonCard>
+      <!-- 5. Les événements (lot 12), l'entraide (lot 09) et la Taverne -->
+      <section class="soon-grid" aria-label="Événements, entraide et Taverne">
+        <HomeEventsCard />
         <EntraideSummaryCard />
         <TaverneSummaryCard />
       </section>
@@ -327,7 +325,7 @@ import RankUpsCard from '@/components/home/RankUpsCard.vue';
 import RankBadge from '@/components/RankBadge.vue';
 import StatCounter from '@/components/home/StatCounter.vue';
 import ButtonRoyal from '@/components/royaume/ButtonRoyal.vue';
-import ComingSoonCard from '@/components/royaume/ComingSoonCard.vue';
+import HomeEventsCard from '@/components/evenements/HomeEventsCard.vue';
 import EntraideSummaryCard from '@/components/entraide/EntraideSummaryCard.vue';
 import FramePanel from '@/components/royaume/FramePanel.vue';
 import Kicker from '@/components/royaume/Kicker.vue';

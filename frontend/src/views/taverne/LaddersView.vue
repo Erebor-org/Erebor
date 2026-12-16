@@ -12,6 +12,7 @@
         </header>
 
         <div class="lv-bar">
+          <div class="lv-tabs-wrap">
           <div class="lv-tabs" role="tablist" aria-label="Classement">
             <button
               v-for="t in TABS"
@@ -25,6 +26,9 @@
             >
               {{ t.label }}<span v-if="t.soon" class="lv-soon">bientôt</span>
             </button>
+          </div>
+          <!-- Le classement des événements (lot 12) a sa propre page : un lien, pas un onglet. -->
+          <RouterLink to="/evenements/classement" class="lv-tab lv-tab--out">Événements <span aria-hidden="true">→</span></RouterLink>
           </div>
           <div v-if="tab !== 'duels'" class="en-seg" role="group" aria-label="Période">
             <button v-for="p in periods" :key="p.key" type="button" :aria-pressed="period === p.key ? 'true' : 'false'" @click="go({ periode: p.key })">
@@ -451,6 +455,8 @@ async function toggleHidden(value) {
 <style scoped>
 .lv-bar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px; border-bottom: 1px solid var(--er-line-soft); }
 .lv-tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+.lv-tabs-wrap { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 4px; }
+.lv-tab--out { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
 .lv-tab {
   display: inline-flex;
   align-items: center;
