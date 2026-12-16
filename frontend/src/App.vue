@@ -4,6 +4,7 @@ import NavigationBar from './components/NavigationBar.vue'
 import AppFooter from './components/royaume/AppFooter.vue'
 import SealedNotice from './components/taverne/SealedNotice.vue'
 import MemberSheetHost from './components/registre/MemberSheetHost.vue'
+import ConfirmHost from './components/royaume/ConfirmHost.vue'
 import { useAuthStore } from './stores/authStore'
 import { computed, onMounted, onBeforeUnmount } from 'vue'
 import { useRoute } from 'vue-router'
@@ -56,6 +57,8 @@ onBeforeUnmount(() => {
     </div>
     <!-- La fiche de membre, une seule pour tout le site : un clic sur un portrait l'ouvre (spec 10.1, § 10). -->
     <MemberSheetHost v-if="authStore.user" />
+    <!-- Les confirmations du site (useConfirm), à la place de window.confirm. -->
+    <ConfirmHost />
   </div>
 </template>
 

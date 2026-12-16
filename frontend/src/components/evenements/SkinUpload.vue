@@ -40,6 +40,7 @@
 // Le dépôt du concours de skin (spec 12, § 9.4) : une capture (PNG, JPG ou WebP, 8 Mo au plus),
 // un nom facultatif. Le serveur vérifie le fichier par son contenu et le réencode : ici, on ne
 // fait que prévenir les erreurs évidentes.
+import { confirmAction } from '@/composables/useConfirm';
 import { computed, onBeforeUnmount, ref } from 'vue';
 import ButtonRoyal from '@/components/royaume/ButtonRoyal.vue';
 import EventPanel from './EventPanel.vue';
@@ -99,7 +100,7 @@ async function submit() {
 }
 
 async function withdraw() {
-  if (!window.confirm('Retirer ton skin du concours ?')) return;
+  if (!(await confirmAction({ title: 'Retirer ton skin du concours ?', body: 'Tu pourras en déposer un autre tant que le dépôt est ouvert.', confirmLabel: 'Retirer mon skin', danger: true }))) return;
   busy.value = true;
   error.value = '';
   try {

@@ -7,6 +7,8 @@ import { createMemoryHistory, createRouter } from 'vue-router';
 // le personnage principal obligatoire. Le serveur vérifie tout ; on teste ce que le membre voit
 // et ce qui part vers l'API.
 const api = vi.hoisted(() => ({ register: vi.fn(), updateProspection: vi.fn(), withdraw: vi.fn() }));
+const confirm = vi.hoisted(() => ({ confirmAction: vi.fn() }));
+vi.mock('@/composables/useConfirm', () => confirm);
 vi.mock('@/services/eventsApi', () => ({
   events: api,
   eventsError: (e) => e?.message ?? 'Erreur',
@@ -79,16 +81,18 @@ describe('l’inscription', () => {
   });
 
   it('se désinscrit après confirmation seulement', async () => {
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
+    confirm.confirmAction.mockReset().mockResolvedValueOnce(false).mockResolvedValueOnce(true);
     api.withdraw.mockResolvedValue(event());
     const w = await setup({ event: event({ type: 'QUIZ' }, { registration: { status: 'WAITLIST', waitlistPosition: 2, prospection: null } }) });
     expect(w.text()).toContain('liste d’attente, n° 2');
     const leave = w.findAll('button').find((b) => b.text() === 'Me désinscrire');
     await leave.trigger('click');
+    await flushPromises();
+    expect(confirm.confirmAction).toHaveBeenCalledWith(expect.objectContaining({ title: 'Te désinscrire de cet événement ?', danger: true }));
     expect(api.withdraw).not.toHaveBeenCalled();
     await leave.trigger('click');
+    await flushPromises();
     expect(api.withdraw).toHaveBeenCalledWith('loto');
-    confirm.mockRestore();
   });
 
   it('dit pourquoi on ne peut pas encore s’inscrire', async () => {

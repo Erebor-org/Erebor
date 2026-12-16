@@ -86,6 +86,7 @@
 <script setup>
 // Le sondage de date (spec 12, § 9.7) : les créneaux avec les réponses (et qui), ajouter ou retirer
 // un créneau, ouvrir le sondage, le relancer sur Discord, choisir le créneau (ce qui publie).
+import { confirmAction } from '@/composables/useConfirm';
 import { computed, ref } from 'vue';
 import ButtonRoyal from '@/components/royaume/ButtonRoyal.vue';
 import ErDateField from '@/components/forms/ErDateField.vue';
@@ -132,8 +133,8 @@ function startMove(slot) {
 async function moveSlot(slot) {
   if (await apply(() => adminEvents.moveSlot(props.detail.id, slot.id, movedTo.value), 'Créneau déplacé.')) moving.value = null;
 }
-function removeSlot(slot) {
-  if (answered(slot) && !window.confirm('Des membres ont répondu pour ce créneau : le retirer efface leurs réponses. Continuer ?')) return;
+async function removeSlot(slot) {
+  if (answered(slot) && !(await confirmAction({ title: 'Retirer ce créneau ?', body: 'Des membres ont répondu pour ce créneau : le retirer efface leurs réponses.', confirmLabel: 'Retirer', danger: true }))) return;
   apply(() => adminEvents.removeSlot(props.detail.id, slot.id), 'Créneau retiré.');
 }
 function open() {
@@ -142,9 +143,9 @@ function open() {
 function remind() {
   apply(() => adminEvents.remindPoll(props.detail.id), 'Relance envoyée sur Discord.');
 }
-function choose(slot) {
+async function choose(slot) {
   const discord = props.detail.raw?.announceDiscord ? ' L’annonce part sur Discord.' : '';
-  if (!window.confirm(`Fixer la date au ${whenText(slot.startsAt, now.value)} et ouvrir les inscriptions ?${discord}`)) return;
+  if (!(await confirmAction({ title: `Fixer la date au ${whenText(slot.startsAt, now.value)} ?`, body: `Les inscriptions s’ouvrent.${discord}`, confirmLabel: 'Fixer la date' }))) return;
   apply(() => adminEvents.chooseSlot(props.detail.id, slot.id, { durationMinutes: durationOf(props.detail.startsAt, props.detail.endsAt) }), 'Date fixée : l’événement est publié.');
 }
 </script>

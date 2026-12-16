@@ -162,6 +162,7 @@
 // L'onglet Infos de la gestion (spec 12, § 9.7) : tous les champs de l'événement, puis Enregistrer,
 // Publier, Annuler ou Supprimer selon son statut. Le serveur vérifie l'ordre des dates, les champs
 // obligatoires à la publication et les droits ; ses messages s'affichent sous les boutons.
+import { confirmAction } from '@/composables/useConfirm';
 import { computed, reactive, ref } from 'vue';
 import ButtonRoyal from '@/components/royaume/ButtonRoyal.vue';
 import IllustrationPicker from './IllustrationPicker.vue';
@@ -234,7 +235,12 @@ async function toPoll() {
 
 async function publish() {
   const discord = form.announceDiscord ? ' L’annonce part sur Discord.' : '';
-  if (!window.confirm(`Publier « ${form.title} » et ouvrir ${isSkin.value ? 'le dépôt' : 'les inscriptions'} ?${discord}`)) return;
+  const ok = await confirmAction({
+    title: `Publier « ${form.title} » ?`,
+    body: `${isSkin.value ? 'Le dépôt des skins' : 'Les inscriptions'} s’ouvre${isSkin.value ? '' : 'nt'} et l’événement devient visible de tous les membres.${discord}`,
+    confirmLabel: 'Publier',
+  });
+  if (!ok) return;
   const next = await run(async () => {
     const saved = await persist();
     return adminEvents.publish(saved.id);
@@ -251,7 +257,7 @@ async function confirmCancel() {
 }
 
 async function remove() {
-  if (!window.confirm(`Supprimer le brouillon « ${props.detail.title} » ? Il disparaît pour de bon.`)) return;
+  if (!(await confirmAction({ title: `Supprimer le brouillon « ${props.detail.title} » ?`, body: 'Il disparaît pour de bon.', confirmLabel: 'Supprimer', danger: true }))) return;
   const ok = await run(() => adminEvents.remove(props.detail.id));
   if (ok) emit('deleted');
 }

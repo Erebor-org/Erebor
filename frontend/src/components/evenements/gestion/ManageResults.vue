@@ -105,6 +105,7 @@
 // Les résultats (spec 12, § 9.7) : la proposition du serveur (saisie, tirage du loto ou votes du
 // skin), à corriger ligne à ligne ; les points se calculent avec le barème ; « Publier » enregistre
 // puis clôture (annonce et points de saison). Le serveur revérifie places, présents et gains.
+import { confirmAction } from '@/composables/useConfirm';
 import { computed, ref } from 'vue';
 import ButtonRoyal from '@/components/royaume/ButtonRoyal.vue';
 import PersonName from '../PersonName.vue';
@@ -162,17 +163,17 @@ async function apply(call, success) {
 
 const save = () => apply(() => adminEvents.results(props.detail.id, resultsPayload(rows.value)), 'Résultats enregistrés.');
 
-function publish() {
+async function publish() {
   const discord = props.detail.raw?.announceDiscord ? ' Les résultats partent sur Discord.' : '';
-  if (!window.confirm(`Publier les résultats de « ${props.detail.title} » ? Les points de saison sont attribués.${discord}`)) return;
+  if (!(await confirmAction({ title: `Publier les résultats de « ${props.detail.title} » ?`, body: `Les points de saison sont attribués.${discord}`, confirmLabel: 'Publier les résultats' }))) return;
   apply(async () => {
     if (rows.value.length) await adminEvents.results(props.detail.id, resultsPayload(rows.value));
     return adminEvents.close(props.detail.id);
   }, 'Résultats publiés.');
 }
 
-function reopen() {
-  if (!window.confirm('Rouvrir les résultats ? Ils redeviennent modifiables ; publie-les à nouveau une fois corrigés.')) return;
+async function reopen() {
+  if (!(await confirmAction({ title: 'Rouvrir les résultats ?', body: 'Ils redeviennent modifiables ; publie-les à nouveau une fois corrigés.', confirmLabel: 'Rouvrir' }))) return;
   apply(() => adminEvents.reopen(props.detail.id), 'Résultats rouverts.');
 }
 

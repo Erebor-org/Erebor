@@ -55,6 +55,7 @@
 // L'inscription (spec 12, § 9.2) : compte à rebours, mon personnage principal, la prospection
 // pour le loto, « Je m'inscris » ou « Tu es inscrit » et « Me désinscrire ». Le serveur vérifie
 // tout (principal actif, clôture, places) ; chaque action renvoie le détail à jour.
+import { confirmAction } from '@/composables/useConfirm';
 import { computed, ref, watch } from 'vue';
 import ButtonRoyal from '@/components/royaume/ButtonRoyal.vue';
 import EventCountdown from './EventCountdown.vue';
@@ -101,8 +102,8 @@ async function act(call) {
 
 const register = () => act(() => events.register(props.event.slug, loto.value ? prospection.value : null));
 const saveProspection = () => act(() => events.updateProspection(props.event.slug, prospection.value));
-function withdraw() {
-  if (!window.confirm('Te désinscrire de cet événement ?')) return;
+async function withdraw() {
+  if (!(await confirmAction({ title: 'Te désinscrire de cet événement ?', body: props.event.title, confirmLabel: 'Me désinscrire', danger: true }))) return;
   act(() => events.withdraw(props.event.slug));
 }
 </script>

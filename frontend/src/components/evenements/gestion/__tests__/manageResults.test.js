@@ -5,6 +5,8 @@ import { flushPromises, mount } from '@vue/test-utils';
 // L'onglet Résultats de la gestion (spec 12, § 9.7) : les gains suivent les places, « Publier »
 // enregistre puis clôture, « remis » ne touche pas à la saisie en cours.
 const api = vi.hoisted(() => ({ results: vi.fn(), close: vi.fn(), reopen: vi.fn(), delivered: vi.fn() }));
+const confirm = vi.hoisted(() => ({ confirmAction: vi.fn() }));
+vi.mock('@/composables/useConfirm', () => confirm);
 vi.mock('@/services/eventsApi', () => ({
   adminEvents: api,
   eventsError: (e) => e?.message ?? 'Erreur',
@@ -30,7 +32,7 @@ const mountIt = (d = detail()) => mount(ManageResults, { props: { detail: d }, g
 
 beforeEach(() => {
   Object.values(api).forEach((f) => f.mockReset());
-  vi.spyOn(window, 'confirm').mockReturnValue(true);
+  confirm.confirmAction.mockReset().mockResolvedValue(true);
 });
 afterEach(() => vi.restoreAllMocks());
 

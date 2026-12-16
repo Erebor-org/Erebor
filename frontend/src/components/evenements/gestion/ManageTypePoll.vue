@@ -82,6 +82,7 @@
 <script setup>
 // Le vote du prochain type et les idées des membres (spec 12, § 9.6 et § 9.7) : lancer un vote
 // (2 à 6 propositions et une fin), changer sa fin, le clore ; lire les idées et les marquer lues.
+import { confirmAction } from '@/composables/useConfirm';
 import { computed, reactive, ref } from 'vue';
 import FramePanel from '@/components/royaume/FramePanel.vue';
 import ErDateField from '@/components/forms/ErDateField.vue';
@@ -126,7 +127,7 @@ async function saveEnd() {
   }
 }
 async function closePoll() {
-  if (!window.confirm('Clore le vote maintenant ?')) return;
+  if (!(await confirmAction({ title: 'Clore le vote maintenant ?', confirmLabel: 'Clore le vote' }))) return;
   if (await run(() => adminEvents.updateTypePoll(props.poll.id, { close: true }), 'Vote clos.')) emit('changed');
 }
 

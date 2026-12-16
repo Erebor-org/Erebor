@@ -93,6 +93,7 @@
 // Les inscrits (spec 12, § 9.7) : la liste, « présent » à pointer le jour J, inscrire un membre, la
 // liste d'attente ; pour un concours de skin, les dépôts avec l'historique de leur auteur et la
 // pénalité. Le serveur vérifie tout (personnage principal, statut, droits).
+import { confirmAction } from '@/composables/useConfirm';
 import ErSelect from '@/components/forms/ErSelect.vue';
 import { computed, reactive, ref } from 'vue';
 import PersonName from '../PersonName.vue';
@@ -143,8 +144,8 @@ async function add() {
 }
 const promote = (p) => apply(() => adminEvents.register(props.detail.id, p.userId), `${p.pseudo} est inscrit.`);
 const togglePresent = (p) => apply(() => adminEvents.setPresent(props.detail.id, p.userId, p.present === false));
-function unregister(p) {
-  if (!window.confirm(`Désinscrire ${p.pseudo} ?`)) return;
+async function unregister(p) {
+  if (!(await confirmAction({ title: `Désinscrire ${p.pseudo} ?`, confirmLabel: 'Désinscrire', danger: true }))) return;
   apply(() => adminEvents.unregister(props.detail.id, p.userId), `${p.pseudo} est désinscrit.`);
 }
 
