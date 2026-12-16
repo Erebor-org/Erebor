@@ -27,7 +27,7 @@ export default {
 <style scoped>
 .smd { display: flex; flex-direction: column; gap: 10px; line-height: 1.6; color: var(--er-text); }
 .smd :deep(p), .smd :deep(ul) { margin: 0; }
-.smd :deep(ul) { padding-left: 20px; }
+.smd :deep(ul) { padding-left: 20px; list-style: disc; }
 .smd :deep(li) { margin: 2px 0; }
 .smd :deep(li::marker) { color: var(--er-gold); }
 .smd :deep(strong) { color: var(--er-gold-pale); }

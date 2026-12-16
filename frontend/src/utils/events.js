@@ -167,7 +167,7 @@ export function cardStateLine(event, now = new Date()) {
     case 'REGISTRATION_CLOSED':
       return event.myRegistration === 'REGISTERED' ? 'Tu es inscrit' : 'Inscriptions closes';
     case 'LIVE':
-      return event.type === 'SKIN' ? 'Vote en cours' : 'C’est maintenant';
+      return event.type === 'SKIN' ? `${event.registered} skin${event.registered > 1 ? 's' : ''} en lice · vote en cours` : 'C’est maintenant';
     case 'RESULTS_PENDING':
       return 'L’animateur prépare le classement';
     case 'CANCELLED':

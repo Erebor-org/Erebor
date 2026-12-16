@@ -92,6 +92,7 @@ const routes = [
   // Lot 12 : les événements de guilde, pour tous les membres (ROLE_USER, vérifié par le serveur),
   // jamais scellés par Erebordle. « classement » est déclaré avant :slug.
   { path: '/evenements', name: 'Events', component: () => import('../views/evenements/EventsView.vue'), meta: { requiresAuth: true } },
+  { path: '/evenements/:slug([a-z0-9-]+)', name: 'Event', component: () => import('../views/evenements/EventView.vue'), meta: { requiresAuth: true } },
   { path: '/profil', name: 'Profile', component: ProfileView, meta: { requiresAuth: true } },
   // Lot 08 : le parcours guidé du profil d'entraide (?etape=metiers…).
   { path: '/profil/parcours', name: 'ProfileJourney', component: () => import('../views/ProfileJourneyView.vue'), meta: { requiresAuth: true } },

@@ -36,7 +36,7 @@ final class EventIllustrations
             return $value;
         }
         // Sans pack installé (tests, poste neuf), le chemin n'est contrôlé que par sa forme.
-        if (!preg_match('#^images/illustrations/[\w.-]+\.(webp|png|jpg)$#', $value) || ($this->assets->version() !== null && !$this->assets->has($value))) {
+        if (!preg_match('#^images/illustrations/[\w.~-]+\.(webp|png|jpg)$#', $value) || ($this->assets->version() !== null && !$this->assets->has($value))) {
             throw EventError::invalid('Illustration introuvable dans le pack.');
         }
 
@@ -65,7 +65,7 @@ final class EventIllustrations
         if ($dir === null) {
             return [];
         }
-        $files = array_values(array_filter(scandir($dir) ?: [], fn (string $f) => preg_match('/^[\w.-]+\.(webp|png|jpg)$/', $f) === 1));
+        $files = array_values(array_filter(scandir($dir) ?: [], fn (string $f) => preg_match('/^[\w.~-]+\.(webp|png|jpg)$/', $f) === 1));
         sort($files);
 
         return array_map(fn (string $f) => ['value' => self::PACK_DIR . $f, 'url' => $this->assets->path(self::PACK_DIR . $f)], $files);

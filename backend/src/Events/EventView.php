@@ -144,6 +144,8 @@ final class EventView
         $now = $this->clock->now();
         $view['description'] = $e->getDescription();
         $view['canManage'] = $canManage;
+        // Le barème, pour « En bref » (spec 12, § 9.2) : points par place, plus la participation.
+        $view['scoring'] = $e->countsForSeason() ? ['scale' => $this->scoring->scale(), 'participation' => $this->scoring->participation()] : null;
 
         // Les participants : inscrits, puis la liste d'attente (dans l'ordre).
         $active = $this->registrations->active($e);

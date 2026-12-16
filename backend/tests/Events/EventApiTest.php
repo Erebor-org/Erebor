@@ -77,6 +77,8 @@ class EventApiTest extends EventsTestCase
         $this->assertSame('invalid', $bad(['capacity' => 0])['error']);
         $this->assertSame('invalid', $bad(['illustration' => '../../etc/passwd'])['error']);
         $this->assertSame('invalid', $bad(['illustration' => 'media:' . str_repeat('a', 64)])['error'], 'média inconnu');
+        $variant = $bad(['title' => 'Variante', 'illustration' => 'images/illustrations/1~2.webp']);
+        $this->assertSame('images/illustrations/1~2.webp', $variant['illustration']['value'], 'les variantes du pack (« 1~2 ») sont permises');
 
         // Un titre réservé donne une adresse suffixée ; un titre déjà pris aussi.
         $this->assertSame('classement-2', $bad(['title' => 'Classement'])['slug']);
@@ -146,6 +148,7 @@ class EventApiTest extends EventsTestCase
         }
         $this->assertCount(3, $gallery['items']);
         $this->assertStringContainsString('/media/', $gallery['items'][0]['url']);
+        $this->assertSame(3, $this->requestAs($members['Velyria'], 'GET', '/events')['upcoming'][0]['registered'], 'chaque dépôt compte comme une inscription');
 
         // Un faux fichier est refusé par son contenu, quel que soit son nom.
         $refused = $this->uploadAs($members['Velyria'], "/events/$slug/skins", '<svg onload="alert(1)"/>');
@@ -205,6 +208,8 @@ class EventApiTest extends EventsTestCase
 
         $seen = $this->requestAs($members['Brumaire'], 'GET', "/events/$slug/draws");
         $this->assertSame([350, 341], array_column($seen['draws'], 'number'), 'les membres suivent les tirages');
+        $detail = $this->requestAs($members['Brumaire'], 'GET', "/events/$slug");
+        $this->assertSame(['scale' => [1 => 25, 2 => 18, 3 => 15, 4 => 12, 5 => 10, 6 => 8, 7 => 6, 8 => 4, 9 => 2, 10 => 1], 'participation' => 5], $detail['scoring'], 'le barème pour « En bref »');
         $this->requestAs($members['Brumaire'], 'POST', '/admin/events/' . $e->getId() . '/draws', ['number' => 358]);
         $this->assertSame(403, $this->status());
 

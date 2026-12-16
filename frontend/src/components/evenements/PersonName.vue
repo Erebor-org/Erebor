@@ -4,7 +4,7 @@
       <TaverneHead :breed-id="breed" :sex="person.sex ?? 0" :cls="person.class" :pseudo="person.pseudo" />
     </MemberPortrait>
     <span class="pn-name">{{ person.pseudo }}</span>
-    <LaurelMark v-if="laurel" :size="15" />
+    <LaurelMark v-if="laurel" />
   </span>
 </template>
 
