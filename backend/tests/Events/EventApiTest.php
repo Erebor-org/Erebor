@@ -231,6 +231,9 @@ class EventApiTest extends EventsTestCase
 
         $list = $this->requestAs($members['Brumaire'], 'GET', '/events?group=done');
         $this->assertSame(['Azkar', 'Corbalt'], array_column($list['items'][0]['winners'], 'pseudo'));
+        $this->assertEqualsCanonicalizing([$members['Azkar']->getId(), $members['Corbalt']->getId()], $list['laurels'], 'le laurier des gagnants du mois');
+        $this->travel('2027-01-25 12:00');
+        $this->assertSame([], $this->requestAs($members['Brumaire'], 'GET', '/events')['laurels'], 'plus de laurier après 30 jours');
     }
 
     public function testCalendarFileInParisTime(): void

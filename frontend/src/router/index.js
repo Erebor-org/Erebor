@@ -89,6 +89,9 @@ const routes = [
   { path: '/classements', name: 'Ladders', component: () => import('../views/taverne/LaddersView.vue'), meta: { requiresAuth: true, sealed: true } },
   { path: '/taverne/classements', redirect: (to) => ({ path: '/classements', query: to.query }) },
   { path: '/taverne/apparence', name: 'TaverneAppearance', component: () => import('../views/taverne/AppearanceView.vue'), meta: { requiresAuth: true } },
+  // Lot 12 : les événements de guilde, pour tous les membres (ROLE_USER, vérifié par le serveur),
+  // jamais scellés par Erebordle. « classement » est déclaré avant :slug.
+  { path: '/evenements', name: 'Events', component: () => import('../views/evenements/EventsView.vue'), meta: { requiresAuth: true } },
   { path: '/profil', name: 'Profile', component: ProfileView, meta: { requiresAuth: true } },
   // Lot 08 : le parcours guidé du profil d'entraide (?etape=metiers…).
   { path: '/profil/parcours', name: 'ProfileJourney', component: () => import('../views/ProfileJourneyView.vue'), meta: { requiresAuth: true } },

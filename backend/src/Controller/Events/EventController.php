@@ -68,6 +68,7 @@ class EventController extends AbstractController
             if (!is_string($group) || !isset($groups[$group])) {
                 return [
                     'counts' => $counts,
+                    'laurels' => $this->queries->laurels(),
                     V::G_UPCOMING => $this->view->cards($groups[V::G_UPCOMING], $user),
                     V::G_LIVE => $this->view->cards($groups[V::G_LIVE], $user),
                     V::G_DONE => $this->view->cards(array_slice($groups[V::G_DONE], 0, 3), $user),
@@ -81,14 +82,14 @@ class EventController extends AbstractController
                 $items = array_slice($items, ($page - 1) * EventQueries::DONE_PAGE, EventQueries::DONE_PAGE);
             }
 
-            return ['counts' => $counts, 'group' => $group, 'page' => $page, 'pages' => $pages, 'items' => $this->view->cards($items, $user)];
+            return ['counts' => $counts, 'laurels' => $this->queries->laurels(), 'group' => $group, 'page' => $page, 'pages' => $pages, 'items' => $this->view->cards($items, $user)];
         });
     }
 
     #[Route('/next', name: 'events_next', methods: ['GET'], priority: 10)]
     public function next(#[CurrentUser] User $user): JsonResponse
     {
-        return $this->run(fn () => $this->view->next($this->queries->grouped(), $user));
+        return $this->run(fn () => $this->view->next($this->queries->grouped(), $user) + ['laurels' => $this->queries->laurels()]);
     }
 
     /** ?season=2026 (par défaut la saison en cours) ou ?season=all. */
@@ -98,11 +99,11 @@ class EventController extends AbstractController
         return $this->run(function () use ($request, $user) {
             $season = $request->query->get('season');
             if ($season === 'all') {
-                return $this->view->ranking(null, $user);
+                return $this->view->ranking(null, $user) + ['laurels' => $this->queries->laurels()];
             }
             $season = is_string($season) && preg_match('/^20\d\d$/', $season) ? (int) $season : EventSeason::of($this->clock->now());
 
-            return $this->view->ranking($season, $user);
+            return $this->view->ranking($season, $user) + ['laurels' => $this->queries->laurels()];
         });
     }
 
@@ -149,7 +150,7 @@ class EventController extends AbstractController
     #[Route('/{slug}', name: 'events_show', requirements: ['slug' => self::SLUG], methods: ['GET'])]
     public function show(string $slug, #[CurrentUser] User $user): JsonResponse
     {
-        return $this->run(fn () => $this->view->detail($this->event($slug), $user, $this->canManage()));
+        return $this->run(fn () => $this->view->detail($this->event($slug), $user, $this->canManage()) + ['laurels' => $this->queries->laurels()]);
     }
 
     #[Route('/{slug}/registration', name: 'events_register', requirements: ['slug' => self::SLUG], methods: ['POST'])]

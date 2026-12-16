@@ -13,6 +13,7 @@ use Psr\Clock\ClockInterface;
  */
 final class EventQueries
 {
+    public const LAUREL_DAYS = 30;
     public const DONE_PAGE = 12;
 
     public function __construct(
@@ -57,6 +58,22 @@ final class EventQueries
         usort($groups[V::G_DONE], fn ($a, $b) => [$doneKey($b), $b->getId()] <=> [$doneKey($a), $a->getId()]);
 
         return $groups;
+    }
+
+    /**
+     * Le laurier (décision du 16 décembre 2026) : les comptes qui ont gagné un événement clos dans
+     * les 30 derniers jours (1ʳᵉ place), affiché à côté du pseudo sur les pages Événements et
+     * l'accueil seulement.
+     *
+     * @return list<int>
+     */
+    public function laurels(): array
+    {
+        return array_map('intval', $this->em->getConnection()->fetchFirstColumn(
+            'SELECT DISTINCT r.user_id FROM community_event_result r JOIN community_event e ON e.id = r.event_id
+             WHERE e.status = :closed AND r.place = 1 AND r.user_id IS NOT NULL AND e.closed_at >= :since ORDER BY r.user_id',
+            ['closed' => V::CLOSED, 'since' => $this->clock->now()->modify('-' . self::LAUREL_DAYS . ' days')->format('Y-m-d H:i:sP')],
+        ));
     }
 
     /** @return list<CommunityEvent> tous, brouillons compris, les plus récents d'abord */
