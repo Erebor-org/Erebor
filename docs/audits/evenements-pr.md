@@ -1,0 +1,116 @@
+# PR « Les événements de guilde » (lot 12, branche `feature/evenements`, 16 décembre 2026)
+
+Remplace la carte « bientôt » de l'accueil par de vrais événements : quiz, concours de skin,
+tournoi, loto Skeunk, cache-cache et le reste, avec les inscriptions, un sondage de date, la
+cagnotte, les résultats, un classement de saison et ses récompenses. Spec :
+`docs/specs/12-evenements.md` ; audit, plan, réponses de Damien et écarts à la spec :
+`docs/audits/evenements-etape0.md` (§ 6 à 8).
+
+## Ce qui a changé
+
+**1. La base et les droits (étape 1)**
+- Les 4 anciennes tables (`events`, `event_participants`, `skin_submissions`, `skin_votes`),
+  venues de branches abandonnées, sont supprimées, avec leurs mentions et 12 vieilles images de
+  `backend/public/uploads/events/`. **En prod, ces tables n'existent pas** (vérifié le 16 déc.) :
+  la migration ne fait rien là-bas.
+- 15 tables `community_event*`, plus `media` et `community_event_idea`. Migrations
+  `Version20261216150000`, `Version20261216151000` et `Version20261216160000`.
+- Un nouveau rôle, **Animateur** (`ROLE_ANIMATEUR`), avec une case à part sur la page Utilisateurs.
+  Le voter `EVENT_MANAGE` laisse gérer les animateurs et la table ronde. Tout est vérifié côté
+  serveur ; le front ne fait que masquer.
+- Les images envoyées (illustration, skin) sont lues par leur contenu (PNG, JPEG ou WebP), limitées
+  à 8 Mo et 40 mégapixels, réencodées en WebP sans métadonnées, puis gardées en base (`bytea`).
+  Elles sont servies par `/media/{hash}.webp`, jamais telles qu'envoyées.
+
+**2. L'API (étape 2)** : l'agenda, la fiche, l'inscription avec le personnage principal seulement
+(prospection pour le loto, liste d'attente), le sondage de date, le concours de skin (votes secrets
+jusqu'aux résultats, pénalité ou exclusion), la roue du loto (l'animateur saisit le numéro sorti),
+la cagnotte saisie par l'animateur, les résultats et les points, le classement, le vote du prochain
+type, les idées des membres et le `.ics`. Toutes les dates sont en heure de Paris.
+
+**3. Discord, la cloche et les échéances (étape 3)**
+- Messages vers n8n seulement (webhook `evenements`, et `entraide_dm` pour le rappel privé) ;
+  aucun jeton Discord dans le site. Détail : `docs/discord-evenements.md`.
+- `app:events:echeances` toutes les 5 minutes (CronJob `events-echeances`) gère :
+  - la veille de la clôture, la clôture et le rappel 1 h avant ;
+  - les hausses de cagnotte, regroupées sur 15 min ;
+  - l'ouverture et la fin du vote, la fin du vote du prochain type ;
+  - la purge des images qui ne servent plus.
+- Cloche, chronique (`event.published`, `event.closed`, `event.cancelled`) et récompenses de
+  saison : Champion (ornement 183), Podium 2ᵉ et 3ᵉ (182 et 181), Fidèle (8 participations).
+
+**4. Les pages des membres (étape 4)**
+- `/evenements` : à venir, en cours, terminés, vote du prochain type et idées.
+- `/evenements/:slug` : la fiche (inscription, sondage, skins et vote, roue du loto en direct,
+  cagnotte, résultats).
+- `/evenements/classement` : le classement de la saison.
+- La carte de l'accueil.
+- Un lien « Événements » dans la barre et dans `/classements`.
+
+**5. La gestion (étape 5)** : `/evenements/gestion`, réservée aux animateurs et à la table ronde.
+- **À gauche** : la liste, brouillons compris, triée par ce qui attend une action (résultats à
+  publier, sondage en cours…), et « + Nouvel événement ».
+- **Infos** : brouillon, publication, annulation avec une raison, suppression d'un brouillon.
+  L'illustration vient du pack ou d'une image envoyée.
+- **Sondage de date** : créneaux, qui a répondu, déplacer, choisir (ce qui publie), relancer.
+- **Inscrits** :
+  - présents et absents ;
+  - inscrire un membre (prospection du loto) et la liste d'attente ;
+  - pour un skin : les dépôts, les votes, la pénalité ou l'exclusion.
+- **Cagnotte** : montant, objets, objectif, répartition par place, historique.
+- **Résultats** :
+  - places avec ▲▼ ; points et gains proposés selon la répartition (les ex æquo partagent) ;
+  - « remis » ;
+  - publication, puis réouverture pour corriger.
+- **Le prochain type** : lancer un vote de 2 à 6 options, changer sa fin, le clore, lire les idées.
+- **Sur téléphone**, la liste devient un menu déroulant et les résultats une carte par membre.
+
+**6. L'en-tête** : le lien « Événements » faisait déborder la barre, de 44 à 214 px à 1440 selon les
+rubriques du compte (et c'était déjà le cas à 1024 pour la table ronde). La barre mesure maintenant
+sa place : elle resserre l'espacement, masque le texte du profil, **puis le nom « Erebor » à côté du
+blason** pour les comptes qui ont beaucoup de rubriques, et passe au burger en dernier recours. Aucun
+lien ne disparaît.
+
+Aucune fonctionnalité existante retirée en dehors des 4 anciennes tables et de leurs mentions.
+
+**Tests**
+- Backend : 694 tests, 1 ignoré comme avant.
+- Front : 403 tests Vitest dans 51 fichiers.
+- ESLint : propre sur les fichiers du lot (les 5 erreurs restantes sont antérieures :
+  AdvancedNotification, Notification, NotificationDemo, Pagination, Kicker).
+- Pages parcourues dans le navigateur à 1440 et 375 px, sur la base de dev, avec Discord coupé.
+- Captures : `docs/design/captures/evenements-etape4/` et `evenements-etape5/`.
+
+## Ce qui reste ouvert
+
+- **Les illustrations par type** : la bibliothèque montre tout `images/illustrations/` du pack. Un
+  tri par type (quiz, loto…) reste à faire.
+- **Les lenteurs de la base de dev** : en local, `/admin/events` répond en 1,3 s et la fiche de
+  gestion en 2,2 s (base distante). À surveiller en prod ; la liste et la fiche se chargent déjà en
+  parallèle.
+- **La roue du loto** reste à la main de l'animateur : le serveur ne tire rien (réponse 3 du § 6).
+
+## À configurer
+
+1. **Avant la fusion** : rien à lancer en prod pour les anciennes tables (elles n'existent pas).
+   Les migrations passent au déploiement comme d'habitude (`doctrine:migrations:migrate`, jamais
+   `schema:update`).
+2. **Helm** : le CronJob `events-echeances` est activé par `eventsEcheances.enabled` dans
+   `values.prod.yaml`.
+3. **Nginx** : `client_max_body_size` est passé à 10 Mo dans `symfony.conf` et dans le proxy `/api/`
+   de `front.conf`. **Vérifier que la Gateway (namespace `gateway-api`) ne limite pas le corps des
+   requêtes** en dessous.
+4. **En dev** : recréer le conteneur backend (`docker compose up -d backend`) pour la limite d'envoi
+   de 20 Mo (`backend/docker/php/uploads-dev.ini`).
+5. **Le pack des visuels** : `make dofus-assets ZIP="Dofus 3 visuels Erebor.zip"` pour ajouter
+   `images/illustrations/` (la liste blanche a changé).
+6. **n8n** (quand le site ouvrira aux guildeux) :
+   - créer le workflow `evenements` vers le salon #évènements ;
+   - laisser passer `event: "community_event_reminder"` dans `entraide_dm` ;
+   - régler les mentions (`@Joueurs`…) dans n8n.
+
+   Tant que ces webhooks n'existent pas, rien ne bloque : la cloche du site suffit.
+7. **Les animateurs** : cocher la case Animateur sur la page Utilisateurs, puis annoncer le rôle
+   dans #site_web.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
