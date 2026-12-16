@@ -32,6 +32,10 @@
           <span class="us-dot" :style="{ background: r.color }" aria-hidden="true"></span>
           {{ r.label }} <span class="tool-muted">{{ roleCount(r.value) }}</span>
         </button>
+        <button type="button" class="us-chip" :aria-pressed="selectedRole === ANIMATOR" @click="selectedRole = ANIMATOR">
+          <span class="us-dot" :style="{ background: animatorOption.color }" aria-hidden="true"></span>
+          Animateurs <span class="tool-muted">{{ users.filter((u) => u.animateur).length }}</span>
+        </button>
       </div>
 
       <ToolTable
@@ -69,6 +73,16 @@
               <option v-if="row.role === 'ROLE_DAMS'" value="ROLE_DAMS" disabled>Dams</option>
               <option v-for="r in roleOptions" :key="r.value" :value="r.value">{{ r.label }}</option>
             </select>
+            <label class="us-animator" :title="animatorOption.help">
+              <input
+                type="checkbox"
+                :checked="row.animateur"
+                :disabled="savingId === row.id"
+                :aria-label="`${row.username} anime les événements`"
+                @change="changeAnimator(row, $event.target.checked)"
+              />
+              Animateur
+            </label>
           </span>
         </template>
         <template #cell-character="{ row }">
@@ -122,6 +136,10 @@
           <div v-for="r in roleOptions" :key="r.value">
             <dt><span class="us-dot" :style="{ background: r.color }" aria-hidden="true"></span>{{ r.label }}</dt>
             <dd>{{ r.help }}</dd>
+          </div>
+          <div>
+            <dt><span class="us-dot" :style="{ background: animatorOption.color }" aria-hidden="true"></span>{{ animatorOption.label }}</dt>
+            <dd>{{ animatorOption.help }}</dd>
           </div>
         </dl>
         <p class="tool-note">Un changement de rôle ou de personnage déconnecte le compte à sa prochaine requête.</p>
@@ -209,6 +227,10 @@ const roleOptions = [
   { value: 'ROLE_OWNERS', label: 'Meneur', color: 'var(--er-gold)', help: 'Tout : rangs de fonction, utilisateurs, seuil de la Veille, modifier ou supprimer un avertissement.' },
 ];
 const ROLE_ORDER = ['ROLE_DAMS', 'ROLE_OWNERS', 'ROLE_SUPER_ADMIN', 'ROLE_ADMIN'];
+// Lot 12 : l'animateur des événements, une case à part qui s'ajoute au rôle principal. La table
+// ronde et les Meneurs gèrent déjà les événements sans elle.
+const ANIMATOR = 'ROLE_ANIMATEUR';
+const animatorOption = { label: 'Animateur (case à part)', color: 'var(--er-gold-pale)', help: 'Crée et gère les événements de guilde : inscrits, cagnotte, tirage, résultats. N’ajoute aucun autre droit.' };
 
 const { toast, toastError } = useToasts();
 
@@ -283,7 +305,9 @@ const roleCount = (role) => users.value.filter((u) => u.role === role).length;
 const displayUsers = computed(() => {
   const q = searchQuery.value.trim().toLowerCase();
   return users.value.filter((u) => {
-    if (selectedRole.value && u.role !== selectedRole.value) return false;
+    if (selectedRole.value === ANIMATOR) {
+      if (!u.animateur) return false;
+    } else if (selectedRole.value && u.role !== selectedRole.value) return false;
     if (!q) return true;
     return u.username.toLowerCase().includes(q) || (linked(u)?.pseudo || '').toLowerCase().includes(q);
   });
@@ -327,7 +351,11 @@ async function load() {
   loadError.value = '';
   try {
     const { data } = await axios.get(`${API_URL}/admin/users`);
-    users.value = data.map((u) => ({ ...u, role: ROLE_ORDER.find((r) => u.roles.includes(r)) || 'ROLE_USER' }));
+    users.value = data.map((u) => ({
+      ...u,
+      role: ROLE_ORDER.find((r) => u.roles.includes(r)) || 'ROLE_USER',
+      animateur: u.roles.includes(ANIMATOR),
+    }));
   } catch (error) {
     loadError.value = apiError(error, 'Les comptes n’ont pas pu être chargés.');
   } finally {
@@ -358,12 +386,34 @@ async function changeRole(user, role) {
   user.role = role;
   savingId.value = user.id;
   try {
-    await axios.put(`${API_URL}/admin/users/${user.id}`, { roles: [role] });
+    await axios.put(`${API_URL}/admin/users/${user.id}`, { roles: rolesOf(user) });
     toast(`Rôle de ${user.username} mis à jour. Il sera déconnecté à la prochaine requête.`);
     await forceDisconnect(user, false);
   } catch (error) {
     user.role = previous; // le serveur a refusé : on remet l'affichage d'avant
     toastError(apiError(error, 'Le rôle n’a pas pu être mis à jour.'));
+  } finally {
+    savingId.value = null;
+  }
+}
+
+/** Le rôle principal, plus la case Animateur : changer l'un ne doit jamais effacer l'autre. */
+function rolesOf(user) {
+  return user.animateur ? [user.role, ANIMATOR] : [user.role];
+}
+
+async function changeAnimator(user, checked) {
+  user.animateur = checked;
+  savingId.value = user.id;
+  try {
+    await axios.put(`${API_URL}/admin/users/${user.id}`, { roles: rolesOf(user) });
+    toast(checked
+      ? `${user.username} anime désormais les événements. Il sera déconnecté à la prochaine requête.`
+      : `${user.username} n’anime plus les événements. Il sera déconnecté à la prochaine requête.`);
+    await forceDisconnect(user, false);
+  } catch (error) {
+    user.animateur = !checked;
+    toastError(apiError(error, 'Le rôle d’animateur n’a pas pu être mis à jour.'));
   } finally {
     savingId.value = null;
   }
@@ -421,6 +471,9 @@ onMounted(() => Promise.all([load(), loadCharacters()]));
 .us-discord-icon { flex: none; }
 .us-discord-name { font-size: 12px; color: var(--er-faint); overflow-wrap: anywhere; }
 .us-role, .us-char { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.us-role { flex-wrap: wrap; }
+.us-animator { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 4px; color: var(--er-text-soft); font-size: 14px; cursor: pointer; white-space: nowrap; }
+.us-animator input { width: 18px; height: 18px; accent-color: var(--er-gold); }
 .us-select { min-height: 36px; padding-top: 4px; padding-bottom: 4px; font-size: 14px; flex: 1; min-width: 0; }
 .us-portrait { flex: none; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--er-line); object-fit: cover; }
 .us-portrait--none { display: inline-flex; align-items: center; justify-content: center; color: var(--er-red-bright); font-weight: 700; }

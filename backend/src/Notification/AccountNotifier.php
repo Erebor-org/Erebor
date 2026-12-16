@@ -20,8 +20,8 @@ final class AccountNotifier
 
     public function rolesChanged(User $user, array $before, array $after, string $changedBy): void
     {
-        $from = DisplayNames::role($before);
-        $to = DisplayNames::role($after);
+        $from = DisplayNames::roleWithAnimator($before);
+        $to = DisplayNames::roleWithAnimator($after);
 
         $this->discord->publish(self::CHANNEL, 'account_role_changed', [
             'title' => '🔑 Rôle modifié',

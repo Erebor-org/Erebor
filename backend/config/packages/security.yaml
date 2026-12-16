@@ -10,6 +10,9 @@ security:
     ROLE_OWNERS: [ROLE_SUPER_ADMIN, ROLE_ADMIN, ROLE_USER]
     ROLE_SUPER_ADMIN: [ROLE_ADMIN, ROLE_USER]
     ROLE_ADMIN: ROLE_USER
+    # Lot 12 : l'animateur des événements, rôle à part. Il n'hérite d'aucun rôle d'administration et
+    # n'en donne aucun ; gérer les événements = ROLE_ANIMATEUR ou ROLE_SUPER_ADMIN (voter EVENT_MANAGE).
+    ROLE_ANIMATEUR: [ROLE_USER]
     ROLE_USER: []
 
   # https://symfony.com/doc/current/security.html#loading-the-user-the-user-provider
@@ -96,6 +99,16 @@ security:
     - { path: ^/help-requests(/|$), roles: ROLE_USER }
     - { path: ^/directory(/|$), roles: ROLE_USER }
     - { path: ^/notifications(/|$), roles: ROLE_USER }
+    # Événements de guilde (lot 12) : tout membre connecté lit, s'inscrit, vote ; les droits fins
+    # (principal actif, clôture, plafond de votes) sont vérifiés dans les services. La gestion
+    # (/admin/events, /admin/media) exige en plus EVENT_MANAGE (CommunityEventVoter), vérifié dans
+    # les contrôleurs : ROLE_ANIMATEUR ou ROLE_SUPER_ADMIN. Les routes fixes passent avant {slug}.
+    # /media : les images envoyées (skins, illustrations), réencodées en WebP et nommées par leur
+    # sha256 ; publiques comme les ornements PNG (une balise <img> n'envoie pas le jeton JWT).
+    - { path: '^/media/[0-9a-f]{64}(-480)?\.webp$', roles: PUBLIC_ACCESS }
+    - { path: ^/events(/|$), roles: ROLE_USER }
+    - { path: ^/admin/events(/|$), roles: ROLE_USER }
+    - { path: ^/admin/media$, roles: ROLE_USER }
 
     # Character routes under /characters/ (accessible to all authenticated users).
     # access_control is first-match and ignores the HTTP method: the write actions behind this
