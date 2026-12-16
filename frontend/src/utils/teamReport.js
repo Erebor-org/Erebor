@@ -1,7 +1,7 @@
 // Le bilan d'une équipe (spec 11, § 5.3), en fonction pure : les rôles essentiels selon la
 // taille, le verdict, ce qui manque, les points forts, les personnages à relancer, les classes
 // qui combleraient un manque, la difficulté et le compte des éléments.
-import { ELEMENTS, ROLES, ROLE_KEYS, classInfo, hasRole, rolesOf, starsOf } from '@/utils/classRoles';
+import { ELEMENTS, ROLES, ROLE_KEYS, TEAM_CLASSES, classInfo, hasRole, rolesOf, starsOf } from '@/utils/classRoles';
 import { classLabel } from '@/utils/classes';
 import { drawPool, rerollPool, slotElement } from '@/utils/teamState';
 
@@ -40,10 +40,10 @@ const STRENGTH = {
   invocation: 'du monde en plus sur le terrain.',
 };
 
-/** « a », « a et b », « a, b et c ». */
-export function joinFr(list) {
+/** « a », « a et b », « a, b et c » (ou « a, b ou c »). */
+export function joinFr(list, last = 'et') {
   if (list.length <= 1) return list.join('');
-  return `${list.slice(0, -1).join(', ')} et ${list[list.length - 1]}`;
+  return `${list.slice(0, -1).join(', ')} ${last} ${list[list.length - 1]}`;
 }
 
 /** Le compte de chaque rôle dans l'équipe. */
@@ -120,10 +120,14 @@ export function teamReport(state) {
 
   // Les classes encore sur la roue qui apporteraient ce qui manque.
   const onWheel = drawPool(state);
+  // Sinon, des classes à remettre sur la roue (étape 3) qui couvriraient le manque.
   const fillers = missing.map((e) => ({
     key: e.key,
     label: e.label,
     classes: onWheel.filter((k) => e.roles.some((r) => hasRole(k, r))),
+    suggest: TEAM_CLASSES
+      .filter((k) => e.roles.some((r) => hasRole(k, r)) && (state.dupes || !slots.some((s) => s.cls === k)))
+      .slice(0, 3),
   }));
 
   // La relance orientée (§ 5.3) : un personnage tiré (un doublon d'abord, sinon le dernier tiré)

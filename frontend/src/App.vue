@@ -45,7 +45,7 @@ onBeforeUnmount(() => {
       <div class="app-realm">
         <SealedNotice v-if="sealedHere" page class="app-page">
           <template v-if="route.name === 'Wheel'" #actions>
-            <RouterLink :to="{ name: 'WheelClasses' }">Aller à la roue des classes</RouterLink>
+            <RouterLink :to="{ name: 'WheelClasses' }">Construire une équipe</RouterLink>
           </template>
         </SealedNotice>
         <RouterView v-else class="app-page" />

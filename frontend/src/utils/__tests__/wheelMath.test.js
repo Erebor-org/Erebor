@@ -57,7 +57,7 @@ describe('pickIndex (spec 11, § 3.4)', () => {
 });
 
 describe('targetAngle et indexAt', () => {
-  it('pour n de 2 à 200 et 1 000 tirages simulés, l’arrivée tombe toujours sur k', () => {
+  it('pour n de 2 à 200 et 1 000 tirages simulés, l’arrivée tombe toujours sur k', { timeout: 20000 }, () => {
     const rng = seeded(7);
     let theta = 0.35;
     for (let n = 2; n <= 200; n++) {

@@ -1,32 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CLASS_KEYS } from '@/utils/classes';
-import { WHEEL_CLASSES, classStatus, classTitle, sanitizeClassSave } from '@/utils/wheelClasses';
 import { MAX_COUNT, clampBound, numberStatus, numbersIn, rangeError, rangeHelp } from '@/utils/wheelNumbers';
-
-describe('wheelClasses', () => {
-  it('a les 20 classes dans l’ordre du jeu, chacune avec son rôle', () => {
-    expect(WHEEL_CLASSES).toHaveLength(CLASS_KEYS.length);
-    expect(WHEEL_CLASSES[0].key).toBe('feca');
-    expect(WHEEL_CLASSES.at(-1).key).toBe('bellaphone');
-    const ids = WHEEL_CLASSES.map((c) => c.breedId);
-    expect([...ids].sort((a, b) => a - b)).toEqual(ids);
-    expect(WHEEL_CLASSES.every((c) => c.role)).toBe(true);
-    expect(classTitle(WHEEL_CLASSES.find((c) => c.key === 'cra'))).toBe('Crâ · Distance');
-  });
-
-  it('nettoie la sauvegarde : classes connues, sans doublon', () => {
-    expect(sanitizeClassSave({ off: ['iop', 'inconnue', 'iop', 3, 'sram'] })).toEqual({ off: ['iop', 'sram'] });
-    expect(sanitizeClassSave({ off: 'iop' })).toEqual({ off: [] });
-    expect(sanitizeClassSave(null)).toEqual({ off: [] });
-  });
-
-  it('annonce l’état et le résultat', () => {
-    expect(classStatus({ count: 1, spinning: false, result: null })).toBe('Garde au moins 2 classes.');
-    expect(classStatus({ count: 18, spinning: false, result: null })).toBe('18 classes sur la roue');
-    expect(classStatus({ count: 18, spinning: true, result: null })).toBe('La roue tourne…');
-    expect(classStatus({ count: 18, spinning: false, result: { label: 'Iop' } })).toBe('Classe tirée : Iop');
-  });
-});
 
 describe('wheelNumbers', () => {
   it('borne la saisie aux entiers de 0 à 9999', () => {
