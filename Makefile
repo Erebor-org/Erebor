@@ -24,8 +24,7 @@ ps: ## Show running containers
 
 # Migrations : backend/bin/deploy-migrate.sh (baseline des anciennes migrations non
 # rejouables + doctrine:migrations:migrate). La CD le lance automatiquement à chaque déploiement.
-# Jamais de doctrine:schema:update --force : il supprimerait les tables non mappées qui
-# contiennent des données (events, event_participants, skin_submissions, skin_votes).
+# Jamais de doctrine:schema:update --force : les migrations Doctrine sont la seule source du schéma.
 PROD_POD = $$(kubectl -n erebor get pods -l app.kubernetes.io/name=app --field-selector=status.phase=Running -o jsonpath='{.items[0].metadata.name}')
 
 migrate-status: ## Show which migrations are recorded as executed in production
