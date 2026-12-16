@@ -53,7 +53,7 @@
           <div v-show="step === 1" class="eb-fields">
             <label class="eb-field">
               <span>Date d’arrivée</span>
-              <input v-model="date" type="date" :max="today" min="2000-01-01" class="eb-input" />
+              <ErDateField v-model="date" mode="date" tone="parchment" trigger-class="eb-input" :max="today" min="2000-01-01" aria-label="Date d’arrivée" />
             </label>
             <p v-if="dateError" class="eb-alert" role="alert">{{ dateError }}</p>
             <p v-else-if="startTier" class="eb-tier">
@@ -91,10 +91,7 @@
                 </label>
                 <label class="eb-field">
                   <span>Classe</span>
-                  <select v-model="m.cls" class="eb-input">
-                    <option value="" disabled>Classe</option>
-                    <option v-for="k in CLASS_KEYS" :key="k" :value="k">{{ classLabel(k) }}</option>
-                  </select>
+                  <ErSelect v-model="m.cls" tone="parchment" trigger-class="eb-input" placeholder="Classe" :aria-label="`Classe de la mule ${i + 1}`" :options="CLASS_KEYS.map((k) => ({ value: k, label: classLabel(k) }))" />
                 </label>
                 <button type="button" class="eb-btn eb-remove" :aria-label="`Retirer la mule ${i + 1}`" @click="mules.splice(i, 1)">Retirer</button>
               </div>
@@ -154,6 +151,8 @@
 </template>
 
 <script setup>
+import ErDateField from '@/components/forms/ErDateField.vue';
+import ErSelect from '@/components/forms/ErSelect.vue';
 import { computed, inject, nextTick, reactive, ref, useId, watch } from 'vue';
 import RegistreDialog from './RegistreDialog.vue';
 import ClassPicker from './ClassPicker.vue';
@@ -393,7 +392,7 @@ async function seal() {
 .eb-fields { display: flex; flex-direction: column; gap: 10px; min-height: 360px; }
 .eb-field { display: flex; flex-direction: column; gap: 3px; font-size: 14px; color: var(--er-ink-soft); }
 .eb-label { margin: 4px 0 0; font-size: 14px; color: var(--er-ink-soft); }
-.eb-input {
+:deep(.eb-input) {
   padding: 7px 10px;
   border: 1px solid var(--er-parchment-line);
   background: var(--er-parchment-light);
@@ -401,7 +400,7 @@ async function seal() {
   font: inherit;
   font-size: 16px;
 }
-.eb-input[aria-invalid='true'] { border-color: var(--er-ink-red); }
+:deep(.eb-input[aria-invalid='true']) { border-color: var(--er-ink-red); }
 .eb-textarea { resize: vertical; min-height: 120px; }
 .eb-muted { color: var(--er-ink-muted); font-size: 14px; }
 .eb-alert, .eb-warn {
@@ -483,7 +482,7 @@ async function seal() {
   transition: opacity .3s ease;
 }
 .pv-seal.is-ready { opacity: 1; }
-.eb-input:focus-visible, .eb-btn:focus-visible, .eb-step:focus-visible, .eb-recruiter:focus-visible, .eb-link:focus-visible, .eb-check input:focus-visible {
+:deep(.eb-input:focus-visible), .eb-btn:focus-visible, .eb-step:focus-visible, .eb-recruiter:focus-visible, .eb-link:focus-visible, .eb-check input:focus-visible {
   outline: 2px solid var(--er-ink-red);
   outline-offset: 2px;
 }

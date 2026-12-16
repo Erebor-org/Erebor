@@ -8,13 +8,11 @@
       <form v-if="editing === 'rec'" class="mg-form" @submit.prevent="saveRecruitment">
         <label class="mg-field">
           <span>Date d’arrivée</span>
-          <input v-model="rec.date" type="date" :max="today" min="2000-01-01" required class="mg-input" />
+          <ErDateField v-model="rec.date" mode="date" tone="parchment" trigger-class="mg-input" :max="today" min="2000-01-01" required aria-label="Date d’arrivée" />
         </label>
         <label class="mg-field">
           <span>Recruteur</span>
-          <select v-model="rec.recruiterId" required class="mg-input">
-            <option v-for="r in recruiterOptions" :key="r.id" :value="r.id">{{ r.pseudo }}</option>
-          </select>
+          <ErSelect v-model="rec.recruiterId" tone="parchment" trigger-class="mg-input" aria-label="Recruteur" :options="recruiterOptions.map((r) => ({ value: r.id, label: r.pseudo }))" required />
         </label>
         <p v-if="recError" class="mg-error" role="alert">{{ recError }}</p>
         <div class="mg-actions">
@@ -79,9 +77,7 @@
           </div>
           <label class="mg-field">
             <span>Au nom de</span>
-            <select v-model="warnAuthor" class="mg-input" :disabled="!leads.length">
-              <option v-for="l in leads" :key="l.id" :value="l.id">{{ l.pseudo }} ({{ l.rank?.name }})</option>
-            </select>
+            <ErSelect v-model="warnAuthor" tone="parchment" trigger-class="mg-input" aria-label="Au nom de" :disabled="!leads.length" :options="leads.map((l) => ({ value: l.id, label: l.pseudo, hint: l.rank?.name }))" />
           </label>
           <p v-if="leadsError" class="mg-error" role="alert">{{ leadsError }}</p>
           <div class="mg-actions">
@@ -128,6 +124,8 @@
 </template>
 
 <script setup>
+import ErDateField from '@/components/forms/ErDateField.vue';
+import ErSelect from '@/components/forms/ErSelect.vue';
 import { WARNING_REASONS } from '@/utils/registreTools';
 import { computed, inject, nextTick, reactive, ref, watch } from 'vue';
 import { useAuthStore } from '@/stores/authStore';
@@ -328,7 +326,7 @@ watch(() => props.member.id, () => {
 .mg-link:disabled { opacity: .5; cursor: default; }
 .mg-form { display: flex; flex-direction: column; gap: 8px; }
 .mg-field { display: flex; flex-direction: column; gap: 3px; font-size: 14px; color: var(--er-ink-soft); }
-.mg-input {
+:deep(.mg-input) {
   padding: 6px 9px;
   border: 1px solid var(--er-parchment-line);
   background: var(--er-parchment-light);
@@ -366,7 +364,7 @@ watch(() => props.member.id, () => {
 .mg-warns li { display: flex; flex-wrap: wrap; gap: 4px 10px; }
 .mg-warns time { color: var(--er-ink-muted); min-width: 120px; }
 .mg-end { display: flex; justify-content: flex-end; padding-top: 4px; border-top: 1px dashed var(--er-parchment-line); }
-.mg-link:focus-visible, .mg-btn:focus-visible, .mg-input:focus-visible, .mg-chip:focus-visible { outline: 2px solid var(--er-ink-red); outline-offset: 2px; }
+.mg-link:focus-visible, .mg-btn:focus-visible, :deep(.mg-input:focus-visible), .mg-chip:focus-visible { outline: 2px solid var(--er-ink-red); outline-offset: 2px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (max-width: 560px) {
   .mg-row { grid-template-columns: 1fr; gap: 4px; }

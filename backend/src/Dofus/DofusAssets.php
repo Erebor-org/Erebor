@@ -56,6 +56,17 @@ final class DofusAssets
         return $this->has($path) ? rtrim((string) $this->dir, '/') . '/' . $path : null;
     }
 
+    /** Chemin absolu d'un dossier du pack (« images/illustrations »), ou null. Jamais renvoyé au front. */
+    public function directory(string $path): ?string
+    {
+        if ($this->version() === null || !preg_match('#^[\w-]+(/[\w.~-]+)*$#', $path) || str_contains($path, '..')) {
+            return null;
+        }
+        $dir = rtrim((string) $this->dir, '/') . '/' . $path;
+
+        return is_dir($dir) ? $dir : null;
+    }
+
     /** Chemin servi par le front pour un fichier du pack, ou null s'il n'y est pas. */
     public function path(string $path): ?string
     {

@@ -40,6 +40,18 @@ final class DisplayNames
         return self::ROLE_LABELS['ROLE_USER'];
     }
 
+    /** Animateur des événements (lot 12) : un rôle à part, hors du libellé du rôle principal. */
+    public static function isAnimator(array $roles): bool
+    {
+        return in_array('ROLE_ANIMATEUR', $roles, true);
+    }
+
+    /** Le libellé du rôle, suivi de « + Animateur » si le compte anime les événements. */
+    public static function roleWithAnimator(array $roles): string
+    {
+        return self::role($roles) . (self::isAnimator($roles) ? ' + Animateur' : '');
+    }
+
     public static function isAboveUser(array $roles): bool
     {
         return self::role($roles) !== self::ROLE_LABELS['ROLE_USER'];

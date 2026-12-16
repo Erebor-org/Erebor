@@ -28,16 +28,13 @@
             </div>
             <div v-if="canConfigure && round" class="gh-owner">
               <label class="tool-field gh-threshold">Seuil
-                <select
-                  v-model.number="percentDraft"
-                  class="er-stone-in tool-input"
+                <ErSelect
+                  v-model="percentDraft"
+                  trigger-class="er-stone-in tool-input"
                   :disabled="isSubmittingThreshold"
+                  :options="[{ value: 33, label: 'un tiers des leads' }, { value: 50, label: 'la moitié des leads' }, { value: 67, label: 'deux tiers des leads' }]"
                   @change="submitThreshold"
-                >
-                  <option :value="33">un tiers des leads</option>
-                  <option :value="50">la moitié des leads</option>
-                  <option :value="67">deux tiers des leads</option>
-                </select>
+                />
               </label>
               <ButtonRoyal variant="danger" size="sm" @click="showCloseModal = true">Clôturer maintenant</ButtonRoyal>
             </div>
@@ -215,6 +212,7 @@
 </template>
 
 <script setup>
+import ErSelect from '@/components/forms/ErSelect.vue';
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import axios from '@/config/axios';
 import RegistreToolsLayout from '@/components/registre/tools/RegistreToolsLayout.vue';

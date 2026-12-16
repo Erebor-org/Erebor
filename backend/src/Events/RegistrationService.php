@@ -1,0 +1,227 @@
+<?php
+
+namespace App\Events;
+
+use App\Entity\Events\CommunityEvent;
+use App\Entity\Events\Registration;
+use App\Entity\User;
+use App\Events\EventVocabulary as V;
+use Doctrine\ORM\EntityManagerInterface;
+use Psr\Clock\ClockInterface;
+
+/**
+ * Les inscriptions (spec 12, § 8) : avec le personnage principal seulement, jusqu'à la clôture ;
+ * la liste d'attente quand c'est plein ; au désistement, le premier de la liste prend la place
+ * (et reçoit une cloche). Après la clôture, la liste d'attente ne bouge plus ; seul un
+ * gestionnaire inscrit encore quelqu'un (même complet).
+ *
+ * Le concours de skin n'a pas d'inscription directe : déposer son skin inscrit (SkinService).
+ */
+final class RegistrationService
+{
+    public function __construct(
+        private readonly EntityManagerInterface $em,
+        private readonly ClockInterface $clock,
+        private readonly EventLock $lock,
+        private readonly EventMembers $members,
+        private readonly EventSiteNotifications $bell,
+    ) {
+    }
+
+    public function find(CommunityEvent $e, User $user): ?Registration
+    {
+        return $this->em->getRepository(Registration::class)->findOneBy(['event' => $e, 'user' => $user]);
+    }
+
+    /** @return list<Registration> inscrits (REGISTERED) puis liste d'attente, chacun dans l'ordre d'arrivée */
+    public function active(CommunityEvent $e): array
+    {
+        $rows = $this->em->getRepository(Registration::class)->findBy(['event' => $e, 'status' => [V::REGISTERED, V::WAITLIST]], ['registeredAt' => 'ASC', 'id' => 'ASC']);
+        usort($rows, fn (Registration $a, Registration $b) => ($a->isWaitlisted() <=> $b->isWaitlisted()));
+
+        return $rows;
+    }
+
+    public function register(CommunityEvent $e, User $user, ?int $prospection): Registration
+    {
+        if ($e->isSkin()) {
+            throw EventError::refused('skin_upload', 'Pour participer au concours, dépose ton skin.');
+        }
+
+        return $this->enrol($e, $user, $prospection);
+    }
+
+    /** L'inscription par le dépôt d'un skin (SkinService) : mêmes règles, sans prospection. */
+    public function enrol(CommunityEvent $e, User $user, ?int $prospection): Registration
+    {
+        $character = $this->members->main($user);
+        $prospection = $this->checkProspection($e, $prospection);
+
+        return $this->lock->run($e, function (CommunityEvent $e) use ($user, $character, $prospection) {
+            $now = $this->clock->now();
+            if (!EventMoment::registrationOpen($e, $now)) {
+                throw EventError::refused('registration_closed', 'Les inscriptions sont closes.');
+            }
+            $registration = $this->find($e, $user);
+            if ($registration?->isActive()) {
+                throw EventError::conflict('already_registered', 'Tu es déjà inscrit.');
+            }
+            $status = $this->isFull($e) ? V::WAITLIST : V::REGISTERED;
+            if ($registration === null) {
+                $registration = new Registration($e, $user, $character, $status, $now);
+                $this->em->persist($registration);
+            } else {
+                $registration->register($status, $character, $now); // se réinscrire : en fin de file
+            }
+            $registration->setProspection($prospection);
+            $this->em->flush();
+
+            return $registration;
+        });
+    }
+
+    /** Les contrôles d'une inscription, sans rien écrire (avant de traiter l'image d'un skin). */
+    public function assertCanEnrol(CommunityEvent $e, User $user): void
+    {
+        $this->members->main($user);
+        if (!EventMoment::registrationOpen($e, $this->clock->now())) {
+            throw EventError::refused('registration_closed', $e->isSkin() ? 'Le dépôt des skins est clos.' : 'Les inscriptions sont closes.');
+        }
+    }
+
+    public function updateProspection(CommunityEvent $e, User $user, ?int $prospection): Registration
+    {
+        $prospection = $this->checkProspection($e, $prospection);
+        $registration = $this->find($e, $user);
+        if ($registration === null || !$registration->isActive()) {
+            throw EventError::notFound('Tu n\'es pas inscrit à cet événement.');
+        }
+        if (!EventMoment::registrationOpen($e, $this->clock->now())) {
+            throw EventError::refused('registration_closed', 'Les inscriptions sont closes : demande à l\'animateur.');
+        }
+        $registration->setProspection($prospection);
+        $this->em->flush();
+
+        return $registration;
+    }
+
+    /** Se désinscrire, jusqu'à la clôture. @return ?Registration l'inscription promue depuis la liste d'attente */
+    public function withdraw(CommunityEvent $e, User $user): ?Registration
+    {
+        return $this->lock->run($e, function (CommunityEvent $e) use ($user) {
+            $registration = $this->find($e, $user);
+            if ($registration === null || !$registration->isActive()) {
+                throw EventError::notFound('Tu n\'es pas inscrit à cet événement.');
+            }
+            if (!EventMoment::registrationOpen($e, $this->clock->now())) {
+                throw EventError::refused('registration_closed', 'Les inscriptions sont closes : demande à l\'animateur de te retirer.');
+            }
+
+            return $this->remove($e, $registration, true);
+        });
+    }
+
+    /** Un gestionnaire inscrit un membre, même complet ou clos (l'écran prévient du dépassement). */
+    public function adminRegister(CommunityEvent $e, User $member, ?int $prospection): Registration
+    {
+        $character = $this->members->main($member);
+        $prospection = $this->checkProspection($e, $prospection);
+        if ($e->isClosed() || $e->isCancelled() || $e->isDraft()) {
+            throw EventError::refused('not_open', 'Cet événement n\'accepte plus d\'inscription.');
+        }
+
+        return $this->lock->run($e, function (CommunityEvent $e) use ($member, $character, $prospection) {
+            $registration = $this->find($e, $member);
+            if ($registration?->isRegistered()) {
+                throw EventError::conflict('already_registered', 'Ce membre est déjà inscrit.');
+            }
+            if ($registration === null) {
+                $registration = new Registration($e, $member, $character, V::REGISTERED, $this->clock->now());
+                $this->em->persist($registration);
+            } elseif ($registration->isWaitlisted()) {
+                $registration->promote();
+            } else {
+                $registration->register(V::REGISTERED, $character, $this->clock->now());
+            }
+            $registration->setProspection($prospection ?? $registration->getProspection());
+            $this->em->flush();
+
+            return $registration;
+        });
+    }
+
+    /** Un gestionnaire retire un membre. La liste d'attente ne remonte que tant que les inscriptions sont ouvertes. */
+    public function adminRemove(CommunityEvent $e, User $member): ?Registration
+    {
+        return $this->lock->run($e, function (CommunityEvent $e) use ($member) {
+            $registration = $this->find($e, $member);
+            if ($registration === null || !$registration->isActive()) {
+                throw EventError::notFound('Ce membre n\'est pas inscrit.');
+            }
+
+            return $this->remove($e, $registration, EventMoment::registrationOpen($e, $this->clock->now()));
+        });
+    }
+
+    /** Pointer présent (true), absent (false) ou « pas encore pointé » (null). */
+    public function setPresent(CommunityEvent $e, User $member, ?bool $present): Registration
+    {
+        $registration = $this->find($e, $member);
+        if ($registration === null || !$registration->isRegistered()) {
+            throw EventError::notFound('Ce membre n\'est pas inscrit.');
+        }
+        if ($e->isClosed() || $e->isCancelled()) {
+            throw EventError::refused('closed', 'Les résultats sont publiés : rouvre-les d\'abord.');
+        }
+        $registration->setPresent($present);
+        $this->em->flush();
+
+        return $registration;
+    }
+
+    public function isFull(CommunityEvent $e): bool
+    {
+        return $e->getCapacity() !== null && $this->countRegistered($e) >= $e->getCapacity();
+    }
+
+    public function countRegistered(CommunityEvent $e): int
+    {
+        return (int) $this->em->getConnection()->fetchOne(
+            'SELECT count(*) FROM community_event_registration WHERE event_id = :e AND status = :s',
+            ['e' => $e->getId(), 's' => V::REGISTERED],
+        );
+    }
+
+    private function remove(CommunityEvent $e, Registration $registration, bool $promote): ?Registration
+    {
+        $wasRegistered = $registration->isRegistered();
+        $registration->withdraw($this->clock->now());
+        $this->em->flush();
+        $promoted = null;
+        if ($promote && $wasRegistered && !$this->isFull($e)) {
+            $promoted = $this->em->getRepository(Registration::class)->findOneBy(['event' => $e, 'status' => V::WAITLIST], ['registeredAt' => 'ASC', 'id' => 'ASC']);
+            if ($promoted !== null) {
+                $promoted->promote();
+                $this->bell->promoted($e, $promoted->getUser());
+                $this->em->flush();
+            }
+        }
+
+        return $promoted;
+    }
+
+    private function checkProspection(CommunityEvent $e, ?int $prospection): ?int
+    {
+        if (!$e->isLoto()) {
+            return null;
+        }
+        if ($prospection === null) {
+            throw EventError::invalid('Indique ta prospection, Dofus Kaliptus équipé.');
+        }
+        if ($prospection < V::PROSPECTION_MIN || $prospection > V::PROSPECTION_MAX) {
+            throw EventError::invalid(sprintf('La prospection va de %d à %d.', V::PROSPECTION_MIN, V::PROSPECTION_MAX));
+        }
+
+        return $prospection;
+    }
+}

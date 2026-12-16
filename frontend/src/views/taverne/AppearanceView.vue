@@ -205,12 +205,13 @@ import '@/components/taverne/taverne.css';
 
 const TABS = [{ key: 'skins', label: 'Skins' }, { key: 'titles', label: 'Titres' }, { key: 'ornaments', label: 'Ornements' }];
 const FILTERS = [{ key: 'all', label: 'Tout' }, { key: 'owned', label: 'Obtenus' }, { key: 'todo', label: 'À obtenir' }, { key: 'fav', label: '★ Favoris' }];
-const CATEGORY_ORDER = ['Jeux', 'Classé', 'Assiduité', 'Entraide', 'Hauts faits', 'Saisonniers'];
+const CATEGORY_ORDER = ['Jeux', 'Classé', 'Assiduité', 'Entraide', 'Événements', 'Hauts faits', 'Saisonniers'];
 const CATEGORY_NOTES = {
   Jeux: 'Renommée des jeux cumulée, jamais remise à zéro',
   Classé: 'Duels, cote Elo, podium du mois',
   Assiduité: 'Jours joués, séries, rangs',
   Entraide: 'Sorties réalisées en aidant',
+  Événements: 'Podium et fidélité de la saison des événements',
   'Hauts faits': 'Certains restent cachés',
   Saisonniers: 'Énigmes spéciales des fêtes',
 };

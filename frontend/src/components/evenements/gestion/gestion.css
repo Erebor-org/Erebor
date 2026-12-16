@@ -1,0 +1,61 @@
+/* La gestion des événements (spec 12, § 9.7, maquette Q5) : une page outil, dense et lisible, sans
+   animation. Préfixe `eg-`. Les champs et petits boutons viennent de profil.css (`pf-`). */
+
+.eg-section { display: flex; flex-direction: column; gap: 14px; }
+.eg-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; }
+.eg-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.eg-field { display: flex; flex-direction: column; min-width: 0; }
+.eg-field--wide { grid-column: 1 / -1; }
+.eg-help { margin: 6px 0 0; font-size: 13px; line-height: 1.45; color: var(--er-faint); }
+.eg-h3 { margin: 6px 0 0; font-family: var(--er-font-display); font-size: 18px; font-weight: 600; color: var(--er-gold-pale); }
+.eg-intro { margin: 0; padding: 10px 14px; border-left: 3px solid var(--er-gold); background: color-mix(in srgb, var(--er-gold) 7%, transparent); font-size: 14px; line-height: 1.5; color: var(--er-text-soft); }
+.eg-empty { margin: 0; padding: 14px 16px; border: 1px dashed var(--er-line); font-size: 14px; color: var(--er-text-soft); }
+
+/* Les choix en boutons (type, points) */
+.eg-choices { display: flex; flex-wrap: wrap; gap: 6px; }
+.eg-choice {
+  min-height: 40px; padding: 0 14px; font: inherit; font-size: 14px; color: var(--er-text);
+  background: color-mix(in srgb, var(--er-bg) 55%, transparent); border: 1px solid var(--er-line); cursor: pointer;
+}
+.eg-choice:hover { border-color: var(--er-gold); }
+.eg-choice:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.eg-choice[aria-pressed='true'] { font-weight: 700; color: var(--er-gold-pale); border-color: var(--er-gold); background: color-mix(in srgb, var(--er-gold) 16%, transparent); }
+.eg-choice:disabled { opacity: .45; cursor: not-allowed; }
+
+/* Interrupteur (présent, remis, Discord) : un bouton aria-pressed */
+.eg-switch { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0; font: inherit; font-size: 13px; color: var(--er-text-soft); background: none; border: 0; cursor: pointer; }
+.eg-switch:disabled { opacity: .45; cursor: not-allowed; }
+.eg-switch:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.eg-switch-track { position: relative; flex: none; width: 34px; height: 20px; border-radius: 10px; background: var(--er-panel-2); border: 1px solid var(--er-line); }
+.eg-switch-track::after { content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--er-text-soft); }
+.eg-switch[aria-pressed='true'] .eg-switch-track { background: color-mix(in srgb, var(--er-el-air) 70%, var(--er-bg)); border-color: var(--er-el-air); }
+.eg-switch[aria-pressed='true'] .eg-switch-track::after { left: 16px; background: var(--er-text); }
+
+/* Les tableaux */
+.eg-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.eg-table th, .eg-table td { padding: 8px 6px; border-bottom: 1px solid var(--er-line-soft); text-align: left; vertical-align: middle; }
+.eg-table thead th { font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--er-faint); white-space: nowrap; }
+.eg-num { text-align: right !important; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.eg-scroll { overflow-x: auto; }
+
+/* La barre d'actions en bas d'un onglet */
+.eg-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding-top: 14px; border-top: 1px solid var(--er-line); }
+.eg-actions-end { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-left: auto; }
+.eg-danger { color: var(--er-red-bright); border-color: color-mix(in srgb, var(--er-red-bright) 60%, transparent); }
+.eg-danger:hover { border-color: var(--er-red-bright); background: color-mix(in srgb, var(--er-red-bright) 10%, transparent); }
+
+/* Les messages */
+.eg-msg { margin: 0; font-size: 14px; }
+.eg-msg:empty { display: none; }
+.eg-msg--error { color: var(--er-red-bright); }
+.eg-msg--ok { color: var(--er-el-air); }
+
+/* Une petite pastille d'état */
+.eg-badge { flex: none; padding: 2px 8px; border: 1px solid var(--er-line); font-size: 12px; font-weight: 700; white-space: nowrap; color: var(--er-gold-light); }
+.eg-badge--red { color: var(--er-red-bright); border-color: color-mix(in srgb, var(--er-red-bright) 60%, transparent); }
+.eg-badge--blue { color: var(--er-el-eau); border-color: color-mix(in srgb, var(--er-el-eau) 60%, transparent); }
+
+@media (max-width: 760px) {
+  .eg-grid, .eg-grid--3 { grid-template-columns: minmax(0, 1fr); }
+  .eg-actions-end { margin-left: 0; }
+}

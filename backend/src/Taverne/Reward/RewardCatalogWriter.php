@@ -14,12 +14,16 @@ final class RewardCatalogWriter
     {
     }
 
-    /** @return array{created: int, updated: int, unchanged: int} */
-    public function write(): array
+    /**
+     * @param array|null $catalog RewardCatalog::all() par défaut ; EventSeasonRewards passe celui qui
+     *                            contient la saison à régler
+     * @return array{created: int, updated: int, unchanged: int}
+     */
+    public function write(?array $catalog = null): array
     {
         $counts = ['created' => 0, 'updated' => 0, 'unchanged' => 0];
         $sort = 0;
-        foreach (RewardCatalog::all() as $r) {
+        foreach ($catalog ?? RewardCatalog::all() as $r) {
             $sort += 10;
             $result = $this->db->fetchOne(<<<'SQL'
                 INSERT INTO reward AS t (code, series, tier, ornament_asset_id, title_m, title_f, rarity, condition, hidden, seasonal, sort)

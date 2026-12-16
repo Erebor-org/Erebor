@@ -1,6 +1,6 @@
 <script setup>
   import { useAuthStore } from '@/stores/authStore';
-  import { computed, ref, watch, onMounted, onBeforeUnmount } from 'vue';
+  import { computed, nextTick, ref, watch, onMounted, onBeforeUnmount } from 'vue';
   import { useRouter, useRoute } from 'vue-router';
   import ThemeToggle from './ThemeToggle.vue';
   import NotificationBell from './entraide/NotificationBell.vue';
@@ -120,6 +120,47 @@
     if (isMobileMenuOpen.value) loadCounts();
   };
 
+  // La barre s'ajuste à la place qu'elle a (les rubriques varient selon les rôles) : d'abord
+  // resserrée (espaces, lettrage, nom du profil masqué), puis sans le nom « Erebor », enfin le menu
+  // repliable, comme sur mobile. Mesuré avant l'affichage : aucun saut visible.
+  const navRow = ref(null);
+  const fit = ref(0);
+  let fitFrame = 0;
+  async function adjustFit() {
+    const row = navRow.value;
+    if (!row || window.innerWidth < 1024) {
+      fit.value = 0;
+      return;
+    }
+    // Trop plein : il reste moins de 32 px entre les trois blocs (marque, rubriques, profil).
+    const cramped = () => row.clientWidth - [...row.children].reduce((sum, el) => sum + el.getBoundingClientRect().width, 0) < 32;
+    fit.value = 0;
+    await nextTick();
+    while (fit.value < 3 && cramped()) {
+      fit.value += 1;
+      await nextTick();
+    }
+  }
+  const scheduleFit = () => {
+    cancelAnimationFrame(fitFrame);
+    fitFrame = requestAnimationFrame(adjustFit);
+  };
+  let fitObserver = null;
+  onMounted(() => {
+    if (typeof ResizeObserver !== 'undefined' && navRow.value) {
+      fitObserver = new ResizeObserver(scheduleFit);
+      fitObserver.observe(navRow.value);
+    }
+    document.fonts?.ready?.then(scheduleFit);
+    scheduleFit();
+  });
+  onBeforeUnmount(() => {
+    fitObserver?.disconnect();
+    cancelAnimationFrame(fitFrame);
+  });
+  watch(() => [sections.value.length, user.value?.character?.pseudo, rankName.value], scheduleFit);
+  watch(fit, (level) => { if (level < 3 && window.innerWidth >= 1024) isMobileMenuOpen.value = false; });
+
   const handleScroll = () => {
     showScrollToTop.value = window.scrollY > 100;
   };
@@ -135,10 +176,10 @@
 </script>
 
 <template>
-  <nav class="nav-glass" aria-label="Navigation principale">
+  <nav class="nav-glass" :class="fit ? `nav-fit-${fit}` : ''" aria-label="Navigation principale">
     <!-- Main Navigation Container -->
     <div class="nav-inner">
-      <div class="flex items-center justify-between h-16">
+      <div ref="navRow" class="flex items-center justify-between h-16">
         <!-- Left Section - Logo & Brand -->
         <RouterLink
           v-if="isLoggedIn"
@@ -159,7 +200,7 @@
 
         <!-- Center Section - Navigation Links (Desktop), depuis utils/navigation.js -->
         <!-- The GW2 menu (ROLE_DAMS only) adds an entry: tighter spacing so the bar still fits at 1024px -->
-        <div class="hidden lg:flex items-center" :class="isDams ? 'gap-3 xl:gap-6' : 'gap-4 xl:gap-7'">
+        <div class="nav-links hidden lg:flex items-center" :class="isDams ? 'gap-3 xl:gap-6' : 'gap-4 xl:gap-7'">
           <template v-for="section in sections" :key="section.key">
             <span
               v-if="section.locked"
@@ -643,6 +684,19 @@ a.brand:focus-visible { outline: 2px solid var(--ring); outline-offset: 4px; }
 @media (min-width: 1024px) {
   .mobile-toggle { display: none; }
 }
+/* La barre trop pleine (voir adjustFit) : resserrée, puis sans le nom, puis repliée. */
+.nav-glass.nav-fit-1 .nav-links,
+.nav-glass.nav-fit-2 .nav-links { gap: 12px; }
+.nav-glass.nav-fit-1 .nav-link,
+.nav-glass.nav-fit-2 .nav-link { letter-spacing: 0.04em; }
+.nav-glass.nav-fit-1 .profile-text,
+.nav-glass.nav-fit-2 .profile-text,
+.nav-glass.nav-fit-1 .profile-caret,
+.nav-glass.nav-fit-2 .profile-caret { display: none; }
+.nav-glass.nav-fit-2 .brand-name { display: none; }
+.nav-glass.nav-fit-3 .nav-links { display: none; }
+.nav-glass.nav-fit-3 .mobile-toggle { display: inline-flex; }
+.nav-glass.nav-fit-3 .mobile-menu { display: block; }
 .mobile-toggle:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;

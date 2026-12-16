@@ -32,6 +32,10 @@
           <span class="us-dot" :style="{ background: r.color }" aria-hidden="true"></span>
           {{ r.label }} <span class="tool-muted">{{ roleCount(r.value) }}</span>
         </button>
+        <button type="button" class="us-chip" :aria-pressed="selectedRole === ANIMATOR" @click="selectedRole = ANIMATOR">
+          <span class="us-dot" :style="{ background: animatorOption.color }" aria-hidden="true"></span>
+          Animateurs <span class="tool-muted">{{ users.filter((u) => u.animateur).length }}</span>
+        </button>
       </div>
 
       <ToolTable
@@ -59,33 +63,40 @@
         <template #cell-role="{ row }">
           <span class="us-role">
             <span class="us-dot" :style="{ background: roleColor(row.role) }" aria-hidden="true"></span>
-            <select
-              class="er-stone-in tool-input us-select"
-              :value="row.role"
+            <ErSelect
+              class="us-select"
+              trigger-class="er-stone-in tool-input"
+              :model-value="row.role"
               :disabled="savingId === row.id"
               :aria-label="`Rôle de ${row.username}`"
-              @change="changeRole(row, $event.target.value)"
-            >
-              <option v-if="row.role === 'ROLE_DAMS'" value="ROLE_DAMS" disabled>Dams</option>
-              <option v-for="r in roleOptions" :key="r.value" :value="r.value">{{ r.label }}</option>
-            </select>
+              :options="[...(row.role === 'ROLE_DAMS' ? [{ value: 'ROLE_DAMS', label: 'Dams', disabled: true }] : []), ...roleOptions]"
+              @update:model-value="(v) => changeRole(row, v)"
+            />
+            <label class="us-animator" :title="animatorOption.help">
+              <input
+                type="checkbox"
+                :checked="row.animateur"
+                :disabled="savingId === row.id"
+                :aria-label="`${row.username} anime les événements`"
+                @change="changeAnimator(row, $event.target.checked)"
+              />
+              Animateur
+            </label>
           </span>
         </template>
         <template #cell-character="{ row }">
           <span class="us-char" :class="{ 'is-none': !row.characterId }">
             <img v-if="linked(row)" :src="getClassIcon(linked(row).class, linked(row))" alt="" class="us-portrait" width="32" height="32" />
             <span v-else class="us-portrait us-portrait--none" aria-hidden="true">?</span>
-            <select
-              class="er-stone-in tool-input us-select"
-              :value="row.characterId ?? ''"
+            <ErSelect
+              class="us-select"
+              trigger-class="er-stone-in tool-input"
+              :model-value="row.characterId ?? ''"
               :disabled="savingId === row.id"
               :aria-label="`Personnage lié à ${row.username}`"
-              @change="changeCharacter(row, $event.target.value)"
-            >
-              <option value="">Aucun personnage lié</option>
-              <option v-if="row.character && !activeIds.has(row.character.id)" :value="row.character.id">{{ row.character.pseudo }} (archivé)</option>
-              <option v-for="c in characters" :key="c.id" :value="c.id">{{ c.pseudo }}</option>
-            </select>
+              :options="characterOptions(row)"
+              @update:model-value="(v) => changeCharacter(row, v)"
+            />
           </span>
         </template>
         <template #cell-actions="{ row }">
@@ -122,6 +133,10 @@
           <div v-for="r in roleOptions" :key="r.value">
             <dt><span class="us-dot" :style="{ background: r.color }" aria-hidden="true"></span>{{ r.label }}</dt>
             <dd>{{ r.help }}</dd>
+          </div>
+          <div>
+            <dt><span class="us-dot" :style="{ background: animatorOption.color }" aria-hidden="true"></span>{{ animatorOption.label }}</dt>
+            <dd>{{ animatorOption.help }}</dd>
           </div>
         </dl>
         <p class="tool-note">Un changement de rôle ou de personnage déconnecte le compte à sa prochaine requête.</p>
@@ -181,6 +196,7 @@
 </template>
 
 <script setup>
+import ErSelect from '@/components/forms/ErSelect.vue';
 import { computed, onMounted, ref } from 'vue';
 import axios from '@/config/axios';
 import RegistreToolsLayout from '@/components/registre/tools/RegistreToolsLayout.vue';
@@ -209,6 +225,10 @@ const roleOptions = [
   { value: 'ROLE_OWNERS', label: 'Meneur', color: 'var(--er-gold)', help: 'Tout : rangs de fonction, utilisateurs, seuil de la Veille, modifier ou supprimer un avertissement.' },
 ];
 const ROLE_ORDER = ['ROLE_DAMS', 'ROLE_OWNERS', 'ROLE_SUPER_ADMIN', 'ROLE_ADMIN'];
+// Lot 12 : l'animateur des événements, une case à part qui s'ajoute au rôle principal. La table
+// ronde et les Meneurs gèrent déjà les événements sans elle.
+const ANIMATOR = 'ROLE_ANIMATEUR';
+const animatorOption = { label: 'Animateur (case à part)', color: 'var(--er-gold-pale)', help: 'Crée et gère les événements de guilde : inscrits, cagnotte, tirage, résultats. N’ajoute aucun autre droit.' };
 
 const { toast, toastError } = useToasts();
 
@@ -283,7 +303,9 @@ const roleCount = (role) => users.value.filter((u) => u.role === role).length;
 const displayUsers = computed(() => {
   const q = searchQuery.value.trim().toLowerCase();
   return users.value.filter((u) => {
-    if (selectedRole.value && u.role !== selectedRole.value) return false;
+    if (selectedRole.value === ANIMATOR) {
+      if (!u.animateur) return false;
+    } else if (selectedRole.value && u.role !== selectedRole.value) return false;
     if (!q) return true;
     return u.username.toLowerCase().includes(q) || (linked(u)?.pseudo || '').toLowerCase().includes(q);
   });
@@ -327,7 +349,11 @@ async function load() {
   loadError.value = '';
   try {
     const { data } = await axios.get(`${API_URL}/admin/users`);
-    users.value = data.map((u) => ({ ...u, role: ROLE_ORDER.find((r) => u.roles.includes(r)) || 'ROLE_USER' }));
+    users.value = data.map((u) => ({
+      ...u,
+      role: ROLE_ORDER.find((r) => u.roles.includes(r)) || 'ROLE_USER',
+      animateur: u.roles.includes(ANIMATOR),
+    }));
   } catch (error) {
     loadError.value = apiError(error, 'Les comptes n’ont pas pu être chargés.');
   } finally {
@@ -358,7 +384,7 @@ async function changeRole(user, role) {
   user.role = role;
   savingId.value = user.id;
   try {
-    await axios.put(`${API_URL}/admin/users/${user.id}`, { roles: [role] });
+    await axios.put(`${API_URL}/admin/users/${user.id}`, { roles: rolesOf(user) });
     toast(`Rôle de ${user.username} mis à jour. Il sera déconnecté à la prochaine requête.`);
     await forceDisconnect(user, false);
   } catch (error) {
@@ -367,6 +393,37 @@ async function changeRole(user, role) {
   } finally {
     savingId.value = null;
   }
+}
+
+/** Le rôle principal, plus la case Animateur : changer l'un ne doit jamais effacer l'autre. */
+function rolesOf(user) {
+  return user.animateur ? [user.role, ANIMATOR] : [user.role];
+}
+
+async function changeAnimator(user, checked) {
+  user.animateur = checked;
+  savingId.value = user.id;
+  try {
+    await axios.put(`${API_URL}/admin/users/${user.id}`, { roles: rolesOf(user) });
+    toast(checked
+      ? `${user.username} anime désormais les événements. Il sera déconnecté à la prochaine requête.`
+      : `${user.username} n’anime plus les événements. Il sera déconnecté à la prochaine requête.`);
+    await forceDisconnect(user, false);
+  } catch (error) {
+    user.animateur = !checked;
+    toastError(apiError(error, 'Le rôle d’animateur n’a pas pu être mis à jour.'));
+  } finally {
+    savingId.value = null;
+  }
+}
+
+/** Les choix du personnage lié : aucun, l'ancien s'il est archivé, puis les personnages actifs. */
+function characterOptions(row) {
+  return [
+    { value: '', label: 'Aucun personnage lié' },
+    ...(row.character && !activeIds.value.has(row.character.id) ? [{ value: row.character.id, label: `${row.character.pseudo} (archivé)` }] : []),
+    ...characters.value.map((c) => ({ value: c.id, label: c.pseudo })),
+  ];
 }
 
 async function changeCharacter(user, value) {
@@ -421,10 +478,14 @@ onMounted(() => Promise.all([load(), loadCharacters()]));
 .us-discord-icon { flex: none; }
 .us-discord-name { font-size: 12px; color: var(--er-faint); overflow-wrap: anywhere; }
 .us-role, .us-char { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.us-select { min-height: 36px; padding-top: 4px; padding-bottom: 4px; font-size: 14px; flex: 1; min-width: 0; }
+.us-role { flex-wrap: wrap; }
+.us-animator { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 4px; color: var(--er-text-soft); font-size: 14px; cursor: pointer; white-space: nowrap; }
+.us-animator input { width: 18px; height: 18px; accent-color: var(--er-gold); }
+.us-select { flex: 1; min-width: 0; }
+.us-select :deep(.ers-trigger) { min-height: 36px; padding-top: 4px; padding-bottom: 4px; font-size: 14px; }
 .us-portrait { flex: none; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--er-line); object-fit: cover; }
 .us-portrait--none { display: inline-flex; align-items: center; justify-content: center; color: var(--er-red-bright); font-weight: 700; }
-.us-char.is-none .us-select { color: var(--er-red-bright); border-color: color-mix(in srgb, var(--er-red-bright) 55%, transparent); }
+.us-char.is-none .us-select :deep(.ers-trigger) { color: var(--er-red-bright); border-color: color-mix(in srgb, var(--er-red-bright) 55%, transparent); }
 .us-actions { display: inline-flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 .us-reset { margin: 0; text-align: center; }
 .us-reset-box { display: flex; flex-direction: column; gap: 12px; font-size: 16px; color: var(--er-text-soft); }

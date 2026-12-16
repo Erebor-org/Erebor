@@ -42,11 +42,14 @@
         <Kicker>Réglages des Meneurs</Kicker>
         <label class="rd-setting">
           <span>Ce que voient les Enrôleurs</span>
-          <select v-model="adminScope" class="er-stone-in rd-select" :disabled="savingScope" @change="saveScope">
-            <option value="own">leurs recrues et leur place au classement</option>
-            <option value="all">toute la page</option>
-            <option value="none">rien (pas d’accès)</option>
-          </select>
+          <ErSelect
+            v-model="adminScope"
+            class="rd-scope"
+            trigger-class="er-stone-in rd-select"
+            :disabled="savingScope"
+            :options="[{ value: 'own', label: 'leurs recrues et leur place au classement' }, { value: 'all', label: 'toute la page' }, { value: 'none', label: 'rien (pas d’accès)' }]"
+            @change="saveScope"
+          />
         </label>
         <label class="rd-setting rd-setting--check">
           <input v-model="hideDeparted" type="checkbox" :disabled="savingHide" @change="saveHideDeparted" />
@@ -88,6 +91,7 @@
 // « Le tableau du recrutement » (spec 07). Le périmètre (toute la page, ses seules recrues, ou
 // rien) est décidé par le serveur (RecruitmentAccess) : la page n'affiche que ce qu'il renvoie.
 // Le mode TV a été supprimé (décision du 10 décembre 2026).
+import ErSelect from '@/components/forms/ErSelect.vue';
 import { computed, onMounted, ref, watch } from 'vue';
 import FramePanel from '@/components/royaume/FramePanel.vue';
 import Kicker from '@/components/royaume/Kicker.vue';
@@ -292,8 +296,9 @@ onMounted(() => {
 /* Réglages des Meneurs */
 .rd-settings { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 14px 20px; }
 .rd-setting { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 16px; }
-.rd-select { min-height: 40px; padding: 0 10px; font: inherit; font-size: 15px; }
-.rd-select:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+.rd-scope { display: inline-block; min-width: 320px; max-width: 100%; vertical-align: middle; }
+:deep(.rd-select) { min-height: 40px; padding: 0 10px; font-size: 15px; }
+:deep(.rd-select:focus-visible) { outline: 2px solid var(--ring); outline-offset: 1px; }
 .rd-setting--check { cursor: pointer; }
 .rd-setting--check input { width: 18px; height: 18px; accent-color: var(--er-gold); cursor: pointer; }
 .rd-saved { font-size: 14px; color: var(--er-faint); }

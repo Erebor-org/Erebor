@@ -52,6 +52,10 @@ class GuildEvent
     public const PASSWORD_RESET_DONE = 'account.password_reset';
     // Lot 09 : une demande d'entraide close par la table ronde (chronique de la table ronde seulement).
     public const HELP_REQUEST_CLOSED_BY_LEAD = 'help_request.closed_by_lead';
+    /** Lot 12 : un événement publié, clos (sur le personnage du gagnant) ou annulé. */
+    public const EVENT_PUBLISHED = 'event.published';
+    public const EVENT_CLOSED = 'event.closed';
+    public const EVENT_CANCELLED = 'event.cancelled';
 
     #[ORM\Id]
     #[ORM\GeneratedValue]

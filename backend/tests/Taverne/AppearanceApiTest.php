@@ -138,7 +138,7 @@ class AppearanceApiTest extends TaverneTestCase
         static::getContainer()->get(RarityService::class)->recompute();
 
         $items = array_column($this->requestAs($this->player, 'GET', '/rewards')['items'], null, 'code');
-        $this->assertCount(75, $items);
+        $this->assertCount(count(\App\Taverne\Reward\RewardCatalog::all()), $items);
         $this->assertSame(['???', '???', null, null, null, true], [$items['HF_SIX_DOFUS']['titleM'], $items['HF_SIX_DOFUS']['titleF'], $items['HF_SIX_DOFUS']['ornament'], $items['HF_SIX_DOFUS']['condition'], $items['HF_SIX_DOFUS']['progress'], $items['HF_SIX_DOFUS']['secret']]);
         $this->assertSame('Draconiros', $items['HF_DRACONIROS']['titleM'], 'un haut fait non caché');
         $this->assertTrue($items['SCORE_3']['owned']);

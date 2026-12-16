@@ -13,6 +13,12 @@ const DAMS = ['ROLE_DAMS'];
 
 const has = (roles, allowed) => allowed.some((r) => roles.includes(r));
 
+/**
+ * Qui gère les événements (spec 12, § 7) : ROLE_ANIMATEUR ou la table ronde (ROLE_SUPER_ADMIN,
+ * et par la hiérarchie les Meneurs). Le serveur vérifie EVENT_MANAGE : on ne fait que masquer.
+ */
+export const canManageEvents = (roles = []) => has(roles, ['ROLE_ANIMATEUR', 'ROLE_SUPER_ADMIN', 'ROLE_OWNERS', 'ROLE_DAMS']);
+
 /** Les rôles d'un compte : un enrôleur ou plus (accès aux outils du registre). */
 export const isStaff = (roles = []) => has(roles, ADMIN);
 
@@ -45,6 +51,9 @@ export function navFor(roles = [], { sealed = false } = {}) {
   sections.push({ key: 'entraide', label: 'Entraide', to: '/entraide' });
   // Lot 10 : la Taverne (jeux du jour, classements, Apparence), pour tous les membres.
   sections.push({ key: 'taverne', label: 'La Taverne', to: '/taverne' });
+  // Lot 12 : les événements de guilde, pour tous les membres, juste après la Taverne (jamais
+  // scellés par Erebordle). La gestion (/evenements/gestion) s'ouvre depuis la page.
+  sections.push({ key: 'events', label: 'Événements', to: '/evenements' });
   // Lot 10.1 : les classements (Ascension, Précision, entraide, records), juste après la Taverne ;
   // grisés pendant une partie d'Erebordle, comme le registre (le serveur les scelle).
   sections.push({ key: 'ladders', label: 'Classements', to: '/classements', locked: sealed });

@@ -42,7 +42,7 @@ Restyler la page d'accueil (`/home`, `HomeView.vue`) selon la maquette validée 
 - **Personnages** : l'entité `Characters` a `recruitedAt`, `isArchived`, `archivedAt` (nullable), `rank` (le rang enregistré, qui peut être un rang de fonction) et `recruiter`.
 - **Journal** : l'entité `GuildEvent` journalise départs, retours, changements de rang, mules et changements de personnage principal. Les arrivées et les montées d'ancienneté se **déduisent** de `recruited_at` et de `ranks.required_days`, qui sont la source de vérité.
 - **Tests** : `tests/Controller/DashboardControllerTest.php` et `tests/Dashboard/HomeDashboardQueriesTest.php` existent : les étendre.
-- ⚠️ La base contient des **tables non mappées avec des données** (`events`, `event_participants`, `skin_submissions`, `skin_votes`) : ne jamais lancer `doctrine:schema:update --force` (voir le `Makefile`).
+- Ne jamais lancer `doctrine:schema:update --force` (voir le `Makefile`) : le schéma passe par les migrations Doctrine. (Les anciennes tables non mappées des événements ont été supprimées au lot 12.)
 
 ## Décisions de l'étape 0 (7 décembre 2026)
 

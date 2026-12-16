@@ -105,15 +105,15 @@
                 <span class="tool-muted">{{ m.ankamaPseudo }} · {{ formatSeniority(m.seniorityDays) }}</span>
               </MemberCell>
               <div class="sr-actions">
-                <select
-                  class="er-stone-in tool-input sr-change"
-                  :value="m.rank.id"
+                <ErSelect
+                  class="sr-change"
+                  trigger-class="er-stone-in tool-input"
+                  :model-value="m.rank.id"
                   :disabled="savingId === m.id"
                   :aria-label="`Changer le rang de fonction de ${m.pseudo}`"
-                  @change="changeSpecialRank(m, Number($event.target.value), $event)"
-                >
-                  <option v-for="r in orderedRanks" :key="r.id" :value="r.id">{{ r.name }}</option>
-                </select>
+                  :options="orderedRanks.map((r) => ({ value: r.id, label: r.name }))"
+                  @update:model-value="(id) => changeSpecialRank(m, Number(id))"
+                />
                 <button type="button" class="tool-btn tool-btn--sm tool-btn--danger" :aria-label="`Retirer le rang de ${m.pseudo}`" @click="openRemove(m)">Retirer</button>
               </div>
             </li>
@@ -135,15 +135,14 @@
         <p class="tool-note">
           {{ formatSeniority(memberToRemove.seniorityDays) }} dans la guilde<template v-if="seniorityRankName"> : le rang d'ancienneté est {{ seniorityRankName }}</template>.
         </p>
-        <select v-model.number="selectedClassicRankId" class="er-stone-in tool-input" aria-label="Nouveau rang d'ancienneté">
-          <option v-for="r in classicRanks" :key="r.id" :value="r.id">{{ r.name }}</option>
-        </select>
+        <ErSelect v-model="selectedClassicRankId" trigger-class="er-stone-in tool-input" aria-label="Nouveau rang d'ancienneté" :options="classicRanks.map((r) => ({ value: r.id, label: r.name }))" />
       </template>
     </ToolConfirm>
   </RegistreToolsLayout>
 </template>
 
 <script setup>
+import ErSelect from '@/components/forms/ErSelect.vue';
 import { computed, onMounted, reactive, ref } from 'vue';
 import axios from '@/config/axios';
 import RegistreToolsLayout from '@/components/registre/tools/RegistreToolsLayout.vue';
@@ -213,7 +212,7 @@ async function fetchData() {
   }
 }
 
-async function changeSpecialRank(member, rankId, event) {
+async function changeSpecialRank(member, rankId) {
   if (member.rank.id === rankId) return;
   const rank = specialRanks.value.find((r) => r.id === rankId);
   savingId.value = member.id;
@@ -222,7 +221,6 @@ async function changeSpecialRank(member, rankId, event) {
     Object.assign(member, data);
     toast(`${member.pseudo} est maintenant ${rank?.name || data.rank.name}.`);
   } catch (error) {
-    event.target.value = member.rank.id; // le sélecteur revient au rang réel
     toastError(apiError(error, 'Le rang n’a pas pu être changé.'));
   } finally {
     savingId.value = null;
@@ -297,7 +295,8 @@ onMounted(fetchData);
 .sr-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--er-line-soft); }
 .sr-row:last-child { border-bottom: 0; }
 .sr-actions { display: flex; gap: 6px; flex: none; align-items: center; }
-.sr-change { min-height: 36px; padding-top: 4px; padding-bottom: 4px; width: 150px; font-size: 14px; }
+.sr-change { width: 150px; }
+.sr-change :deep(.ers-trigger) { min-height: 36px; padding-top: 4px; padding-bottom: 4px; font-size: 14px; }
 .sr-picked { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; border: 1px solid var(--er-line); background: rgba(0, 0, 0, .3); }
 .sr-suggest { max-height: 14rem; overflow-y: auto; margin: 0; padding: 4px; list-style: none; border: 1px solid var(--er-line); background: rgba(0, 0, 0, .3); }
 .sr-suggest button { display: block; width: 100%; padding: 4px 6px; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }

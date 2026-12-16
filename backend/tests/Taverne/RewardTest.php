@@ -30,9 +30,13 @@ class RewardTest extends TaverneTestCase
     public function testCatalogIsCompleteAndIdempotent(): void
     {
         $all = RewardCatalog::all();
-        $this->assertCount(75, $all);
-        $this->assertSame(75, $this->countSql('SELECT count(*) FROM reward'));
-        $this->assertSame(['created' => 0, 'updated' => 0, 'unchanged' => 75], static::getContainer()->get(RewardCatalogWriter::class)->write());
+        // 75 hors événements ; les événements (lot 12) : Fidèle, puis 3 places par saison depuis 2026.
+        $this->assertCount(75, array_filter($all, fn ($r) => $r['series'] !== RewardCatalog::EVENEMENTS));
+        $seasons = (int) (new \DateTimeImmutable('now', new \DateTimeZone('Europe/Paris')))->format('Y') - RewardCatalog::EVENTS_FIRST_SEASON + 1;
+        $this->assertCount(1 + 3 * $seasons, array_filter($all, fn ($r) => $r['series'] === RewardCatalog::EVENEMENTS));
+        $this->assertSame(count($all), $this->countSql('SELECT count(*) FROM reward'));
+        $this->assertSame(['created' => 0, 'updated' => 0, 'unchanged' => count($all)], static::getContainer()->get(RewardCatalogWriter::class)->write());
+        $this->assertSame([183, 182, 181], [$all['EVT_CHAMPION_2026']['asset'], $all['EVT_PODIUM2_2026']['asset'], $all['EVT_PODIUM3_2026']['asset']]);
 
         $this->assertSame([500, 1500, 3000, 5000, 8000, 15000, 25000, 40000, 60000, 90000], array_map(fn ($r) => $r['condition']['min'], array_values(array_filter($all, fn ($r) => $r['series'] === RewardCatalog::SCORE))));
         $this->assertSame('Héroïne de guilde', $all['ENTRAIDE_4']['f']);
@@ -129,7 +133,7 @@ class RewardTest extends TaverneTestCase
         $row = $this->db->fetchAssociative("SELECT owners, active_members, pct FROM reward_rarity WHERE reward_code = 'HF_DRACONIROS'");
         $this->assertSame([1, 3], [(int) $row['owners'], (int) $row['active_members']]);
         $this->assertEqualsWithDelta(33.33, (float) $row['pct'], 0.01);
-        $this->assertSame(75, $this->countSql('SELECT count(*) FROM reward_rarity'));
+        $this->assertSame(count(RewardCatalog::all()), $this->countSql('SELECT count(*) FROM reward_rarity'));
 
         $this->assertSame('33 %', RarityService::label(33.33));
         $this->assertSame('moins de 1 %', RarityService::label(0.4));

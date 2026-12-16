@@ -152,7 +152,7 @@
 
 ## 2. Le modèle de données
 
-**Toutes les tables passent par des migrations Doctrine.** Ne jamais lancer `doctrine:schema:update --force` : des tables non mappées contiennent des données (`events`, `event_participants`, `skin_submissions`, `skin_votes`).
+**Toutes les tables passent par des migrations Doctrine.** Ne jamais lancer `doctrine:schema:update --force` : le schéma passe par les migrations Doctrine (les anciennes tables non mappées des événements ont été supprimées au lot 12).
 
 ### Les référentiels
 

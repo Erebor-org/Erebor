@@ -12,6 +12,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use App\Repository\UserRepository;
 use App\Notification\AccountNotifier;
+use App\Events\EventManagers;
 use App\Notification\DisplayNames;
 use App\Security\EffectiveRoles;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -169,7 +170,8 @@ class UserController extends AbstractController
         if (isset($data['roles']) && is_array($data['roles'])) {
             // ROLE_DAMS is managed in the database only: never granted nor removed from this screen
             $roles = array_values(array_diff($data['roles'], ['ROLE_DAMS']));
-            $unknown = array_diff($roles, ['ROLE_USER', 'ROLE_ADMIN', 'ROLE_SUPER_ADMIN', 'ROLE_OWNERS']);
+            // ROLE_ANIMATEUR (lot 12) : à part, une case à côté du rôle principal.
+            $unknown = array_diff($roles, ['ROLE_USER', 'ROLE_ADMIN', 'ROLE_SUPER_ADMIN', 'ROLE_OWNERS', EventManagers::ROLE_ANIMATEUR]);
             if ($unknown) {
                 return new JsonResponse(['error' => 'Rôle inconnu : ' . implode(', ', array_map('strval', $unknown))], 400);
             }
@@ -212,8 +214,10 @@ class UserController extends AbstractController
 
         $em->flush();
 
-        // Salon « site-web » : seulement si le rôle affiché change réellement.
-        if (DisplayNames::role($rolesBefore) !== DisplayNames::role($user->getRoles())) {
+        // Salon « site-web » : seulement si le rôle affiché change réellement, ou si le compte devient
+        // ou cesse d'être animateur des événements (décision du 16 décembre 2026).
+        if (DisplayNames::role($rolesBefore) !== DisplayNames::role($user->getRoles())
+            || DisplayNames::isAnimator($rolesBefore) !== DisplayNames::isAnimator($user->getRoles())) {
             $accountNotifier->rolesChanged($user, $rolesBefore, $user->getRoles(), $names->of($this->getUser()));
         }
 

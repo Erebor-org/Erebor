@@ -26,10 +26,7 @@
           placeholder="Pseudo, classe, motif ou auteur…"
           aria-label="Rechercher un avertissement"
         />
-        <select v-model="authorFilter" class="er-stone-in tool-input wn-author" aria-label="Filtrer par auteur">
-          <option value="">Tous les auteurs</option>
-          <option v-for="a in authors" :key="a" :value="a">{{ a }}</option>
-        </select>
+        <ErSelect v-model="authorFilter" class="wn-author" trigger-class="er-stone-in tool-input" aria-label="Filtrer par auteur" :options="[{ value: '', label: 'Tous les auteurs' }, ...authors.map((a) => ({ value: a, label: a }))]" />
         <ButtonRoyal v-if="canAdd" size="sm" @click="openCreate">+ Ajouter un avertissement</ButtonRoyal>
       </div>
 
@@ -70,10 +67,14 @@
               </template>
             </div>
             <label class="tool-field">Au nom de *
-              <select v-model="form.authorId" class="er-stone-in tool-input" required :disabled="!leads.length">
-                <option value="" disabled>Choisir un lead</option>
-                <option v-for="l in leads" :key="l.id" :value="l.id">{{ l.pseudo }} ({{ l.rank?.name }})</option>
-              </select>
+              <ErSelect
+                v-model="form.authorId"
+                trigger-class="er-stone-in tool-input"
+                placeholder="Choisir un lead"
+                required
+                :disabled="!leads.length"
+                :options="leads.map((l) => ({ value: l.id, label: l.pseudo, hint: l.rank?.name }))"
+              />
             </label>
           </div>
           <p v-if="leadsError" class="tool-error">{{ leadsError }}</p>
@@ -163,6 +164,7 @@
 </template>
 
 <script setup>
+import ErSelect from '@/components/forms/ErSelect.vue';
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import axios from '@/config/axios';

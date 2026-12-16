@@ -251,6 +251,8 @@
             </div>
           </FramePanel>
 
+          <EventHistoryCard :character-id="memberId" />
+
           <FramePanel as="section" variant="pierre" still class="mp-card" aria-labelledby="mp-entraide">
             <div class="mp-card-head">
               <h2 id="mp-entraide" class="mp-h2">Entraide</h2>
@@ -347,6 +349,7 @@ import InterestFields from '@/components/profil/InterestFields.vue';
 import HelpFields from '@/components/profil/HelpFields.vue';
 import MemberEditBanner from '@/components/profil/MemberEditBanner.vue';
 import StandingFigure from '@/components/taverne/StandingFigure.vue';
+import EventHistoryCard from '@/components/profil/EventHistoryCard.vue';
 import { appearance } from '@/services/taverneApi';
 import '@/components/profil/profil.css';
 import { useAuthStore } from '@/stores/authStore';
