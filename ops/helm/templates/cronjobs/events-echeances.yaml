@@ -1,0 +1,40 @@
+{{- if .Values.eventsEcheances.enabled -}}
+{{- $name := "events-echeances" -}}
+# Lot 12 : échéances des événements toutes les 5 minutes (rappels de clôture et de début, message
+# privé par n8n, cagnotte regroupée, vote du skin, « à clôturer », sondages du prochain type,
+# récompenses de la saison écoulée, images envoyées qui ne servent plus). La commande est
+# idempotente ; Forbid évite deux passages en même temps. Voir docs/specs/12-evenements.md § 12.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "erebor.fullname" . }}-{{ $name }}
+  namespace: {{ template "erebor.namespace" . }}
+  labels:
+    app.kubernetes.io/name: {{ $name }}
+    {{- (include "erebor.commonLabels" .) | nindent 4 }}
+  annotations:
+    {{- (include "erebor.globalAnnotations" . ) | nindent 4 }}
+spec:
+  schedule: {{ default "*/5 * * * *" .Values.eventsEcheances.schedule | quote }}
+  concurrencyPolicy: Forbid
+  # Un passage manqué n'est pas rattrapé : le suivant fait le travail.
+  startingDeadlineSeconds: 240
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 240
+      template:
+        spec:
+          containers:
+            - name: {{ $name }}
+              image: {{ include "erebor.symfonyImage.url" . }}
+              imagePullPolicy: {{ default "Always" .Values.deployments.app.containers.symfony.imagePullPolicy }}
+              command: ["php", "bin/console", "--no-interaction", "app:events:echeances"]
+              envFrom:
+                - secretRef:
+                    name: {{ include "erebor.fullname" . }}-symfony-config
+          restartPolicy: OnFailure
+          {{- (include "erebor.imagePullSecrets" .) | nindent 10 }}
+{{- end -}}

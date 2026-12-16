@@ -36,7 +36,7 @@ final class EventSeasonRewards
     /** La saison est écoulée et tous ses événements qui comptent sont clos (ou annulés). */
     public function due(int $season): bool
     {
-        if ($season >= (int) ParisTime::local($this->clock->now())->format('Y')) {
+        if ($season < RewardCatalog::EVENTS_FIRST_SEASON || $season >= (int) ParisTime::local($this->clock->now())->format('Y')) {
             return false;
         }
 

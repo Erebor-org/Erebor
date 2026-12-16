@@ -132,6 +132,12 @@ entraideEcheances:
   # default schedule is */5 * * * * (every 5 minutes)
   schedule:
 
+# Lot 12 : échéances des événements (rappels, cagnotte, vote du skin, saison), toutes les 5 minutes.
+eventsEcheances:
+  enabled: yes
+  # default schedule is */5 * * * * (every 5 minutes)
+  schedule:
+
 # Lot 10 : la Taverne. Minuit toutes les 5 minutes (tirage, clôture, fin de saison), nuit une fois.
 taverneMinuit:
   enabled: yes
