@@ -14,7 +14,7 @@
 | Le gagnant | **Debout sur son socle**, en fausse 3D (`StandingFigure`). Il porte son skin, sa plaque, son titre, son ornement au-dessus de la tête et sa couronne s'il en a une. |
 | Livrables | Maquettes (rangée P), cette spec, le prompt Claude Code. |
 | Roue des classes | Elle devient **« Construis ton équipe »** (§ 5) : du solo au B8. On peut **fixer les classes dont on est sûr** et **ne laisser sur la roue que ses hésitations** ; la roue tire les places restantes. Chaque carte montre les rôles Ankama et la complexité en étoiles, et le bilan dit ce qui manque et si l'équipe est difficile. La roue et le hasard restent au centre. |
-| Paliers et fiche (15 décembre, soir) | Un sélecteur **Leveling / Niveau 200** met l'élément conseillé sous chaque personnage (§ 5.7). Chaque classe a une **fiche** : rôles, ce que fait chaque voie élémentaire, éléments en leveling et à 200, stuffs Huzounet et Dofusbook des membres, liens vers les guides (§ 5.8). Les liens de stuffs du profil sont un lot à part (spec 08.1, maquette P5). |
+| Paliers et fiche (15 décembre, soir) | Un sélecteur **Leveling / Niveau 200** met l'élément conseillé sous chaque personnage (§ 5.7). Chaque classe a une **fiche** : rôles, ce que fait chaque voie élémentaire, éléments en leveling et à 200, Dofusbook des membres (mules comprises), liens vers les guides (§ 5.8). Les liens de stuffs du profil sont un lot à part (spec 08.1, maquette P5). |
 
 ## 1. Ce qui existe (audit du 15 décembre 2026, commit `ee120b2`)
 
@@ -211,17 +211,9 @@ Une réponse légère, à la place de `GET /characters/` et de `GET /ranks`, au 
 - ceux que le membre a équipés (page Apparence) ;
 - **sinon, ceux de son rang d'ancienneté**, calculé comme sur l'accueil :
   - le titre est le nom du rang (« Néophyte » … « Légende ») ;
-  - l'ornement dépend du palier :
-
-    | Rangs | Ornement |
-    |---|---|
-    | Néophyte, Explorateur | Recrue (177) |
-    | Sentinelle, Gardien | Membre (178, `assetId` à vérifier) |
-    | Vétéran, Seigneur | Vétéran (179) |
-    | Héro, Légende | Héros de guilde (180) |
+  - l'ornement est celui du rang (décision du 15 décembre, qui remplace le tableau par paliers 177 à 180 de la v8) : un ornement par rang d'ancienneté, rangé dans `RewardCatalog::RANK_ORNAMENTS` (Néophyte 1, Explorateur 7, Sentinelle 22, Gardien 23, Vétéran 21, Seigneur 125, Héro 74, Légende 80) ;
 
   - Une ligne discrète le dit : « Aucun titre ni ornement équipé : on montre ceux de son rang. »
-  - Ces ornements sont aussi des récompenses d'entraide (spec 10) : à confirmer à l'étape 0. La maquette, qui n'a pas l'ornement Membre, met Recrue jusqu'à Gardien.
 - Pour un membre qui n'a pas de compte relié, c'est la même règle.
 
 **Elle s'ouvre sur le bloc de la roue** (pas une fenêtre de toute la page). On y voit :
@@ -437,14 +429,14 @@ Le titre le dit en clair : « Il manque du soin et de l'entrave ».
 
 ### 5.6 Les conseils et le profil de l'équipe
 
-Le but est de conseiller le joueur **le plus finement possible**, sans jamais présenter une opinion comme un fait : **chaque conseil affiche sa source**, avec un lien.
+Le but est de conseiller le joueur **le plus finement possible**, sans jamais présenter une opinion comme un fait : **chaque conseil affiche sa source** : le site et le titre du guide, sans lien depuis que les liens vers Huzounet et Breakflip ont été retirés (16 décembre).
 
 **« Conseils pour ton équipe »** liste 8 conseils au plus. Chacun a un type, une icône et une bordure de couleur :
 - **✓ synergie** (vert) ;
 - **! vigilance** (jaune) ;
 - **i information** (bleu).
 
-Les règles sont **déclaratives**, dans `utils/teamAdvice.js` : identifiant, type, condition (classes présentes ou absentes, taille de l'équipe), texte à trous, source (libellé et lien). Une fonction pure les évalue, et chaque règle a son test.
+Les règles sont **déclaratives**, dans `utils/teamAdvice.js` : identifiant, type, condition (classes présentes ou absentes, taille de l'équipe), texte à trous, source (libellé). Une fonction pure les évalue, et chaque règle a son test.
 
 **Les règles de départ** :
 
@@ -487,7 +479,7 @@ L'idée de cette carte vient de la « matrice » du Team Builder de yusonara.com
 - **Un clic sur l'élément** passe au suivant (Terre, Feu, Eau, Air, Multi). La carte affiche alors « ton choix », et le palier ne la touche plus.
 - **L'option « La roue tire aussi l'élément »** (décochée par défaut) : la roue tire la classe, puis un élément au hasard parmi ceux conseillés pour le palier. Sans l'option, la carte prend le premier élément conseillé. Pas de seconde roue : l'élément apparaît avec une petite animation de pièce qui se retourne.
 - On garde pour chaque personnage un **rang** dans la liste conseillée (`ei`), et non le nom de l'élément : c'est ce qui permet de changer de palier sans perdre le tirage.
-- **Les éléments conseillés** viennent du guide « Les éléments des classes » de Huzounet : la colonne « leveling » pour le leveling, la colonne « équipe » pour le niveau 200. Multi y figure quand le guide le conseille. Le guide couvre 19 classes : **le Bellaphone n'y est pas encore** (ses éléments sont à confirmer). Ils sont rangés dans `utils/classRoles.js` :
+- **Les éléments conseillés** viennent du guide « Les éléments des classes » de Huzounet : la colonne « leveling » pour le leveling, la colonne « équipe » pour le niveau 200. Multi y figure quand le guide le conseille. Le guide couvre 19 classes : **le Bellaphone n'y est pas encore**. En leveling, on lui conseille Eau ou Feu (décision du 16 décembre) ; à 200, c'est encore à venir. Ils sont rangés dans `utils/classRoles.js` :
 
   | Classe | Leveling | À 200 | Multi | | Classe | Leveling | À 200 | Multi |
   |---|---|---|---|---|---|---|---|---|
@@ -500,7 +492,7 @@ L'idée de cette carte vient de la « matrice » du Team Builder de yusonara.com
   | Eniripsa | Eau, Feu, Air | Air, Feu, Multi | 0/4 | | Huppermage | Terre | Terre, Multi | 4/4 |
   | Iop | Terre, Eau, Air | Terre, Feu | 2/4 | | Ouginak | Eau | Air, Eau | 0/4 |
   | Crâ | Eau, Terre | Multi | 4/4 | | Forgelance | Feu, Eau | Eau, Feu, Multi | 2/4 |
-  | Sadida | Eau, Feu, Air | Air, Multi | 3/4 | | Bellaphone | **à confirmer** | **à confirmer** | à venir |
+  | Sadida | Eau, Feu, Air | Air, Multi | 3/4 | | Bellaphone | Eau, Feu | à venir | à venir |
 
   Pour débuter, Huzounet conseille plutôt un seul élément par personnage et le plus d'éléments différents dans l'équipe.
 **Les couleurs** des éléments : Terre `#c9a27a`, Feu `#f08a5a`, Eau `#6fb3e0`, Air `#9be07a`, Multi `#e8c46a`. Elles sont toujours accompagnées du nom.
@@ -534,9 +526,9 @@ On affiche 8 conseils au plus.
 - **Ce qu'elle contient** (maquette P2, fiche du Sacrieur) :
   - **l'en-tête** : portrait, nom, titre, étoiles de complexité, les 3 rôles Ankama ;
   - **« Les éléments »** : une ligne par voie (Terre, Feu, Eau, Air), avec ce qu'elle fait en quelques mots, « Leveling » (oui ou –), « À 200 » (oui ou –), puis la note multi-élément sur 4. Source affichée : « D'après le guide « Les éléments des classes » de Huzounet, résumé avec nos mots » ;
-  - **« Les stuffs »** : un lien vers les stuffs PvM de Huzounet (`https://huzounet.fr/equipments?mode=pvm`, à filtrer sur la classe), et les 5 stuffs d'XP en sagesse de Huzounet (niveaux 50, 80, 130, 168 et 199 : liens `d-bk.net` de son guide d'XP, valables pour toutes les classes) ;
-  - **« Dans la guilde »** : le nombre de membres qui jouent la classe (personnages et mules actifs), et jusqu'à 6 Dofusbook de membres pour cette classe (pseudo, élément et niveau, lien). Les stuffs mis en avant (lot 08.1) passent en premier ; avant le lot 08.1, on prend le lien Dofusbook du lot 08 ;
-  - **« Pour aller plus loin »** : Huzounet, Duffus (page de la classe), le Guide de classe de Yusonara, Dofusbook, Breakflip.
+  - **« Dans la guilde »** : le nombre de membres qui jouent la classe (personnages et mules actifs), et jusqu'à 6 Dofusbook de membres pour cette classe (pseudo, élément et niveau, lien). **Les mules comptent, et l'on montre leur stuff** (décision du 16 décembre) : un badge « mule » les distingue, les personnages principaux passent en premier, puis le niveau le plus haut. Les stuffs mis en avant (lot 08.1) passeront en premier ; en attendant, on prend le lien Dofusbook du profil d'entraide (lot 08) ;
+  - **« Pour aller plus loin »** : Duffus (page « Classes & Sorts »), Yusonara (Guide de classe et Team Builder), Dofusbook. Ces sites n'ont pas d'adresse stable par classe : on pointe vers leurs pages générales.
+  - **Retirés le 16 décembre** : les stuffs d'XP en sagesse, le lien vers les stuffs PvM de Huzounet, et les liens vers Huzounet et Breakflip.
 - **Les textes « ce qu'elle fait »** sont écrits avec nos mots, d'après Huzounet. On ne recopie ni ses phrases ni les données de Yusonara (qui se réserve ses données). Ils sont rangés dans `utils/classRoles.js` :
 
   | Classe | Terre | Feu | Eau | Air |
@@ -562,7 +554,7 @@ On affiche 8 conseils au plus.
   | Xélor | cible unique par symétrie, désenvoûte | zone à longue portée, gros vol de vie | courte portée, retrait et récupération de PA | cible unique à longue portée, vol de vie de zone |
   | Bellaphone | à venir | à venir | à venir | à venir |
 
-- **Les données de la guilde** : `GET /roues/classes/{breedId}/stuffs` (`ROLE_USER`, scellé pendant Erebordle comme `GET /roues/membres`). Réponse : `{ count, stuffs: [{ characterId, pseudo, level, element, label, url }] }`, 6 stuffs au plus, membres actifs seulement, jamais de pseudo Ankama. Chargé à l'ouverture de la fiche, avec un cache de 5 minutes.
+- **Les données de la guilde** : `GET /roues/classes/{breedId}/stuffs` (`ROLE_USER`, scellé pendant Erebordle comme `GET /roues/membres`). Réponse : `{ count, stuffs: [{ characterId, pseudo, mule, level, element, label, url }] }`, 6 stuffs au plus, membres actifs seulement, jamais de pseudo Ankama. Pour une mule, `characterId` est celui de son personnage principal. Seuls les liens en `https://www.dofusbook.net/` sont rendus. Chargé à l'ouverture de la fiche, avec un cache de 5 minutes.
 - **Les liens externes** s'ouvrent dans un nouvel onglet (`rel="noopener"`). Aucun contenu de ces sites n'est chargé dans la page.
 
 ## 6. La roue des nombres (`/roue/nombres`, maquette P3)
@@ -628,7 +620,7 @@ La roue des membres reste **scellée** pendant une partie d'Erebordle : `GET /ro
     - changer de palier change l'élément des cartes, sauf celles marquées « ton choix » ;
     - la fiche : 4 voies par classe (le Bellaphone affiche « à venir »), « Leveling » et « À 200 » cohérents avec le tableau du § 5.7, fermeture par Échap avec retour du focus ;
     - le but de l'équipe n'apparaît qu'en B6 et plus ;
-  - `teamAdvice` : chaque règle du § 5.6 se déclenche et ne se déclenche pas (une équipe pour chaque cas) ; 6 conseils au plus ; chaque conseil a une source et un lien ;
+  - `teamAdvice` : chaque règle du § 5.6 se déclenche et ne se déclenche pas (une équipe pour chaque cas) ; 8 conseils au plus ; chaque conseil a une source ;
   - `teamProfile` : une équipe tout en dégâts en haut, une équipe de soutien en bas, une équipe de tanks à droite, une équipe vide « équilibrée ».
   - `useWheelSave` : JSON abîmé, ids disparus, `localStorage` indisponible ;
   - les vues :
@@ -643,7 +635,7 @@ La roue des membres reste **scellée** pendant une partie d'Erebordle : `GET /ro
     - 423 pendant une partie d'Erebordle ;
     - `appearance` null sans compte relié ;
     - une seule requête pour les apparences ;
-    - `GET /roues/classes/{breedId}/stuffs` : 6 au plus, sans archivés ni pseudo Ankama, 423 pendant Erebordle, 404 sur une classe inconnue.
+    - `GET /roues/classes/{breedId}/stuffs` : 6 au plus, sans archivés ni pseudo Ankama, les mules comptées et montrées, 423 pendant Erebordle, 404 sur une classe inconnue.
 
 ## 10. Hors de ce lot (idées notées, non retenues pour l'instant)
 
