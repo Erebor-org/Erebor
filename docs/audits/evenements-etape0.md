@@ -273,4 +273,4 @@ Ces réponses l'emportent sur les sections précédentes et sur la spec. La spec
 7. **Les webhooks n8n** seront créés au fur et à mesure (le site n'est pas encore ouvert aux guildeux). La clé `evenements` vise `https://n8n.neitosden.fr/webhook/evenements`. Tant que le webhook n'existe pas, l'envoi échoue sans bloquer : `NotificationService` ne fait qu'écrire un avertissement dans les logs.
 8. **`/media` est public**, sous une empreinte sha256 : c'est le plus efficace (l'image va directement dans `<img>`, avec le cache du navigateur, sans passer par un `Blob`).
 9. **Le rôle Animateur** : l'attribuer ou le retirer est annoncé dans #site_web, comme les autres changements de rôle.
-10. **Les nombres de lignes en prod** : Damien lance lui-même la requête du § 4.1.
+10. **Les nombres de lignes en prod** : Damien a lancé le contrôle le 16 décembre (pod `erebor-app`, conteneur `symfony`). **Aucune des 4 tables n'existe en production** (`information_schema.tables` ne renvoie rien). En prod, la migration de suppression ne fait rien (`DROP TABLE IF EXISTS`) ; elle ne nettoie que la base de dev (2, 2, 2 et 1 lignes de test).
