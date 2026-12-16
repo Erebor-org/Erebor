@@ -213,10 +213,10 @@
               </div>
               <div class="ep-hours" role="radiogroup" aria-label="Heure">
                 <button v-for="h in HOURS" :key="h" type="button" role="radio" class="ep-hour" :aria-checked="form.hour === h" :disabled="isTodayPast(h)" @click="form.hour = h">{{ hourLabel(h) }}</button>
-                <label class="ep-hour-other">
-                  <span>Autre heure</span>
-                  <input v-model="otherHour" type="time" step="900" class="pf-input" />
-                </label>
+                <div class="ep-hour-other">
+                  <span id="ep-hour-other">Autre heure</span>
+                  <ErSelect v-model="otherHour" aria-labelledby="ep-hour-other" placeholder="--:--" :options="QUARTER_HOURS" />
+                </div>
               </div>
               <p v-if="form.day && form.hour && isTodayPast(form.hour)" class="pf-callout pf-callout--error">Cette heure est déjà passée : choisis plus tard.</p>
               <div v-else-if="form.day && form.hour" class="pf-well ep-slot">
@@ -291,6 +291,7 @@
 </template>
 
 <script setup>
+import ErSelect from '@/components/forms/ErSelect.vue';
 import { computed, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import Kicker from '@/components/royaume/Kicker.vue';
@@ -342,6 +343,11 @@ const reached = ref(1);
 const firstStep = computed(() => (editId ? 3 : 1));
 const dungeonQuery = ref('');
 const otherHour = ref('');
+// « Autre heure » : tous les quarts d'heure ; taper « 21 » filtre la liste.
+const QUARTER_HOURS = Array.from({ length: 96 }, (_, i) => {
+  const v = `${String(Math.floor(i / 4)).padStart(2, '0')}:${String((i % 4) * 15).padStart(2, '0')}`;
+  return { value: v, label: v.replace(':', ' h ') };
+});
 
 const submitting = ref(false);
 const submitError = ref('');
@@ -959,7 +965,7 @@ const blocker = computed(() => {
 .ep-hour:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
 .ep-hour[aria-checked='true'] { color: var(--er-gold-pale); border-color: var(--er-gold); box-shadow: inset 0 0 0 1px var(--er-gold); }
 .ep-hour-other { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--er-muted); }
-.ep-hour-other .pf-input { width: 120px; }
+.ep-hour-other .ers { width: 130px; }
 .ep-slot { margin-top: 16px; font-size: 16px; }
 .ep-slot p { margin: 0 0 6px; }
 .ep-slot p:last-child { margin: 0; }

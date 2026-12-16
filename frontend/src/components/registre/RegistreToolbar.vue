@@ -27,17 +27,9 @@
         />
       </label>
       <template v-if="tab === 'active'">
-        <select class="tb-select er-stone-in" :value="filters.cls" aria-label="Classe" @change="set('cls', $event.target.value)">
-          <option value="">Toutes les classes</option>
-          <option v-for="c in classOptions" :key="c.value" :value="c.value">{{ c.label }}</option>
-        </select>
-        <select class="tb-select er-stone-in" :value="filters.recruiter" aria-label="Recruteur" @change="set('recruiter', $event.target.value)">
-          <option value="">Tous les recruteurs</option>
-          <option v-for="r in recruiters" :key="r" :value="r">{{ r }}</option>
-        </select>
-        <select class="tb-select er-stone-in" :value="filters.sort" aria-label="Trier" @change="set('sort', $event.target.value)">
-          <option v-for="s in sorts" :key="s.value" :value="s.value">{{ s.label }}</option>
-        </select>
+        <ErSelect class="tb-pick" trigger-class="tb-select er-stone-in" :model-value="filters.cls" aria-label="Classe" :options="[{ value: '', label: 'Toutes les classes' }, ...classOptions]" @update:model-value="(v) => set('cls', v)" />
+        <ErSelect class="tb-pick" trigger-class="tb-select er-stone-in" :model-value="filters.recruiter" aria-label="Recruteur" :options="[{ value: '', label: 'Tous les recruteurs' }, ...recruiters.map((r) => ({ value: r, label: r }))]" @update:model-value="(v) => set('recruiter', v)" />
+        <ErSelect class="tb-pick" trigger-class="tb-select er-stone-in" :model-value="filters.sort" aria-label="Trier" :options="sorts" @update:model-value="(v) => set('sort', v)" />
       </template>
       <div class="tb-view" role="group" aria-label="Affichage">
         <button type="button" :aria-pressed="view === 'cards' ? 'true' : 'false'" @click="$emit('update:view', 'cards')">Fiches</button>
@@ -60,23 +52,17 @@
         <legend class="tb-adv-title">Filtres avancés</legend>
         <label class="tb-field">
           <span>Rang</span>
-          <select class="er-stone-in" :value="filters.rank" @change="set('rank', $event.target.value)">
-            <option value="">Tous les rangs</option>
-            <option v-for="r in rankOptions" :key="r" :value="r">{{ r }}</option>
-          </select>
+          <ErSelect trigger-class="er-stone-in" :model-value="filters.rank" aria-label="Rang" :options="[{ value: '', label: 'Tous les rangs' }, ...rankOptions.map((r) => ({ value: r, label: r }))]" @update:model-value="(v) => set('rank', v)" />
         </label>
         <label class="tb-field">
           <span>Ancienneté</span>
-          <select class="er-stone-in" :value="filters.tier" @change="set('tier', $event.target.value)">
-            <option value="">Tous les paliers</option>
-            <option v-for="t in tiers" :key="t.name" :value="t.name">{{ t.name }}</option>
-          </select>
+          <ErSelect trigger-class="er-stone-in" :model-value="filters.tier" aria-label="Ancienneté" :options="[{ value: '', label: 'Tous les paliers' }, ...tiers.map((t) => ({ value: t.name, label: t.name }))]" @update:model-value="(v) => set('tier', v)" />
         </label>
         <div class="tb-field">
           <span id="tb-dates">Arrivée entre</span>
           <div class="tb-pair" aria-labelledby="tb-dates">
-            <input type="date" class="er-stone-in" :value="filters.from" aria-label="Date d’arrivée, à partir du" @change="set('from', $event.target.value)" />
-            <input type="date" class="er-stone-in" :value="filters.to" aria-label="Date d’arrivée, jusqu’au" @change="set('to', $event.target.value)" />
+            <ErDateField mode="date" trigger-class="er-stone-in" :model-value="filters.from ?? ''" :max="filters.to || ''" placeholder="Du…" aria-label="Date d’arrivée, à partir du" @update:model-value="(v) => set('from', v)" />
+            <ErDateField mode="date" trigger-class="er-stone-in" :model-value="filters.to ?? ''" :min="filters.from || ''" placeholder="Au…" aria-label="Date d’arrivée, jusqu’au" @update:model-value="(v) => set('to', v)" />
           </div>
         </div>
         <div v-for="r in ranges" :key="r.label" class="tb-field">
@@ -104,6 +90,8 @@
 </template>
 
 <script setup>
+import ErDateField from '@/components/forms/ErDateField.vue';
+import ErSelect from '@/components/forms/ErSelect.vue';
 import { computed, ref } from 'vue';
 import { CLASS_KEYS, classLabel } from '@/utils/classes';
 import { SORTS } from '@/utils/registre';
@@ -193,7 +181,8 @@ const moreLabel = computed(() => {
 .tb-search input::placeholder { color: var(--er-faint); }
 .tb-search:focus-within { outline: 2px solid var(--ring); outline-offset: 2px; }
 .tb-glass { fill: none; stroke: var(--er-gold); stroke-width: 2; }
-.tb-select { height: 44px; padding: 0 10px; font: inherit; max-width: 100%; }
+.tb-pick { flex: 0 1 auto; min-width: 180px; max-width: 100%; }
+:deep(.tb-select) { height: 44px; padding: 0 10px; font: inherit; max-width: 100%; }
 .tb-view { display: flex; border: 1px solid color-mix(in srgb, var(--er-gold) 50%, transparent); }
 .tb-view button {
   height: 42px;
@@ -229,7 +218,7 @@ const moreLabel = computed(() => {
 }
 .tb-adv-title { padding: 0 6px; font-family: var(--er-font-display); font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--er-gold-light); }
 .tb-field { display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--er-muted); }
-.tb-field select, .tb-field input { height: 40px; padding: 0 10px; font: inherit; color: var(--er-text); min-width: 0; width: 100%; }
+.tb-field input, .tb-field :deep(.ers-trigger), .tb-field :deep(.erd-trigger) { height: 40px; padding: 0 10px; font: inherit; color: var(--er-text); min-width: 0; width: 100%; }
 .tb-pair { display: flex; gap: 8px; }
 .tb-check { display: flex; align-items: center; gap: 8px; align-self: end; min-height: 40px; color: var(--er-text); }
 .tb-chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -257,5 +246,5 @@ const moreLabel = computed(() => {
   text-decoration: underline;
   cursor: pointer;
 }
-.tb button:focus-visible, .tb select:focus-visible, .tb-field input:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.tb button:focus-visible, .tb :deep(button:focus-visible), .tb-field input:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 </style>

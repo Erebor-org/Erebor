@@ -7,11 +7,7 @@
 
         <label class="tl-pick">
           <span class="tl-sr">Outil</span>
-          <select class="er-stone-in tl-pick-select" :value="current?.to" @change="go($event.target.value)">
-            <option v-for="t in tools" :key="t.key" :value="t.to">
-              {{ t.label }}{{ allCounts[t.key] != null ? ` (${allCounts[t.key]})` : '' }}
-            </option>
-          </select>
+          <ErSelect trigger-class="er-stone-in tl-pick-select" aria-label="Outil" :model-value="current?.to" :options="tools.map((t) => ({ value: t.to, label: t.label, hint: allCounts[t.key] != null ? String(allCounts[t.key]) : undefined }))" @update:model-value="go" />
         </label>
 
         <FramePanel variant="pierre" still class="tl-rail">
@@ -55,6 +51,7 @@
 </template>
 
 <script setup>
+import ErSelect from '@/components/forms/ErSelect.vue';
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/authStore';
@@ -228,7 +225,7 @@ function go(to) {
   .tl-nav { position: static; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 10px; }
   .tl-rail, .tl-rail-note { display: none; }
   .tl-pick { display: block; flex: 1; min-width: 200px; }
-  .tl-pick-select {
+  :deep(.tl-pick-select) {
     width: 100%;
     height: 44px;
     padding: 0 12px;

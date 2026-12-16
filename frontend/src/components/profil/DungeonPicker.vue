@@ -10,13 +10,9 @@
           @click="band = b.key"
         >{{ b.label }}</button>
       </div>
-      <label class="dp-area">
-        <span class="pf-sr-only">Zone</span>
-        <select v-model="areaId" class="pf-select">
-          <option value="">Toutes les zones</option>
-          <option v-for="a in areas" :key="a.id" :value="String(a.id)">{{ a.name }}</option>
-        </select>
-      </label>
+      <div class="dp-area">
+        <ErSelect v-model="areaId" aria-label="Zone" :options="[{ value: '', label: 'Toutes les zones' }, ...areas.map((a) => ({ value: String(a.id), label: a.name }))]" />
+      </div>
       <label class="dp-search">
         <span class="pf-sr-only">Chercher un donjon</span>
         <input v-model="query" type="search" class="pf-input" placeholder="Chercher un donjon…" />
@@ -124,6 +120,7 @@
 </template>
 
 <script setup>
+import ErSelect from '@/components/forms/ErSelect.vue';
 import { computed, onMounted, reactive, ref } from 'vue';
 import StateIcon from './StateIcon.vue';
 import { referentials, me } from '@/services/profileApi';

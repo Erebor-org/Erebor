@@ -89,15 +89,20 @@
               placeholder="Rechercher un légendaire..."
               class="flex-1 min-w-0 bg-theme-bg-muted border border-theme-border text-theme-text rounded-xl py-2 px-4 text-sm focus:outline-none focus:ring-2 focus:ring-theme-primary"
             />
-            <select v-model="equipmentType" class="bg-theme-bg-muted border border-theme-border text-theme-text rounded-xl py-2 px-3 text-sm" aria-label="Type d'équipement">
-              <option value="all">Tous les types</option>
-              <option v-for="t in equipmentTypes" :key="t.key" :value="t.key">{{ t.label }} ({{ t.count }})</option>
-            </select>
-            <select v-model="sortKey" class="bg-theme-bg-muted border border-theme-border text-theme-text rounded-xl py-2 px-3 text-sm" aria-label="Tri">
-              <option value="progress">Les plus avancés</option>
-              <option value="cost">Les moins chers à finir</option>
-              <option value="name">Par nom</option>
-            </select>
+            <ErSelect
+              v-model="equipmentType"
+              class="min-w-[190px]"
+              trigger-class="bg-theme-bg-muted border border-theme-border text-theme-text rounded-xl py-2 px-3 text-sm"
+              aria-label="Type d'équipement"
+              :options="[{ value: 'all', label: 'Tous les types' }, ...equipmentTypes.map((t) => ({ value: t.key, label: t.label, hint: `${t.count}` }))]"
+            />
+            <ErSelect
+              v-model="sortKey"
+              class="min-w-[210px]"
+              trigger-class="bg-theme-bg-muted border border-theme-border text-theme-text rounded-xl py-2 px-3 text-sm"
+              aria-label="Tri"
+              :options="[{ value: 'progress', label: 'Les plus avancés' }, { value: 'cost', label: 'Les moins chers à finir' }, { value: 'name', label: 'Par nom' }]"
+            />
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button v-for="g in groupFilters" :key="g.key" @click="group = g.key" class="gw-filter" :class="{ 'gw-filter--active': group === g.key }">{{ g.label }}</button>
@@ -154,6 +159,7 @@
 </template>
 
 <script setup>
+import ErSelect from '@/components/forms/ErSelect.vue';
 import { ref, computed, watch, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import Gw2LegendaryCard from '@/components/gw2/Gw2LegendaryCard.vue';

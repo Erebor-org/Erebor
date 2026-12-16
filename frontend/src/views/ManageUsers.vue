@@ -63,16 +63,15 @@
         <template #cell-role="{ row }">
           <span class="us-role">
             <span class="us-dot" :style="{ background: roleColor(row.role) }" aria-hidden="true"></span>
-            <select
-              class="er-stone-in tool-input us-select"
-              :value="row.role"
+            <ErSelect
+              class="us-select"
+              trigger-class="er-stone-in tool-input"
+              :model-value="row.role"
               :disabled="savingId === row.id"
               :aria-label="`Rôle de ${row.username}`"
-              @change="changeRole(row, $event.target.value)"
-            >
-              <option v-if="row.role === 'ROLE_DAMS'" value="ROLE_DAMS" disabled>Dams</option>
-              <option v-for="r in roleOptions" :key="r.value" :value="r.value">{{ r.label }}</option>
-            </select>
+              :options="[...(row.role === 'ROLE_DAMS' ? [{ value: 'ROLE_DAMS', label: 'Dams', disabled: true }] : []), ...roleOptions]"
+              @update:model-value="(v) => changeRole(row, v)"
+            />
             <label class="us-animator" :title="animatorOption.help">
               <input
                 type="checkbox"
@@ -89,17 +88,15 @@
           <span class="us-char" :class="{ 'is-none': !row.characterId }">
             <img v-if="linked(row)" :src="getClassIcon(linked(row).class, linked(row))" alt="" class="us-portrait" width="32" height="32" />
             <span v-else class="us-portrait us-portrait--none" aria-hidden="true">?</span>
-            <select
-              class="er-stone-in tool-input us-select"
-              :value="row.characterId ?? ''"
+            <ErSelect
+              class="us-select"
+              trigger-class="er-stone-in tool-input"
+              :model-value="row.characterId ?? ''"
               :disabled="savingId === row.id"
               :aria-label="`Personnage lié à ${row.username}`"
-              @change="changeCharacter(row, $event.target.value)"
-            >
-              <option value="">Aucun personnage lié</option>
-              <option v-if="row.character && !activeIds.has(row.character.id)" :value="row.character.id">{{ row.character.pseudo }} (archivé)</option>
-              <option v-for="c in characters" :key="c.id" :value="c.id">{{ c.pseudo }}</option>
-            </select>
+              :options="characterOptions(row)"
+              @update:model-value="(v) => changeCharacter(row, v)"
+            />
           </span>
         </template>
         <template #cell-actions="{ row }">
@@ -199,6 +196,7 @@
 </template>
 
 <script setup>
+import ErSelect from '@/components/forms/ErSelect.vue';
 import { computed, onMounted, ref } from 'vue';
 import axios from '@/config/axios';
 import RegistreToolsLayout from '@/components/registre/tools/RegistreToolsLayout.vue';
@@ -419,6 +417,15 @@ async function changeAnimator(user, checked) {
   }
 }
 
+/** Les choix du personnage lié : aucun, l'ancien s'il est archivé, puis les personnages actifs. */
+function characterOptions(row) {
+  return [
+    { value: '', label: 'Aucun personnage lié' },
+    ...(row.character && !activeIds.value.has(row.character.id) ? [{ value: row.character.id, label: `${row.character.pseudo} (archivé)` }] : []),
+    ...characters.value.map((c) => ({ value: c.id, label: c.pseudo })),
+  ];
+}
+
 async function changeCharacter(user, value) {
   const previous = user.characterId;
   const characterId = value === '' ? null : Number(value);
@@ -474,10 +481,11 @@ onMounted(() => Promise.all([load(), loadCharacters()]));
 .us-role { flex-wrap: wrap; }
 .us-animator { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 4px; color: var(--er-text-soft); font-size: 14px; cursor: pointer; white-space: nowrap; }
 .us-animator input { width: 18px; height: 18px; accent-color: var(--er-gold); }
-.us-select { min-height: 36px; padding-top: 4px; padding-bottom: 4px; font-size: 14px; flex: 1; min-width: 0; }
+.us-select { flex: 1; min-width: 0; }
+.us-select :deep(.ers-trigger) { min-height: 36px; padding-top: 4px; padding-bottom: 4px; font-size: 14px; }
 .us-portrait { flex: none; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--er-line); object-fit: cover; }
 .us-portrait--none { display: inline-flex; align-items: center; justify-content: center; color: var(--er-red-bright); font-weight: 700; }
-.us-char.is-none .us-select { color: var(--er-red-bright); border-color: color-mix(in srgb, var(--er-red-bright) 55%, transparent); }
+.us-char.is-none .us-select :deep(.ers-trigger) { color: var(--er-red-bright); border-color: color-mix(in srgb, var(--er-red-bright) 55%, transparent); }
 .us-actions { display: inline-flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 .us-reset { margin: 0; text-align: center; }
 .us-reset-box { display: flex; flex-direction: column; gap: 12px; font-size: 16px; color: var(--er-text-soft); }

@@ -117,12 +117,13 @@
               />
             </div>
             <div>
-              <label class="block text-theme-text font-medium mb-2">Sélection</label>
-              <select class="w-full px-4 py-2 bg-theme-bg border border-theme-border rounded-lg focus:ring-2 focus:ring-theme-ring focus:border-theme-primary transition-colors">
-                <option>Option 1</option>
-                <option>Option 2</option>
-                <option>Option 3</option>
-              </select>
+              <label for="td-select" class="block text-theme-text font-medium mb-2">Sélection</label>
+              <ErSelect
+                id="td-select"
+                v-model="demoChoice"
+                trigger-class="w-full px-4 py-2 bg-theme-bg border border-theme-border rounded-lg focus:ring-2 focus:ring-theme-ring focus:border-theme-primary transition-colors"
+                :options="['Option 1', 'Option 2', 'Option 3'].map((o) => ({ value: o, label: o }))"
+              />
             </div>
           </div>
         </div>
@@ -189,10 +190,13 @@
 </template>
 
 <script setup>
+import ErSelect from '@/components/forms/ErSelect.vue';
 import { useThemeStore } from '@/stores/themeStore'
+import { ref } from 'vue'
 import ThemeToggle from '@/components/ThemeToggle.vue'
 
 const themeStore = useThemeStore()
+const demoChoice = ref('Option 1')
 </script>
 
 <style scoped>

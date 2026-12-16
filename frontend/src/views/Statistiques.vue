@@ -14,37 +14,20 @@
 
       <!-- Filtres : rang, recruteur, période d'arrivée ; ils se combinent -->
       <div class="sp-filters">
-        <label class="sp-field">
-          <span class="er-sr-only">Rang</span>
-          <select v-model="roleId" class="er-stone-in sp-select">
-            <option value="">Tous les rangs</option>
-            <optgroup v-if="breakdown.tiers.length" label="Ancienneté">
-              <option v-for="t in breakdown.tiers" :key="t.id" :value="String(t.id)">{{ t.name }}</option>
-            </optgroup>
-            <optgroup v-if="breakdown.functions.length" label="Fonction">
-              <option v-for="f in breakdown.functions" :key="f.id" :value="String(f.id)">{{ f.name }}</option>
-            </optgroup>
-          </select>
-        </label>
-        <label class="sp-field">
-          <span class="er-sr-only">Recruteur</span>
-          <select v-model="recruiterId" class="er-stone-in sp-select">
-            <option value="">Tous les recruteurs</option>
-            <option v-for="r in recruiters" :key="r.id" :value="String(r.id)">{{ r.pseudo }}</option>
-          </select>
-        </label>
+        <ErSelect v-model="roleId" class="sp-select" trigger-class="er-stone-in" aria-label="Rang" :options="roleOptions" />
+        <ErSelect
+          v-model="recruiterId"
+          class="sp-select"
+          trigger-class="er-stone-in"
+          aria-label="Recruteur"
+          :options="[{ value: '', label: 'Tous les recruteurs' }, ...recruiters.map((r) => ({ value: String(r.id), label: r.pseudo }))]"
+        />
         <span class="sp-filter-label" aria-hidden="true">Arrivés</span>
         <SegmentedButtons v-model="period" :options="PERIODS" aria-label="Période d’arrivée" />
         <template v-if="period === 'custom'">
-          <label class="sp-field">
-            <span class="er-sr-only">Arrivés à partir du</span>
-            <input v-model="customStart" type="date" class="er-stone-in sp-date" :max="customEnd || today" />
-          </label>
+          <ErDateField v-model="customStart" mode="date" class="sp-date" trigger-class="er-stone-in" aria-label="Arrivés à partir du" placeholder="Du…" :max="customEnd || today" />
           <span class="sp-to" aria-hidden="true">au</span>
-          <label class="sp-field">
-            <span class="er-sr-only">Arrivés jusqu’au</span>
-            <input v-model="customEnd" type="date" class="er-stone-in sp-date" :min="customStart || undefined" :max="today" />
-          </label>
+          <ErDateField v-model="customEnd" mode="date" class="sp-date" trigger-class="er-stone-in" aria-label="Arrivés jusqu’au" placeholder="Au…" :min="customStart || ''" :max="today" />
         </template>
         <span class="sp-scope" role="status">{{ scopeText }}</span>
       </div>
@@ -200,6 +183,8 @@
 </template>
 
 <script setup>
+import ErDateField from '@/components/forms/ErDateField.vue';
+import ErSelect from '@/components/forms/ErSelect.vue';
 import MemberPortrait from '@/components/royaume/MemberPortrait.vue';
 // « Le recensement d'Erebor » (spec 07) : la page Statistiques, pour tout membre connecté.
 // Les comptes viennent de GET /statistics (SQL agrégé) ; la mise en forme de utils/statistics.js.
@@ -328,6 +313,12 @@ const kpis = computed(() => {
 });
 
 const breakdown = computed(() => rankBreakdown(ranks.value, stats.value?.memberRolesDistribution, total.value));
+// Le filtre de rang : les paliers d'ancienneté, puis les rangs de fonction.
+const roleOptions = computed(() => [
+  { value: '', label: 'Tous les rangs' },
+  ...breakdown.value.tiers.map((t) => ({ value: String(t.id), label: t.name, group: 'Ancienneté' })),
+  ...breakdown.value.functions.map((f) => ({ value: String(f.id), label: f.name, group: 'Fonction' })),
+]);
 
 const tierItems = computed(() => breakdown.value.tiers.map((t) => ({
   key: t.id,
@@ -515,16 +506,16 @@ onBeforeUnmount(() => scroller?.removeEventListener('scroll', onScroll));
 
 /* Filtres */
 .sp-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.sp-field { display: contents; }
-.sp-select,
-.sp-date {
+.sp-select { min-width: 210px; }
+.sp-date { min-width: 190px; }
+.sp-select :deep(.ers-trigger),
+.sp-date :deep(.erd-trigger) {
   min-height: 44px;
   padding: 0 12px;
-  font: inherit;
   font-size: 16px;
 }
-.sp-select:focus-visible,
-.sp-date:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+.sp-select :deep(.ers-trigger:focus-visible),
+.sp-date :deep(.erd-trigger:focus-visible) { outline: 2px solid var(--ring); outline-offset: 1px; }
 .sp-filter-label {
   margin-left: 8px;
   font-family: var(--er-font-display);

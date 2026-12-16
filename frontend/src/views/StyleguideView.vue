@@ -117,13 +117,10 @@
           Échap ferme la visite. Avec « réduire les animations », la montagne est figée.
         </p>
         <div class="sg-row">
-          <label class="sg-inline">
-            Rang du membre
-            <select v-model.number="mountainRank" class="sg-select">
-              <option :value="-1">Aucun personnage lié</option>
-              <option v-for="(r, i) in ranks" :key="r.name" :value="i">{{ r.name }}</option>
-            </select>
-          </label>
+          <div class="sg-inline">
+            <span id="sg-rank">Rang du membre</span>
+            <ErSelect v-model="mountainRank" class="sg-pick" trigger-class="sg-select" aria-labelledby="sg-rank" :options="[{ value: -1, label: 'Aucun personnage lié' }, ...ranks.map((r, i) => ({ value: i, label: r.name }))]" />
+          </div>
           <label class="sg-inline"><input v-model="mountainFallback" type="checkbox" /> Forcer la version de secours</label>
         </div>
         <p v-if="scene3d !== 'montagne'" class="sg-note">
@@ -265,6 +262,7 @@
 </template>
 
 <script setup>
+import ErSelect from '@/components/forms/ErSelect.vue';
 import { computed, defineAsyncComponent, nextTick, onMounted, ref } from 'vue';
 import { useThemeStore } from '@/stores/themeStore';
 import FramePanel from '@/components/royaume/FramePanel.vue';
@@ -451,7 +449,8 @@ const colors = [
 .sg-ornament figcaption { font-size: 13px; color: var(--er-muted); }
 .sg-stack { display: flex; flex-direction: column; gap: 16px; }
 .sg-inline { display: inline-flex; align-items: center; gap: 10px; }
-.sg-select {
+.sg-pick { min-width: 240px; }
+:deep(.sg-select) {
   min-height: 40px;
   padding: 0 10px;
   font: inherit;

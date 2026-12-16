@@ -33,11 +33,15 @@
           :label="`Métiers de ${character.pseudo}`"
           @update:model-value="(v) => $emit('update-jobs', v)"
         />
-        <label class="pf-sr-only" :for="`${panelId}-add`">Ajouter un métier à {{ character.pseudo }}</label>
-        <select :id="`${panelId}-add`" class="pf-select cjr-add" :value="''" @change="add($event)">
-          <option value="">+ Ajouter un métier…</option>
-          <option v-for="j in free" :key="j.id" :value="j.id">{{ j.name }}</option>
-        </select>
+        <ErSelect
+          :id="`${panelId}-add`"
+          class="cjr-add"
+          :model-value="null"
+          placeholder="+ Ajouter un métier…"
+          :aria-label="`Ajouter un métier à ${character.pseudo}`"
+          :options="free.map((j) => ({ value: j.id, label: j.name }))"
+          @update:model-value="add"
+        />
       </div>
       <div v-if="character.type === 'mule' && manage" class="cjr-mule">
         <button type="button" class="pf-btn pf-btn--sm" @click="$emit('rename')">Renommer</button>
@@ -48,6 +52,7 @@
 </template>
 
 <script setup>
+import ErSelect from '@/components/forms/ErSelect.vue';
 import { computed } from 'vue';
 import PlayedFields from './PlayedFields.vue';
 import ElementDots from './ElementDots.vue';
@@ -71,9 +76,8 @@ const emit = defineEmits(['toggle', 'update-jobs', 'rename', 'change-class']);
 const panelId = computed(() => `cjr-${props.character.type}-${props.character.id}`);
 const free = computed(() => props.jobs.filter((j) => !props.list.some((r) => r.jobId === j.id)));
 
-function add(event) {
-  const id = Number(event.target.value);
-  event.target.value = '';
+function add(value) {
+  const id = Number(value);
   if (id) emit('update-jobs', [...props.list, { jobId: id, level: null }]);
 }
 </script>
