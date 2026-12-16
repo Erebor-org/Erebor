@@ -7,9 +7,10 @@ use App\Taverne\TaverneVocabulary as V;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
- * Le vivier de l'Avis de recherche : les boss de donjon tirables (seuls des boss tombent en énigme,
- * décision du 15 décembre 2026 ; les recherchés restent des essais), un par nom, complets pour
- * l'affiche (zone, niveau, famille, un butin avec icône : spec 10.1, § 1).
+ * Le vivier de l'Avis de recherche : les monstres recherchés seulement (décision du 16 décembre
+ * 2026), un par nom, complets pour l'affiche (zone, niveau, famille, un butin avec icône :
+ * spec 10.1, § 1). Ils sont moins nombreux que la fenêtre sans répétition : le tirage reprend
+ * alors le plus anciennement tiré (PuzzleDrawer).
  */
 final class AvisPool implements TargetPool
 {
@@ -26,7 +27,7 @@ final class AvisPool implements TargetPool
 
     public function candidates(string $level): array
     {
-        return $this->monsters->pool(array_values(array_intersect(V::AVIS_POOL, V::DRAWN_MONSTERS)), V::AVIS);
+        return $this->monsters->pool(V::AVIS_POOL, V::AVIS);
     }
 
     public function noRepeatDays(): int

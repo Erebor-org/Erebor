@@ -29,7 +29,7 @@ export const GAMES = {
     blurb: 'Quatre objets, trois maillons : nomme une ressource commune aux recettes de deux objets voisins.',
   },
   AVIS: {
-    slug: 'avis', label: 'Avis de recherche', to: '/taverne/avis', ready: true, sub: 'Boss de donjon',
+    slug: 'avis', label: 'Avis de recherche', to: '/taverne/avis', ready: true, sub: 'Monstres recherchés',
     blurb: 'Une affiche « Recherché » : la zone et le niveau d’abord, puis la famille, le butin et la silhouette. Qui est la cible ?',
   },
 };
@@ -78,7 +78,7 @@ export const FREE_MODES = {
     },
   },
   EREBORDLE: { noun: 'membres', levels: { NORMAL: 'Les membres actifs, par leur personnage principal' } },
-  AVIS: { noun: 'cibles', levels: { NORMAL: 'Les boss de donjon' } },
+  AVIS: { noun: 'cibles', levels: { NORMAL: 'Les monstres recherchés' } },
 };
 export const freeLevels = (game) => Object.keys(FREE_MODES[game]?.levels || { NORMAL: '' });
 

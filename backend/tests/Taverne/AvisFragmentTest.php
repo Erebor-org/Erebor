@@ -11,7 +11,8 @@ use App\Taverne\TaverneVocabulary as V;
 /**
  * Avis de recherche et Fragment (10b, étape 2) : les deux démarrent à « Jouer » ; l'affiche
  * montre zone et niveau, puis famille, butin et silhouette ; le cadre de Fragment s'élargit à
- * chaque essai raté et vise un boss ou une classe. La réponse ne part qu'à la fin.
+ * chaque essai raté et vise un boss ou une classe. L'Avis ne connaît que les monstres recherchés
+ * (énigme, recherche et essais : décision du 16 décembre 2026). La réponse ne part qu'à la fin.
  */
 class AvisFragmentTest extends TaverneTestCase
 {
@@ -25,7 +26,9 @@ class AvisFragmentTest extends TaverneTestCase
         $this->fullMonster(2, 'Tofu Royal', V::MONSTER_BOSS, 60, 102, 1, [1, 2], [12, 21]);
         $this->fullMonster(3, 'Dragoeuf Ardoise', V::MONSTER_AVIS, 20, 201, 2, [2], [21], 99001);
         $this->fullMonster(4, 'Bouftou', V::MONSTER_MONSTRE, 10, 101, 1, [1], [11, 12]);
+        $this->fullMonster(5, 'Sam Sagaz', V::MONSTER_AVIS, 20, 201, 2, [2], [21]);
         $this->db->executeStatement("UPDATE dofus_monster SET drops = '[500, 501]' WHERE id = 3");
+        $this->db->executeStatement("UPDATE dofus_monster SET drops = '[500]' WHERE id = 5");
         // Un butin avec icône : sans lui, un monstre n'est pas complet pour l'affiche (spec 10.1, § 1).
         $this->db->executeStatement("UPDATE dofus_monster SET drops = '[500]' WHERE id IN (1, 2)");
         $this->db->executeStatement(<<<'SQL'
@@ -65,7 +68,10 @@ class AvisFragmentTest extends TaverneTestCase
         $this->assertSame([1, 2], array_values(array_filter($fragment, fn ($id) => $id > 0)), 'les boss seulement');
 
         $this->fullMonster(7, 'Boss sans zone', V::MONSTER_BOSS, 70, 102, 1, [], []);
-        $this->assertSame([1, 2], $c->get(AvisPool::class)->candidates(V::LEVEL_NORMAL), 'les boss avec une zone : ni les recherchés (décision du 15 décembre 2026) ni les monstres');
+        $this->fullMonster(8, 'Recherché sans zone', V::MONSTER_AVIS, 70, 201, 2, [], []);
+        $this->db->executeStatement("UPDATE dofus_monster SET drops = '[500]' WHERE id = 8");
+        $this->forgetEligibility();
+        $this->assertSame([3, 5], $c->get(AvisPool::class)->candidates(V::LEVEL_NORMAL), 'les recherchés avec une zone seulement, jamais un boss (décision du 16 décembre 2026)');
         $this->assertContains(7, $c->get(FragmentPool::class)->candidates(V::LEVEL_NORMAL), 'Fragment n\'a pas besoin de zone');
     }
 
@@ -82,9 +88,13 @@ class AvisFragmentTest extends TaverneTestCase
         $this->assertNull($started['board'], 'pas d\'image de plateau');
         $this->assertStringNotContainsString('Dragoeuf', $this->raw());
 
-        $this->requestAs($this->player, 'POST', '/taverne/avis/daily/guess', ['value' => 'Bouftou']);
-        $this->assertSame(400, $this->status(), 'un monstre ordinaire n\'est pas recherché');
-        $r = $this->requestAs($this->player, 'POST', '/taverne/avis/daily/guess', ['value' => 'Tofu Royal']);
+        foreach (['Bouftou' => 'un monstre ordinaire', 'Tofu Royal' => 'un boss'] as $name => $what) {
+            $this->requestAs($this->player, 'POST', '/taverne/avis/daily/guess', ['value' => $name]);
+            $this->assertSame([400, 'L\'affiche ne recherche que des monstres recherchés.'], [$this->status(), json_decode($this->raw(), true)['message']], $what . ' n\'est pas recherché');
+        }
+        $search = $this->requestAs($this->player, 'GET', '/taverne/search/wanted?q=a');
+        $this->assertSame(['Dragoeuf Ardoise', 'Sam Sagaz'], array_column($search['items'], 'name'), 'la recherche de l\'Avis : les recherchés seulement, pas Tofu Royal ni Bouftou Royal');
+        $r = $this->requestAs($this->player, 'POST', '/taverne/avis/daily/guess', ['value' => 'Sam Sagaz']);
         $this->assertSame([1, false, V::STATUS_PLAYING], [$r['misses'], $r['last']['correct'], $r['status']]);
 
         $this->misses(V::AVIS, 8);

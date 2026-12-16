@@ -20,9 +20,10 @@ class CommandsTest extends TaverneTestCase
         parent::setUp();
         $this->monster(1, 'Bouftou Royal', V::MONSTER_BOSS);
         $this->monster(2, 'Kwak', V::MONSTER_MONSTRE);
-        // Un butin avec icône : l'Avis de recherche ne tire que des cibles complètes (spec 10.1, § 1).
+        $this->monster(3, 'Sam Sagaz', V::MONSTER_AVIS);
+        // Un butin avec icône : l'Avis de recherche ne tire que des recherchés complets (spec 10.1, § 1).
         $this->db->executeStatement("INSERT INTO dofus_item (id, name, icon_id, type_id, level, set_id, is_active, synced_at) VALUES (500, 'Laine de Bouftou', 500, 15, 1, NULL, true, now())");
-        $this->db->executeStatement("UPDATE dofus_monster SET drops = '[500]' WHERE id = 1");
+        $this->db->executeStatement("UPDATE dofus_monster SET drops = '[500]' WHERE id IN (1, 3)");
     }
 
     private function runCommand(string $command, array $options = []): string

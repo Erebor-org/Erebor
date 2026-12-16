@@ -16,7 +16,8 @@ use Doctrine\DBAL\Connection;
  * Avis de recherche (spec 10, § 5 ; 10b) : une affiche « Recherché », sans prime (décision du
  * 14 déc. 2026). Elle montre dès « Jouer » la zone et le niveau de la cible ; la famille, un objet
  * de son butin puis sa silhouette s'ouvrent après 4, 8 et 12 essais ratés (Norm). Un essai est un
- * recherché ou un boss, donné par son id ou son nom ; il est juste ou non.
+ * monstre recherché seulement (décision du 16 décembre 2026), donné par son id ou son nom ; il
+ * est juste ou non.
  */
 final class AvisRules implements GameRules, BoardData
 {
@@ -51,7 +52,7 @@ final class AvisRules implements GameRules, BoardData
 
     public function evaluate(array $puzzle, mixed $value, array $guesses = []): GuessResult
     {
-        $id = $this->monsters->resolve($value, V::AVIS_POOL, 'L\'affiche ne recherche que des monstres recherchés ou des boss de donjon.', V::AVIS, $puzzle['answer_ref']);
+        $id = $this->monsters->resolve($value, V::AVIS_POOL, 'L\'affiche ne recherche que des monstres recherchés.', V::AVIS, $puzzle['answer_ref']);
         $guess = $this->monsters->get($id);
         $answer = $this->monsters->get($puzzle['answer_ref']);
 

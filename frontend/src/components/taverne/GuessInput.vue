@@ -74,7 +74,7 @@ import { serverImg } from '@/utils/taverne';
 
 const props = defineProps({
   // `text` : une saisie libre, sans liste (Panoplie, spec 10.1, § 4 : le serveur rapproche le nom).
-  kind: { type: String, required: true, validator: (v) => ['monsters', 'members', 'fragment', 'items', 'resources', 'text'].includes(v) },
+  kind: { type: String, required: true, validator: (v) => ['monsters', 'wanted', 'members', 'fragment', 'items', 'resources', 'text'].includes(v) },
   level: { type: String, default: null },
   placeholder: { type: String, default: '' },
   disabled: { type: Boolean, default: false },
@@ -91,7 +91,7 @@ const optionLabel = (item) => (props.kind === 'members'
   ? [item.name, item.className, item.arrival && `arrivée en ${item.arrival}`, item.recruiter && `recruteur : ${item.recruiter}`].filter(Boolean).join(', ')
   : item.name);
 const isText = computed(() => props.kind === 'text');
-const listLabel = computed(() => ({ monsters: 'Monstres', members: 'Membres', fragment: 'Boss et classes', items: 'Pièces de panoplie', resources: 'Ressources' }[props.kind]));
+const listLabel = computed(() => ({ monsters: 'Monstres', wanted: 'Monstres recherchés', members: 'Membres', fragment: 'Boss et classes', items: 'Pièces de panoplie', resources: 'Ressources' }[props.kind]));
 
 const input = ref(null);
 const text = ref('');
