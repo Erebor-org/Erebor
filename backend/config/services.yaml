@@ -24,6 +24,10 @@ parameters:
   # Entraide (lot 09) : deux sorties datées à moins de cet écart (en minutes) sont au même
   # créneau ; être accepté sur l'une retire le membre des autres (spec 09, § 3).
   app.entraide.conflict_window: 120
+  # Événements (lot 12, spec 12 § 5, barème validé le 16 décembre 2026) : les points des places 1 à
+  # 10 « à la F1 », et ceux de chaque présent. Figés à la publication des résultats.
+  app.events.points: { 1: 25, 2: 18, 3: 15, 4: 12, 5: 10, 6: 8, 7: 6, 8: 4, 9: 2, 10: 1 }
+  app.events.participation_points: 5
   # Taverne (lot 10, spec 10 § 4) : une cible déjà tirée ne revient pas avant ce nombre de jours
   # (Erebordle : sa propre fenêtre, ou tant qu'il reste des membres jamais tirés) ; poids des
   # points de Dofusdle Expert.
@@ -136,6 +140,13 @@ when@test:
       public: true
     App\Entraide\EntraideDeadlines:
       autowire: true
+      public: true
+    # Les tests des événements (lot 12) appellent les services directement.
+    App\Events\:
+      resource: '../src/Events/'
+      exclude: '../src/Events/{EventVocabulary.php,EventError.php,Text.php,EventMoment.php,EventRanking.php,EventSeason.php}'
+      autowire: true
+      autoconfigure: true
       public: true
     # Visuels du jeu : un pack presque vide (VERSION, plus quelques images générées pour la Taverne :
     # le monstre 99001 et des poses d'attente de l'Iop et du Crâ), quel que soit DOFUS_ASSETS_DIR du
