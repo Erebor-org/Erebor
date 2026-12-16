@@ -80,6 +80,15 @@ final class RegistrationService
         });
     }
 
+    /** Les contrôles d'une inscription, sans rien écrire (avant de traiter l'image d'un skin). */
+    public function assertCanEnrol(CommunityEvent $e, User $user): void
+    {
+        $this->members->main($user);
+        if (!EventMoment::registrationOpen($e, $this->clock->now())) {
+            throw EventError::refused('registration_closed', $e->isSkin() ? 'Le dépôt des skins est clos.' : 'Les inscriptions sont closes.');
+        }
+    }
+
     public function updateProspection(CommunityEvent $e, User $user, ?int $prospection): Registration
     {
         $prospection = $this->checkProspection($e, $prospection);

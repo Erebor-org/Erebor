@@ -10,7 +10,9 @@ use App\Events\EventError;
 use App\Events\EventSeason;
 use App\Events\EventVocabulary as V;
 use App\Tests\DatabaseTestCase;
+use Lexik\Bundle\JWTAuthenticationBundle\Services\JWTTokenManagerInterface;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 /**
  * Base des tests des événements : une horloge figée au mercredi 16 décembre 2026, 12 h à Paris,
@@ -51,7 +53,9 @@ abstract class EventsTestCase extends DatabaseTestCase
     /** Un membre et son principal actif. */
     protected function member(string $pseudo, array $roles = ['ROLE_USER']): User
     {
-        $character = $this->makeCharacter($pseudo, $this->rank);
+        // Une requête HTTP redémarre le noyau et vide l'EntityManager : le rang est relu.
+        $rank = $this->em->contains($this->rank) ? $this->rank : $this->em->find(Ranks::class, $this->rank->getId());
+        $character = $this->makeCharacter($pseudo, $rank);
         $this->em->flush();
         $user = $this->makeUser(strtolower($pseudo), $roles, $character);
         $this->em->flush();
@@ -90,6 +94,34 @@ abstract class EventsTestCase extends DatabaseTestCase
         $this->em->flush();
 
         return $e;
+    }
+
+    /** Un envoi multipart authentifié (champ `image`), comme le fait le navigateur. */
+    protected function uploadAs(User $user, string $uri, string $bytes, array $fields = []): array
+    {
+        $path = tempnam(sys_get_temp_dir(), 'erebor-upload-');
+        file_put_contents($path, $bytes);
+        $token = static::getContainer()->get(JWTTokenManagerInterface::class)->create($user);
+        $this->client->request('POST', $uri, $fields, ['image' => new UploadedFile($path, 'capture.png', 'image/png', null, true)], [
+            'HTTP_AUTHORIZATION' => 'Bearer ' . $token,
+        ]);
+
+        return json_decode($this->client->getResponse()->getContent() ?: 'null', true) ?? [];
+    }
+
+    protected function status(): int
+    {
+        return $this->client->getResponse()->getStatusCode();
+    }
+
+    protected static function png(int $w = 400, int $h = 500): string
+    {
+        $img = imagecreatetruecolor($w, $h);
+        imagefilledrectangle($img, 0, 0, (int) ($w / 2), $h, imagecolorallocate($img, random_int(0, 255), random_int(0, 255), random_int(0, 255)));
+        ob_start();
+        imagepng($img);
+
+        return (string) ob_get_clean();
     }
 
     protected function expectEventError(string $code, callable $action): EventError

@@ -274,3 +274,18 @@ Ces réponses l'emportent sur les sections précédentes et sur la spec. La spec
 8. **`/media` est public**, sous une empreinte sha256 : c'est le plus efficace (l'image va directement dans `<img>`, avec le cache du navigateur, sans passer par un `Blob`).
 9. **Le rôle Animateur** : l'attribuer ou le retirer est annoncé dans #site_web, comme les autres changements de rôle.
 10. **Les nombres de lignes en prod** : Damien a lancé le contrôle le 16 décembre (pod `erebor-app`, conteneur `symfony`). **Aucune des 4 tables n'existe en production** (`information_schema.tables` ne renvoie rien). En prod, la migration de suppression ne fait rien (`DROP TABLE IF EXISTS`) ; elle ne nettoie que la base de dev (2, 2, 2 et 1 lignes de test).
+
+## 7. L'API telle que livrée (étape 2, 16 décembre 2026)
+
+Les routes du § 8 de la spec, avec ces écarts, qui découlent des réponses du § 6 :
+
+- **La cagnotte** (réponse 4) : pas de dons déclarés par les membres. `POST /events/{slug}/donations` et `PUT /admin/events/{id}/donations/…` n'existent pas. À la place, `PUT /admin/events/{id}/pot` (`{kamas, items, note}`) enregistre le montant et garde l'historique, renvoyé dans `GET /admin/events/{id}` (`potHistory`). La page publique montre le montant, les objets, l'objectif et la répartition, sans donateurs.
+- **Le tirage du loto** (réponse 3) : `POST /admin/events/{id}/draws` reçoit `{number}`, le numéro que l'animateur a fait sortir de la roue. Le serveur ne tire rien. Il vérifie le numéro (sur la roue, pas déjà sorti, pas de gagnant avant), désigne les gagnants et l'enregistre.
+- **La relance du sondage sur Discord** (`POST /admin/events/{id}/poll/remind`) arrive à l'étape 3, avec les autres envois Discord. Il en va de même pour les annonces de publication, d'annulation et de résultats, la cloche et le journal.
+- **Ajouts** :
+  - `GET /admin/events/members` : les membres actifs, pour inscrire quelqu'un ou choisir l'animateur affiché.
+  - `PUT /admin/events/{id}/poll-slots/{slotId}` : déplacer un créneau, ce qui efface les réponses déjà données pour ce créneau.
+  - `POST /admin/events/ideas/seen` : marquer les idées comme lues.
+- **Le classement** : `GET /events/ranking?season=2026|all`. Sans paramètre, c'est la saison en cours.
+- **Les adresses réservées** (`classement`, `gestion`, `ranking`, `next`, `type-polls`, `ideas`) ne sont jamais prises pour l'adresse d'un événement, même suivies d'un `/` (le test le vérifie).
+- **Le `.ics`** passe par l'API, donc avec le jeton : le front le télécharge (`fetch`, puis un `Blob`), il ne peut pas simplement suivre un lien.
