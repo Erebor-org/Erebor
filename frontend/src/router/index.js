@@ -92,6 +92,8 @@ const routes = [
   // Lot 12 : les événements de guilde, pour tous les membres (ROLE_USER, vérifié par le serveur),
   // jamais scellés par Erebordle. « classement » est déclaré avant :slug.
   { path: '/evenements', name: 'Events', component: () => import('../views/evenements/EventsView.vue'), meta: { requiresAuth: true } },
+  // La gestion : animateurs et table ronde (EVENT_MANAGE vérifié par le serveur à chaque appel).
+  { path: '/evenements/gestion', name: 'EventsManage', component: () => import('../views/evenements/EventsManageView.vue'), meta: { requiresAuth: true, requiresRoles: ['ROLE_ANIMATEUR', 'ROLE_SUPER_ADMIN', 'ROLE_OWNERS', 'ROLE_DAMS'] } },
   { path: '/evenements/classement', name: 'EventsRanking', component: () => import('../views/evenements/EventsRankingView.vue'), meta: { requiresAuth: true } },
   { path: '/evenements/:slug([a-z0-9-]+)', name: 'Event', component: () => import('../views/evenements/EventView.vue'), meta: { requiresAuth: true } },
   { path: '/profil', name: 'Profile', component: ProfileView, meta: { requiresAuth: true } },
