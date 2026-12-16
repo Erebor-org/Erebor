@@ -18,7 +18,7 @@ export const isStaff = (roles = []) => has(roles, ADMIN);
 
 const WHEELS = [
   { key: 'wheel-members', label: 'Roue des membres', to: '/roue/membres' },
-  { key: 'wheel-classes', label: 'Roue des classes', to: '/roue/classes' },
+  { key: 'wheel-classes', label: 'Construis ton équipe', to: '/roue/classes' },
   { key: 'wheel-numbers', label: 'Roue des nombres', to: '/roue/nombres' },
 ];
 
@@ -106,7 +106,7 @@ export function homeTilesFor(roles = []) {
   const staff = isStaff(roles);
   const tiles = [
     { key: 'wheel-members', to: '/roue/membres', label: 'Roue des membres', desc: 'Sélection aléatoire parmi les membres de la guilde. Tirage au sort équitable', icon: 'wheel', tone: 'gold' },
-    { key: 'wheel-classes', to: '/roue/classes', label: 'Roue des classes', desc: 'Choisissez votre prochaine classe pour un nouveau personnage ou un reroll si vous êtes un goat', icon: 'classes', tone: 'gold' },
+    { key: 'wheel-classes', to: '/roue/classes', label: 'Construis ton équipe', desc: 'Du solo au B8 : la roue tire chaque personnage, et le bilan dit ce qui manque à ton équipe', icon: 'classes', tone: 'gold' },
     { key: 'members', to: '/membres', label: 'Membres', desc: 'Le registre de la guilde', icon: 'members', tone: 'gold' },
   ];
   if (staff) {

@@ -28,7 +28,10 @@
       </nav>
     </header>
 
-    <div class="wp-grid">
+    <!-- Pleine largeur, au-dessus des colonnes (« Construis ton équipe » : taille, options, étapes) -->
+    <slot name="top" />
+
+    <div class="wp-grid" :class="`wp-grid--${layout}`">
       <!-- Au centre : la roue (en premier dans le flux : sur téléphone, elle vient d'abord) -->
       <FramePanel as="section" variant="pierre" still class="wp-center" :aria-label="centerLabel">
         <slot />
@@ -37,7 +40,7 @@
       <FramePanel v-for="side in sides" :key="side.key" as="section" variant="pierre" still class="wp-side" :class="`wp-${side.key}`" :aria-labelledby="`wp-${side.key}-h`">
         <div class="wp-side-head">
           <h2 :id="`wp-${side.key}-h`" class="wp-side-title">
-            <button v-if="narrow" type="button" class="wp-fold" :aria-expanded="String(open[side.key])" :aria-controls="`wp-${side.key}-b`" @click="open[side.key] = !open[side.key]">
+            <button v-if="narrow && fold" type="button" class="wp-fold" :aria-expanded="String(open[side.key])" :aria-controls="`wp-${side.key}-b`" @click="open[side.key] = !open[side.key]">
               <span>{{ side.title }}</span>
               <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" :class="{ 'is-open': open[side.key] }"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
             </button>
@@ -45,18 +48,23 @@
           </h2>
           <slot :name="`${side.key}-meta`" />
         </div>
-        <div v-show="!narrow || open[side.key]" :id="`wp-${side.key}-b`" class="wp-side-body">
+        <div v-show="!narrow || !fold || open[side.key]" :id="`wp-${side.key}-b`" class="wp-side-body">
           <slot :name="side.key" />
         </div>
       </FramePanel>
     </div>
+
+    <!-- Pleine largeur, sous les colonnes (le bilan de l'équipe) -->
+    <slot name="bottom" />
   </div>
 </template>
 
 <script setup>
-// Le cadre commun des Roues (spec 11, § 2) : sur-titre, h1, phrase, onglets Membres / Classes /
+// Le cadre commun des Roues (spec 11, § 2) : sur-titre, h1, phrase, onglets Membres / Équipe /
 // Nombres (des liens), et trois colonnes, la roue au centre. Sur téléphone (maquette P4) : la
 // roue d'abord, puis les deux colonnes repliées en volets.
+// « Construis ton équipe » (§ 5) prend layout="team" : la roue à gauche, l'équipe à droite (pas
+// de colonne de gauche), et deux emplacements pleine largeur, #top et #bottom.
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import FramePanel from '@/components/royaume/FramePanel.vue';
@@ -65,20 +73,25 @@ import Kicker from '@/components/royaume/Kicker.vue';
 const props = defineProps({
   title: { type: String, required: true },
   intro: { type: String, required: true },
-  leftTitle: { type: String, required: true },
+  /** Vide : pas de colonne de gauche. */
+  leftTitle: { type: String, default: '' },
   rightTitle: { type: String, required: true },
   centerLabel: { type: String, default: 'La roue' },
+  /** 'three' (roue au centre) ou 'team' (roue à gauche, colonne de droite large). */
+  layout: { type: String, default: 'three', validator: (v) => ['three', 'team'].includes(v) },
+  /** Sur téléphone, les colonnes sont des volets fermés au départ (sinon, toujours ouvertes). */
+  fold: { type: Boolean, default: true },
 });
 
 const TABS = [
   { name: 'Wheel', label: 'Membres' },
-  { name: 'WheelClasses', label: 'Classes' },
+  { name: 'WheelClasses', label: 'Équipe' },
   { name: 'NumberWheel', label: 'Nombres' },
 ];
 const route = useRoute();
 const active = computed(() => route?.name);
 const sides = computed(() => [
-  { key: 'left', title: props.leftTitle },
+  ...(props.leftTitle ? [{ key: 'left', title: props.leftTitle }] : []),
   { key: 'right', title: props.rightTitle },
 ]);
 
@@ -120,6 +133,9 @@ defineExpose({ open });
 .wp-left { grid-column: 1; grid-row: 1; }
 .wp-center { grid-column: 2; grid-row: 1; display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 20px; }
 .wp-right { grid-column: 3; grid-row: 1; }
+.wp-grid--team { grid-template-columns: minmax(0, 520px) minmax(0, 1fr); }
+.wp-grid--team .wp-center { grid-column: 1; }
+.wp-grid--team .wp-right { grid-column: 2; }
 .wp-side { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
 .wp-side-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
 .wp-side-title { margin: 0; font-family: var(--er-font-display); font-weight: 700; font-size: 20px; color: var(--er-gold-light); flex: 1; }
@@ -133,6 +149,7 @@ defineExpose({ open });
 
 @media (max-width: 1279.98px) {
   .wp-grid { grid-template-columns: minmax(0, 300px) minmax(0, 1fr) minmax(0, 270px); gap: 16px; }
+  .wp-grid--team { grid-template-columns: minmax(0, 420px) minmax(0, 1fr); }
 }
 @media (max-width: 1023.98px) {
   .wp { padding: 16px 14px 36px; gap: 16px; }

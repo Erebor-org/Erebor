@@ -124,7 +124,20 @@ Contrastes du texte sur l'état actif : 5:1 au moins dans chaque thème.
 
 **Discord**, identique dans tous les thèmes : `--er-discord` `#4f5bd5` (le bleu de la marque `#5865f2`, assombri pour un texte blanc à 5,3:1), `--er-discord-hover` `#4752c4`, `--er-on-discord` `#ffffff`.
 
-**Éléments** (pastilles décoratives, toujours accompagnées du nom) : `--er-el-terre` `#9a6b3a`, `--er-el-feu` `#d0533a`, `--er-el-eau` `#3f86d1`, `--er-el-air` `#4fae6a`, `--er-el-neutre` `#9a9a9a`.
+**Éléments** (pastilles décoratives, toujours accompagnées du nom) : `--er-el-terre` `#9a6b3a`, `--er-el-feu` `#d0533a`, `--er-el-eau` `#3f86d1`, `--er-el-air` `#4fae6a`, `--er-el-neutre` `#9a9a9a`, `--er-el-multi` `#e8c46a` (lot 11 : « Construis ton équipe »).
+
+**Rôles des classes** (lot 11, spec 11 § 5.1), communs à tous les thèmes. Badges et barres sur fond sombre, toujours accompagnés du nom et d'une icône, jamais distingués par la teinte seule :
+
+| Rôle | Variable | Valeur | Icône |
+|---|---|---|---|
+| Dégâts | `--er-role-degats` | `#f08a7a` | épée |
+| Tank | `--er-role-tank` | `#d2a679` | rempart |
+| Protection | `--er-role-protection` | `#8fb6d8` | bouclier |
+| Soin | `--er-role-soin` | `#9be07a` | cœur et croix |
+| Placement | `--er-role-placement` | `#f6dc97` | flèches |
+| Entrave | `--er-role-entrave` | `#c9a2ee` | cadenas |
+| Amélioration | `--er-role-amelioration` | `#f2a65a` | flèche montante |
+| Invocation | `--er-role-invocation` | `#7fd8cc` | étincelle |
 
 ## Parchemin (fiche du registre, lot 2.2)
 
