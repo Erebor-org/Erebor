@@ -35,19 +35,19 @@
       <div v-if="isSkin" class="eg-grid">
         <div class="eg-field">
           <label for="mi-starts" class="pf-label">Ouverture du dépôt</label>
-          <input id="mi-starts" v-model="form.startsAt" type="datetime-local" class="pf-input" />
+          <ErDateField id="mi-starts" v-model="form.startsAt" />
         </div>
         <div class="eg-field">
           <label for="mi-closes" class="pf-label">Fin du dépôt</label>
-          <input id="mi-closes" v-model="form.registrationClosesAt" type="datetime-local" class="pf-input" />
+          <ErDateField id="mi-closes" v-model="form.registrationClosesAt" />
         </div>
         <div class="eg-field">
           <label for="mi-vote-start" class="pf-label">Début du vote</label>
-          <input id="mi-vote-start" v-model="form.skinVoteStartsAt" type="datetime-local" class="pf-input" />
+          <ErDateField id="mi-vote-start" v-model="form.skinVoteStartsAt" />
         </div>
         <div class="eg-field">
           <label for="mi-vote-end" class="pf-label">Fin du vote</label>
-          <input id="mi-vote-end" v-model="form.skinVoteEndsAt" type="datetime-local" class="pf-input" />
+          <ErDateField id="mi-vote-end" v-model="form.skinVoteEndsAt" />
         </div>
         <div class="eg-field">
           <label for="mi-votes" class="pf-label">Votes par membre</label>
@@ -57,18 +57,16 @@
       <div v-else class="eg-grid">
         <div class="eg-field">
           <label for="mi-starts" class="pf-label">Début</label>
-          <input id="mi-starts" v-model="form.startsAt" type="datetime-local" class="pf-input" />
+          <ErDateField id="mi-starts" v-model="form.startsAt" />
           <p v-if="form.startsAt === '' && detail?.status !== 'PUBLISHED'" class="eg-help">Vide si tu ouvres un sondage de date.</p>
         </div>
         <div class="eg-field">
-          <label for="mi-duration" class="pf-label">Durée prévue</label>
-          <select id="mi-duration" v-model.number="form.duration" class="pf-select">
-            <option v-for="m in durations" :key="m" :value="m">{{ durationText(m) }}</option>
-          </select>
+          <span id="mi-duration" class="pf-label">Durée prévue</span>
+          <ErDuration v-model="form.duration" :starts-at="form.startsAt" labelledby="mi-duration" />
         </div>
         <div class="eg-field">
           <label for="mi-closes" class="pf-label">Clôture des inscriptions</label>
-          <input id="mi-closes" v-model="form.registrationClosesAt" type="datetime-local" class="pf-input" />
+          <ErDateField id="mi-closes" v-model="form.registrationClosesAt" />
           <button v-if="form.startsAt" type="button" class="pf-link mi-eve" @click="eve">La veille à 20 h</button>
         </div>
         <div class="eg-field">
@@ -99,10 +97,7 @@
         </div>
         <div class="eg-field">
           <label for="mi-host" class="pf-label">Animé par</label>
-          <select id="mi-host" v-model="form.hostUserId" class="pf-select">
-            <option :value="null">{{ detail ? 'Personne d’affiché' : 'Moi' }}</option>
-            <option v-for="m in members" :key="m.userId" :value="m.userId">{{ m.pseudo }}</option>
-          </select>
+          <ErSelect id="mi-host" v-model="form.hostUserId" :options="hostOptions" />
         </div>
         <div class="eg-field">
           <label for="mi-theme" class="pf-label">Thème (facultatif)</label>
@@ -110,7 +105,7 @@
         </div>
         <div class="eg-field">
           <label for="mi-results" class="pf-label">Résultats attendus (facultatif)</label>
-          <input id="mi-results" v-model="form.resultsExpectedAt" type="datetime-local" class="pf-input" />
+          <ErDateField id="mi-results" v-model="form.resultsExpectedAt" />
         </div>
       </div>
 
@@ -170,10 +165,13 @@
 import { computed, reactive, ref } from 'vue';
 import ButtonRoyal from '@/components/royaume/ButtonRoyal.vue';
 import IllustrationPicker from './IllustrationPicker.vue';
+import ErDateField from '@/components/forms/ErDateField.vue';
+import ErDuration from '@/components/forms/ErDuration.vue';
+import ErSelect from '@/components/forms/ErSelect.vue';
 import { useManageAction } from '@/composables/useManageAction';
 import { adminEvents } from '@/services/eventsApi';
 import { EVENT_TYPES } from '@/utils/events';
-import { DURATIONS, TYPE_HELP, addMinutes, durationText, infoActions, infoForm, infoPayload, rangeChanged } from '@/utils/eventsManage';
+import { TYPE_HELP, addMinutes, infoActions, infoForm, infoPayload, rangeChanged } from '@/utils/eventsManage';
 import './gestion.css';
 
 const props = defineProps({
@@ -192,7 +190,10 @@ const isSkin = computed(() => form.type === 'SKIN');
 const locked = computed(() => ['CLOSED', 'CANCELLED'].includes(props.detail?.status));
 const typeLocked = computed(() => Boolean(props.detail) && (props.detail.registered > 0 || (props.detail.waitlist ?? 0) > 0));
 const actions = computed(() => infoActions(props.detail));
-const durations = computed(() => [...new Set([...DURATIONS, form.duration])].sort((a, b) => a - b));
+const hostOptions = computed(() => [
+  { value: null, label: props.detail ? 'Personne d’affiché' : 'Moi' },
+  ...props.members.map((m) => ({ value: m.userId, label: m.pseudo })),
+]);
 
 /** La clôture des inscriptions la veille à 20 h (comme le choix d'un créneau du sondage). */
 function eve() {

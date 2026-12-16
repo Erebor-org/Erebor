@@ -15,10 +15,7 @@
       <!-- Sur un écran étroit, la liste devient un choix au-dessus de l'événement. -->
       <div class="em-picker">
         <label for="em-pick" class="pf-label">Événement</label>
-        <select id="em-pick" class="pf-select" :value="creating ? '' : selectedId ?? ''" @change="(e) => e.target.value && select(Number(e.target.value))">
-          <option v-if="creating" value="">Nouvel événement</option>
-          <option v-for="item in items" :key="item.id" :value="item.id">{{ pickerLabel(item) }}</option>
-        </select>
+        <ErSelect id="em-pick" :model-value="creating ? null : selectedId" :options="pickerOptions" :placeholder="creating ? 'Nouvel événement' : 'Choisir un événement'" @update:model-value="(id) => id && select(Number(id))" />
       </div>
       <div class="em-side">
         <ManageList :items="items" :selected-id="creating ? null : selectedId" :now="now" @select="select" />
@@ -80,6 +77,7 @@
 // La gestion des événements (spec 12, § 9.7, maquette Q5) : page outil, réservée aux animateurs et
 // à la table ronde. À gauche la liste et le vote du prochain type ; à droite cinq onglets. Le
 // serveur vérifie EVENT_MANAGE à chaque appel ; ?evenement= et ?onglet= gardent la sélection.
+import ErSelect from '@/components/forms/ErSelect.vue';
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import ButtonRoyal from '@/components/royaume/ButtonRoyal.vue';
@@ -118,7 +116,10 @@ const selectedId = computed(() => {
   return Number.isInteger(id) && id > 0 ? id : null;
 });
 const items = computed(() => sortManageList(list.value?.items));
-const pickerLabel = (item) => `${item.title} · ${listLine(item, now.value)}${pendingBadge(item) ? ` · ${pendingBadge(item).label} à faire` : ''}`;
+const pickerOptions = computed(() => items.value.map((item) => {
+  const todo = pendingBadge(item);
+  return { value: item.id, label: item.title, hint: `${listLine(item, now.value)}${todo ? ` · ${todo.label} à faire` : ''}` };
+}));
 const creating = computed(() => route.query.nouveau === '1');
 const tab = computed(() => (MANAGE_TABS.some((t) => t.key === route.query.onglet) ? route.query.onglet : 'infos'));
 

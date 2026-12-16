@@ -484,7 +484,7 @@ watch(() => props.member, async (m, old) => {
 onBeforeUnmount(() => { lock(false); clearTimeout(copiedTimer); });
 
 function onKeydown(e) {
-  const inField = e.target.closest?.('input, textarea, select');
+  const inField = e.target.closest?.('input, textarea, select, [role="combobox"], .erd');
   if (e.key === 'Escape') {
     e.preventDefault();
     if (confirm.value) { confirm.value = null; return; }

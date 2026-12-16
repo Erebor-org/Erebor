@@ -11,10 +11,7 @@
     <form v-if="adding" id="mr-add" class="mr-add" @submit.prevent="add">
       <div class="eg-field mr-add-who">
         <label for="mr-member" class="pf-label">Membre</label>
-        <select id="mr-member" v-model="newMember" class="pf-select" required>
-          <option :value="null" disabled>Choisis un membre</option>
-          <option v-for="m in candidates" :key="m.userId" :value="m.userId">{{ m.pseudo }}</option>
-        </select>
+        <ErSelect id="mr-member" v-model="newMember" :options="candidates.map((m) => ({ value: m.userId, label: m.pseudo }))" placeholder="Choisis un membre" required />
       </div>
       <div v-if="isLoto" class="eg-field">
         <label for="mr-prosp" class="pf-label">Prospection</label>
@@ -96,6 +93,7 @@
 // Les inscrits (spec 12, § 9.7) : la liste, « présent » à pointer le jour J, inscrire un membre, la
 // liste d'attente ; pour un concours de skin, les dépôts avec l'historique de leur auteur et la
 // pénalité. Le serveur vérifie tout (personnage principal, statut, droits).
+import ErSelect from '@/components/forms/ErSelect.vue';
 import { computed, reactive, ref } from 'vue';
 import PersonName from '../PersonName.vue';
 import { useManageAction } from '@/composables/useManageAction';

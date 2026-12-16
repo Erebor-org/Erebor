@@ -15,7 +15,7 @@
       </ul>
       <form v-if="poll.open && editing" class="mt-form" @submit.prevent="saveEnd">
         <label for="mt-end" class="pf-label">Fin du vote</label>
-        <input id="mt-end" v-model="end" type="datetime-local" class="pf-input" required />
+        <ErDateField id="mt-end" v-model="end" required />
         <div class="mt-buttons">
           <button type="submit" class="pf-btn pf-btn--sm" :disabled="busy || !end">Enregistrer</button>
           <button type="button" class="pf-btn pf-btn--sm" @click="editing = false">Annuler</button>
@@ -46,7 +46,7 @@
           </div>
         </fieldset>
         <label for="mt-closes" class="pf-label">Fin du vote</label>
-        <input id="mt-closes" v-model="draft.closesAt" type="datetime-local" class="pf-input" required />
+        <ErDateField id="mt-closes" v-model="draft.closesAt" required />
         <div class="mt-buttons">
           <button type="submit" class="pf-btn pf-btn--sm" :disabled="busy">Ouvrir le vote</button>
           <button type="button" class="pf-btn pf-btn--sm" @click="creating = false">Annuler</button>
@@ -84,6 +84,7 @@
 // (2 à 6 propositions et une fin), changer sa fin, le clore ; lire les idées et les marquer lues.
 import { computed, reactive, ref } from 'vue';
 import FramePanel from '@/components/royaume/FramePanel.vue';
+import ErDateField from '@/components/forms/ErDateField.vue';
 import { useManageAction } from '@/composables/useManageAction';
 import { useNow } from '@/composables/useNow';
 import { adminEvents } from '@/services/eventsApi';

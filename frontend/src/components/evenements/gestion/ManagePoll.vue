@@ -26,7 +26,7 @@
               <td>
                 <div class="mp-slot">
                 <form v-if="moving === slot.id" class="mp-move" @submit.prevent="moveSlot(slot)">
-                  <input v-model="movedTo" type="datetime-local" class="pf-input" required :aria-label="`Nouvelle date du créneau du ${whenText(slot.startsAt, now)}`" />
+                  <ErDateField v-model="movedTo" required :aria-label="`Nouvelle date du créneau du ${whenText(slot.startsAt, now)}`" />
                   <button type="submit" class="pf-btn pf-btn--sm" :disabled="busy || !movedTo">OK</button>
                   <button type="button" class="pf-btn pf-btn--sm" @click="moving = null">Annuler</button>
                 </form>
@@ -56,7 +56,7 @@
       <form v-if="editable" class="mp-add" @submit.prevent="addSlot">
         <div class="eg-field">
           <label for="mp-new" class="pf-label">Nouveau créneau</label>
-          <input id="mp-new" v-model="newSlot" type="datetime-local" class="pf-input" required />
+          <ErDateField id="mp-new" v-model="newSlot" required />
         </div>
         <button type="submit" class="pf-btn" :disabled="busy || !newSlot">+ Ajouter un créneau</button>
       </form>
@@ -65,7 +65,7 @@
         <template v-if="detail.status === 'DRAFT'">
           <div class="eg-field mp-closes">
             <label for="mp-closes" class="pf-label">Fin du sondage (facultatif)</label>
-            <input id="mp-closes" v-model="closesAt" type="datetime-local" class="pf-input" />
+            <ErDateField id="mp-closes" v-model="closesAt" default-time="20:00" />
           </div>
           <div class="eg-actions-end">
             <ButtonRoyal :disabled="busy || slots.length < 2" @click="open">Ouvrir le sondage</ButtonRoyal>
@@ -88,6 +88,7 @@
 // un créneau, ouvrir le sondage, le relancer sur Discord, choisir le créneau (ce qui publie).
 import { computed, ref } from 'vue';
 import ButtonRoyal from '@/components/royaume/ButtonRoyal.vue';
+import ErDateField from '@/components/forms/ErDateField.vue';
 import { useManageAction } from '@/composables/useManageAction';
 import { useNow } from '@/composables/useNow';
 import { adminEvents } from '@/services/eventsApi';
