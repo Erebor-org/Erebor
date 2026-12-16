@@ -59,6 +59,56 @@ export const adminDraws = {
   record: (eventId, number) => post(`/admin/events/${eventId}/draws`, { number }),
 };
 
+/**
+ * La gestion (/evenements/gestion, spec 12 § 9.7) : le serveur vérifie EVENT_MANAGE à chaque appel.
+ * Chaque action sur un événement renvoie son détail de gestion à jour.
+ */
+const ev = (id) => `/admin/events/${id}`;
+export const adminEvents = {
+  /** { items (avec pending), ideasUnseen, typePoll }. */
+  list: () => get('/admin/events'),
+  detail: (id) => get(ev(id)),
+  create: (data) => post('/admin/events', data),
+  update: (id, data) => put(ev(id), data),
+  remove: (id) => del(ev(id)),
+  publish: (id) => post(`${ev(id)}/publish`, {}),
+  cancel: (id, reason) => post(`${ev(id)}/cancel`, { reason }),
+  members: () => get('/admin/events/members'),
+  illustrations: () => get('/admin/events/illustrations'),
+  /** Une image envoyée : { illustration: 'media:…', url, thumbUrl, width, height }. */
+  upload(file) {
+    const form = new FormData();
+    form.append('image', file);
+    return axios.post(`${API_URL}/admin/media`, form).then((r) => r.data);
+  },
+  // Le sondage de date
+  openPoll: (id, pollClosesAt) => post(`${ev(id)}/open-poll`, { pollClosesAt }),
+  addSlot: (id, startsAt) => post(`${ev(id)}/poll-slots`, { startsAt }),
+  moveSlot: (id, slotId, startsAt) => put(`${ev(id)}/poll-slots/${slotId}`, { startsAt }),
+  removeSlot: (id, slotId) => del(`${ev(id)}/poll-slots/${slotId}`),
+  remindPoll: (id) => post(`${ev(id)}/poll/remind`, {}),
+  chooseSlot: (id, slotId, data = {}) => post(`${ev(id)}/poll/choose/${slotId}`, data),
+  // Les inscrits
+  register: (id, userId, prospection = null) => post(`${ev(id)}/registrations`, prospection === null ? { userId } : { userId, prospection }),
+  unregister: (id, userId) => del(`${ev(id)}/registrations/${userId}`),
+  setPresent: (id, userId, present) => put(`${ev(id)}/registrations/${userId}/present`, { present }),
+  judgeSkin: (id, entryId, data) => put(`${ev(id)}/skins/${entryId}`, data),
+  lotoRange: (id, min, max) => put(`${ev(id)}/loto/range`, { min, max }),
+  // La cagnotte
+  pot: (id, kamas, items, note) => put(`${ev(id)}/pot`, { kamas, items, note }),
+  prizes: (id, prizes) => put(`${ev(id)}/prizes`, { prizes }),
+  // Les résultats
+  results: (id, results) => put(`${ev(id)}/results`, { results }),
+  delivered: (id, userId, delivered) => put(`${ev(id)}/results/${userId}/delivered`, { delivered }),
+  close: (id) => post(`${ev(id)}/close`, {}),
+  reopen: (id) => post(`${ev(id)}/reopen`, {}),
+  // Le vote du prochain type et les idées
+  createTypePoll: (data) => post('/admin/events/type-poll', data),
+  updateTypePoll: (id, data) => put(`/admin/events/type-polls/${id}`, data),
+  ideas: () => get('/admin/events/ideas'),
+  ideasSeen: () => post('/admin/events/ideas/seen', {}),
+};
+
 /** Le message d'erreur de l'API ({ error: code, message }), ou un message par défaut. */
 export function eventsError(error, fallback = 'Une erreur est survenue. Réessaie dans un instant.') {
   if (!error?.response) return 'Le serveur ne répond pas. Vérifie ta connexion et réessaie.';
