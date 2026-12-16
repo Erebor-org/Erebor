@@ -35,7 +35,7 @@ Spec : `docs/specs/11-roues.md` § 5. Audit et plan : `docs/audits/roues-equipe-
   - « Pour aller plus loin » mène à Duffus, Yusonara et Dofusbook.
 - **La nouvelle route `GET /roues/classes/{breedId}/stuffs`** (`WheelController`, `WheelClassStuffs`) :
   - réservée à `ROLE_USER` et scellée pendant Erebordle (`sealed_paths`) ;
-  - elle compte les personnages principaux et les mules actifs de la classe, et renvoie 6 Dofusbook au plus, mules comprises, en `https://www.dofusbook.net/` seulement ;
+  - elle compte les personnages principaux et les mules actifs de la classe, et renvoie 6 Dofusbook au plus, mules comprises, en `https://www.dofusbook.net/` seulement. Des mules, on ne montre que leur stuff, avec un badge « mule » (confirmé par Damien le 16 décembre) ;
   - jamais de pseudo Ankama ni d'archivé dans la réponse ; 404 sur une classe inconnue.
 - **Les tokens** ajoutent `--er-el-multi` et les 8 couleurs de rôles `--er-role-*`, documentés dans `tokens.md`.
 - **La sauvegarde** de l'équipe est gardée sur l'appareil (`erebor.roues.equipe.v1`). L'ancienne sauvegarde de la roue des classes (les classes retirées) est reprise en « Toutes sauf… », puis effacée.
@@ -58,7 +58,6 @@ Spec : `docs/specs/11-roues.md` § 5. Audit et plan : `docs/audits/roues-equipe-
 
 ## Ce qui reste ouvert
 
-- **Les mules** : « que les stuffs des mules » a été compris comme « les mules comptent, et l'on ne montre d'elles que leur stuff » (Dofusbook, élément, niveau, avec un badge « mule »). Si tu voulais au contraire n'afficher *que* des mules, c'est une ligne de SQL à changer.
 - **Le Bellaphone à 200** reste « à venir » : le guide de Huzounet ne le couvre pas encore. Ses voies non plus.
 - **Les liens « Pour aller plus loin »** pointent vers les pages générales de Duffus, Yusonara et Dofusbook. Ces sites n'ont pas d'adresse par classe que j'aie pu vérifier.
 - **Sur téléphone**, les étapes 2 et 3 ne sont pas repliées : elles s'empilent sous la barre de composition, et la page est longue.
