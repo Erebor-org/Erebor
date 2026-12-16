@@ -134,3 +134,10 @@ Aucune fonctionnalité existante retirée en dehors des 4 anciennes tables et de
    dans #site_web.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+### Étape 6g : des messages Discord mis en forme
+
+- Chaque message du salon et le rappel privé partent aussi en **Components V2** (champ `discord`, `DiscordCard`) : liseré or (bordeaux pour une annulation), type en petit, titre en lien, illustration en grand (sinon le blason de la guilde à côté du titre), faits, **boutons lien** (« S'inscrire », « Déposer mon skin », « Répondre au sondage », « Voter », « Voir les résultats », « Le classement de la saison », « Voir l'événement »).
+- L'embed classique garde l'illustration en grand pour tous les messages : un workflow n8n non modifié continue de poster, sans boutons.
+- La page d'un événement suit les ancres des boutons : `#participer` (inscription, sondage, dépôt), `#vote`, `#resultats`.
+- **À configurer** : dans n8n, adresse du webhook Discord suivie de `?with_components=true` et corps `{{ JSON.stringify($json.body.discord) }}` (docs/discord-evenements.md). Les boutons gardent l'apparence de Discord ; leur affichage par un webhook ordinaire est à confirmer au premier message réel.

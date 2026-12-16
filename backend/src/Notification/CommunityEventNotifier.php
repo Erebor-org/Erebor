@@ -22,6 +22,8 @@ final class CommunityEventNotifier
 {
     public const CHANNEL = 'evenements';
     private const FOOTER = 'Erebor · Événements';
+    /** Le blason de la guilde (frontend/public), à côté du titre d'un événement sans illustration. */
+    private const LOGO = '/og-image.png';
 
     public function __construct(
         private readonly DiscordPublisher $discord,
@@ -48,7 +50,7 @@ final class CommunityEventNotifier
             'description' => self::excerpt($e->getDescription()) ?: ($e->getTheme() ? 'Thème : ' . $e->getTheme() : 'Inscris-toi sur le site.'),
             'color' => DiscordPublisher::GOLD,
             'fields' => $fields,
-        ], $this->image($e, 'image'));
+        ], [$this->participate($e), $this->view($e)]);
     }
 
     /** @param list<\DateTimeImmutable> $slots */
@@ -60,7 +62,7 @@ final class CommunityEventNotifier
                 . ($e->getPollClosesAt() ? "\nRéponses jusqu'au " . EventFormat::date($e->getPollClosesAt()) . '.' : ''),
             'color' => DiscordPublisher::BLUE,
             'fields' => [['name' => 'Créneaux', 'value' => DiscordPublisher::lines(array_map(fn ($at) => '• ' . ucfirst(EventFormat::date($at)), $slots), 10), 'inline' => false]],
-        ]);
+        ], [$this->button($e, 'Répondre au sondage', '#participer'), $this->view($e)]);
     }
 
     /** Les hausses de la cagnotte des 15 dernières minutes, en un message. @param list<PotUpdate> $increases */
@@ -73,7 +75,7 @@ final class CommunityEventNotifier
             'description' => trim(sprintf('+%s%s. Merci !', EventFormat::kamas($gain), $notes !== [] ? ' (' . implode(', ', $notes) . ')' : '')
                 . ($e->getPotItems() ? "\nObjets : " . $e->getPotItems() : '')),
             'color' => DiscordPublisher::GREEN,
-        ] + self::progress($e));
+        ] + self::progress($e), [$this->participate($e), $this->view($e)]);
     }
 
     /**
@@ -92,7 +94,7 @@ final class CommunityEventNotifier
             'title' => sprintf('%s : %s', $e->getTitle(), $e->isSkin() ? 'dépôt des skins clos' : 'inscriptions closes'),
             'description' => trim(sprintf("%s. Cagnotte finale : %s.\n%s", $who, $this->pot($e), $next)),
             'color' => DiscordPublisher::GOLD,
-        ]);
+        ], [$this->view($e)]);
     }
 
     public function closingSoon(CommunityEvent $e, \DateTimeImmutable $now): void
@@ -108,7 +110,7 @@ final class CommunityEventNotifier
                 : sprintf('Les inscriptions pour « %s » ferment %s', $e->getTitle(), $when),
             'description' => 'Cagnotte : ' . $this->pot($e) . '.',
             'color' => DiscordPublisher::BLUE,
-        ]);
+        ], [$this->participate($e), $this->view($e)]);
     }
 
     public function startingSoon(CommunityEvent $e): void
@@ -120,7 +122,7 @@ final class CommunityEventNotifier
             'title' => sprintf('« %s » commence dans 1 heure', $e->getTitle()),
             'description' => $e->getLocation() ? 'Rendez-vous : ' . $e->getLocation() . '.' : 'À tout à l\'heure !',
             'color' => DiscordPublisher::BLUE,
-        ]);
+        ], [$this->view($e)]);
     }
 
     public function voteOpened(CommunityEvent $e, int $entries): void
@@ -129,7 +131,7 @@ final class CommunityEventNotifier
             'title' => sprintf('Le vote de « %s » est ouvert', $e->getTitle()),
             'description' => sprintf('Jusqu\'au %s : %d skin%s en lice. %d vote%s par membre, pas pour soi.', EventFormat::date($e->getSkinVoteEndsAt() ?? $e->getEndsAt()), $entries, $entries > 1 ? 's' : '', $e->getSkinVotesPerMember(), $e->getSkinVotesPerMember() > 1 ? 's' : ''),
             'color' => DiscordPublisher::GOLD,
-        ], $this->image($e, 'thumbnail'));
+        ], [$this->button($e, 'Voter', '#vote'), $this->view($e)]);
     }
 
     /**
@@ -157,7 +159,10 @@ final class CommunityEventNotifier
             'description' => $ranked === [] ? 'Merci à tous les participants !' : sprintf('Bravo %s !', implode(', ', array_unique(array_map(fn ($r) => $r['pseudo'], array_filter($ranked, fn ($r) => $r['place'] === 1))))),
             'color' => DiscordPublisher::GOLD,
             'fields' => $fields,
-        ], $this->image($e, 'thumbnail'));
+        ], array_filter([
+            $this->button($e, 'Voir les résultats', '#resultats'),
+            $e->countsForSeason() ? ['label' => 'Le classement de la saison', 'url' => $this->discord->link('/evenements/classement')] : null,
+        ]));
     }
 
     public function cancelled(CommunityEvent $e): void
@@ -166,7 +171,7 @@ final class CommunityEventNotifier
             'title' => sprintf('« %s » est annulé', $e->getTitle()),
             'description' => 'Raison : ' . ($e->getCancelReason() ?? '—'),
             'color' => DiscordPublisher::RED,
-        ]);
+        ], [['label' => 'Les autres événements', 'url' => $this->discord->link('/evenements')]], DiscordCard::BORDEAUX);
     }
 
     /**
@@ -186,26 +191,34 @@ final class CommunityEventNotifier
         if ($link !== null) {
             $lines[] = sprintf('[Voir l\'événement sur %s](%s)', parse_url($link, PHP_URL_HOST) ?: 'le site', $link);
         }
-        $message = $this->discord->message('community_event_reminder', [
+        $embed = [
             'title' => sprintf('⏰ %s, dans 1 heure', $e->getTitle()),
             'description' => implode("\n", $lines),
             'color' => DiscordPublisher::BLUE,
-        ] + $this->image($e, 'thumbnail'), [
+        ] + $this->image($e);
+        $message = $this->discord->message('community_event_reminder', $embed, [
             'type' => 'event',
             'eventId' => $e->getId(),
             'userId' => $to->getId(),
             'startsAt' => $e->getStartsAt()->format(\DATE_ATOM),
         ], EventFormat::link($e), self::FOOTER);
+        $message['discord'] = $this->card($e, $message['embeds'][0], [$this->view($e)]);
 
         $this->notifications->notify(EntraideNotifier::DM_CHANNEL, ['event' => $message['event'], 'type' => 'event', 'discordId' => $to->getDiscordId()] + $message);
     }
 
-    private function post(CommunityEvent $e, string $event, array $embed, array $image = []): void
+    /**
+     * Un message du salon : l'embed classique (illustration en grand à chaque fois) et, dans
+     * `discord`, le même message en Components V2 avec ses boutons, que n8n poste tel quel.
+     *
+     * @param list<array{label: string, url: ?string}> $buttons
+     */
+    private function post(CommunityEvent $e, string $event, array $embed, array $buttons, int $accent = DiscordCard::GOLD): void
     {
         if (!$e->announcesOnDiscord()) {
             return;
         }
-        $this->discord->publish(self::CHANNEL, $event, $embed + $image, [
+        $message = $this->discord->message($event, $embed + $this->image($e), [
             'eventId' => $e->getId(),
             'slug' => $e->getSlug(),
             'type' => $e->getType(),
@@ -213,6 +226,32 @@ final class CommunityEventNotifier
             'startsAt' => $e->getStartsAt()?->format(\DATE_ATOM),
             'potKamas' => $e->getPotKamas(),
         ], EventFormat::link($e), self::FOOTER);
+        $message['discord'] = $this->card($e, $message['embeds'][0], $buttons, $accent);
+
+        $this->notifications->notify(self::CHANNEL, $message);
+    }
+
+    /** @param list<array{label: string, url: ?string}> $buttons */
+    private function card(CommunityEvent $e, array $embed, array $buttons, int $accent = DiscordCard::GOLD): array
+    {
+        return DiscordCard::fromEmbed($embed, $this->imageUrl($e), array_values($buttons), $accent, $this->discord->link(self::LOGO));
+    }
+
+    /** Le bouton principal : s'inscrire, ou déposer son skin pour un concours. */
+    private function participate(CommunityEvent $e): array
+    {
+        return $this->button($e, $e->isSkin() ? 'Déposer mon skin' : 'S\'inscrire', '#participer');
+    }
+
+    private function view(CommunityEvent $e): array
+    {
+        return $this->button($e, 'Voir l\'événement');
+    }
+
+    /** Un bouton vers la page de l'événement ; l'ancre y amène au bon endroit (EventView). */
+    private function button(CommunityEvent $e, string $label, string $anchor = ''): array
+    {
+        return ['label' => $label, 'url' => $this->discord->link(EventFormat::link($e) . $anchor)];
     }
 
     private function pot(CommunityEvent $e): string
@@ -236,13 +275,19 @@ final class CommunityEventNotifier
         return ['fields' => [['name' => 'Objectif', 'value' => sprintf('%s · %d %%', EventFormat::kamas($goal), $pct), 'inline' => false]]];
     }
 
-    /** L'illustration en adresse complète (sinon rien : une adresse invalide fait refuser le message). */
-    private function image(CommunityEvent $e, string $slot): array
+    /** L'illustration en grand dans l'embed (sinon rien : une adresse invalide fait refuser le message). */
+    private function image(CommunityEvent $e): array
+    {
+        $url = $this->imageUrl($e);
+
+        return $url !== null ? ['image' => ['url' => $url]] : [];
+    }
+
+    private function imageUrl(CommunityEvent $e): ?string
     {
         $image = $this->format->image($e);
-        $url = $image === null ? null : (preg_match('#^https?://#', $image) ? $image : $this->discord->link($image));
 
-        return $url !== null ? [$slot => ['url' => $url]] : [];
+        return $image === null ? null : (preg_match('#^https?://#', $image) ? $image : $this->discord->link($image));
     }
 
     private static function excerpt(?string $markdown): ?string

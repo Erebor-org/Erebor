@@ -8,8 +8,8 @@ Tant que le webhook n'existe pas, le site fonctionne normalement : l'envoi écho
 
 | Webhook n8n | Corps |
 |---|---|
-| `https://n8n.neitosden.fr/webhook/evenements` (salon #évènements) | `{ event: "…", embeds: [ … ], data: { eventId, slug, type, title, startsAt, potKamas, link } }` |
-| `https://n8n.neitosden.fr/webhook/entraide_dm` (le bot du lot 09) | `{ event: "community_event_reminder", type: "event", discordId: "…", embeds: [ … ], data: { … } }` |
+| `https://n8n.neitosden.fr/webhook/evenements` (salon #évènements) | `{ event: "…", discord: { flags, allowed_mentions, components }, embeds: [ … ], data: { eventId, slug, type, title, startsAt, potKamas, link } }` |
+| `https://n8n.neitosden.fr/webhook/entraide_dm` (le bot du lot 09) | `{ event: "community_event_reminder", type: "event", discordId: "…", discord: { … }, embeds: [ … ], data: { … } }` |
 
 Les `event` du salon :
 
@@ -34,20 +34,30 @@ Les `event` du salon :
    - nœud **Webhook** : méthode `POST`, chemin `evenements`, réponse « Immediately » (le site
      n'attend pas Discord) ; le workflow doit être **activé** pour répondre à l'URL de production
      `/webhook/evenements` (l'URL `/webhook-test/…` ne sert qu'au bouton « Listen for test event ») ;
-   - nœud **HTTP Request** : `POST` vers l'URL du webhook Discord du salon, corps JSON (Raw,
-     `application/json`) :
+   - nœud **HTTP Request** : `POST` vers l'URL du webhook Discord du salon **suivie de
+     `?with_components=true`** (sans ce paramètre, Discord ignore les boutons et la mise en page),
+     corps JSON (Raw, `application/json`) :
      ```
-     {
-       "content": {{ JSON.stringify($json.body.content ?? "") }},
-       "allowed_mentions": {{ JSON.stringify($json.body.allowed_mentions ?? { "parse": [] }) }},
-       "embeds": {{ JSON.stringify($json.body.embeds) }}
-     }
+     {{ JSON.stringify($json.body.discord) }}
      ```
-     **`JSON.stringify` est indispensable** : écrit `{{$json.body.embeds}}`, n8n insère
-     `[object Object]`, Discord refuse le corps et n8n répond 500 au site (journal :
-     « Notification evenements refusée par n8n (500) »).
-   - Pour mentionner un rôle, remplacer `content` par `"<@&ID_DU_ROLE>"` et `allowed_mentions` par
-     `{ "roles": ["ID_DU_ROLE"] }`, éventuellement seulement pour `event_published`.
-2. **Le workflow `entraide_dm`** reçoit maintenant aussi `event: "community_event_reminder"` (avec `type: "event"`). S'il filtre sur `event`, ajouter cette valeur. Les conditions d'envoi sont celles de l'entraide (`docs/discord-bot-rappels.md`) : Discord relié, présent sur le serveur, « rappel en message privé » gardé.
+     Le site envoie dans `discord` le message tout prêt en **Components V2** : un bloc à liseré or
+     (bordeaux pour une annulation), le type en petit, le titre en lien, l'illustration en grand
+     (le blason de la guilde à côté du titre s'il n'y en a pas), le texte et les faits, puis les
+     **boutons** vers la page (« S'inscrire », « Déposer mon skin », « Répondre au sondage »,
+     « Voter », « Voir les résultats », « Voir l'événement »…). `allowed_mentions` est vide : le
+     message ne mentionne personne.
+   - **Écrire `JSON.stringify` est indispensable** : sans lui, n8n insère `[object Object]`,
+     Discord refuse le corps et n8n répond 500 au site (journal : « Notification evenements
+     refusée par n8n (500) »).
+   - Les boutons gardent l'apparence de Discord (gris, flèche de lien) : Discord ne permet pas de
+     les colorer, ni de rendre une image cliquable. Le titre, lui, est un lien.
+   - Un message en Components V2 ne peut pas avoir de `content` : pour mentionner un rôle, envoyer
+     un second message court (`{ "content": "<@&ID_DU_ROLE>", "allowed_mentions": { "roles":
+     ["ID_DU_ROLE"] } }`), par exemple seulement quand `$json.body.event` vaut `event_published`.
+   - L'ancien format reste envoyé à côté (`embeds`, illustration en grand) : un workflow qui
+     poste encore `{ "embeds": {{ JSON.stringify($json.body.embeds) }} }` continue de marcher, sans
+     boutons.
+
+2. **Le workflow `entraide_dm`** reçoit maintenant aussi `event: "community_event_reminder"` (avec `type: "event"`). S'il filtre sur `event`, ajouter cette valeur. Pour ce rappel, le corps envoyé au salon privé peut être `{{ JSON.stringify($('Webhook').item.json.body.discord ?? { embeds: $('Webhook').item.json.body.embeds }) }}` : le bot est une application, il affiche la même mise en page et le bouton « Voir l'événement » sans paramètre supplémentaire. Les conditions d'envoi sont celles de l'entraide (`docs/discord-bot-rappels.md`) : Discord relié, présent sur le serveur, « rappel en message privé » gardé.
 
 Les échéances (`app:events:echeances`, CronJob `events-echeances` toutes les 5 minutes) envoient les messages de la veille, de la clôture, de 1 h avant, de la cagnotte et du vote ; les actions de l'animateur envoient les autres.

@@ -144,6 +144,8 @@ class EventDeadlinesTest extends EventsTestCase
         $this->assertCount(1, $dms, 'Discord relié, sur le serveur et rappel gardé');
         $this->assertSame(['community_event_reminder', 'event', '300000000000000001'], [$dms[0]['event'], $dms[0]['type'], $dms[0]['discordId']]);
         $this->assertStringContainsString('dans 1 heure', $dms[0]['embeds'][0]['title']);
+        $this->assertSame(1 << 15, $dms[0]['discord']['flags'], 'le bot reçoit aussi le message en Components V2');
+        $this->assertStringContainsString('Voir l\'événement', json_encode($dms[0]['discord'], \JSON_UNESCAPED_UNICODE));
 
         $this->deadlines();
         $this->assertCount(1, HttpRecorder::sentTo('/webhook/entraide_dm'), 'une seule fois');

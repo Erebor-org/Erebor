@@ -33,6 +33,22 @@ class EventAnnouncementsTest extends EventsTestCase
         ));
     }
 
+    /** @return list<string> les textes d'un bloc Components V2, sections comprises */
+    private static function texts(array $component): array
+    {
+        $own = $component['type'] === 10 ? [$component['content']] : [];
+
+        return array_merge($own, ...array_map(self::texts(...), $component['components'] ?? []));
+    }
+
+    /** @return list<array> les boutons d'un bloc Components V2 */
+    private static function buttons(array $component): array
+    {
+        $own = $component['type'] === 2 ? [$component] : [];
+
+        return array_merge($own, ...array_map(self::buttons(...), $component['components'] ?? []));
+    }
+
     private static function last(array $list): ?array
     {
         return $list === [] ? null : $list[array_key_last($list)];
@@ -68,6 +84,20 @@ class EventAnnouncementsTest extends EventsTestCase
         $this->assertSame('jusqu\'au samedi 19 décembre à 18 h 30', $fields['Inscriptions']);
         $this->assertSame('Taverne d\'Astrub', $fields['Rendez-vous']);
         $this->assertSame([$id, 'quiz-de-noel'], [$sent[0]['data']['eventId'], $sent[0]['data']['slug']]);
+
+        // La même annonce en Components V2 pour n8n : liseré or, titre lien, boutons vers la page.
+        $card = $sent[0]['discord'];
+        $this->assertSame(1 << 15, $card['flags']);
+        $this->assertSame(['parse' => []], $card['allowed_mentions']);
+        $block = $card['components'][0];
+        $this->assertSame([17, 0xD4A648], [$block['type'], $block['accent_color']]);
+        $texts = implode("\n", self::texts($block));
+        $this->assertStringContainsString("-# Nouvel événement · Quiz\n## [Quiz de Noël](https://erebor-dofus.fr/evenements/quiz-de-noel)", $texts);
+        $this->assertStringContainsString('**Rendez-vous** · Taverne d\'Astrub', $texts);
+        $this->assertSame([
+            ['type' => 2, 'style' => 5, 'label' => 'S\'inscrire', 'url' => 'https://erebor-dofus.fr/evenements/quiz-de-noel#participer'],
+            ['type' => 2, 'style' => 5, 'label' => 'Voir l\'événement', 'url' => 'https://erebor-dofus.fr/evenements/quiz-de-noel'],
+        ], self::buttons($block));
 
         $journal = $this->journal();
         $this->assertSame([['event.published', 'Faldor']], array_map(fn ($j) => [$j['type'], $j['pseudo']], $journal));

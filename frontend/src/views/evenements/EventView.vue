@@ -78,7 +78,7 @@
 // bannière, puis à gauche les résultats, le tirage du loto ou la galerie du concours, le principe
 // et les participants ; à droite le sondage ou l'inscription (le dépôt pour un skin), la
 // cagnotte, « En bref » et le fichier agenda.
-import { computed, ref, watch } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import ButtonRoyal from '@/components/royaume/ButtonRoyal.vue';
 import FramePanel from '@/components/royaume/FramePanel.vue';
@@ -163,7 +163,25 @@ async function onSkinChanged() {
   galleryRef.value?.load();
 }
 
-watch(() => route.params.slug, (slug) => { if (slug) load(); }, { immediate: true });
+// Les boutons des messages Discord amènent au bon endroit : #participer (inscription, sondage,
+// dépôt d'un skin), #vote (la galerie), #resultats. La page se charge d'abord.
+const ANCHORS = { vote: (e) => `skins-${e.id}`, resultats: (e) => `results-${e.id}` };
+async function goToAnchor() {
+  const key = route.hash.replace(/^#/, '');
+  if (!key || !event.value) return;
+  await nextTick();
+  if (key === 'participer') { goToAction(); return; }
+  const id = ANCHORS[key]?.(event.value);
+  const target = id ? document.getElementById(id) : null;
+  target?.scrollIntoView({ behavior: 'auto', block: 'start' });
+}
+
+watch(() => route.params.slug, async (slug) => {
+  if (!slug) return;
+  await load();
+  goToAnchor();
+}, { immediate: true });
+watch(() => route.hash, goToAnchor);
 </script>
 
 <style scoped>
