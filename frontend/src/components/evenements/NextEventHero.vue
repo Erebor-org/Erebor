@@ -45,7 +45,7 @@ import MomentPill from './MomentPill.vue';
 import TypeChip from './TypeChip.vue';
 import { breedId } from '@/utils/classes';
 import { classHead } from '@/utils/dofusAssets';
-import { kamas, potItemsCount, registeredText, whenText } from '@/utils/events';
+import { kamas, potItemsTotal, registeredText, whenText } from '@/utils/events';
 
 const props = defineProps({
   event: { type: Object, required: true },
@@ -53,7 +53,7 @@ const props = defineProps({
 });
 
 const when = computed(() => whenText(props.event.startsAt, props.now));
-const items = computed(() => potItemsCount(props.event.pot.items));
+const items = computed(() => potItemsTotal(props.event.pot));
 const registered = computed(() => registeredText(props.event.registered, props.event.capacity));
 const people = computed(() => props.event.registeredPreview.map((p) => ({
   id: p.userId, name: p.pseudo, image: classHead(breedId(p.class), p.sex ?? 0, 'small'),

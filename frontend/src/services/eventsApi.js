@@ -100,7 +100,9 @@ export const adminEvents = {
   judgeSkin: (id, entryId, data) => put(`${ev(id)}/skins/${entryId}`, data),
   lotoRange: (id, min, max) => put(`${ev(id)}/loto/range`, { min, max }),
   // La cagnotte
-  pot: (id, kamas, items, note) => put(`${ev(id)}/pot`, { kamas, items, note }),
+  /** `itemList` : [{ id, quantity }] pour un objet du jeu, [{ name, quantity }] pour un lot libre. */
+  pot: (id, kamas, itemList, note) => put(`${ev(id)}/pot`, { kamas, itemList, note }),
+  items: (q) => get(`/admin/events/items?q=${encodeURIComponent(q)}`),
   prizes: (id, prizes) => put(`${ev(id)}/prizes`, { prizes }),
   // Les résultats
   results: (id, results) => put(`${ev(id)}/results`, { results }),

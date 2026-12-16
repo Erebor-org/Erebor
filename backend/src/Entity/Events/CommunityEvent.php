@@ -95,6 +95,10 @@ class CommunityEvent
     #[ORM\Column(type: 'string', length: V::POT_ITEMS_MAX, nullable: true)]
     private ?string $potItems = null;
 
+    /** Les objets choisis dans le sélecteur (PotItems) ; null pour une cagnotte saisie en texte libre. */
+    #[ORM\Column(type: 'json', nullable: true)]
+    private ?array $potItemList = null;
+
     #[ORM\Column(type: 'datetimetz_immutable', nullable: true)]
     private ?\DateTimeImmutable $skinVoteStartsAt = null;
 
@@ -221,6 +225,8 @@ class CommunityEvent
     public function setPotKamas(int $kamas): self { $this->potKamas = (string) $kamas; return $this; }
     public function getPotItems(): ?string { return $this->potItems; }
     public function setPotItems(?string $items): self { $this->potItems = $items; return $this; }
+    public function getPotItemList(): ?array { return $this->potItemList; }
+    public function setPotItemList(?array $list): self { $this->potItemList = $list; return $this; }
     public function getSkinVoteStartsAt(): ?\DateTimeImmutable { return $this->skinVoteStartsAt; }
     public function setSkinVoteStartsAt(?\DateTimeImmutable $at): self { $this->skinVoteStartsAt = $at; return $this; }
     public function getSkinVoteEndsAt(): ?\DateTimeImmutable { return $this->skinVoteEndsAt; }

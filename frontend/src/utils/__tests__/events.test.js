@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   FAITHFUL_MIN, actionLine, atText, cardCountLine, cardDateLine, cardStateLine, countdown, countdownText, dayText, drawLine,
-  hasLaurel, homeCountdown, hourText, kamas, lotoNumbers, mediaUrl, momentPill, mySeason, placeText, potItemsCount, potProgress,
+  hasLaurel, homeCountdown, hourText, kamas, lotoNumbers, mediaUrl, momentPill, mySeason, placeText, potItemsCount, potItemsTotal, potProgress,
   rankingCell, registeredText, seasonLine, seasonTabs, typeLabel, whenText, winnersText,
 } from '../events';
 
@@ -52,6 +52,8 @@ describe('les nombres', () => {
     expect(registeredText(11, 20)).toBe('11 inscrits sur 20 places');
     expect(potItemsCount('Dofus Ocre\nPanoplie du Bouftou')).toBe(2);
     expect(potItemsCount(null)).toBe(0);
+    expect(potItemsTotal({ itemList: [{ name: 'Coiffe', quantity: 3 }, { name: 'Un tour en donjon', quantity: 1 }] })).toBe(4);
+    expect(potItemsTotal({ items: 'Dofus Ocre, Wabbit' })).toBe(2);
     expect(potProgress({ kamas: 500, goal: 1000 })).toBe(50);
     expect(potProgress({ kamas: 5000, goal: 1000 })).toBe(100);
     expect(potProgress({ kamas: 5000, goal: null })).toBeNull();

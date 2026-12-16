@@ -141,3 +141,10 @@ Aucune fonctionnalité existante retirée en dehors des 4 anciennes tables et de
 - L'embed classique garde l'illustration en grand pour tous les messages : un workflow n8n non modifié continue de poster, sans boutons.
 - La page d'un événement suit les ancres des boutons : `#participer` (inscription, sondage, dépôt), `#vote`, `#resultats`.
 - **À configurer** : dans n8n, adresse du webhook Discord suivie de `?with_components=true` et corps `{{ JSON.stringify($json.body.discord) }}` (docs/discord-evenements.md). Les boutons gardent l'apparence de Discord ; leur affichage par un webhook ordinaire est à confirmer au premier message réel.
+
+### Étape 6h : les objets de la cagnotte choisis dans le jeu
+
+- Dans la gestion de la cagnotte, le champ « Objets » devient une recherche comme dans les jeux de la Taverne : tous les objets du jeu (icône, type), mot par mot (« coiffe bou »), un clic ajoute l'objet. Chaque objet a sa quantité ; un lot qui n'est pas un objet du jeu s'ajoute en lot libre.
+- La page de l'événement montre les objets en tuiles (icône dans un cadre doré, type, « ×2 ») ; le compte « plus N objets » tient compte des quantités.
+- Migration `Version20261216170000` : colonne `community_event.pot_item_list` (JSON). Le texte `pot_items` reste rempli (« 2 × Coiffe du Bouftou, Wabbit »), pour l'historique, Discord et les cagnottes déjà saisies, qui s'affichent en lots libres.
+- Nouvelle route `GET /admin/events/items?q=` (droit de gestion des événements, couvert par le test des routes de gestion).

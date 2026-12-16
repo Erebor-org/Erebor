@@ -137,6 +137,12 @@ export function potItemsCount(items) {
   return String(items).split(/\n|,/).map((s) => s.trim()).filter(Boolean).length;
 }
 
+/** Le nombre d'objets de la cagnotte, quantités comprises (« 3 × Coiffe » compte pour 3). */
+export function potItemsTotal(pot) {
+  if (Array.isArray(pot?.itemList)) return pot.itemList.reduce((sum, i) => sum + (i.quantity || 1), 0);
+  return potItemsCount(pot?.items);
+}
+
 /** La part de l'objectif atteinte, de 0 à 100 (null sans objectif). */
 export function potProgress(pot) {
   if (!pot?.goal) return null;

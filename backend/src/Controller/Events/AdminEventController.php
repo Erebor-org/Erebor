@@ -12,6 +12,7 @@ use App\Events\EventQueries;
 use App\Events\EventService;
 use App\Events\EventView;
 use App\Events\LotoService;
+use App\Events\PotItems;
 use App\Events\PotService;
 use App\Events\RegistrationService;
 use App\Events\ResultsService;
@@ -46,6 +47,7 @@ class AdminEventController extends AbstractController
         private readonly EventView $view,
         private readonly RegistrationService $registrations,
         private readonly PotService $pot,
+        private readonly PotItems $potItems,
         private readonly ResultsService $results,
         private readonly SkinService $skins,
         private readonly LotoService $loto,
@@ -264,8 +266,16 @@ class AdminEventController extends AbstractController
             if (!is_int($data['kamas'] ?? null)) {
                 throw EventError::invalid('Le montant de la cagnotte est un nombre de kamas.');
             }
-            $this->pot->update($e, $data['kamas'], self::text($data, 'items'), self::text($data, 'note'), $user);
+            $list = array_key_exists('itemList', $data) ? $this->potItems->clean($data['itemList']) : null;
+            $this->pot->update($e, $data['kamas'], self::text($data, 'items'), self::text($data, 'note'), $user, $list);
         });
+    }
+
+    /** Les objets du jeu pour la cagnotte : `?q=coiffe bou`, avec icône et type. */
+    #[Route('/admin/events/items', name: 'admin_events_items', methods: ['GET'])]
+    public function items(Request $request): JsonResponse
+    {
+        return $this->run(fn () => ['items' => $this->potItems->search((string) $request->query->get('q', ''))]);
     }
 
     /** La répartition : `{prizes: [{place, percent}]}` (liste complète ; vide = par défaut). */

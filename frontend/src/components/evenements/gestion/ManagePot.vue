@@ -1,6 +1,6 @@
 <template>
   <div class="eg-section">
-    <p class="eg-intro">Tu saisis le montant de la cagnotte et ses objets. Une hausse est annoncée sur #évènements (les hausses rapprochées sont regroupées par 15 minutes), une baisse ne l’est pas ; le message de clôture donne la cagnotte finale.</p>
+    <p class="eg-intro">Tu saisis le montant de la cagnotte et choisis ses objets dans la liste du jeu. Une hausse est annoncée sur #évènements (les hausses rapprochées sont regroupées par 15 minutes), une baisse ne l’est pas ; le message de clôture donne la cagnotte finale.</p>
 
     <div class="mo-total">
       <KamasIcon :size="28" />
@@ -20,8 +20,7 @@
           <input id="mo-note" v-model="pot.note" class="pf-input" maxlength="120" placeholder="Don de Mirelune" />
         </div>
         <div class="eg-field eg-field--wide">
-          <label for="mo-items" class="pf-label">Objets</label>
-          <textarea id="mo-items" v-model="pot.items" class="pf-textarea" rows="2" maxlength="300" placeholder="Coiffe du Bouftou royal, Familier Wabbit" />
+          <PotItemPicker v-model="pot.items" :disabled="closed || busy" />
         </div>
       </fieldset>
       <div v-if="!closed" class="eg-actions-end">
@@ -76,6 +75,7 @@
 import { computed, reactive, ref } from 'vue';
 import ProgressBar from '@/components/royaume/ProgressBar.vue';
 import KamasIcon from '../KamasIcon.vue';
+import PotItemPicker from './PotItemPicker.vue';
 import { useManageAction } from '@/composables/useManageAction';
 import { useNow } from '@/composables/useNow';
 import { adminEvents } from '@/services/eventsApi';
@@ -88,7 +88,7 @@ const emit = defineEmits(['update']);
 
 const now = useNow();
 const { busy, error, done, run } = useManageAction();
-const pot = reactive({ kamas: props.detail.pot.kamas ?? 0, items: props.detail.pot.items ?? '', note: '' });
+const pot = reactive({ kamas: props.detail.pot.kamas ?? 0, items: (props.detail.pot.itemList ?? []).map((i) => ({ ...i })), note: '' });
 const goal = ref(props.detail.raw?.potGoalKamas ?? '');
 const prizes = ref((props.detail.pot.prizes ?? []).map((p) => ({ place: p.place, percent: p.percent })));
 
@@ -110,7 +110,8 @@ async function apply(call, success) {
 }
 
 async function savePot() {
-  if (await apply(() => adminEvents.pot(props.detail.id, pot.kamas, pot.items.trim() || null, pot.note.trim() || null), 'Cagnotte enregistrée.')) pot.note = '';
+  const itemList = pot.items.map((i) => (i.id ? { id: i.id, quantity: i.quantity } : { name: i.name, quantity: i.quantity }));
+  if (await apply(() => adminEvents.pot(props.detail.id, pot.kamas, itemList, pot.note.trim() || null), 'Cagnotte enregistrée.')) pot.note = '';
 }
 function saveGoal() {
   const value = goal.value === '' || goal.value === null ? null : Math.trunc(Number(goal.value));

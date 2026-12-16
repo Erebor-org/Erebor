@@ -11,7 +11,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
 
 /**
- * La cagnotte (décision du 16 décembre 2026) : un montant en kamas et des objets en texte, saisis
+ * La cagnotte (décision du 16 décembre 2026) : un montant en kamas et des objets (PotItems), saisis
  * par l'animateur, sans liste de donateurs. Chaque mise à jour est gardée (historique) ; une hausse
  * sera annoncée sur Discord (étape 3), une baisse non. Et la répartition : un pourcentage par place.
  */
@@ -25,7 +25,10 @@ final class PotService
     ) {
     }
 
-    public function update(CommunityEvent $e, int $kamas, ?string $items, ?string $note, User $by): PotUpdate
+    /**
+     * @param ?array $itemList les objets du sélecteur (PotItems::clean) ; null : `$items` en texte libre
+     */
+    public function update(CommunityEvent $e, int $kamas, ?string $items, ?string $note, User $by, ?array $itemList = null): PotUpdate
     {
         if ($e->isClosed() || $e->isCancelled()) {
             throw EventError::refused('closed', 'La cagnotte de cet événement est figée.');
@@ -33,9 +36,9 @@ final class PotService
         if ($kamas < 0 || $kamas > self::KAMAS_MAX) {
             throw EventError::invalid('Le montant de la cagnotte est invalide.');
         }
-        $items = Text::clean($items, V::POT_ITEMS_MAX, 'La liste des objets');
+        $items = $itemList !== null ? PotItems::text($itemList) : Text::clean($items, V::POT_ITEMS_MAX, 'La liste des objets');
         $note = Text::clean($note, V::POT_NOTE_MAX, 'La note');
-        if ($kamas === $e->getPotKamas() && $items === $e->getPotItems()) {
+        if ($kamas === $e->getPotKamas() && $items === $e->getPotItems() && ($itemList === null || $itemList === $e->getPotItemList())) {
             throw EventError::invalid('La cagnotte n\'a pas changé.');
         }
         $update = new PotUpdate($e, $e->getPotKamas(), $kamas, $e->getPotItems(), $items, $note, $by, $this->clock->now());
@@ -43,6 +46,7 @@ final class PotService
             $update->setAnnouncedAt($this->clock->now()); // une baisse (ou les objets seuls) n'est pas annoncée
         }
         $e->setPotKamas($kamas)->setPotItems($items)->touch($this->clock->now());
+        $e->setPotItemList($itemList ?: null); // un texte libre remplace la liste
         $this->em->persist($update);
         $this->em->flush();
 
