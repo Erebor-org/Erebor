@@ -166,8 +166,8 @@ defineExpose({ load });
 .sg-myvotes-label { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--er-muted); }
 .sg-box { display: grid; place-items: center; width: 22px; height: 22px; border: 1px solid var(--er-gold); font-size: 13px; color: var(--er-on-gold); }
 .sg-box.is-used { background: var(--er-gold); }
-.sg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
-.sg-item { display: flex; flex-direction: column; gap: 8px; padding: 8px; border: 1px solid var(--er-line); background: color-mix(in srgb, var(--er-bg) 55%, transparent); }
+.sg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 18px; margin: 0; padding: 0; list-style: none; }
+.sg-item { display: flex; flex-direction: column; gap: 10px; padding: 10px; border: 1px solid var(--er-line); background: color-mix(in srgb, var(--er-bg) 55%, transparent); }
 .sg-item.is-voted { border-color: var(--er-gold); }
 .sg-item.is-mine { border-color: var(--er-gold-light); border-style: dashed; }
 .sg-item.is-out { opacity: .55; }
@@ -180,8 +180,8 @@ defineExpose({ load });
 .sg-place--2 { background: var(--er-medal-silver); color: var(--er-on-gold); }
 .sg-place--3 { background: var(--er-medal-bronze); color: var(--er-on-gold); }
 .sg-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.sg-author { font-weight: 700; color: var(--er-text); }
-.sg-title { font-size: 13px; font-style: italic; color: var(--er-text-soft); }
+.sg-author { font-size: 17px; font-weight: 700; color: var(--er-text); }
+.sg-title { font-size: 14px; font-style: italic; color: var(--er-text-soft); }
 .sg-score { font-size: 14px; font-weight: 700; color: var(--er-gold-pale); }
 .sg-penalty { font-size: 12px; color: var(--er-red-bright); }
 .sg-flag { align-self: flex-start; padding: 4px 10px; border: 1px solid var(--er-red-bright); font-size: 13px; color: var(--er-red-bright); }
@@ -195,7 +195,7 @@ defineExpose({ load });
 .sg-error:empty { display: none; }
 
 /* Le podium : trois marches en fausse 3D (2e, 1er, 3e). */
-.sg-podium { display: grid; grid-template-columns: repeat(3, minmax(0, 180px)); justify-content: center; align-items: end; gap: 14px; margin: 0 0 8px; padding: 0; list-style: none; }
+.sg-podium { display: grid; grid-template-columns: repeat(3, minmax(0, 240px)); justify-content: center; align-items: end; gap: 14px; margin: 0 0 8px; padding: 0; list-style: none; }
 .sg-step { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .sg-step-img { width: 100%; aspect-ratio: 4 / 5; padding: 0; overflow: hidden; border: 2px solid var(--er-medal-bronze); background: var(--er-panel-2); cursor: zoom-in; }
 .sg-step--1 .sg-step-img { border-color: var(--er-medal-gold); }
@@ -222,6 +222,10 @@ defineExpose({ load });
   .sg-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .sg-podium { gap: 8px; }
   .sg-lightbox { padding: 60px 10px; }
+}
+/* Sur téléphone, un skin par ligne : on doit pouvoir le juger sans l'ouvrir. */
+@media (max-width: 480px) {
+  .sg-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .sg-img img { transition: none; }

@@ -79,22 +79,24 @@ const cta = computed(() => {
 </script>
 
 <style scoped>
-.neh { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
-.neh-img { min-height: 100%; aspect-ratio: auto; }
+.neh { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+/* L'image suit la hauteur du texte (jamais l'inverse) : une illustration en hauteur ne gonfle plus le bloc. */
+.neh-img { min-height: 240px; aspect-ratio: auto; }
+.neh-img :deep(img) { position: absolute; inset: 0; }
 .neh-pill { position: absolute; top: 12px; left: 12px; z-index: 1; }
-.neh-body { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding: 28px 28px 26px; }
-.neh-title { margin: 0; font-family: var(--er-font-display); font-size: 32px; font-weight: 700; line-height: 1.12; color: var(--er-gold-pale); }
-.neh-facts { display: grid; gap: 8px; margin: 4px 0 0; }
+.neh-body { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 22px 24px; }
+.neh-title { margin: 0; font-family: var(--er-font-display); font-size: 28px; font-weight: 700; line-height: 1.12; color: var(--er-gold-pale); }
+.neh-facts { display: grid; gap: 6px; margin: 2px 0 0; }
 .neh-facts div { display: grid; grid-template-columns: 88px 1fr; gap: 12px; align-items: baseline; }
 .neh-facts dt { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--er-muted); }
 .neh-facts dd { margin: 0; color: var(--er-text); }
 .neh-pot { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--er-gold-pale); }
 .neh-items { font-size: 13px; color: var(--er-text-soft); }
-.neh-cta { margin-top: 4px; }
+.neh-cta { margin-top: 2px; }
 @media (max-width: 900px) {
   .neh { grid-template-columns: 1fr; }
-  .neh-img { aspect-ratio: 16 / 9; }
+  .neh-img { min-height: 0; aspect-ratio: 21 / 9; }
   .neh-body { padding: 20px 18px; }
-  .neh-title { font-size: 26px; }
+  .neh-title { font-size: 24px; }
 }
 </style>
