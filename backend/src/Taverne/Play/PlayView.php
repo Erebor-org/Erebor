@@ -58,6 +58,8 @@ final class PlayView
             'board' => $play !== null ? $this->board($puzzle['game'], $rules, $userId, (int) $play['id'], $play['guesses']) : null,
             'boardData' => $play !== null && $rules instanceof BoardData ? $rules->boardData($puzzle, $play['guesses'], $finished) : null,
             'startOnPlay' => $rules instanceof BoardImage || $rules instanceof BoardData,
+            // Énigme réinitialisée par le Meneur : l'heure, pour le bandeau du jeu (jamais l'ancienne cible).
+            'resetAt' => $puzzle['data']['resetAt'] ?? null,
         ];
     }
 

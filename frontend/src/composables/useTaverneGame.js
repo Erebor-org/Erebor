@@ -83,8 +83,13 @@ export function useDailyGame(slug, level) {
   const start = () => act(() => taverne.start(slug, level.value));
   const hint = () => act(() => taverne.hint(slug, level.value));
   const giveUp = () => act(() => taverne.giveUp(slug, level.value));
+  const reset = () => {
+    rewards.value = [];
+    animate.value = false;
+    return act(() => taverne.reset(slug, level.value));
+  };
 
-  return { view, loading, error, message, busy, animate, rewards, finished, playing, misses, ifFound, load, guess, start, hint, giveUp };
+  return { view, loading, error, message, busy, animate, rewards, finished, playing, misses, ifFound, load, guess, start, hint, giveUp, reset };
 }
 
 const STORE_KEY = (slug) => `taverne-free-${slug}`;

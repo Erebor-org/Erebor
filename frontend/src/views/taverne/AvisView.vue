@@ -9,8 +9,8 @@
         </div>
         <h1 class="tv-h1 er-carved">{{ mode === 'libre' ? 'Le plus de cibles en 90 secondes' : 'Qui est recherché ?' }}</h1>
         <p class="tv-intro">
-          <template v-if="mode === 'libre'">Les recherchés et les boss de donjon, une affiche après l’autre. Jamais la cible du jour.</template>
-          <template v-else>Un monstre recherché ou un boss de donjon. L’affiche se complète au fil des essais ratés.</template>
+          <template v-if="mode === 'libre'">Les monstres recherchés, une affiche après l’autre. Jamais la cible du jour.</template>
+          <template v-else>Un monstre recherché. L’affiche se complète au fil des essais ratés.</template>
         </p>
         <GameModeBar :mode="mode" :locked="running" @mode="setMode" />
       </header>
@@ -19,10 +19,10 @@
         v-if="mode === 'jour'"
         game="AVIS"
         slug="avis"
-        kind="monsters"
+        kind="wanted"
         level="NORMAL"
         intro-title="Trouve la cible de l’affiche"
-        placeholder="Un recherché ou un boss : Kimbo, Mekamouth…"
+        placeholder="Un monstre recherché : Sam Sagaz, Maître Boulet…"
         :swatches="false"
         start-on-play
         @update="onUpdate"
@@ -34,7 +34,7 @@
           <li>L’affiche montre <strong>la zone et le niveau</strong> dès que tu cliques sur « Jouer »</li>
         </template>
         <template #start>
-          <strong>Qui est la cible ?</strong> Propose un monstre recherché ou un boss de donjon.
+          <strong>Qui est la cible ?</strong> Propose un monstre recherché.
         </template>
         <template #board-top="{ view: v }">
           <WantedPoster v-if="v.boardData" :data="v.boardData" :hints="v.hints" :unlocks="v.hintUnlocks || []" :answer="v.answer" />
@@ -45,7 +45,7 @@
         <template #side>
           <FramePanel variant="gradient">
             <h2 class="tv-h2">Qui est dans l’énigme ?</h2>
-            <p class="tv-note av-text">Les monstres recherchés (avis de recherche du jeu) et les boss de donjon.</p>
+            <p class="tv-note av-text">Les monstres recherchés (avis de recherche du jeu), seulement eux.</p>
             <p class="tv-note">L’affiche n’a pas de prime : seule la bonne réponse compte.</p>
           </FramePanel>
         </template>
@@ -55,8 +55,8 @@
         v-else
         game="AVIS"
         slug="avis"
-        kind="monsters"
-        placeholder="Un recherché ou un boss : Kimbo, Mekamouth…"
+        kind="wanted"
+        placeholder="Un monstre recherché : Sam Sagaz, Maître Boulet…"
         @running="running = $event"
       >
         <template #board-top="{ view: v }">

@@ -7,9 +7,10 @@ use App\Taverne\Game\MonsterCatalog;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
- * Le vivier de Dofusdle : Normal = les boss de donjon (spec 10.1, § 2) ; Expert = tout le
- * bestiaire tirable, archimonstres et avis de recherche compris (spec 10, § 5). Seulement des monstres actifs, tirables et complets (spec 10.1, § 1), et
- * un seul par nom : deux homonymes rendraient la réponse ambiguë.
+ * Le vivier de Dofusdle : aux deux niveaux, seuls des boss de donjon tombent en énigme (décision du
+ * 15 décembre 2026, V::DRAWN_MONSTERS) ; Expert garde tout le bestiaire en essais. Seulement des
+ * monstres actifs, tirables et complets (spec 10.1, § 1), et un seul par nom : deux homonymes
+ * rendraient la réponse ambiguë.
  */
 final class DofusdlePool implements TargetPool
 {
@@ -26,7 +27,7 @@ final class DofusdlePool implements TargetPool
 
     public function candidates(string $level): array
     {
-        return $this->monsters->pool(V::DOFUSDLE_POOLS[$level] ?? [], V::DOFUSDLE);
+        return $this->monsters->pool(array_values(array_intersect(V::DOFUSDLE_POOLS[$level] ?? [], V::DRAWN_MONSTERS)), V::DOFUSDLE);
     }
 
     public function noRepeatDays(): int

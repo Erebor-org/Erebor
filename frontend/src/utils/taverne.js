@@ -6,7 +6,7 @@ import { dofusFile, monsterImg } from './dofusAssets';
 export const GAMES = {
   DOFUSDLE: {
     slug: 'dofusdle', label: 'Dofusdle', to: '/taverne/dofusdle', ready: true, sub: 'Normal · Expert ×1,5',
-    blurb: 'Devine le monstre du jour. Deux énigmes : Normal (les boss de donjon) et Expert (tout le bestiaire, archimonstres compris, points ×1,5).',
+    blurb: 'Devine le boss de donjon du jour. Deux énigmes : Normal (essais parmi les boss) et Expert (essais dans tout le bestiaire, points ×1,5).',
   },
   EREBORDLE: {
     slug: 'erebordle', label: 'Erebordle', to: '/taverne/erebordle', ready: true, sub: 'Personnage principal',
@@ -29,7 +29,7 @@ export const GAMES = {
     blurb: 'Quatre objets, trois maillons : nomme une ressource commune aux recettes de deux objets voisins.',
   },
   AVIS: {
-    slug: 'avis', label: 'Avis de recherche', to: '/taverne/avis', ready: true, sub: 'Recherchés et boss',
+    slug: 'avis', label: 'Avis de recherche', to: '/taverne/avis', ready: true, sub: 'Monstres recherchés',
     blurb: 'Une affiche « Recherché » : la zone et le niveau d’abord, puis la famille, le butin et la silhouette. Qui est la cible ?',
   },
 };
@@ -44,8 +44,8 @@ export function gameArt(game) {
 export const duelArt = () => dofusFile('images/kolizeum/1vs1.webp');
 
 export const LEVELS = {
-  NORMAL: { label: 'Normal', pool: 'Les boss de donjon', placeholder: 'Un boss de donjon : Kimbo, Mekamouth…' },
-  EXPERT: { label: 'Expert', pool: 'Tout le bestiaire, archimonstres compris, points ×1,5', placeholder: 'N’importe quel monstre du bestiaire' },
+  NORMAL: { label: 'Normal', pool: 'Un boss de donjon, essais parmi les boss', placeholder: 'Un boss de donjon : Kimbo, Mekamouth…' },
+  EXPERT: { label: 'Expert', pool: 'Un boss de donjon, essais dans tout le bestiaire, points ×1,5', placeholder: 'N’importe quel monstre du bestiaire' },
 };
 
 /** Les noms des difficultés (niveaux du jour de Dofusdle, difficultés du mode libre). */
@@ -78,7 +78,7 @@ export const FREE_MODES = {
     },
   },
   EREBORDLE: { noun: 'membres', levels: { NORMAL: 'Les membres actifs, par leur personnage principal' } },
-  AVIS: { noun: 'cibles', levels: { NORMAL: 'Les monstres recherchés et les boss de donjon' } },
+  AVIS: { noun: 'cibles', levels: { NORMAL: 'Les monstres recherchés' } },
 };
 export const freeLevels = (game) => Object.keys(FREE_MODES[game]?.levels || { NORMAL: '' });
 

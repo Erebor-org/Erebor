@@ -7,8 +7,10 @@ use App\Taverne\TaverneVocabulary as V;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
- * Le vivier de l'Avis de recherche : les monstres recherchés et les boss de donjon tirables, un par
- * nom, complets pour l'affiche (zone, niveau, famille, un butin avec icône : spec 10.1, § 1).
+ * Le vivier de l'Avis de recherche : les monstres recherchés seulement (décision du 16 décembre
+ * 2026), un par nom, complets pour l'affiche (zone, niveau, famille, un butin avec icône :
+ * spec 10.1, § 1). Ils sont moins nombreux que la fenêtre sans répétition : le tirage reprend
+ * alors le plus anciennement tiré (PuzzleDrawer).
  */
 final class AvisPool implements TargetPool
 {

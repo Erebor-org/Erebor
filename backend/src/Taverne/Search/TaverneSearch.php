@@ -19,6 +19,7 @@ use Doctrine\DBAL\Connection;
  * L'autocomplétion des jeux (spec 10, § 8 ; plan, § 3.4) :
  * - `monsters` : limitée au vivier du niveau (Normal : les boss de donjon seulement), un monstre
  *   par nom, avec son image (celle d'un essai, jamais une réponse) ;
+ * - `wanted` : les monstres recherchés (Avis de recherche), comme `monsters` ;
  * - `fragment` : les boss de donjon et les classes de Fragment, **sans image** (une vignette
  *   se comparerait au cadre et donnerait la réponse) ; une classe a l'id opposé du sien ;
  * - `resources` : les ressources des recettes de la Chaîne d'artisan, avec leur icône ;
@@ -55,6 +56,7 @@ final class TaverneSearch
 
         return match ($kind) {
             'monsters' => $this->monsters($like, $prefix, $level ?? V::LEVEL_NORMAL),
+            'wanted' => $this->monsters($like, $prefix, V::LEVEL_NORMAL, V::AVIS_POOL, V::AVIS),
             'members' => $this->members($like, $prefix),
             'fragment' => $this->fragment($like, $prefix, Feedback::fold($q)),
             'items' => $this->items($like, $prefix),

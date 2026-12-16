@@ -101,14 +101,17 @@ class EligibilityTest extends TaverneTestCase
         $this->db->executeStatement("INSERT INTO dofus_item_type (id, name, super_type_id, is_active, synced_at) VALUES (16, 'Chapeau', 10, true, now()), (17, 'Cape', 11, true, now()), (1, 'Amulette', 1, true, now()), (9, 'Anneau', 3, true, now())");
         $this->db->executeStatement("INSERT INTO dofus_item (id, name, icon_id, type_id, level, set_id, is_active, synced_at) VALUES (500, 'Laine', 500, 1, 1, NULL, true, now()), (501, 'Sans icône', 999, 1, 1, NULL, true, now())");
 
-        // Avis : un boss sans butin avec icône n'est pas sur l'affiche.
+        // Avis : un recherché sans butin avec icône n'est pas sur l'affiche ; un boss n'y est jamais.
         $this->fullMonster(1, 'Bouftou Royal', V::MONSTER_BOSS, 40, 101, 1, [1], [11]);
         $this->fullMonster(2, 'Tofu Royal', V::MONSTER_BOSS, 60, 102, 1, [1], [11]);
-        $this->db->executeStatement("UPDATE dofus_monster SET drops = '[500]' WHERE id = 1");
-        $this->db->executeStatement("UPDATE dofus_monster SET drops = '[501]' WHERE id = 2");
+        $this->fullMonster(21, 'Sam Sagaz', V::MONSTER_AVIS, 20, 101, 1, [1], [11]);
+        $this->fullMonster(22, 'Maître Boulet', V::MONSTER_AVIS, 30, 102, 1, [1], [11]);
+        $this->db->executeStatement("UPDATE dofus_monster SET drops = '[500]' WHERE id IN (1, 21)");
+        $this->db->executeStatement("UPDATE dofus_monster SET drops = '[501]' WHERE id IN (2, 22)");
         $this->forgetEligibility();
-        $this->assertSame([1], static::getContainer()->get(AvisPool::class)->candidates(V::LEVEL_NORMAL));
-        $this->assertSame([Eligibility::LOOT], $this->eligibility()->missing(V::AVIS)[2]);
+        $this->assertSame([21], static::getContainer()->get(AvisPool::class)->candidates(V::LEVEL_NORMAL));
+        $this->assertSame([Eligibility::LOOT], $this->eligibility()->missing(V::AVIS)[22]);
+        $this->assertArrayNotHasKey(1, $this->eligibility()->missing(V::AVIS), 'un boss n\'est pas une cible de l\'Avis');
 
         // Fragment : un boss sans famille n'est pas tiré ; la zone n'est pas requise.
         $this->fullMonster(3, 'Boss sans famille', V::MONSTER_BOSS, 70, 999, 1, [], []);

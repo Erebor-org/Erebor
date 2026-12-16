@@ -19,6 +19,8 @@ export const taverne = {
   start: (slug, level) => post(`/taverne/${slug}/daily/start`, { level }),
   hint: (slug, level) => post(`/taverne/${slug}/daily/hint`, { level }),
   giveUp: (slug, level) => post(`/taverne/${slug}/daily/give-up`, { level }),
+  /** Meneur seulement (vérifié par le serveur) : nouvelle cible, parties de l'ancienne effacées. */
+  reset: (slug, level) => post(`/taverne/${slug}/daily/reset`, { level }),
   /** Autocomplétion : kind = monsters (level) ou members (pseudo seul). */
   search: (kind, q, level) => get(`/taverne/search/${kind}`, { q, level }),
   /** Classement : ladder = jeux, entraide, duels, libre ; params : period, season, game, difficulty. */
