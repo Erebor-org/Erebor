@@ -50,6 +50,9 @@ class NotificationService
         // Lot 10 : salon #taverne (ouverture des jeux, récap, récompenses rares, podium du mois),
         // messages construits par App\Notification\TaverneNotifier (docs/discord-taverne.md).
         'taverne' => 'https://n8n.neitosden.fr/webhook/taverne',
+        // Lot 12 : salon #évènements (App\Notification\CommunityEventNotifier). Le rappel privé
+        // d'un événement passe par entraide_dm (event « community_event_reminder »).
+        'evenements' => 'https://n8n.neitosden.fr/webhook/evenements',
     ];
 
     public function __construct(HttpClientInterface $httpClient, ?LoggerInterface $logger = null, ?RequestStack $requestStack = null)
@@ -137,7 +140,7 @@ class NotificationService
                 'embeds' => [$this->buildSwitchMainEmbed($data)],
             ],
             // Message déjà construit par App\Ghost\GhostNotifier.
-            'ghost', 'au_revoir', 'site_web', 'recrutement', 'entraide', 'entraide_dm', 'taverne' => $data,
+            'ghost', 'au_revoir', 'site_web', 'recrutement', 'entraide', 'entraide_dm', 'taverne', 'evenements' => $data,
             default => throw new \InvalidArgumentException(sprintf('Unsupported event type: %s', $eventType)),
         };
     }

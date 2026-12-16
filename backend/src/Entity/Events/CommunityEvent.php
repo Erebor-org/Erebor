@@ -117,12 +117,21 @@ class CommunityEvent
     #[ORM\Column(type: 'boolean')]
     private bool $reminders = true;
 
-    // Les envois déjà faits (échéances, une seule fois chacun).
+    // Les envois déjà faits (échéances, une seule fois chacun) :
+    // - remindedCloseAt : « les inscriptions ferment demain » ;
+    // - closedAnnouncedAt : le message final de la cagnotte, à la clôture des inscriptions et des dons ;
+    // - remindedStartAt : « commence dans 1 heure » (salon et messages privés) ;
+    // - voteAnnouncedAt : l'ouverture du vote du skin ;
+    // - voteClosedNoticedAt : la fin de l'événement (ou du vote) signalée à l'animateur, « à clôturer » ;
+    // - resultsAnnouncedAt : les résultats annoncés ; une nouvelle publication dit « résultats corrigés ».
     #[ORM\Column(type: 'datetimetz_immutable', nullable: true)]
     private ?\DateTimeImmutable $remindedCloseAt = null;
 
     #[ORM\Column(type: 'datetimetz_immutable', nullable: true)]
     private ?\DateTimeImmutable $closedAnnouncedAt = null;
+
+    #[ORM\Column(type: 'datetimetz_immutable', nullable: true)]
+    private ?\DateTimeImmutable $resultsAnnouncedAt = null;
 
     #[ORM\Column(type: 'datetimetz_immutable', nullable: true)]
     private ?\DateTimeImmutable $remindedStartAt = null;
@@ -229,6 +238,8 @@ class CommunityEvent
     public function setRemindedCloseAt(?\DateTimeImmutable $at): self { $this->remindedCloseAt = $at; return $this; }
     public function getClosedAnnouncedAt(): ?\DateTimeImmutable { return $this->closedAnnouncedAt; }
     public function setClosedAnnouncedAt(?\DateTimeImmutable $at): self { $this->closedAnnouncedAt = $at; return $this; }
+    public function getResultsAnnouncedAt(): ?\DateTimeImmutable { return $this->resultsAnnouncedAt; }
+    public function setResultsAnnouncedAt(?\DateTimeImmutable $at): self { $this->resultsAnnouncedAt = $at; return $this; }
     public function getRemindedStartAt(): ?\DateTimeImmutable { return $this->remindedStartAt; }
     public function setRemindedStartAt(?\DateTimeImmutable $at): self { $this->remindedStartAt = $at; return $this; }
     public function getVoteAnnouncedAt(): ?\DateTimeImmutable { return $this->voteAnnouncedAt; }

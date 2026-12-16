@@ -137,6 +137,11 @@ final class ChronicleQueries
             'account.password_reset_link' => 'Lien de réinitialisation du mot de passe généré.',
             'account.password_reset' => 'Mot de passe réinitialisé avec le lien.',
             'help_request.closed_by_lead' => sprintf('Sa demande d\'entraide « %s » est close par la table ronde.', $d['title'] ?? '?'),
+            'event.published' => sprintf('Publie l\'événement « %s ».', $d['title'] ?? '?'),
+            'event.closed' => ($d['won'] ?? false)
+                ? sprintf('Remporte l\'événement « %s ».', $d['title'] ?? '?')
+                : sprintf('Publie les résultats de l\'événement « %s ».', $d['title'] ?? '?'),
+            'event.cancelled' => sprintf('Annule l\'événement « %s ».', $d['title'] ?? '?'),
             'profile.edited_by_lead' => sprintf('Profil d\'entraide modifié par la table ronde (%s).', implode(', ', $d['sections'] ?? []) ?: '?'),
             default => $type,
         };

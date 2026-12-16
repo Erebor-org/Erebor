@@ -23,6 +23,7 @@ final class RewardCatalog
     public const HAUTS_FAITS = 'HAUTS_FAITS';
     public const SAISONNIER = 'SAISONNIER';
     public const RANG = 'RANG';
+    public const EVENEMENTS = 'EVENEMENTS';
 
     /** La catégorie de la page Apparence de chaque série. */
     public const CATEGORIES = [
@@ -35,6 +36,7 @@ final class RewardCatalog
         self::ENTRAIDE => 'Entraide',
         self::HAUTS_FAITS => 'Hauts faits',
         self::SAISONNIER => 'Saisonniers',
+        self::EVENEMENTS => 'Événements',
     ];
 
     // Types de condition
@@ -53,6 +55,19 @@ final class RewardCatalog
     public const C_FEATS = 'FEATS';                  // autres hauts faits obtenus ≥ min
     public const C_EVENT = 'EVENT';                  // énigmes spéciales d'un événement (plus tard)
     public const C_RANK = 'RANK';                    // rang d'ancienneté atteint
+    public const C_EVENT_SEASON_PLACE = 'EVENT_SEASON_PLACE';     // place au classement d'une saison des événements
+    public const C_EVENT_PARTICIPATIONS = 'EVENT_PARTICIPATIONS'; // participations dans une saison des événements ≥ min
+
+    /**
+     * Les récompenses de la saison des événements (spec 12, § 13 ; ornements choisis par Damien le
+     * 16 décembre 2026) : le titre porte l'année, donc un code par saison, de la première (2026) à
+     * l'année en cours. Données par App\Events\EventSeasonRewards, jamais par RewardRules.
+     */
+    public const EVENTS_FIRST_SEASON = 2026;
+    public const EVENTS_CHAMPION_ORNAMENT = 183;
+    public const EVENTS_PODIUM_ORNAMENTS = [2 => 182, 3 => 181];
+    public const EVENTS_FIDELE = 'EVT_FIDELE';
+    public const EVENTS_FIDELE_MIN = 8;
 
     /** Les rangs d'ancienneté (table ranks) et l'accord féminin de leur titre. */
     public const RANK_TITLES = [
@@ -82,8 +97,12 @@ final class RewardCatalog
         'Légende' => 80,
     ];
 
-    /** @return array<string, array{code: string, series: string, tier: int, asset: ?int, m: ?string, f: ?string, rarity: string, condition: array, hidden: bool, seasonal: bool}> */
-    public static function all(): array
+    /**
+     * @param int|null $untilSeason les saisons des événements vont au moins jusqu'à celle-ci
+     *                              (sinon jusqu'à l'année en cours, à Paris)
+     * @return array<string, array{code: string, series: string, tier: int, asset: ?int, m: ?string, f: ?string, rarity: string, condition: array, hidden: bool, seasonal: bool}>
+     */
+    public static function all(?int $untilSeason = null): array
     {
         $out = [];
         $add = function (string $code, string $series, int $tier, ?int $asset, ?string $m, ?string $f, string $rarity, array $condition, bool $hidden = false, bool $seasonal = false) use (&$out): void {
@@ -155,6 +174,18 @@ final class RewardCatalog
             $add(self::rankCode($rank), self::RANG, ++$tier, self::RANK_ORNAMENTS[$rank], $rank, $f, $rarity, ['type' => self::C_RANK, 'rank' => $rank]);
         }
 
+        // Les événements (lot 12) : le podium de chaque saison, et la fidélité (une fois par saison).
+        $add(self::EVENTS_FIDELE, self::EVENEMENTS, 1, null, 'Fidèle des événements', null, V::RARE, ['type' => self::C_EVENT_PARTICIPATIONS, 'min' => self::EVENTS_FIDELE_MIN], false, true);
+        $last = max($untilSeason ?? 0, (int) (new \DateTimeImmutable('now', new \DateTimeZone('Europe/Paris')))->format('Y'));
+        for ($year = self::EVENTS_FIRST_SEASON, $tier = 1; $year <= $last; $year++) {
+            foreach (self::eventSeasonCodes($year) as $place => $code) {
+                $title = $place === 1 ? 'Champion des événements ' . $year : 'Podium des événements ' . $year;
+                $add($code, self::EVENEMENTS, ++$tier, $place === 1 ? self::EVENTS_CHAMPION_ORNAMENT : self::EVENTS_PODIUM_ORNAMENTS[$place],
+                    $title, $place === 1 ? 'Championne des événements ' . $year : null, $place === 1 ? V::LEGENDAIRE : V::EPIQUE,
+                    ['type' => self::C_EVENT_SEASON_PLACE, 'season' => $year, 'place' => $place]);
+            }
+        }
+
         return $out;
     }
 
@@ -170,6 +201,12 @@ final class RewardCatalog
     }
 
     /** Le code de la récompense d'un rang d'ancienneté (« Vétéran » → RANG_VETERAN). */
+    /** @return array<int, string> les codes du podium d'une saison des événements, par place */
+    public static function eventSeasonCodes(int $season): array
+    {
+        return [1 => 'EVT_CHAMPION_' . $season, 2 => 'EVT_PODIUM2_' . $season, 3 => 'EVT_PODIUM3_' . $season];
+    }
+
     public static function rankCode(string $rank): string
     {
         return 'RANG_' . self::slug($rank);

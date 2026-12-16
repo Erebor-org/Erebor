@@ -4,6 +4,7 @@ namespace App\Controller\Events;
 
 use App\Entity\Events\CommunityEvent;
 use App\Entity\User;
+use App\Events\EventAnnouncements;
 use App\Events\EventError;
 use App\Events\EventIllustrations;
 use App\Events\EventPeople;
@@ -40,6 +41,7 @@ class AdminEventController extends AbstractController
 
     public function __construct(
         private readonly EventService $events,
+        private readonly EventAnnouncements $announce,
         private readonly EventQueries $queries,
         private readonly EventView $view,
         private readonly RegistrationService $registrations,
@@ -170,19 +172,19 @@ class AdminEventController extends AbstractController
     #[Route('/admin/events/{id<\d+>}/publish', name: 'admin_events_publish', methods: ['POST'])]
     public function publish(int $id, #[CurrentUser] User $user): JsonResponse
     {
-        return $this->act($id, $user, fn (CommunityEvent $e) => $this->events->publish($e));
+        return $this->act($id, $user, fn (CommunityEvent $e) => $this->announce->published($this->events->publish($e), $user));
     }
 
     #[Route('/admin/events/{id<\d+>}/cancel', name: 'admin_events_cancel', methods: ['POST'])]
     public function cancel(int $id, Request $request, #[CurrentUser] User $user): JsonResponse
     {
-        return $this->act($id, $user, fn (CommunityEvent $e) => $this->events->cancel($e, self::text($this->body($request), 'reason')));
+        return $this->act($id, $user, fn (CommunityEvent $e) => $this->announce->cancelled($this->events->cancel($e, self::text($this->body($request), 'reason')), $user));
     }
 
     #[Route('/admin/events/{id<\d+>}/open-poll', name: 'admin_events_open_poll', methods: ['POST'])]
     public function openPoll(int $id, Request $request, #[CurrentUser] User $user): JsonResponse
     {
-        return $this->act($id, $user, fn (CommunityEvent $e) => $this->events->openPoll($e, $this->body($request)['pollClosesAt'] ?? null));
+        return $this->act($id, $user, fn (CommunityEvent $e) => $this->announce->pollOpened($this->events->openPoll($e, $this->body($request)['pollClosesAt'] ?? null)));
     }
 
     #[Route('/admin/events/{id<\d+>}/poll-slots', name: 'admin_events_slot_add', methods: ['POST'])]
@@ -203,10 +205,17 @@ class AdminEventController extends AbstractController
         return $this->act($id, $user, fn (CommunityEvent $e) => $this->events->removeSlot($e, $slotId));
     }
 
+    /** Relancer le sondage de date sur Discord. */
+    #[Route('/admin/events/{id<\d+>}/poll/remind', name: 'admin_events_poll_remind', methods: ['POST'])]
+    public function remindPoll(int $id, #[CurrentUser] User $user): JsonResponse
+    {
+        return $this->act($id, $user, fn (CommunityEvent $e) => $this->announce->pollReminder($e));
+    }
+
     #[Route('/admin/events/{id<\d+>}/poll/choose/{slotId<\d+>}', name: 'admin_events_slot_choose', methods: ['POST'])]
     public function chooseSlot(int $id, int $slotId, Request $request, #[CurrentUser] User $user): JsonResponse
     {
-        return $this->act($id, $user, fn (CommunityEvent $e) => $this->events->chooseSlot($e, $slotId, $this->body($request)));
+        return $this->act($id, $user, fn (CommunityEvent $e) => $this->announce->published($this->events->chooseSlot($e, $slotId, $this->body($request)), $user, true));
     }
 
     #[Route('/admin/events/{id<\d+>}/reopen', name: 'admin_events_reopen', methods: ['POST'])]
@@ -301,7 +310,7 @@ class AdminEventController extends AbstractController
     #[Route('/admin/events/{id<\d+>}/close', name: 'admin_events_close', methods: ['POST'])]
     public function close(int $id, #[CurrentUser] User $user): JsonResponse
     {
-        return $this->act($id, $user, fn (CommunityEvent $e) => $this->results->close($e));
+        return $this->act($id, $user, fn (CommunityEvent $e) => $this->announce->closed($e, $this->results->close($e), $user));
     }
 
     #[Route('/admin/events/{id<\d+>}/skins/{entryId<\d+>}', name: 'admin_events_skin_judge', methods: ['PUT'])]
