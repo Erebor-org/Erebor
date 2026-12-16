@@ -148,6 +148,9 @@ when@test:
       autowire: true
       autoconfigure: true
       public: true
+    App\Media\MediaStore:
+      autowire: true
+      public: true
     # Visuels du jeu : un pack presque vide (VERSION, plus quelques images générées pour la Taverne :
     # le monstre 99001 et des poses d'attente de l'Iop et du Crâ), quel que soit DOFUS_ASSETS_DIR du
     # conteneur. Les autres chemins retombent donc sur /img/… ; DofusAssetsTest couvre le pack.

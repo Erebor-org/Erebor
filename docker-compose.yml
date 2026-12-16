@@ -21,6 +21,8 @@ services:
       - backend_var:/app/var
       # Visuels du jeu (make dofus-assets), lus par le serveur pour préparer les images des jeux
       - ./frontend/public/dofus:/dofus:ro
+      # Les limites d'envoi de la prod (20 Mo au lieu de 2), pour les images des événements (lot 12)
+      - ./backend/docker/php/uploads-dev.ini:/usr/local/etc/php/conf.d/zz-uploads.ini:ro
     ports:
       - "8000:8000"
     # The Symfony CLI keeps a PID file in the container filesystem, which survives restarts.
