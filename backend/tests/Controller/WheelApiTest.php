@@ -7,6 +7,7 @@ use App\Perf\QueryTimer;
 use App\Taverne\Reward\RewardService;
 use App\Taverne\TaverneVocabulary as V;
 use App\Tests\Taverne\TaverneTestCase;
+use App\Wheel\WheelClassStuffs;
 use App\Wheel\WheelMembers;
 
 /**
@@ -145,5 +146,68 @@ class WheelApiTest extends TaverneTestCase
         $this->assertCount(30, $service->list()['members']);
         $this->assertSame($few, $timer->summary()['sqlQueries']);
         $this->assertLessThanOrEqual(3, $few);
+    }
+
+    /** Un profil d'entraide (lot 08) pour un principal ou une mule. */
+    private function profile(?int $characterId, ?int $muleId, ?int $level, array $elements, ?string $url): void
+    {
+        $this->db->executeStatement(
+            'INSERT INTO played_character_profile (character_id, mule_id, level, elements, dofusbook_url, updated_at) VALUES (?, ?, ?, ?, ?, NOW())',
+            [$characterId, $muleId, $level, json_encode($elements), $url],
+        );
+    }
+
+    public function testTheClassSheetCountsTheGuildAndListsSixDofusbooksAtMost(): void
+    {
+        $iops = [];
+        foreach (['Aldo', 'Bryn', 'Cael', 'Dara', 'Eryn', 'Fael', 'Gwen'] as $i => $pseudo) {
+            $iops[$pseudo] = $this->member($pseudo);
+            $this->profile($iops[$pseudo]->getCharacterId(), null, 190 + $i, ['TERRE', 'FEU'], 'https://www.dofusbook.net/fr/equipement/' . $i);
+        }
+        // Le joueur (Iop) n'a pas de Dofusbook ; un archivé, un lien hors Dofusbook et une mule Crâ.
+        $archived = $this->member('Oxalis');
+        $this->profile($archived->getCharacterId(), null, 200, ['AIR'], 'https://www.dofusbook.net/fr/equipement/archive');
+        $this->db->executeStatement('UPDATE characters SET is_archived = true WHERE id = ?', [$archived->getCharacterId()]);
+        $odd = $this->member('Hessa');
+        $this->profile($odd->getCharacterId(), null, 120, [], 'http://example.org/stuff');
+        $main = $this->em->find(\App\Entity\Characters::class, $this->player->getCharacterId());
+        $mule = $this->makeMule('Mulette', $main);
+        $this->em->flush();
+        $this->profile(null, $mule->getId(), 150, ['EAU'], 'https://www.dofusbook.net/fr/equipement/mule');
+
+        $body = $this->requestAs($this->player, 'GET', '/roues/classes/8/stuffs');
+        $this->assertSame(200, $this->status());
+        $this->assertSame(['count', 'stuffs'], array_keys($body));
+        $this->assertSame(9, $body['count'], 'Kaelith, les 7, Hessa : pas l\'archivé');
+        $this->assertCount(WheelClassStuffs::MAX_STUFFS, $body['stuffs']);
+        $this->assertSame(['Gwen', 'Fael', 'Eryn', 'Dara', 'Cael', 'Bryn'], array_column($body['stuffs'], 'pseudo'), 'du plus haut niveau au plus bas');
+        $gwen = $body['stuffs'][0];
+        $this->assertSame(['characterId', 'pseudo', 'mule', 'level', 'element', 'label', 'url'], array_keys($gwen));
+        $this->assertSame([$iops['Gwen']->getCharacterId(), false, 196, 'terre', 'Terre et Feu · niveau 196'], [$gwen['characterId'], $gwen['mule'], $gwen['level'], $gwen['element'], $gwen['label']]);
+        $json = json_encode($body);
+        foreach (['#0000', 'ankama', 'discord', 'example.org', 'archive', 'Oxalis'] as $private) {
+            $this->assertStringNotContainsStringIgnoringCase($private, $json, $private);
+        }
+
+        // Les mules comptent et montrent leur stuff.
+        $cra = $this->requestAs($this->player, 'GET', '/roues/classes/9/stuffs');
+        $this->assertSame(1, $cra['count']);
+        $this->assertSame([['characterId' => $this->player->getCharacterId(), 'pseudo' => 'Mulette', 'mule' => true, 'level' => 150, 'element' => 'eau', 'label' => 'Eau · niveau 150', 'url' => 'https://www.dofusbook.net/fr/equipement/mule']], $cra['stuffs']);
+
+        $this->requestAs($this->player, 'GET', '/roues/classes/19/stuffs');
+        $this->assertSame(404, $this->status(), 'pas de classe 19');
+        $this->assertSame(['count' => 0, 'stuffs' => []], $this->requestAs($this->player, 'GET', '/roues/classes/21/stuffs'));
+    }
+
+    public function testTheClassSheetNeedsAnAccountAndIsSealedDuringErebordle(): void
+    {
+        $this->client->request('GET', '/roues/classes/8/stuffs');
+        $this->assertSame(401, $this->status());
+
+        $other = $this->member('Bardrum');
+        $this->setPuzzle(V::EREBORDLE, V::LEVEL_NORMAL, $other->getCharacterId());
+        $this->requestAs($this->player, 'POST', '/taverne/erebordle/daily/guess', ['value' => 'Kaelith']);
+        $this->assertSame(['error' => 'sealed', 'message' => 'Les registres sont scellés le temps de ta partie.'], $this->requestAs($this->player, 'GET', '/roues/classes/8/stuffs'));
+        $this->assertSame(423, $this->status());
     }
 }

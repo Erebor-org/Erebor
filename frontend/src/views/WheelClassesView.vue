@@ -33,7 +33,7 @@
         </div>
         <TeamCompositionBar :slots="s.slots" :size="s.size" :disabled="t.spinning.value" @remove="t.update((x) => removeAt(x, $event))" />
         <div class="wt-steps">
-          <TeamClassPicker ref="pickerRef" :slots="s.slots" :size="s.size" :dupes="s.dupes" :disabled="t.spinning.value" @add="t.choose" />
+          <TeamClassPicker ref="pickerRef" :slots="s.slots" :size="s.size" :dupes="s.dupes" :disabled="t.spinning.value" @add="t.choose" @info="openSheet" />
           <TeamWheelPool
             :mode="s.pool.mode"
             :keys="s.pool.keys"
@@ -45,6 +45,7 @@
             @update:mode="t.update((x) => setPoolMode(x, $event))"
             @toggle="t.update((x) => togglePoolKey(x, $event))"
             @add-role="t.update((x) => addRoleToPool(x, $event))"
+            @info="openSheet"
           />
         </div>
       </FramePanel>
@@ -105,12 +106,13 @@
           :fresh="t.last.value?.index === i - 1"
           :can-reroll="t.canReroll(i - 1)"
           :disabled="t.spinning.value"
-          :with-sheet="false"
+          with-sheet
           @reroll="t.reroll(i - 1)"
           @remove="t.update((x) => removeAt(x, i - 1))"
           @toggle-sex="t.update((x) => toggleSex(x, i - 1))"
           @cycle-element="t.update((x) => cycleElement(x, i - 1))"
           @choose="pickerRef?.show()"
+          @sheet="openSheet(s.slots[i - 1].cls)"
         />
       </div>
       <RoleCoverage :slots="s.slots" :size="s.size" :complete="t.full.value" />
@@ -130,6 +132,7 @@
       />
     </template>
   </WheelPage>
+  <ClassSheet :class-key="sheetKey" @close="sheetKey = null" />
 </template>
 
 <script setup>
@@ -141,6 +144,7 @@
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import SegmentedButtons from '@/components/charts/SegmentedButtons.vue';
 import ButtonRoyal from '@/components/royaume/ButtonRoyal.vue';
+import ClassSheet from '@/components/roues/ClassSheet.vue';
 import FramePanel from '@/components/royaume/FramePanel.vue';
 import RoleCoverage from '@/components/roues/RoleCoverage.vue';
 import TeamClassPicker from '@/components/roues/TeamClassPicker.vue';
@@ -178,6 +182,9 @@ const left = computed(() => remaining(s.value));
 const pickerRef = ref(null);
 const launchRef = ref(null);
 const cardsRef = ref(null);
+/** La classe dont la fiche est ouverte (spec 11, § 5.8). */
+const sheetKey = ref(null);
+const openSheet = (key) => { sheetKey.value = key; };
 
 const launchLabel = computed(() => {
   if (t.full.value) return 'L’équipe est complète';
@@ -200,7 +207,7 @@ watch(() => t.last.value, async (last) => {
   cardsRef.value?.children?.[last.index]?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
 });
 
-useWheelHotkey(launch, computed(() => t.canDraw.value && !pickerRef.value?.open));
+useWheelHotkey(launch, computed(() => t.canDraw.value && !pickerRef.value?.open && !sheetKey.value));
 onBeforeUnmount(() => t.dispose());
 </script>
 
