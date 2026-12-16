@@ -73,13 +73,28 @@ lien ne disparaît.
 
 Aucune fonctionnalité existante retirée en dehors des 4 anciennes tables et de leurs mentions.
 
+**Étape 6 : calendrier, menus et profil (retours de Damien du 16 décembre)**
+- **Champs du site à la place de ceux du système** (`frontend/src/components/forms/`) :
+  `ErDateField` (calendrier du mois, heures et minutes en boutons, valeurs en heure de Paris au
+  même format qu'avant), `ErDuration` (durées courantes en boutons, réglage au quart d'heure, « fin à
+  21 h 30 ») et `ErSelect` (menu Royaume, flèches, Début, Fin, Entrée, Échap et lettres au clavier,
+  recherche sans accents au-delà de 12 choix, groupes, validation des formulaires conservée).
+- **Plus aucun `<select>` ni champ date ou heure natif sur le site** : gestion des événements,
+  registre (filtres, fiche, livre d'enrôlement, outils), profil, statistiques, veille, rangs,
+  comptes, avertissements, recrutement, entraide, GW2, guide de style. Sur le parchemin des fiches,
+  menus et calendrier passent en papier et encre.
+- **Profil : « Mes événements » / « Ses événements »** : classement de la saison et depuis
+  toujours, inscriptions à venir (liste d'attente comprise), participations passées avec place,
+  points, kamas et objets gagnés, absences. API `GET /events/history` (moi, `?character=` pour le
+  profil d'un membre), ouverte à tout membre comme le classement.
+
 **Tests**
-- Backend : 694 tests, 1 ignoré comme avant.
-- Front : 403 tests Vitest dans 51 fichiers.
+- Backend : 696 tests, 1 ignoré comme avant.
+- Front : 427 tests Vitest dans 54 fichiers.
 - ESLint : propre sur les fichiers du lot (les 5 erreurs restantes sont antérieures :
   AdvancedNotification, Notification, NotificationDemo, Pagination, Kicker).
 - Pages parcourues dans le navigateur à 1440 et 375 px, sur la base de dev, avec Discord coupé.
-- Captures : `docs/design/captures/evenements-etape4/` et `evenements-etape5/`.
+- Captures : `docs/design/captures/evenements-etape4/`, `evenements-etape5/` et `evenements-etape6/`.
 
 ## Ce qui reste ouvert
 
@@ -89,6 +104,11 @@ Aucune fonctionnalité existante retirée en dehors des 4 anciennes tables et de
   gestion en 2,2 s (base distante). À surveiller en prod ; la liste et la fiche se chargent déjà en
   parallèle.
 - **La roue du loto** reste à la main de l'animateur : le serveur ne tire rien (réponse 3 du § 6).
+
+- **Les nouveaux menus et calendriers** ont été vérifiés dans la gestion des événements, le
+  registre, une fiche, les statistiques et le profil. Les autres pages converties (veille, rangs,
+  comptes, avertissements, recrutement, GW2) passent les tests et le lint mais n'ont pas été
+  ouvertes une à une dans le navigateur.
 
 ## À configurer
 
