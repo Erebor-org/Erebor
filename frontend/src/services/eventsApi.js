@@ -32,6 +32,11 @@ export const events = {
   },
   /** { season: 2026 | 'all' } : { season, seasons, scale, participation, events, rows, me, laurels }. */
   ranking: (season) => get('/events/ranking', season ? { season } : undefined),
+  /**
+   * Pour le profil : { season, standing, allTime, upcoming, history }. Sans argument, les miens ;
+   * { character } pour le profil d'un membre (son personnage principal).
+   */
+  history: (who = {}) => get('/events/history', who.character ? { character: who.character } : undefined),
 };
 
 export const skins = {

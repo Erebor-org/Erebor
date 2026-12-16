@@ -5,6 +5,7 @@ namespace App\Controller\Events;
 use App\Entity\Events\CommunityEvent;
 use App\Entity\User;
 use App\Events\EventError;
+use App\Events\EventHistory;
 use App\Events\EventIcs;
 use App\Events\EventQueries;
 use App\Events\EventSeason;
@@ -16,6 +17,7 @@ use App\Events\SkinService;
 use App\Events\TypePollService;
 use App\Media\MediaStore;
 use App\Security\Voter\CommunityEventVoter;
+use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -31,7 +33,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
  * (s'inscrire, répondre, déposer, voter, proposer) demande un personnage principal actif, vérifié
  * par les services. Un brouillon n'existe que pour les gestionnaires (404 sinon).
  *
- * Les routes fixes (next, ranking, type-polls, ideas) passent avant {slug}, qui exclut aussi
+ * Les routes fixes (next, ranking, history, type-polls, ideas) passent avant {slug}, qui exclut aussi
  * les mots réservés.
  */
 #[IsGranted('ROLE_USER')]
@@ -42,7 +44,7 @@ class EventController extends AbstractController
 
     // Un mot réservé n'est jamais une adresse d'événement : « non suivi d'un caractère d'adresse »
     // plutôt que « $ », qui viserait la fin de tout le chemin (/events/classement/… passerait).
-    public const SLUG = '(?!(?:classement|gestion|ranking|next|type-polls|ideas)(?![a-z0-9-]))[a-z0-9]+(?:-[a-z0-9]+)*';
+    public const SLUG = '(?!(?:classement|gestion|ranking|next|type-polls|ideas|history)(?![a-z0-9-]))[a-z0-9]+(?:-[a-z0-9]+)*';
 
     public function __construct(
         private readonly EventQueries $queries,
@@ -53,6 +55,8 @@ class EventController extends AbstractController
         private readonly TypePollService $typePolls,
         private readonly MediaStore $media,
         private readonly EventIcs $ics,
+        private readonly EventHistory $history,
+        private readonly EntityManagerInterface $em,
         private readonly ClockInterface $clock,
     ) {
     }
@@ -104,6 +108,28 @@ class EventController extends AbstractController
             $season = is_string($season) && preg_match('/^20\d\d$/', $season) ? (int) $season : EventSeason::of($this->clock->now());
 
             return $this->view->ranking($season, $user) + ['laurels' => $this->queries->laurels()];
+        });
+    }
+
+    /**
+     * Les événements d'un membre, pour son profil : ?user=ID ou ?character=ID (son personnage
+     * principal, comme l'adresse du profil d'un membre), par défaut soi-même. Les résultats et les
+     * inscrits sont déjà publics entre membres (fiche, classement).
+     */
+    #[Route('/history', name: 'events_history', methods: ['GET'], priority: 10)]
+    public function history(Request $request, #[CurrentUser] User $user): JsonResponse
+    {
+        return $this->run(function () use ($request, $user) {
+            $id = $request->query->getInt('user');
+            if ($character = $request->query->getInt('character')) {
+                $owner = $this->em->getRepository(User::class)->findOneBy(['characterId' => $character]);
+                if ($owner === null) {
+                    throw EventError::notFound('Membre introuvable.');
+                }
+                $id = $owner->getId();
+            }
+
+            return $this->history->of($id > 0 ? $id : $user->getId());
         });
     }
 
