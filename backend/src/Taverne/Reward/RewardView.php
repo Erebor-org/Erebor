@@ -344,6 +344,10 @@ final class RewardView
             RewardCatalog::C_FEATS => $c['min'] === 1 ? 'Obtenir un autre haut fait de la Taverne.' : sprintf('Obtenir %d autres hauts faits de la Taverne.', $c['min']),
             RewardCatalog::C_EVENT => 'Jouer les énigmes spéciales de l\'événement, quand il revient.',
             RewardCatalog::C_RANK => sprintf('Atteindre le rang %s par l\'ancienneté dans la guilde.', $c['rank']),
+            RewardCatalog::C_EVENT_SEASON_PLACE => $c['place'] === 1
+                ? sprintf('Finir 1ᵉʳ du classement des événements %d.', $c['season'])
+                : sprintf('Finir %dᵉ du classement des événements %d.', $c['place'], $c['season']),
+            RewardCatalog::C_EVENT_PARTICIPATIONS => sprintf('Participer à %d événements de guilde dans une même saison.', $c['min']),
             default => self::conditionLabel($c),
         };
     }
@@ -362,6 +366,7 @@ final class RewardView
             RewardCatalog::C_SEASON_PODIUM => ['label' => 'Voir l\'Ascension', 'to' => '/classements?classement=ascension'],
             RewardCatalog::C_FREE_RANK => ['label' => 'Jouer en mode libre', 'to' => '/taverne/dofusdle?mode=libre'],
             RewardCatalog::C_HELP_OUTINGS => ['label' => 'Voir l\'entraide', 'to' => '/entraide'],
+            RewardCatalog::C_EVENT_SEASON_PLACE, RewardCatalog::C_EVENT_PARTICIPATIONS => ['label' => 'Voir les événements', 'to' => '/evenements'],
             default => null,
         };
     }
@@ -387,6 +392,8 @@ final class RewardView
             RewardCatalog::C_FEATS => $c['min'] === 1 ? 'Obtenir un autre haut fait' : sprintf('Obtenir %d autres hauts faits', $c['min']),
             RewardCatalog::C_EVENT => 'Jouer les énigmes spéciales de l\'événement',
             RewardCatalog::C_RANK => sprintf('Atteindre le rang %s', $c['rank']),
+            RewardCatalog::C_EVENT_SEASON_PLACE => sprintf('Finir n°%d de la saison %d des événements', $c['place'], $c['season']),
+            RewardCatalog::C_EVENT_PARTICIPATIONS => sprintf('%d événements dans une saison', $c['min']),
             default => '',
         };
     }

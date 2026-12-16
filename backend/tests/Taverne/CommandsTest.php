@@ -73,7 +73,7 @@ class CommandsTest extends TaverneTestCase
         static::getContainer()->get(RenownLedger::class)->record($user->getId(), V::LADDER_GAMES, V::SOURCE_DAILY, 1, 45, ParisDay::parse('2026-12-13'));
 
         $out = $this->runCommand('app:taverne:nuit');
-        $this->assertStringContainsString('raretés recalculées : 75', $out);
+        $this->assertStringContainsString('raretés recalculées : ' . count(\App\Taverne\Reward\RewardCatalog::all()), $out);
         $this->assertContains('RANG_GARDIEN', $this->rewardsOf($user));
         $row = $this->db->fetchAssociative('SELECT renown_games, days_played, rewards_count FROM member_progress_day WHERE user_id = ? AND day = ?', [$user->getId(), '2026-12-13']);
         $this->assertSame([45, 1, 0], array_map('intval', array_values($row)), 'cumuls de la veille, avant les récompenses de cette nuit');

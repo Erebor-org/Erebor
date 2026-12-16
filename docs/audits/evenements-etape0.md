@@ -289,3 +289,14 @@ Les routes du § 8 de la spec, avec ces écarts, qui découlent des réponses du
 - **Le classement** : `GET /events/ranking?season=2026|all`. Sans paramètre, c'est la saison en cours.
 - **Les adresses réservées** (`classement`, `gestion`, `ranking`, `next`, `type-polls`, `ideas`) ne sont jamais prises pour l'adresse d'un événement, même suivies d'un `/` (le test le vérifie).
 - **Le `.ics`** passe par l'API, donc avec le jeton : le front le télécharge (`fetch`, puis un `Blob`), il ne peut pas simplement suivre un lien.
+
+## 8. Discord et les échéances tels que livrés (étape 3, 16 décembre 2026)
+
+- **Les messages** : `docs/discord-evenements.md` (les `event` du webhook `evenements`, le rappel privé par `entraide_dm`, ce qu'il faut créer dans n8n).
+- **La cloche** : place obtenue, annulation (inscrits, liste d'attente, auteurs d'un skin), résultats avec la place et les points (« Résultats corrigés » après une correction), vote ouvert (auteurs d'un skin), créneau choisi (qui a répondu au sondage), et deux ajouts : le rappel 1 h avant (comme l'entraide, la cloche toujours, le message privé selon le réglage) et « à clôturer » pour l'animateur à la fin de l'événement.
+- **Le journal** : `event.published` et `event.cancelled` sur le personnage de l'animateur affiché, `event.closed` sur celui du gagnant (sinon de l'animateur). Visibles dans la chronique du membre.
+- **La veille de la clôture** : 24 h avant ; pas de rappel si l'événement a été publié moins de 24 h avant sa clôture (l'annonce le dit déjà).
+- **La clôture** : la liste d'attente se fige déjà d'elle-même (plus de promotion après la clôture) ; la commande envoie le message final, qui reprend les hausses de cagnotte pas encore annoncées.
+- **Les récompenses** : `EVT_CHAMPION_{année}` (183), `EVT_PODIUM2_{année}` (182), `EVT_PODIUM3_{année}` (181), avec titre ; `EVT_FIDELE` (titre seul, 8 participations, une fois par saison). Les ex æquo partagent la place. Elles passent par RewardAnnouncer comme les autres : cloche « récompense » et, pour les Rares ou plus rares, une ligne dans #taverne. Le catalogue va jusqu'à l'année en cours ; la saison à régler écrit les codes qui lui manquent.
+- **Nouvelle colonne** : `community_event.results_announced_at` (migration `Version20261216160000`), pour dire « résultats corrigés ».
+- **La purge des images** : une image envoyée qui ne sert plus (skin remplacé ou retiré, illustration changée) est supprimée après 24 h.
