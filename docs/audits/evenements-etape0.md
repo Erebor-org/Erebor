@@ -248,6 +248,29 @@ bin/console dbal:run-sql "SELECT 'events' t, count(*) FROM events UNION ALL SELE
 8. **La base de dev est partagée** : les données de test (événements, inscriptions) sont supprimées après chaque vérification, et je ne clique jamais « Publier » sur un vrai webhook.
 9. **Les doublons iCloud « … 2.* »** non suivis : les commits ajoutent les fichiers un par un.
 
-## 6. Les questions
+## 6. Les réponses de Damien (16 décembre 2026)
 
-Voir le message de l'étape 0 (réponses à reporter ici).
+Ces réponses l'emportent sur les sections précédentes et sur la spec. La spec sera mise à jour à la fin du lot.
+
+1. **Le barème** : d'accord (25, 18, 15, 12, 10, 8, 6, 4, 2, 1, plus 5 par présent ; saison = année civile).
+2. **Le concours de skin** : d'accord (3 votes, pas pour soi, compteurs cachés jusqu'aux résultats).
+3. **Le Loto Skeunk : c'est l'animateur qui tire.**
+   - Chaque inscrit renseigne son nombre (sa prospection).
+   - Quand tous l'ont fait, l'animateur fait tourner la roue des nombres sur la page, puis **saisit le numéro gagnant**.
+   - Le serveur enregistre le tirage et trouve les gagnants (les inscrits qui ont ce nombre). S'ils sont plusieurs, ils se partagent les gains ; s'il n'y en a aucun, l'animateur relance.
+   - **Cela remplace la règle du prompt « le tirage est fait par le serveur »** : `random_int` disparaît. La roue de l'animateur tourne dans son navigateur ; le numéro saisi fait foi.
+   - Les membres voient le résultat par la page (rafraîchie toutes les 3 s pendant l'événement), et leur roue s'arrête sur le numéro enregistré.
+4. **La cagnotte : le modèle A, le montant saisi par l'animateur.**
+   - Pas de dons déclarés, pas de liste de donateurs. Table `community_event_pot_update` : nouveau total, objets en texte, note, auteur, date.
+   - **Une hausse est annoncée sur Discord**, une baisse ne l'est pas.
+   - **Un rappel final à la clôture des inscriptions et des dons** (c'est la même date) : le message de clôture donne la cagnotte finale.
+   - Si l'animateur corrige plusieurs fois de suite, les hausses à moins de 15 min d'écart sont regroupées.
+5. **Le stockage : ni S3 ni volume persistant.** Il y a environ 3 concours par an et 20 skins au plus, soit environ 60 images par an (environ 20 Mo avec les vignettes). Les images WebP vont donc **dans la base**, en `bytea` dans la table `media`.
+   - Elles sont sauvegardées par le `pg_dump` existant.
+   - Ni Flysystem, ni changement de Helm, ni bucket.
+   - Elles sont servies par `/media/{hash}.webp` avec un cache d'un an (`immutable`). Après le premier affichage, le navigateur ne revient plus les chercher.
+6. **Les ornements** : d'accord. Champion : 183 ; 2ᵉ et 3ᵉ : 182 et 181. Le laurier est fait, mais seulement sur les pages Événements et l'accueil, pendant 30 jours.
+7. **Les webhooks n8n** seront créés au fur et à mesure (le site n'est pas encore ouvert aux guildeux). La clé `evenements` vise `https://n8n.neitosden.fr/webhook/evenements`. Tant que le webhook n'existe pas, l'envoi échoue sans bloquer : `NotificationService` ne fait qu'écrire un avertissement dans les logs.
+8. **`/media` est public**, sous une empreinte sha256 : c'est le plus efficace (l'image va directement dans `<img>`, avec le cache du navigateur, sans passer par un `Blob`).
+9. **Le rôle Animateur** : l'attribuer ou le retirer est annoncé dans #site_web, comme les autres changements de rôle.
+10. **Les nombres de lignes en prod** : Damien lance lui-même la requête du § 4.1.
