@@ -53,7 +53,7 @@ Spec : `docs/specs/11-roues.md` § 5. Audit et plan : `docs/audits/roues-equipe-
   - la fiche : compte, 6 au plus, ordre, mules, sans archivé ni pseudo Ankama, lien hors Dofusbook écarté ;
   - les codes 401, 423 et 404 ;
   - les tests de la roue des membres, qui n'ont pas changé.
-- Vitest : `classRoles`, `teamState`, `teamReport`, `teamAdvice`, `teamProfile`, la vue (`teamView`) et la fiche (`classSheet`). Les tests de la roue des nombres sont gardés. Résultat : 41 fichiers, tous verts.
+- Vitest : `classRoles`, `teamState`, `teamReport`, `teamAdvice`, `teamProfile`, la vue (`teamView`) et la fiche (`classSheet`). Les tests de la roue des nombres sont gardés. Résultat : 42 fichiers et 338 tests, tous verts.
 - Le test « 1 000 tirages » de `wheelMath` a désormais une limite de 20 s : il dépassait 5 s quand toute la suite tourne.
 
 ## Ce qui reste ouvert

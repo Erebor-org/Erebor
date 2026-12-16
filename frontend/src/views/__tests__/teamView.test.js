@@ -134,6 +134,11 @@ describe('Construis ton équipe', () => {
     expect(w.find('.tr').exists()).toBe(true);
     vi.advanceTimersByTime(5000);
     expect(spins).toHaveLength(3);
+    // La roue du dernier tirage reste, sa part en or, même quand on change de palier.
+    const hl = wheel(w).attributes('data-hl');
+    expect(hl).not.toBe('-1');
+    await button(w, 'Niveau 200').trigger('click');
+    expect(wheel(w).attributes('data-hl')).toBe(hl);
     w.unmount();
   });
 

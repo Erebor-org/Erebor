@@ -94,8 +94,10 @@ export function useTeamBuilder({ rng = cryptoUint32, timers = globalThis, reduce
   function update(fn) {
     if (spinning.value) return;
     stopChain();
-    lastSpin.value = null;
+    const before = state.value.slots.map((x) => x.cls).join();
     state.value = fn(state.value);
+    // La roue du dernier tirage reste tant que la composition ne change pas (palier, élément, sexe).
+    if (state.value.slots.map((x) => x.cls).join() !== before || !full.value) lastSpin.value = null;
   }
 
   /** Arrête un enchaînement en attente (une modification à la main l'interrompt). */

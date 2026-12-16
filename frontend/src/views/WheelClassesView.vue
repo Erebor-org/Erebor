@@ -229,7 +229,9 @@ onBeforeUnmount(() => t.dispose());
 .wt-help { margin: 0; font-size: 14px; color: var(--er-muted); }
 .wt-steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; align-items: start; }
 
-.wt-launch { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.wt-launch { display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: 100%; }
+.wt-launch-btn { max-width: 100%; }
+.wt-launch-btn :deep(button) { max-width: 100%; white-space: normal; }
 .wt-kbd {
   margin-left: 10px; padding: 1px 6px; font: 600 11px/1.6 var(--er-font-display); letter-spacing: .08em;
   border: 1px solid color-mix(in srgb, var(--er-on-gold) 45%, transparent); color: inherit; background: transparent;
@@ -258,6 +260,7 @@ onBeforeUnmount(() => t.dispose());
 }
 @media (max-width: 1023.98px) {
   .wt-setup { padding: 14px; gap: 12px; }
+  .wt-kbd { display: none; }
   .wt-steps { grid-template-columns: minmax(0, 1fr); }
   .wt-cards, .wt-cards--3, .wt-cards--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

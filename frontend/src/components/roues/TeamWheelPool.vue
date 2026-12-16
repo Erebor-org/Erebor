@@ -111,4 +111,9 @@ const summary = computed(() => {
 .twp-sum { margin: 0; font-size: 15px; color: var(--er-text); min-height: 1.4em; }
 @media (max-width: 1279.98px) { .twp-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (max-width: 420px) { .twp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* Sur téléphone, les trois modes tiennent sur la largeur au lieu de défiler. */
+@media (max-width: 520px) {
+  .twp :deep(.seg) { display: flex; width: 100%; }
+  .twp :deep(.seg-btn) { flex: 1 1 0; min-width: 0; padding: 4px 6px; white-space: normal; line-height: 1.2; }
+}
 </style>
