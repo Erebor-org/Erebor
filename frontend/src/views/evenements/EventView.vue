@@ -29,7 +29,11 @@
           <EventPanel :id="`about-${event.id}`" title="Le principe" collapsible>
             <SimpleMarkdown v-if="event.description" :text="event.description" />
             <p v-else class="evd-soft">L’animateur n’a pas encore écrit le déroulé : il arrive bientôt.</p>
-            <p v-if="event.type === 'LOTO'" class="evd-rule">
+            <p v-if="event.type === 'LOTO' && isTeam(event)" class="evd-rule">
+              Seuls les <strong>présents</strong>, pointés par l’animateur après le donjon, peuvent gagner. Si le numéro est
+              la prospection d’un membre, <strong>toute son équipe gagne</strong> ; deux équipes touchées se partagent la cagnotte.
+            </p>
+            <p v-else-if="event.type === 'LOTO'" class="evd-rule">
               Seuls les <strong>présents</strong>, pointés par l’animateur après le donjon, peuvent gagner. Deux membres à la
               même prospection gagnent ensemble et se partagent la cagnotte.
             </p>

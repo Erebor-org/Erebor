@@ -18,21 +18,23 @@
         <h3 class="mtd-name">{{ t.name }}</h3>
         <ul class="mtd-members">
           <li v-for="m in t.members" :key="m.userId" class="mtd-member">
-            <PersonName :person="m" />
-            <span v-if="m.userId === t.captainUserId" class="mtd-cap">Capitaine</span>
-            <span v-else-if="!closed" class="mtd-member-acts">
-              <button type="button" class="pf-link mtd-link" :disabled="busy" :aria-label="`Nommer ${m.pseudo} capitaine`" @click="captain(t, m)">capitaine</button>
+            <span class="mtd-who">
+              <PersonName :person="m" />
+              <span v-if="m.userId === t.captainUserId" class="mtd-cap">Capitaine</span>
             </span>
-            <ErSelect
-              v-if="!closed && teams.length > 1"
-              class="mtd-move"
-              :model-value="null"
-              :options="teams.filter((o) => o.id !== t.id).map((o) => ({ value: o.id, label: o.name }))"
-              placeholder="→"
-              :disabled="busy"
-              :aria-label="`Déplacer ${m.pseudo} vers une autre équipe`"
-              @update:model-value="(to) => to && move(m, Number(to))"
-            />
+            <span v-if="!closed" class="mtd-member-acts">
+              <ErSelect
+                v-if="teams.length > 1"
+                class="mtd-move"
+                :model-value="null"
+                :options="teams.filter((o) => o.id !== t.id).map((o) => ({ value: o.id, label: o.name }))"
+                placeholder="Déplacer vers…"
+                :disabled="busy"
+                :aria-label="`Déplacer ${m.pseudo} vers une autre équipe`"
+                @update:model-value="(to) => to && move(m, Number(to))"
+              />
+              <button v-if="m.userId !== t.captainUserId" type="button" class="pf-link mtd-link" :disabled="busy" :aria-label="`Nommer ${m.pseudo} capitaine`" @click="captain(t, m)">nommer capitaine</button>
+            </span>
           </li>
         </ul>
       </li>
@@ -114,13 +116,14 @@ function move(m, toId) {
 .mtd-sum { margin: 0; flex: 1; min-width: 220px; font-size: 15px; color: var(--er-text-soft); }
 .mtd-acts { display: flex; flex-wrap: wrap; gap: 8px; }
 .mtd-short { border-left-color: var(--er-red-bright); }
-.mtd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.mtd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
 .mtd-team { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border: 1px solid var(--er-line); background: color-mix(in srgb, var(--er-bg) 45%, transparent); }
 .mtd-name { margin: 0; font-family: var(--er-font-display); font-size: 17px; font-weight: 600; color: var(--er-gold-pale); }
-.mtd-members { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
-.mtd-member { display: flex; align-items: center; gap: 6px; min-height: 40px; font-size: 14px; }
-.mtd-member > :first-child { flex: 1; min-width: 0; }
+.mtd-members { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.mtd-member { display: flex; flex-direction: column; gap: 4px; padding: 6px 0; font-size: 14px; border-top: 1px solid var(--er-line-soft); }
+.mtd-who { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 36px; font-weight: 700; }
+.mtd-member-acts { display: flex; align-items: center; gap: 8px; }
 .mtd-cap { padding: 1px 6px; border: 1px solid var(--er-gold); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--er-gold-light); }
 .mtd-link { font-size: 12px; }
-.mtd-move { width: 64px; }
+.mtd-move { flex: 1; min-width: 0; }
 </style>

@@ -6,7 +6,7 @@
         <div class="tp-top">
           <h3 class="tp-name">{{ t.name }}<span v-if="t.mine" class="tv-sr-only"> (ton équipe)</span></h3>
           <span v-if="winners.has(t.id)" class="tp-pill tp-tone--green">Gagnante</span>
-          <span v-else class="tp-pill" :class="`tp-tone--${teamState(t).tone}`">{{ teamState(t).label }}</span>
+          <span v-else-if="open" class="tp-pill" :class="`tp-tone--${teamState(t).tone}`">{{ teamState(t).label }}</span>
         </div>
         <ul class="tp-members">
           <li v-for="m in t.members" :key="m.userId" class="tp-member">
@@ -15,12 +15,13 @@
             <span v-if="loto" class="tp-prosp" :title="`Prospection déclarée : ${m.prospection ?? '—'}`">{{ m.prospection ?? '—' }}</span>
           </li>
         </ul>
-        <p class="tp-line">{{ t.size }} / {{ event.teamMax }}<template v-if="!draw && t.open && t.state !== 'complete'"> · ouverte, rejoins-la depuis « Je participe »</template></p>
+        <p class="tp-line">{{ t.size }} / {{ event.teamMax }}<template v-if="open && !draw && t.open && t.state !== 'complete'"> · ouverte, rejoins-la depuis « Je participe »</template></p>
       </li>
     </ul>
     <p class="tp-note">
       <template v-if="draw">Tirées au sort parmi les présents, aussi équilibrées que possible.</template>
-      <template v-else>De {{ event.teamMin }} à {{ event.teamMax }} par équipe. Une équipe sous le minimum à la clôture ne joue pas.</template>
+      <template v-else-if="open">De {{ event.teamMin }} à {{ event.teamMax }} par équipe. Une équipe sous le minimum à la clôture ne joue pas.</template>
+      <template v-else>De {{ event.teamMin }} à {{ event.teamMax }} par équipe.</template>
       <template v-if="loto"> Le nombre à droite est la prospection déclarée : si le numéro tombe sur l’un des membres, toute l’équipe gagne.</template>
     </p>
   </EventPanel>
@@ -42,6 +43,8 @@ const props = defineProps({
 const teams = computed(() => [...(props.event.teams ?? [])].sort((a, b) => b.mine - a.mine));
 const draw = computed(() => isDrawTeams(props.event));
 const loto = computed(() => props.event.type === 'LOTO');
+/** L'état d'une équipe (ouverte, sur invitation, il manque…) ne sert que pendant les inscriptions. */
+const open = computed(() => props.event.moment === 'OPEN');
 /** Le loto par équipes : l'équipe du numéro tiré gagne (en vert). */
 const winners = computed(() => new Set((props.event.loto?.draws ?? []).flatMap((d) => d.winnerTeamIds ?? [])));
 const badge = computed(() => {

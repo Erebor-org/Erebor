@@ -214,10 +214,13 @@ async function dissolve(team) {
 .mtf-detail { display: flex; flex-direction: column; gap: 12px; padding: 14px; border: 1px solid var(--er-line); }
 .mtf-members { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
 .mtf-member { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--er-line-soft); }
+/* Dans le détail d'une équipe, les actions passent sous le nom : toutes les lignes restent alignées. */
+.mtf-detail .mtf-member { flex-direction: column; align-items: stretch; }
 .mtf-member.is-invite { opacity: .8; }
 .mtf-who { display: flex; flex-direction: column; min-width: 0; font-weight: 700; }
 .mtf-who .eg-help { margin: 0; font-weight: 400; }
 .mtf-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.mtf-acts .mtf-move { flex: 1; }
 .mtf-move { min-width: 150px; }
 .mtf-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .mtf-add { min-width: 180px; }
