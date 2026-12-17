@@ -16,9 +16,22 @@ use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
  * Idempotent (unique jeu, niveau, jour) : on peut le relancer, il ne complète que ce qui manque
  * et garde le ×2 déjà tiré. Une cible ne revient pas dans la fenêtre de son vivier ; si le vivier
  * est trop petit, on reprend la plus anciennement tirée.
+ *
+ * Minuit tire aujourd'hui et demain : une énigme tirée d'avance peut l'avoir été avec des règles
+ * changées depuis (un déploiement dans la journée). Une énigme déjà tirée dont la cible n'est plus
+ * dans le vivier actuel reçoit donc une nouvelle cible, tant que personne n'y a joué (décision du
+ * 17 décembre 2026) ; sinon elle reste, et le Meneur peut la réinitialiser.
+ *
+ * L'Avis de recherche va plus loin (STRICT_TYPES) : sa cible est toujours un monstre recherché.
+ * Une cible d'un autre type y serait introuvable (l'Avis n'accepte que des recherchés en essai) :
+ * elle est remplacée même si des parties ont commencé, comme une réinitialisation du Meneur
+ * (parties effacées, Renommée gardée, bandeau), à minuit et dès qu'on ouvre le jeu.
  */
 final class PuzzleDrawer
 {
+    /** Les types de monstre que la cible de ces jeux doit avoir, même déjà jouée (décision du 17 décembre 2026). */
+    public const STRICT_TYPES = [V::AVIS => V::AVIS_POOL];
+
     /** @var array<string, TargetPool> */
     private array $pools = [];
 
@@ -44,25 +57,30 @@ final class PuzzleDrawer
     }
 
     /**
-     * Tire ce qui manque pour un jour.
+     * Tire ce qui manque pour un jour, et remplace la cible d'une énigme déjà tirée qui n'est plus
+     * dans son vivier si personne n'y a joué.
      *
-     * @return array<array{game: string, level: string}> les énigmes créées
+     * @return array<array{game: string, level: string}> les énigmes créées ou retirées
      */
     public function drawDay(\DateTimeInterface $day): array
     {
         $d = ParisDay::format($day);
         $existing = [];
         $x2 = null;
-        foreach ($this->db->fetchAllAssociative('SELECT game, level, x2 FROM taverne_puzzle WHERE day = ?', [$d]) as $row) {
+        $created = [];
+        foreach ($this->db->fetchAllAssociative('SELECT id, game, level, answer_ref, x2 FROM taverne_puzzle WHERE day = ?', [$d]) as $row) {
             $existing[$row['game'] . '/' . $row['level']] = true;
             if ($row['x2']) {
                 $x2 = $row['game'];
+            }
+            if (isset($this->pools[$row['game']]) && ($this->replaceStale($this->pools[$row['game']], $row, $day)
+                || $this->enforce($row['game'], $row['level'], $day))) {
+                $created[] = ['game' => $row['game'], 'level' => $row['level']];
             }
         }
         $games = $this->games();
         $x2 ??= $this->drawX2($day, $games);
 
-        $created = [];
         foreach ($games as $game) {
             foreach (V::DAILY_LEVELS[$game] ?? [V::LEVEL_NORMAL] as $level) {
                 if (isset($existing[$game . '/' . $level])) {
@@ -84,6 +102,60 @@ final class PuzzleDrawer
         }
 
         return $created;
+    }
+
+    /**
+     * Vérifie que la cible d'une énigme du jour d'un jeu strict (STRICT_TYPES) a le bon type, et la
+     * remplace sinon, même si des parties ont commencé (réinitialisation sans auteur).
+     *
+     * @return bool vrai si l'énigme a été remplacée
+     */
+    public function enforce(string $game, string $level, \DateTimeInterface $day): bool
+    {
+        $types = self::STRICT_TYPES[$game] ?? null;
+        if ($types === null || !isset($this->pools[$game])) {
+            return false;
+        }
+        $type = $this->db->fetchOne(
+            'SELECT m.type FROM taverne_puzzle p LEFT JOIN dofus_monster m ON m.id = p.answer_ref WHERE p.game = ? AND p.level = ? AND p.day = ?',
+            [$game, $level, ParisDay::format($day)],
+        );
+        if ($type === false || in_array($type, $types, true)) {
+            return false;
+        }
+        try {
+            return $this->reset($this->pools[$game], $game, $level, $day, null) >= 0;
+        } catch (TaverneError) {
+            return false; // aucune autre cible possible (vivier vide pendant une synchro) : on réessaiera
+        }
+    }
+
+    /**
+     * Une nouvelle cible pour une énigme dont la cible n'est plus dans le vivier, si personne n'y a
+     * joué : sans bandeau (rien n'a été joué), l'ancienne cible notée dans `retired` pour qu'une
+     * réinitialisation ne la reprenne pas. Un vivier vide (synchro en cours) ne remplace rien.
+     *
+     * @param array{id: int|string, game: string, level: string, answer_ref: int|string} $row
+     */
+    private function replaceStale(TargetPool $pool, array $row, \DateTimeInterface $day): bool
+    {
+        $candidates = $pool->candidates($row['level']);
+        $old = (int) $row['answer_ref'];
+        if ($candidates === [] || in_array($old, $candidates, true)) {
+            return false;
+        }
+        $target = $this->drawTarget($pool, $row['level'], $day, [$old]);
+        if ($target === null) {
+            return false;
+        }
+
+        return $this->db->executeStatement(<<<'SQL'
+            UPDATE taverne_puzzle
+            SET answer_ref = :target,
+                data = jsonb_set(data, '{retired}', COALESCE(data->'retired', '[]'::jsonb) || to_jsonb(CAST(:old AS int)))
+            WHERE id = :id AND answer_ref = :old
+              AND NOT EXISTS (SELECT 1 FROM taverne_play WHERE puzzle_id = :id)
+            SQL, ['target' => $target, 'old' => $old, 'id' => (int) $row['id']]) === 1;
     }
 
     /** Le jeu ×2 : au hasard parmi les jeux disponibles, jamais celui de la veille (s'il y a le choix). */
@@ -114,13 +186,23 @@ final class PuzzleDrawer
      */
     public function redraw(string $game, string $level, \DateTimeInterface $day, int $byUserId): int
     {
-        $pool = $this->pools[$game] ?? throw TaverneError::unknownGame();
+        return $this->reset($this->pools[$game] ?? throw TaverneError::unknownGame(), $game, $level, $day, $byUserId);
+    }
 
+    /**
+     * La réinitialisation, par le Meneur ($byUserId) ou par le serveur (null : cible hors type,
+     * revérifiée sous verrou ; -1 si une requête concurrente l'a déjà remplacée).
+     */
+    private function reset(TargetPool $pool, string $game, string $level, \DateTimeInterface $day, ?int $byUserId): int
+    {
         return $this->db->transactional(function () use ($pool, $game, $level, $day, $byUserId) {
             $row = $this->db->fetchAssociative(
                 'SELECT id, answer_ref, data FROM taverne_puzzle WHERE game = ? AND level = ? AND day = ? FOR UPDATE',
                 [$game, $level, ParisDay::format($day)],
             ) ?: throw TaverneError::notFound('Pas encore d\'énigme du jour pour ce jeu.');
+            if ($byUserId === null && in_array($this->db->fetchOne('SELECT type FROM dofus_monster WHERE id = ?', [(int) $row['answer_ref']]), self::STRICT_TYPES[$game] ?? [], true)) {
+                return -1; // déjà remplacée par une requête concurrente
+            }
             $data = json_decode((string) $row['data'], true) ?: [];
             $retired = array_values(array_unique([...array_map('intval', $data['retired'] ?? []), (int) $row['answer_ref']]));
             $target = $this->drawTarget($pool, $level, $day, $retired)

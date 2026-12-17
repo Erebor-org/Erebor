@@ -58,6 +58,25 @@ class DrawTest extends TaverneTestCase
         $this->assertSame([1], $expert, 'Expert aussi : seuls des boss tombent en énigme (décision du 15 décembre 2026)');
     }
 
+    public function testATargetDrawnAheadUnderOldRulesIsReplacedIfNobodyPlayed(): void
+    {
+        // Tirées d'avance avec d'anciennes règles : un avis de recherche en Normal et en Expert.
+        $this->setPuzzle(V::DOFUSDLE, V::LEVEL_NORMAL, 2, '2026-12-17');
+        $this->setPuzzle(V::DOFUSDLE, V::LEVEL_EXPERT, 2, '2026-12-17');
+        $this->finishedPlay($this->member('Bardrum'), '2026-12-17', V::DOFUSDLE, V::LEVEL_EXPERT);
+
+        $this->drawer()->drawDay(ParisDay::parse('2026-12-17'));
+
+        $normal = $this->db->fetchAssociative("SELECT answer_ref, data FROM taverne_puzzle WHERE game = 'DOFUSDLE' AND level = 'NORMAL' AND day = '2026-12-17'");
+        $this->assertSame(1, (int) $normal['answer_ref'], 'personne n\'a joué : une cible du vivier actuel');
+        $data = json_decode((string) $normal['data'], true);
+        $this->assertSame([2], $data['retired']);
+        $this->assertArrayNotHasKey('resetAt', $data, 'pas de bandeau : rien n\'a été joué');
+        $this->assertSame(2, (int) $this->db->fetchOne("SELECT answer_ref FROM taverne_puzzle WHERE game = 'DOFUSDLE' AND level = 'EXPERT' AND day = '2026-12-17'"), 'déjà jouée : elle reste');
+
+        $this->assertSame([], $this->drawer()->drawDay(ParisDay::parse('2026-12-17')), 'relancé : rien de plus');
+    }
+
     public function testNoRepeatInsideTheWindow(): void
     {
         // Le boss 1 et onze boss de plus : 12 cibles possibles en Normal.

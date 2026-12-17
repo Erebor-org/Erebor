@@ -3,9 +3,11 @@
     <div class="tv-main">
       <slot name="head" :view="view" />
 
-      <!-- Énigme réinitialisée par le Meneur : chacun le voit, sans jamais l'ancienne cible -->
+      <!-- Énigme réinitialisée (par le Meneur, ou par le serveur pour une cible d'Avis qui n'est pas un recherché) : chacun le voit, sans jamais l'ancienne cible -->
       <p v-if="view?.resetAt" class="dp-reset-banner" role="status">
-        L’énigme du jour a été remplacée par le Meneur à {{ resetTime }}. Les parties sur l’ancienne ont été effacées ; la Renommée déjà gagnée reste acquise.
+        <template v-if="view.resetAuto">L’énigme du jour a été remplacée à {{ resetTime }} : sa cible n’était pas un monstre recherché.</template>
+        <template v-else>L’énigme du jour a été remplacée par le Meneur à {{ resetTime }}.</template>
+        Les parties sur l’ancienne ont été effacées ; la Renommée déjà gagnée reste acquise.
       </p>
 
       <p v-if="loading && !view" class="tv-state">Chargement de l’énigme…</p>
@@ -69,6 +71,7 @@
             </div>
             </slot>
           </div>
+          <p v-if="twinGuess" class="tv-note dp-end-twin">{{ twinGuess }} a exactement les mêmes colonnes : ton essai compte comme trouvé.</p>
           <p class="dp-end-done">{{ doneLine }} La prochaine arrive à minuit.</p>
           <p class="dp-end-score">
             Score : <strong>{{ view.score }}</strong> / {{ view.maxScore }}
@@ -246,6 +249,8 @@ const hintRule = computed(() => {
 });
 
 const doneLine = computed(() => (props.game === 'DOFUSDLE' ? `Énigme ${LEVELS[props.level]?.label || ''} du jour terminée.` : 'Énigme du jour terminée.'));
+// Dofusdle : un essai tout vert gagne même si ce n'est pas la réponse (jumeaux, 17 déc. 2026).
+const twinGuess = computed(() => (view.value?.guesses || []).find((g) => g.guess?.twin)?.guess.name || '');
 const endKicker = computed(() => ({ GAGNEE: 'Trouvé !', PERDUE: 'Perdu : c’était', ABANDON: 'Abandon : c’était' }[view.value?.status] || ''));
 
 async function onGuess(value) {

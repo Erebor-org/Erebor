@@ -85,6 +85,9 @@ final class PlayService
             }
             $this->drawer->drawDay($today);
             $puzzle = $this->puzzle($game, $level, $today) ?? throw TaverneError::notFound();
+        } elseif ($this->drawer->enforce($game, $level, $today)) {
+            // Avis : une cible qui n'est pas un recherché est remplacée sur-le-champ (17 déc. 2026).
+            $puzzle = $this->puzzle($game, $level, $today) ?? throw TaverneError::notFound();
         }
 
         return $puzzle;

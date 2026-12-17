@@ -70,6 +70,25 @@ class GameRulesTest extends TaverneTestCase
         }
     }
 
+    public function testDofusdleTwinWithTheSameColumnsWins(): void
+    {
+        $this->monsters();
+        // Un jumeau de la réponse : mêmes régions, zones, niveau, famille et type.
+        $this->fullMonster(7, 'Bouftou Royal Doré', V::MONSTER_BOSS, 40, 101, 1, [1], [11, 12]);
+        $puzzle = $this->setPuzzle(V::DOFUSDLE, V::LEVEL_NORMAL, 1);
+
+        $twin = $this->dofusdle()->evaluate($puzzle, 'Bouftou Royal Doré');
+        $this->assertTrue($twin->correct, 'tout vert : gagné (décision du 17 décembre 2026)');
+        $this->assertFalse($twin->miss);
+        $this->assertTrue($twin->guess['twin']);
+        $this->assertSame([F::GOOD], array_values(array_unique(array_map(fn (array $c) => $c['state'], $twin->feedback))));
+
+        $right = $this->dofusdle()->evaluate($puzzle, 'Bouftou Royal');
+        $this->assertTrue($right->correct);
+        $this->assertArrayNotHasKey('twin', $right->guess, 'la vraie réponse n\'est pas un jumeau');
+        $this->assertArrayNotHasKey('twin', $this->dofusdle()->evaluate($puzzle, 'Tofu Royal')->guess);
+    }
+
     public function testDofusdleNormalOnlyAcceptsBosses(): void
     {
         $this->monsters();
