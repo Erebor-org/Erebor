@@ -9,9 +9,13 @@ export const MANAGE_TABS = [
   { key: 'infos', label: 'Infos' },
   { key: 'sondage', label: 'Sondage de date' },
   { key: 'inscrits', label: 'Inscrits' },
+  { key: 'equipes', label: 'Équipes', team: true },
   { key: 'cagnotte', label: 'Cagnotte' },
   { key: 'resultats', label: 'Résultats' },
 ];
+
+/** Les onglets d'un événement : « Équipes » seulement par équipes (lot 12.1). */
+export const manageTabs = (detail) => MANAGE_TABS.filter((t) => !t.team || detail?.participation === 'TEAM');
 
 /** La phrase d'aide de chaque type, sous le choix du type. */
 export const TYPE_HELP = {
@@ -82,6 +86,11 @@ export function infoForm(detail = null) {
     countsForSeason: detail?.countsForSeason ?? true,
     announceDiscord: raw.announceDiscord ?? true,
     reminders: raw.reminders ?? true,
+    // La participation (lot 12.1) : individuelle, ou par équipes libres ou tirées au sort.
+    participation: raw.participation ?? 'INDIVIDUAL',
+    teamFormation: raw.teamFormation ?? 'FREE',
+    teamMin: raw.teamMin ?? 2,
+    teamMax: raw.teamMax ?? 4,
   };
 }
 
@@ -110,7 +119,13 @@ export function infoPayload(form) {
     countsForSeason: Boolean(form.countsForSeason),
     announceDiscord: Boolean(form.announceDiscord),
     reminders: Boolean(form.reminders),
+    participation: form.participation === 'TEAM' ? 'TEAM' : 'INDIVIDUAL',
   };
+  if (body.participation === 'TEAM') {
+    body.teamFormation = form.teamFormation;
+    body.teamMin = intOrNull(form.teamMin);
+    body.teamMax = intOrNull(form.teamMax);
+  }
   if (skin) {
     body.skinVoteStartsAt = orNull(form.skinVoteStartsAt);
     body.skinVoteEndsAt = orNull(form.skinVoteEndsAt);
@@ -125,10 +140,11 @@ export function infoPayload(form) {
 export const rangeChanged = (form, detail) => intOrNull(form.lotoRangeMin) !== (detail?.raw?.lotoRangeMin ?? null)
   || intOrNull(form.lotoRangeMax) !== (detail?.raw?.lotoRangeMax ?? null);
 
-/** Ce qui attend dans la liste de gauche : « Résultats », « Sondage », sinon rien. */
+/** Ce qui attend dans la liste de gauche : « Résultats », « Équipes à régler », « Sondage », sinon rien. */
 export function pendingBadge(item) {
   if (item.pending?.results) return { label: 'Résultats', tone: 'red' };
   if (item.moment === 'DRAFT') return null;
+  if (item.pending?.teams) return { label: 'Équipes à régler', tone: 'red' };
   if (item.pending?.poll) return { label: 'Sondage', tone: 'blue' };
   return null;
 }
@@ -139,6 +155,9 @@ export function listLine(item, now = new Date()) {
   switch (item.moment) {
     case 'OPEN':
     case 'REGISTRATION_CLOSED':
+      if (item.participation === 'TEAM' && item.teamFormation === 'FREE') {
+        return `${pill} · ${item.teamCount ?? 0} équipe${(item.teamCount ?? 0) > 1 ? 's' : ''}${item.capacity ? ` / ${item.capacity}` : ''}`;
+      }
       return item.type === 'SKIN'
         ? `${pill} · ${item.registered} skin${item.registered > 1 ? 's' : ''}`
         : `${pill} · ${item.registered}${item.capacity ? ` / ${item.capacity}` : ''}`;

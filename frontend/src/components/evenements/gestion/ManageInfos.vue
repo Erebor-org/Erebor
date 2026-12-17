@@ -26,6 +26,8 @@
         <p class="eg-help">{{ TYPE_HELP[form.type] }}<template v-if="typeLocked"> Des membres sont inscrits : le type ne change plus.</template></p>
       </div>
 
+      <ManageParticipation :form="form" :type="form.type" :has-registrations="typeLocked" :has-results="hasResults" @set="(key, value) => (form[key] = value)" />
+
       <div class="eg-field">
         <span class="pf-label">Illustration</span>
         <IllustrationPicker v-model="form.illustration" :type="form.type" />
@@ -70,7 +72,7 @@
           <button v-if="form.startsAt" type="button" class="pf-link mi-eve" @click="eve">La veille à 20 h</button>
         </div>
         <div class="eg-field">
-          <label for="mi-capacity" class="pf-label">Places</label>
+          <label for="mi-capacity" class="pf-label">{{ placesLabel }}</label>
           <input id="mi-capacity" v-model="form.capacity" type="number" min="1" class="pf-input" placeholder="Sans limite" />
         </div>
       </div>
@@ -166,6 +168,7 @@ import { confirmAction } from '@/composables/useConfirm';
 import { computed, reactive, ref } from 'vue';
 import ButtonRoyal from '@/components/royaume/ButtonRoyal.vue';
 import IllustrationPicker from './IllustrationPicker.vue';
+import ManageParticipation from './ManageParticipation.vue';
 import ErDateField from '@/components/forms/ErDateField.vue';
 import ErDuration from '@/components/forms/ErDuration.vue';
 import ErSelect from '@/components/forms/ErSelect.vue';
@@ -191,6 +194,11 @@ const isSkin = computed(() => form.type === 'SKIN');
 const locked = computed(() => ['CLOSED', 'CANCELLED'].includes(props.detail?.status));
 const typeLocked = computed(() => Boolean(props.detail) && (props.detail.registered > 0 || (props.detail.waitlist ?? 0) > 0));
 const actions = computed(() => infoActions(props.detail));
+const hasResults = computed(() => props.detail?.status === 'CLOSED' || (props.detail?.resultsDraft ?? []).some((r) => r.kamasWon !== null && r.kamasWon !== undefined));
+const placesLabel = computed(() => {
+  if (form.participation !== 'TEAM') return 'Places';
+  return form.teamFormation === 'FREE' ? 'Places (équipes)' : 'Places (joueurs)';
+});
 const hostOptions = computed(() => [
   { value: null, label: props.detail ? 'Personne d’affiché' : 'Moi' },
   ...props.members.map((m) => ({ value: m.userId, label: m.pseudo })),

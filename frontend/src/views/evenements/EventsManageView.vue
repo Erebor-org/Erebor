@@ -38,6 +38,7 @@
             <div class="em-pills">
               <MomentPill :event="detail" />
               <TypeChip :type="detail.type" />
+              <TeamChip :event="detail" />
             </div>
             <RouterLink :to="`/evenements/${detail.slug}`" class="tv-link em-public">Voir la page publique →</RouterLink>
           </div>
@@ -45,7 +46,7 @@
 
           <div ref="tabsEl" class="em-tabs" role="tablist" aria-label="Gestion de l’événement">
             <button
-              v-for="t in MANAGE_TABS"
+              v-for="t in tabs"
               :id="`em-tab-${t.key}`"
               :key="t.key"
               type="button"
@@ -64,7 +65,12 @@
             <ManageInfos v-if="tab === 'infos'" :key="`i-${detail.id}`" :detail="detail" :members="members" @update="onUpdate" @deleted="onDeleted" @go="setTab" />
             <ManagePoll v-else-if="tab === 'sondage'" :key="`p-${detail.id}`" :detail="detail" @update="onUpdate" />
             <ManageRegistrations v-else-if="tab === 'inscrits'" :key="`r-${detail.id}`" :detail="detail" :members="members" @update="onUpdate" />
+            <template v-else-if="tab === 'equipes'">
+              <ManageTeamsFree v-if="detail.teamFormation === 'FREE'" :key="`e-${detail.id}`" :detail="detail" :now="now" @update="onUpdate" />
+              <ManageTeamsDraw v-else :key="`e-${detail.id}`" :detail="detail" :now="now" @update="onUpdate" />
+            </template>
             <ManagePot v-else-if="tab === 'cagnotte'" :key="`c-${detail.id}`" :detail="detail" @update="onUpdate" />
+            <ManageResultsTeams v-else-if="tab === 'resultats' && detail.participation === 'TEAM'" :key="`s-${detail.id}`" :detail="detail" @update="onUpdate" />
             <ManageResults v-else-if="tab === 'resultats'" :key="`s-${detail.id}`" :detail="detail" @update="onUpdate" />
           </div>
         </template>
@@ -91,10 +97,14 @@ import ManagePoll from '@/components/evenements/gestion/ManagePoll.vue';
 import ManagePot from '@/components/evenements/gestion/ManagePot.vue';
 import ManageRegistrations from '@/components/evenements/gestion/ManageRegistrations.vue';
 import ManageResults from '@/components/evenements/gestion/ManageResults.vue';
+import ManageResultsTeams from '@/components/evenements/gestion/ManageResultsTeams.vue';
 import ManageTypePoll from '@/components/evenements/gestion/ManageTypePoll.vue';
+import ManageTeamsDraw from '@/components/evenements/gestion/ManageTeamsDraw.vue';
+import ManageTeamsFree from '@/components/evenements/gestion/ManageTeamsFree.vue';
+import TeamChip from '@/components/evenements/equipes/TeamChip.vue';
 import { useNow } from '@/composables/useNow';
 import { adminEvents, eventsError } from '@/services/eventsApi';
-import { MANAGE_TABS, listLine, pendingBadge, sortManageList } from '@/utils/eventsManage';
+import { listLine, manageTabs, pendingBadge, sortManageList } from '@/utils/eventsManage';
 import '@/components/entraide/entraide.css';
 import '@/components/taverne/taverne.css';
 import '@/components/profil/profil.css';
@@ -121,7 +131,8 @@ const pickerOptions = computed(() => items.value.map((item) => {
   return { value: item.id, label: item.title, hint: `${listLine(item, now.value)}${todo ? ` · ${todo.label} à faire` : ''}` };
 }));
 const creating = computed(() => route.query.nouveau === '1');
-const tab = computed(() => (MANAGE_TABS.some((t) => t.key === route.query.onglet) ? route.query.onglet : 'infos'));
+const tabs = computed(() => manageTabs(detail.value));
+const tab = computed(() => (tabs.value.some((t) => t.key === route.query.onglet) ? route.query.onglet : 'infos'));
 
 function tabBadge(key) {
   const d = detail.value;
@@ -129,6 +140,8 @@ function tabBadge(key) {
   if (key === 'inscrits') return String(d.registered + (d.waitlist || 0));
   if (key === 'resultats' && d.moment === 'RESULTS_PENDING') return '!';
   if (key === 'sondage' && d.poll?.slots?.length) return String(d.poll.slots.length);
+  if (key === 'equipes' && d.toSettle) return '!';
+  if (key === 'equipes' && d.teams) return String(d.teams.length);
   return '';
 }
 

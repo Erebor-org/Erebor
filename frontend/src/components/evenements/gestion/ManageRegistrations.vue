@@ -13,12 +13,20 @@
         <label for="mr-member" class="pf-label">Membre</label>
         <ErSelect id="mr-member" v-model="newMember" :options="candidates.map((m) => ({ value: m.userId, label: m.pseudo }))" placeholder="Choisis un membre" required />
       </div>
+      <div v-if="freeTeams" class="eg-field mr-add-who">
+        <label for="mr-team" class="pf-label">Équipe</label>
+        <ErSelect id="mr-team" v-model="newTeam" :options="teamOptions" />
+      </div>
+      <div v-if="freeTeams && newTeam === 'new'" class="eg-field mr-add-who">
+        <label for="mr-team-name" class="pf-label">Nom de la nouvelle équipe (facultatif)</label>
+        <input id="mr-team-name" v-model="newTeamName" class="pf-input" maxlength="40" autocomplete="off" />
+      </div>
       <div v-if="isLoto" class="eg-field">
         <label for="mr-prosp" class="pf-label">Prospection</label>
         <input id="mr-prosp" v-model.number="newProspection" type="number" min="0" max="2000" class="pf-input" />
       </div>
       <button type="submit" class="pf-btn" :disabled="busy || newMember === null">Inscrire</button>
-      <p class="eg-help mr-add-help">Avec son personnage principal. Une place libre, sinon il passe quand même : c’est toi qui décides.</p>
+      <p class="eg-help mr-add-help">Avec son personnage principal. Une place libre, sinon il passe quand même : c’est toi qui décides.<template v-if="freeTeams"> En équipes libres, il rejoint l’équipe que tu choisis (même fermée), ou en crée une dont il est capitaine.</template></p>
     </form>
 
     <!-- Le concours de skin : les dépôts, le décompte provisoire, la pénalité et l'historique (§ 9.4). -->
@@ -61,8 +69,10 @@
 
     <template v-else>
       <p v-if="!participants.length" class="eg-empty">Personne n’est inscrit pour l’instant.</p>
-      <ul v-else class="mr-list">
-        <li v-for="p in participants" :key="p.userId" class="mr-row">
+      <template v-for="g in groups" :key="g.team?.id ?? 'none'">
+      <h3 v-if="team && (g.team || groups.length > 1)" class="eg-h3 mr-team">{{ g.team ? g.team.name : 'Sans équipe' }}<span class="eg-help mr-team-n"> · {{ g.people.length }}</span></h3>
+      <ul class="mr-list">
+        <li v-for="p in g.people" :key="p.userId" class="mr-row">
           <span class="mr-who">
             <PersonName :person="p" />
             <span class="eg-help mr-sub">{{ classLabel(p.class) }}<template v-if="isLoto"> · prospection {{ p.prospection ?? '—' }}</template> · inscrit le {{ shortDay(p.registeredAt) }}</span>
@@ -73,6 +83,7 @@
           <button v-if="!closed" type="button" class="pf-btn pf-btn--sm" :disabled="busy" :aria-label="`Désinscrire ${p.pseudo}`" @click="unregister(p)">×</button>
         </li>
       </ul>
+      </template>
 
       <template v-if="waitlist.length">
         <h3 class="eg-h3">Liste d’attente · {{ waitlist.length }}</h3>
@@ -101,6 +112,7 @@ import { useManageAction } from '@/composables/useManageAction';
 import { adminEvents } from '@/services/eventsApi';
 import { classLabel } from '@/utils/classes';
 import { mediaUrl, placeText, shortDay } from '@/utils/events';
+import { groupByTeam, isFreeTeams, isTeam } from '@/utils/eventsTeams';
 import './gestion.css';
 
 const props = defineProps({
@@ -113,10 +125,20 @@ const { busy, error, done, run } = useManageAction();
 const adding = ref(false);
 const newMember = ref(null);
 const newProspection = ref(null);
+const newTeam = ref('new');
+const newTeamName = ref('');
 const judging = ref(null);
 const judge = reactive({ penaltyVotes: 0, penaltyReason: '', disqualified: false });
 
 const isLoto = computed(() => props.detail.type === 'LOTO');
+const team = computed(() => isTeam(props.detail));
+const freeTeams = computed(() => isFreeTeams(props.detail));
+const teamOptions = computed(() => [
+  { value: 'new', label: 'Une nouvelle équipe (il en est capitaine)' },
+  ...(props.detail.teams ?? []).filter((t) => t.members.length < props.detail.teamMax).map((t) => ({ value: t.id, label: `${t.name} · ${t.members.length} / ${props.detail.teamMax}` })),
+]);
+/** Groupés par équipe (lot 12.1, R4) ; un seul groupe pour un événement individuel. */
+const groups = computed(() => (team.value ? groupByTeam(participants.value, props.detail.teams ?? []).filter((g) => g.people.length) : [{ team: null, people: participants.value }]));
 const closed = computed(() => ['CLOSED', 'CANCELLED'].includes(props.detail.status));
 const canAdd = computed(() => props.detail.type !== 'SKIN' && props.detail.status === 'PUBLISHED');
 const participants = computed(() => props.detail.participants ?? []);
@@ -136,9 +158,14 @@ async function apply(call, success) {
 
 async function add() {
   const prospection = isLoto.value && Number.isInteger(newProspection.value) ? newProspection.value : null;
-  if (await apply(() => adminEvents.register(props.detail.id, newMember.value, prospection), 'Membre inscrit.')) {
+  const call = freeTeams.value
+    ? () => adminEvents.registerInTeam(props.detail.id, newMember.value, newTeam.value === 'new' ? null : newTeam.value, newTeamName.value.trim(), prospection)
+    : () => adminEvents.register(props.detail.id, newMember.value, prospection);
+  if (await apply(call, 'Membre inscrit.')) {
     newMember.value = null;
     newProspection.value = null;
+    newTeam.value = 'new';
+    newTeamName.value = '';
     adding.value = false;
   }
 }
@@ -166,6 +193,8 @@ const saveJudge = (s) => apply(() => adminEvents.judgeSkin(props.detail.id, s.id
 .mr-add { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; padding: 14px; border: 1px solid var(--er-line); }
 .mr-add-who { flex: 1; min-width: 200px; }
 .mr-add-help { flex-basis: 100%; margin: 0; }
+.mr-team { display: flex; align-items: baseline; gap: 4px; margin-top: 10px; }
+.mr-team-n { margin: 0; font-family: var(--er-font-body); }
 .mr-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 22px; margin: 0; padding: 0; list-style: none; }
 .mr-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--er-line-soft); }
 .mr-who { display: flex; flex-direction: column; flex: 1; min-width: 0; font-weight: 700; }
