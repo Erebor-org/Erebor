@@ -148,6 +148,46 @@ export const adminEvents = {
   ideasSeen: () => post('/admin/events/ideas/seen', {}),
 };
 
+// La course d'orientation (lot 12.2, spec 12.2 § 4). Les vues en direct passent par `live()`.
+const slugCourse = (slug) => `/events/${slug}/course`;
+export const course = {
+  view: (slug) => get(slugCourse(slug)),
+  mine: (slug) => get(`${slugCourse(slug)}/mine`),
+  code: (slug, code) => post(`${slugCourse(slug)}/mine/code`, { code }),
+  backup: (slug) => post(`${slugCourse(slug)}/mine/backup`, {}),
+  zone: (slug) => post(`${slugCourse(slug)}/mine/zone`, {}),
+  abandon: (slug) => post(`${slugCourse(slug)}/mine/abandon`, {}),
+  offerHelp: (slug) => post(`/events/${slug}/helpers`, {}),
+  withdrawHelp: (slug) => del(`/events/${slug}/helpers`),
+  station: (slug) => get(`${slugCourse(slug)}/station`),
+  validateAtStation: (slug, stepId, runnerId) => post(`${slugCourse(slug)}/station/${stepId}/runners/${runnerId}/validate`, {}),
+};
+
+const adminCourseBase = (id) => `${ev(id)}/course`;
+export const adminCourse = {
+  view: (id) => get(adminCourseBase(id)),
+  settings: (id, data) => put(`${adminCourseBase(id)}/settings`, data),
+  steps: (id, steps) => put(`${adminCourseBase(id)}/steps`, { steps }),
+  start: (id) => post(`${adminCourseBase(id)}/start`, {}),
+  validate: (id, runnerId) => post(`${adminCourseBase(id)}/runners/${runnerId}/validate`, {}),
+  cancel: (id, runnerId) => del(`${adminCourseBase(id)}/runners/${runnerId}/validate/last`),
+  abandon: (id, runnerId) => post(`${adminCourseBase(id)}/runners/${runnerId}/abandon`, {}),
+  message: (id, text) => post(`${adminCourseBase(id)}/message`, { text }),
+  finish: (id) => post(`${adminCourseBase(id)}/finish`, {}),
+  ending: (id, data) => put(`${adminCourseBase(id)}/end-message`, data),
+};
+
+/**
+ * Une vue en direct (spec 12.2 § 4) : `If-None-Match` avec l'ETag reçu, et 304 quand rien n'a
+ * changé (`data` vaut alors null). Le chemin est celui de l'API, sans son préfixe.
+ */
+export function live(path, etag = null) {
+  return axios.get(`${API_URL}${path}`, {
+    headers: etag ? { 'If-None-Match': etag } : {},
+    validateStatus: (status) => (status >= 200 && status < 300) || status === 304,
+  }).then((r) => ({ status: r.status, data: r.status === 304 ? null : r.data, etag: r.headers?.etag ?? null }));
+}
+
 /** Le message d'erreur de l'API ({ error: code, message }), ou un message par défaut. */
 export function eventsError(error, fallback = 'Une erreur est survenue. Réessaie dans un instant.') {
   if (!error?.response) return 'Le serveur ne répond pas. Vérifie ta connexion et réessaie.';
