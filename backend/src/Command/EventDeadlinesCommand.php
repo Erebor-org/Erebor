@@ -23,6 +23,8 @@ class EventDeadlinesCommand extends Command
         'closingSoon' => 'clôtures demain',
         'registrationClosed' => 'inscriptions closes',
         'potAnnounced' => 'cagnottes annoncées',
+        'teamsShort' => 'capitaines prévenus (équipe incomplète)',
+        'invitesLapsed' => 'invitations tombées',
         'startingSoon' => 'débuts dans 1 h',
         'reminders' => 'rappels',
         'messages' => 'messages privés',

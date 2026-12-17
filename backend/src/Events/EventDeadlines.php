@@ -21,10 +21,12 @@ use Psr\Clock\ClockInterface;
  * verrou de l'événement ; un second passage ne refait rien. Discord part après le commit.
  *
  * 1. La veille de la clôture : « les inscriptions ferment demain » (sauf si l'événement vient
- *    d'être publié : l'annonce le dit déjà).
+ *    d'être publié : l'annonce le dit déjà) ; en équipes libres, la cloche des capitaines d'une
+ *    équipe sous le minimum (lot 12.1).
  * 2. La clôture des inscriptions (et des dons) : le message final de la cagnotte, qui reprend les
  *    hausses pas encore annoncées. La liste d'attente se fige d'elle-même (plus de promotion après
- *    la clôture, RegistrationService).
+ *    la clôture, RegistrationService). En équipes, les invitations sans réponse tombent ; les
+ *    équipes sous le minimum sont « à régler » (calculé, TeamService::needsSettling).
  * 3. La cagnotte : les hausses regroupées, annoncées 15 minutes après la première.
  * 4. 1 h avant le début : le salon, la cloche et le message privé des inscrits (Discord relié, sur
  *    le serveur, `dm_reminders` gardé).
@@ -54,6 +56,8 @@ final class EventDeadlines
         private readonly EventSeasonRewards $seasonRewards,
         private readonly RewardAnnouncer $rewardAnnouncer,
         private readonly ClockInterface $clock,
+        private readonly TeamRoster $roster,
+        private readonly TeamNotifications $teamBell,
     ) {
     }
 
@@ -62,11 +66,15 @@ final class EventDeadlines
     {
         $now = $this->clock->now()->setTimezone(new \DateTimeZone('UTC'));
         $this->outbox = [];
+        $captains = 0;
+        $lapsed = 0;
         $report = [
-            'closingSoon' => $this->closingSoon($now),
-            'registrationClosed' => $this->registrationClosed($now),
+            'closingSoon' => $this->closingSoon($now, $captains),
+            'registrationClosed' => $this->registrationClosed($now, $lapsed),
             'potAnnounced' => $this->potIncreases($now),
         ];
+        $report['teamsShort'] = $captains;
+        $report['invitesLapsed'] = $lapsed;
         [$report['startingSoon'], $report['reminders'], $report['messages']] = $this->startingSoon($now);
         $report['voteOpened'] = $this->voteOpened($now);
         $report['toClose'] = $this->toClose($now);
@@ -83,18 +91,27 @@ final class EventDeadlines
         return $report;
     }
 
-    private function closingSoon(\DateTimeImmutable $now): int
+    private function closingSoon(\DateTimeImmutable $now, int &$captains): int
     {
         return $this->each(
             'status = :published AND reminded_close_at IS NULL AND registration_closes_at > :now AND registration_closes_at <= :until',
             ['until' => self::sql($now->modify(sprintf('+%d hours', self::CLOSING_SOON_HOURS)))],
             $now,
-            function (CommunityEvent $e) use ($now) {
+            function (CommunityEvent $e) use ($now, &$captains) {
                 $closes = $e->getRegistrationClosesAt();
                 if ($e->getRemindedCloseAt() !== null || $closes === null || $closes <= $now) {
                     return false;
                 }
                 $e->setRemindedCloseAt($now);
+                if ($e->isFreeTeams()) {
+                    foreach ($this->roster->teams($e) as $team) {
+                        $missing = $e->getTeamMin() - $this->roster->size($team);
+                        if ($missing > 0) {
+                            $this->teamBell->short($team, $missing);
+                            ++$captains;
+                        }
+                    }
+                }
                 $justPublished = $e->getPublishedAt() !== null && $e->getPublishedAt() > $closes->modify(sprintf('-%d hours', self::CLOSING_SOON_HOURS));
                 if (!$justPublished) {
                     $this->outbox[] = fn () => $this->discord->closingSoon($e, $now);
@@ -105,17 +122,25 @@ final class EventDeadlines
         );
     }
 
-    private function registrationClosed(\DateTimeImmutable $now): int
+    private function registrationClosed(\DateTimeImmutable $now, int &$lapsed): int
     {
         return $this->each(
             'status = :published AND closed_announced_at IS NULL AND registration_closes_at <= :now',
             [],
             $now,
-            function (CommunityEvent $e) use ($now) {
+            function (CommunityEvent $e) use ($now, &$lapsed) {
                 if ($e->getClosedAnnouncedAt() !== null || $e->getRegistrationClosesAt() === null || $e->getRegistrationClosesAt() > $now) {
                     return false;
                 }
                 $e->setClosedAnnouncedAt($now);
+                if ($e->isTeam()) {
+                    foreach ($this->roster->teams($e) as $team) {
+                        foreach ($this->roster->pendingInvites($team) as $invite) {
+                            $invite->lapse($now);
+                            ++$lapsed;
+                        }
+                    }
+                }
                 foreach ($this->unannouncedPot($e) as $update) {
                     $update->setAnnouncedAt($now); // reprises dans le message final
                 }
