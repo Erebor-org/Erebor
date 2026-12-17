@@ -246,6 +246,77 @@ final class CommunityEventNotifier
         ]));
     }
 
+    // ── La course d'orientation (lot 12.2, spec 12.2 § 7) ──────────────────────────────────
+    // Pas de message à chaque étape (du flood, et un indice pour les autres) ; rien du parcours
+    // avant la publication des résultats, et jamais un mot de passe ni une réponse.
+
+    /** « Top départ ! 7 équipes sont lancées » (ou « 14 coureurs »), avec le lien vers le direct. */
+    public function courseStarted(CommunityEvent $e, int $runners): void
+    {
+        $what = $e->isTeam()
+            ? sprintf('%d équipe%s %s lancée%s', $runners, $runners > 1 ? 's' : '', $runners > 1 ? 'sont' : 'est', $runners > 1 ? 's' : '')
+            : sprintf('%d coureur%s %s lancé%s', $runners, $runners > 1 ? 's' : '', $runners > 1 ? 'sont' : 'est', $runners > 1 ? 's' : '');
+        $this->post($e, 'event_course_started', [
+            'author' => ['name' => $e->getTitle()],
+            'title' => 'Top départ ! ' . $what,
+            'description' => 'Suis la course en direct sur le site.',
+            'color' => DiscordPublisher::GREEN,
+        ], [$this->button($e, 'Suivre la course', '#course')]);
+    }
+
+    /** « RaifQa et Cheaker-Mautin franchissent la ligne d'arrivée en 36:04. » Rien sur le parcours. */
+    public function courseArrival(CommunityEvent $e, string $who, bool $plural, string $chrono): void
+    {
+        $this->post($e, 'event_course_arrival', [
+            'author' => ['name' => $e->getTitle()],
+            'title' => sprintf('%s %s la ligne d\'arrivée en %s.', $who, $plural ? 'franchissent' : 'franchit', $chrono),
+            'color' => DiscordPublisher::GOLD,
+        ], [$this->button($e, 'Suivre la course', '#course')]);
+    }
+
+    /**
+     * Les résultats de la course (ils remplacent `event_results` pour une course) : le message de
+     * fin, le classement avec les chronos et les gains, puis le parcours dévoilé s'il l'est.
+     *
+     * @param list<string> $ranking les lignes du classement, dans l'ordre
+     * @param list<string> $route les étapes dévoilées (personnage, lieu, indice), vide sinon
+     */
+    public function courseResults(CommunityEvent $e, string $message, array $ranking, array $route, bool $corrected): void
+    {
+        $fields = [];
+        if ($ranking !== []) {
+            $fields[] = ['name' => 'Classement', 'value' => DiscordPublisher::lines($ranking, 10), 'inline' => false];
+        }
+        $fields[] = ['name' => 'Cagnotte', 'value' => $this->pot($e), 'inline' => true];
+        // Le parcours, en 3 blocs au plus (sous les 6 000 caractères d'un embed) ; la suite est sur le site.
+        $chunk = [];
+        $chunks = [];
+        foreach ($route as $line) {
+            if ($chunk !== [] && mb_strlen(implode("\n\n", [...$chunk, $line])) > 1000) {
+                $chunks[] = $chunk;
+                $chunk = [];
+            }
+            $chunk[] = mb_strlen($line) > 1000 ? mb_substr($line, 0, 999) . '…' : $line;
+        }
+        if ($chunk !== []) {
+            $chunks[] = $chunk;
+        }
+        foreach (array_slice($chunks, 0, 3) as $i => $lines) {
+            $more = $i === 2 && count($chunks) > 3 ? "\n\n… la suite du parcours est sur le site." : '';
+            $fields[] = ['name' => $i === 0 ? 'Le parcours dévoilé' : 'Le parcours (suite)', 'value' => implode("\n\n", $lines) . $more, 'inline' => false];
+        }
+
+        $this->post($e, $corrected ? 'event_course_results_corrected' : 'event_course_results', [
+            'title' => sprintf('%s · %s', $corrected ? 'Résultats corrigés' : 'Résultats', $e->getTitle()),
+            'description' => $message,
+            'color' => DiscordPublisher::GOLD,
+            'fields' => $fields,
+        ], array_filter([
+            $this->button($e, 'Voir les résultats', '#resultats'),
+            $e->countsForSeason() ? ['label' => 'Le classement de la saison', 'url' => $this->discord->link('/evenements/classement')] : null,
+        ]));
+    }
+
     /** « De 2 à 4, crée ton équipe… » : la taille et comment s'inscrire. */
     public static function teamHow(CommunityEvent $e): string
     {

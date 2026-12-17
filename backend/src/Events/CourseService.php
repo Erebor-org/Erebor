@@ -38,6 +38,7 @@ final class CourseService
         private readonly ResultsService $results,
         private readonly RegistrationService $registrations,
         private readonly EventManagers $managers,
+        private readonly CourseAnnouncements $announce,
         #[Autowire(service: 'limiter.course_code')] private readonly RateLimiterFactoryInterface $codeLimiter,
     ) {
     }
@@ -141,8 +142,10 @@ final class CourseService
             }
 
             $out = [];
+            $named = [];
             foreach ($parsed as $i => $row) {
                 $step = $row['id'] !== null ? $existing[$row['id']] : null;
+                $was = $step?->getHolder()?->getId();
                 if ($step === null) {
                     $step = new CourseStep($e, $i + 1, $row['characterName']);
                     $this->em->persist($step);
@@ -159,9 +162,18 @@ final class CourseService
                     ->setZone($row['zone'])
                     ->setAnswer($row['answer'])
                     ->setPassword($row['password']);
+                if ($row['holder'] !== null && $row['holder']->getId() !== $was) {
+                    $named[] = $step;
+                }
                 $out[] = $step;
             }
             $e->bumpCourse()->touch($this->clock->now());
+            if ($named !== []) {
+                $this->em->flush(); // l'identifiant des nouvelles étapes, pour la cloche
+                foreach ($named as $step) {
+                    $this->announce->holderNamed($step);
+                }
+            }
 
             return $out;
         });
@@ -266,7 +278,7 @@ final class CourseService
     {
         self::assertOrientation($e);
 
-        return $this->lock->run($e, function (CommunityEvent $e) {
+        $runners = $this->lock->run($e, function (CommunityEvent $e) use ($by) {
             $now = $this->clock->now();
             ['steps' => $steps, 'groups' => $groups] = $this->plan($e);
 
@@ -281,9 +293,14 @@ final class CourseService
                 $runners[] = $runner;
             }
             $e->setCourseStartedAt($now)->bumpCourse()->touch($now);
+            $this->em->flush();
+            $this->announce->started($e, $runners, $by);
 
             return $runners;
         });
+        $this->announce->startedOnDiscord($e, count($runners));
+
+        return $runners;
     }
 
     /**
@@ -418,7 +435,7 @@ final class CourseService
             throw EventError::refused('wrong_code', 'Ce n\'est pas le bon mot de passe.');
         }
 
-        return $outcome;
+        return $this->arrived($e, $outcome);
     }
 
     /** Le donneur valide un coureur sur son étape, seulement si c'est l'étape en cours de ce coureur. */
@@ -426,7 +443,7 @@ final class CourseService
     {
         self::assertOrientation($e);
 
-        return $this->lock->run($e, function (CommunityEvent $e) use ($holder, $stepId, $runnerId) {
+        return $this->arrived($e, $this->lock->run($e, function (CommunityEvent $e) use ($holder, $stepId, $runnerId) {
             $step = $this->queries->step($e, $stepId);
             if (!$step->isHeldBy($holder)) {
                 throw new EventError('not_holder', 'Ce n\'est pas ton étape.', 403);
@@ -438,7 +455,7 @@ final class CourseService
             }
 
             return $this->validateLocked($e, $runner, $checkpoint, V::HOLDER, $holder);
-        });
+        }));
     }
 
     /** L'animateur valide l'étape en cours de n'importe quel coureur. */
@@ -446,11 +463,11 @@ final class CourseService
     {
         self::assertOrientation($e);
 
-        return $this->lock->run($e, function (CommunityEvent $e) use ($by, $runnerId) {
+        return $this->arrived($e, $this->lock->run($e, function (CommunityEvent $e) use ($by, $runnerId) {
             $runner = $this->queries->runner($e, $runnerId);
 
             return $this->validateLocked($e, $runner, $this->currentFor($e, $runner), V::MANAGER, $by);
-        });
+        }));
     }
 
     /** @return array{runner: CourseRunner, checkpoint: CourseCheckpoint, finished: bool, next: ?CourseStep} */
@@ -610,6 +627,7 @@ final class CourseService
             $now = $this->clock->now();
             $e->setCourseMessage($text, $now);
             $this->log($e, V::LOG_MESSAGE, null, null, $text, $by);
+            $this->announce->message($e, $text);
             $e->bumpCourse();
 
             return $e;
@@ -621,10 +639,11 @@ final class CourseService
     {
         self::assertOrientation($e);
 
-        return $this->lock->run($e, function (CommunityEvent $e) {
+        return $this->lock->run($e, function (CommunityEvent $e) use ($by) {
             self::assertRunning($e);
             $now = $this->clock->now();
             $e->setCourseFinishedAt($now)->bumpCourse()->touch($now);
+            $this->announce->finished($e, $by);
 
             return $e;
         });
@@ -677,6 +696,21 @@ final class CourseService
         if (!EventMoment::registrationOpen($e, $this->clock->now())) {
             throw EventError::refused('registration_closed', 'Les propositions d\'aide sont closes avec les inscriptions : écris à l\'animateur.');
         }
+    }
+
+    /**
+     * Une arrivée part sur Discord une fois la transaction validée (une validation annulée ensuite
+     * ne la reprend pas : le direct et les résultats, eux, suivent).
+     *
+     * @param array{runner: CourseRunner, checkpoint: CourseCheckpoint, finished: bool, next: ?CourseCheckpoint} $outcome
+     */
+    private function arrived(CommunityEvent $e, array $outcome): array
+    {
+        if ($outcome['finished']) {
+            $this->announce->arrival($e, $outcome['runner']);
+        }
+
+        return $outcome;
     }
 
     private static function assertOrientation(CommunityEvent $e): void

@@ -42,6 +42,7 @@ final class CourseView
         private readonly EventPeople $people,
         private readonly EventManagers $managers,
         private readonly RegistrationService $registrations,
+        private readonly CourseAnnouncements $announce,
     ) {
     }
 
@@ -269,7 +270,8 @@ final class CourseView
             'runners' => $runnerRows,
             'feed' => $this->feed($e, $runners, $cards, $byRunner),
             'message' => $e->getCourseMessage() === null ? null : ['text' => $e->getCourseMessage(), 'at' => EventView::iso($e->getCourseMessageAt())],
-            'ending' => ['endMessage' => $e->getCourseEndMessage(), 'revealed' => $e->isCourseRevealed()],
+            // Le message de fin (Discord, à la publication) : celui de l'animateur, sinon celui préparé.
+            'ending' => ['endMessage' => $e->getCourseEndMessage(), 'defaultEndMessage' => $this->announce->defaultEndMessage($e), 'revealed' => $e->isCourseRevealed()],
         ];
     }
 
