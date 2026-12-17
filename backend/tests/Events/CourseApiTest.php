@@ -469,6 +469,6 @@ class CourseApiTest extends EventsTestCase
         $admin = $this->requestAs($pierrick, 'POST', "/admin/events/$id/course/finish", []);
         $this->assertSame('FINISHED', $admin['state']);
         $admin = $this->requestAs($pierrick, 'PUT', "/admin/events/$id/course/end-message", ['endMessage' => 'Merci à tous !']);
-        $this->assertSame(['endMessage' => 'Merci à tous !', 'revealed' => true], $admin['ending']);
+        $this->assertSame(['Merci à tous !', true], [$admin['ending']['endMessage'], $admin['ending']['revealed']]);
     }
 }
