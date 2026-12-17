@@ -2,7 +2,6 @@
 
 namespace App\Events;
 
-use App\Entity\Characters;
 use App\Entity\Events\CommunityEvent;
 use App\Entity\Events\Result;
 use App\Entity\GuildEvent;
@@ -33,6 +32,8 @@ final class EventAnnouncements
         private readonly ClockInterface $clock,
         private readonly TeamRoster $roster,
         private readonly TeamNotifications $teamBell,
+        private readonly EventJournal $journal,
+        private readonly CourseAnnouncements $course,
     ) {
     }
 
@@ -65,7 +66,7 @@ final class EventAnnouncements
                 $this->bell->send($user, EventSiteNotifications::DATE_CHOSEN, $e, $text);
             }
         }
-        $this->journal($e, GuildEvent::EVENT_PUBLISHED, $this->hostCharacter($e), $by);
+        $this->journal->write($e, GuildEvent::EVENT_PUBLISHED, $by);
         $this->em->flush();
         $this->discord->published($e);
 
@@ -99,7 +100,7 @@ final class EventAnnouncements
         foreach ($this->concerned($e) as $user) {
             $this->bell->send($user, EventSiteNotifications::CANCELLED, $e, $text);
         }
-        $this->journal($e, GuildEvent::EVENT_CANCELLED, $this->hostCharacter($e), $by, ['reason' => $e->getCancelReason()]);
+        $this->journal->write($e, GuildEvent::EVENT_CANCELLED, $by, ['reason' => $e->getCancelReason()]);
         $this->em->flush();
         $this->discord->cancelled($e);
 
@@ -131,12 +132,15 @@ final class EventAnnouncements
 
         $winnerCharacter = ($winners[0] ?? null)?->getCharacter();
         $payload = ['winners' => array_map(fn (Result $r) => $r->getCharacter()?->getPseudo() ?? $this->names->of($r->getUser()), $winners), 'participants' => count($rows), 'corrected' => $corrected];
-        $this->journal($e, GuildEvent::EVENT_CLOSED, $winnerCharacter ?? $this->hostCharacter($e), $by, $payload + ['won' => $winnerCharacter !== null]);
+        $this->journal->write($e, GuildEvent::EVENT_CLOSED, $by, $payload + ['won' => $winnerCharacter !== null], $winnerCharacter);
         $e->setResultsAnnouncedAt($this->clock->now());
         $this->em->flush();
 
         $draw = $e->isLoto() ? $this->loto->winningDraw($e) : null;
-        if ($e->isTeam()) {
+        if ($e->isOrientation()) {
+            // La course (lot 12.2) : le message de fin, le classement avec les chronos, le parcours dévoilé.
+            $this->course->results($e, $results, $corrected);
+        } elseif ($e->isTeam()) {
             $this->discord->teamResults($e, $this->teamRows($results), $draw, count($rows), $corrected);
         } else {
             $this->discord->results($e, $rows, $draw, $corrected);
@@ -188,24 +192,6 @@ final class EventAnnouncements
         return $r->getPlace() !== null
             ? sprintf('%s : tu es %s%s', $what, EventFormat::place($r->getPlace()), $points)
             : sprintf('%s : merci de ta participation%s', $what, $points);
-    }
-
-    /** Le personnage principal de l'animateur affiché (sinon du créateur), pour le journal. */
-    private function hostCharacter(CommunityEvent $e): ?Characters
-    {
-        $user = $e->getHost() ?? $e->getCreatedBy();
-
-        return $user?->getCharacterId() !== null ? $this->em->find(Characters::class, $user->getCharacterId()) : null;
-    }
-
-    private function journal(CommunityEvent $e, string $type, ?Characters $character, User $by, array $extra = []): void
-    {
-        if ($character === null) {
-            return; // le journal est rattaché à un personnage : sans lui, rien à écrire
-        }
-        $this->em->persist((new GuildEvent($type, $character, \DateTime::createFromInterface($this->clock->now())))
-            ->setActor($by)
-            ->setPayload(['eventId' => $e->getId(), 'slug' => $e->getSlug(), 'title' => $e->getTitle(), 'type' => $e->getType()] + $extra));
     }
 
     /** @return list<User> les inscrits (et la liste d'attente) et les auteurs d'un skin */
