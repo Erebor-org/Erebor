@@ -19,6 +19,10 @@ use App\Taverne\TaverneVocabulary as V;
  * Un essai est un monstre **du vivier du niveau** (Normal : les boss de donjon seulement, spec
  * 10.1, § 2 ; Expert : tout le bestiaire), donné
  * par son id ou son nom ; deux homonymes comptent pour un (le plus petit id, comme au tirage).
+ *
+ * Un essai dont toutes les colonnes sont vertes gagne (décision du 17 décembre 2026) : certains
+ * monstres ont exactement les mêmes colonnes (Blops royaux, Gelées royales, Tynril, Dopeuls de
+ * Temple…) et rien ne les départage. L'essai porte alors `twin` ; la fin montre la vraie réponse.
  */
 final class DofusdleRules implements GameRules
 {
@@ -56,23 +60,25 @@ final class DofusdleRules implements GameRules
         $level = $puzzle['level'];
         $guess = $this->monster($this->resolve($value, $level, $puzzle['answer_ref']));
         $answer = $this->monster($puzzle['answer_ref']);
-        $correct = Feedback::fold($guess['name']) === Feedback::fold($answer['name']);
+        $same = Feedback::fold($guess['name']) === Feedback::fold($answer['name']);
 
         [$levelState, $arrow] = Feedback::compare($guess['level'], $answer['level']);
         $family = $guess['raceId'] === $answer['raceId'] ? Feedback::GOOD
             : ($guess['superRaceId'] !== null && $guess['superRaceId'] === $answer['superRaceId'] ? Feedback::PARTIAL : Feedback::BAD);
-
-        return new GuessResult($correct, [
-            'id' => $guess['id'],
-            'name' => $guess['name'],
-            'image' => $this->assets->monster($guess['gfxId']),
-        ], [
+        $feedback = [
             'region' => Feedback::cell($guess['areas'], Feedback::sets($guess['areaIds'], $answer['areaIds'])),
             'zone' => Feedback::cell($guess['subareas'], Feedback::sets($guess['subareaIds'], $answer['subareaIds'])),
             'level' => Feedback::cell($guess['level'], $levelState, $arrow),
             'family' => Feedback::cell($guess['race'], $family),
             'type' => Feedback::cell(V::MONSTER_TYPES[$guess['type']] ?? $guess['type'], $guess['type'] === $answer['type'] ? Feedback::GOOD : Feedback::BAD),
-        ]);
+        ];
+        $twin = !$same && array_filter($feedback, fn (array $cell) => $cell['state'] !== Feedback::GOOD) === [];
+
+        return new GuessResult($same || $twin, [
+            'id' => $guess['id'],
+            'name' => $guess['name'],
+            'image' => $this->assets->monster($guess['gfxId']),
+        ] + ($twin ? ['twin' => true] : []), $feedback);
     }
 
     public function hint(array $puzzle, int $n): array

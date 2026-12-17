@@ -60,6 +60,8 @@ final class PlayView
             'startOnPlay' => $rules instanceof BoardImage || $rules instanceof BoardData,
             // Énigme réinitialisée par le Meneur : l'heure, pour le bandeau du jeu (jamais l'ancienne cible).
             'resetAt' => $puzzle['data']['resetAt'] ?? null,
+            // Remplacée par le serveur (cible hors type, 17 déc. 2026) plutôt que par le Meneur.
+            'resetAuto' => isset($puzzle['data']['resetAt']) && ($puzzle['data']['resetBy'] ?? null) === null,
         ];
     }
 

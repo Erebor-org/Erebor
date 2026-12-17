@@ -65,4 +65,12 @@ describe('DailyPlay : réinitialisation par le Meneur', () => {
     expect(w.find('.dp-reset-banner').text()).toContain('remplacée par le Meneur à 21:30');
     expect(w.find('.dp-intro').exists()).toBe(true);
   });
+
+  it('dit quand le serveur a remplacé une cible d’Avis qui n’était pas un recherché', async () => {
+    taverne.daily.mockResolvedValueOnce(view({ game: 'AVIS', resetAt: '2026-12-17T10:05:00+01:00', resetAuto: true }));
+    const w = await setup();
+    const banner = w.find('.dp-reset-banner').text();
+    expect(banner).toContain('remplacée à 10:05 : sa cible n’était pas un monstre recherché');
+    expect(banner).not.toContain('Meneur');
+  });
 });

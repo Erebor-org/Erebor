@@ -5,6 +5,7 @@ namespace App\Tests\Taverne;
 use App\Entity\User;
 use App\Taverne\Draw\AvisPool;
 use App\Taverne\Draw\FragmentPool;
+use App\Taverne\Draw\PuzzleDrawer;
 use App\Taverne\Game\FragmentRules;
 use App\Taverne\TaverneVocabulary as V;
 
@@ -73,6 +74,40 @@ class AvisFragmentTest extends TaverneTestCase
         $this->forgetEligibility();
         $this->assertSame([3, 5], $c->get(AvisPool::class)->candidates(V::LEVEL_NORMAL), 'les recherchés avec une zone seulement, jamais un boss (décision du 16 décembre 2026)');
         $this->assertContains(7, $c->get(FragmentPool::class)->candidates(V::LEVEL_NORMAL), 'Fragment n\'a pas besoin de zone');
+    }
+
+    public function testABossDrawnForTheAvisIsReplacedEvenOncePlayed(): void
+    {
+        // Tirée avant le 16 décembre : un boss, introuvable puisque l'Avis n'accepte que des recherchés.
+        $this->setPuzzle(V::AVIS, V::LEVEL_NORMAL, 1);
+        $this->finishedPlay($this->member('Bardrum'), '2026-12-14', V::AVIS, V::LEVEL_NORMAL, V::STATUS_LOST);
+
+        $daily = $this->requestAs($this->player, 'GET', '/taverne/avis/daily');
+        $this->assertSame(200, $this->status());
+        $row = $this->db->fetchAssociative("SELECT answer_ref, data FROM taverne_puzzle WHERE game = 'AVIS' AND day = '2026-12-14'");
+        $this->assertContains((int) $row['answer_ref'], [3, 5], 'un recherché à la place (décision du 17 décembre 2026)');
+        $data = json_decode((string) $row['data'], true);
+        $this->assertSame([[1], null], [$data['retired'], $data['resetBy']]);
+        $this->assertSame(0, $this->countSql("SELECT count(*) FROM taverne_play WHERE game = 'AVIS'"), 'les parties impossibles à gagner sont effacées');
+        $this->assertTrue($daily['resetAuto']);
+        $this->assertNotNull($daily['resetAt']);
+        $this->assertStringNotContainsString('Bouftou Royal', $this->raw(), 'jamais l\'ancienne cible');
+
+        // Une fois remplacée, plus rien ne bouge (ni à l'ouverture, ni à minuit).
+        $this->requestAs($this->player, 'POST', '/taverne/avis/daily/start', []);
+        $drawer = static::getContainer()->get(PuzzleDrawer::class);
+        $this->assertFalse($drawer->enforce(V::AVIS, V::LEVEL_NORMAL, $this->paris()->today()));
+        $drawer->drawDay($this->paris()->today());
+        $this->assertSame((int) $row['answer_ref'], (int) $this->db->fetchOne("SELECT answer_ref FROM taverne_puzzle WHERE game = 'AVIS' AND day = '2026-12-14'"));
+        $this->assertSame(1, $this->countSql("SELECT count(*) FROM taverne_play WHERE game = 'AVIS'"));
+    }
+
+    public function testMidnightReplacesABossDrawnForTheAvis(): void
+    {
+        $this->setPuzzle(V::AVIS, V::LEVEL_NORMAL, 2, '2026-12-15');
+        $this->finishedPlay($this->player, '2026-12-15', V::AVIS, V::LEVEL_NORMAL, V::STATUS_LOST);
+        static::getContainer()->get(PuzzleDrawer::class)->drawDay(\App\Taverne\ParisDay::parse('2026-12-15'));
+        $this->assertContains((int) $this->db->fetchOne("SELECT answer_ref FROM taverne_puzzle WHERE game = 'AVIS' AND day = '2026-12-15'"), [3, 5]);
     }
 
     public function testAWantedPosterThroughTheApi(): void
