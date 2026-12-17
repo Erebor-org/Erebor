@@ -64,6 +64,30 @@ final class EventVocabulary
     public const TEAM_MAX_DEFAULT = 4;
     public const TEAM_NAME_MAX = 40;
 
+    // La course d'orientation (lot 12.2, spec 12.2 § 2 et § 3).
+    public const CODE = 'CODE';
+    public const HOLDER = 'HOLDER';
+    public const MANAGER = 'MANAGER';
+    public const VALIDATIONS = [self::CODE, self::HOLDER, self::MANAGER];
+    public const LOG_CANCEL = 'CANCEL';
+    public const LOG_ABANDON = 'ABANDON';
+    public const LOG_MESSAGE = 'MESSAGE';
+    public const COURSE_CHARACTER_MAX = 40;
+    public const COURSE_PLACE_MAX = 120;
+    public const COURSE_CLUE_MAX = 300;
+    public const COURSE_ZONE_MAX = 120;
+    public const COURSE_ANSWER_MAX = 500;
+    public const COURSE_PASSWORD_MAX = 40;
+    public const COURSE_MESSAGE_MAX = 200;
+    public const COURSE_END_MESSAGE_MAX = 1500;
+    public const COURSE_STEPS_MAX = 30;
+    public const COURSE_COORD_MAX = 999;
+    public const COURSE_AID_MAX_MIN = 120;
+    public const COURSE_BACKUP_DEFAULT = 10;
+    public const COURSE_ZONE_DEFAULT = 5;
+    /** Les essais de mot de passe ratés permis par minute et par coureur (limiteur `course_code`). */
+    public const COURSE_CODE_TRIES = 5;
+
     // Sondage de date.
     public const YES = 'YES';
     public const MAYBE = 'MAYBE';
