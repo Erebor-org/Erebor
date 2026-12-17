@@ -39,6 +39,7 @@ final class TeamService
         private readonly TeamRoster $roster,
         private readonly TeamShuffler $shuffler,
         private readonly ResultsService $results,
+        private readonly TeamNotifications $bell,
     ) {
     }
 
@@ -83,6 +84,8 @@ final class TeamService
             $this->assertRoom($team);
             $registration = $this->registrations->enrolLocked($e, $user, $character, $prospection, V::REGISTERED);
             $this->roster->joined($registration, $team);
+            $this->bell->joined($team, $user);
+            $this->em->flush();
 
             return $team;
         });
@@ -115,6 +118,8 @@ final class TeamService
             }
             $invite = new TeamInvite($team, $invitee, $captain, $this->clock->now());
             $this->em->persist($invite);
+            $this->em->flush();
+            $this->bell->invited($invite);
             $this->em->flush();
 
             return $invite;
@@ -157,6 +162,8 @@ final class TeamService
             $invite->answer(true, $this->clock->now());
             $registration = $this->registrations->enrolLocked($e, $user, $character, $prospection, V::REGISTERED);
             $this->roster->joined($registration, $team);
+            $this->bell->answered($invite);
+            $this->em->flush();
 
             return $team;
         });
@@ -167,6 +174,7 @@ final class TeamService
         return $this->lock->run($e, function (CommunityEvent $e) use ($inviteId, $user) {
             $invite = $this->myInvite($e, $inviteId, $user);
             $invite->answer(false, $this->clock->now());
+            $this->bell->answered($invite);
             $this->em->flush();
 
             return $invite;
@@ -191,7 +199,7 @@ final class TeamService
             $this->assertOpen($e);
             $team = $this->captainTeam($e, $teamId, $captain);
             $registration = $this->memberOf($team, $memberId);
-            $this->registrations->removeLocked($e, $registration, false);
+            $this->registrations->removeLocked($e, $registration, false, TeamNotifications::HOW_CAPTAIN);
         });
     }
 
@@ -202,6 +210,7 @@ final class TeamService
             $this->assertOpen($e);
             $team = $this->captainTeam($e, $teamId, $captain);
             $team->setCaptain($this->memberOf($team, $toUserId)->getUser());
+            $this->bell->captainNamed($team, $captain);
             $this->em->flush();
 
             return $team;
@@ -255,6 +264,8 @@ final class TeamService
             $this->assertRoom($team);
             $registration = $this->registrations->enrolLocked($e, $member, $character, $prospection, V::REGISTERED);
             $this->roster->joined($registration, $team);
+            $this->bell->joined($team, $member);
+            $this->em->flush();
 
             return $team;
         });
@@ -322,7 +333,11 @@ final class TeamService
                 if ($id === false) {
                     throw EventError::invalid('Le capitaine est un membre de l\'équipe.');
                 }
+                $was = $team->getCaptain()?->getId();
                 $team->setCaptain($this->memberOf($team, $id)->getUser());
+                if ($was !== $id) {
+                    $this->bell->captainNamed($team, null);
+                }
             }
             $this->em->flush();
 
@@ -338,14 +353,20 @@ final class TeamService
         $this->lock->run($e, function (CommunityEvent $e) use ($teamId) {
             $this->assertTeamsEditable($e);
             $team = $this->roster->team($e, $teamId);
+            $name = $this->bell->name($team);
+            $members = [];
             foreach ($this->roster->members($team) as $registration) {
                 $registration->setTeam(null);
+                $members[] = $registration->getUser();
             }
             $this->em->flush();
             $now = $this->clock->now();
             $team->dissolve($now);
             foreach ($this->roster->pendingInvites($team) as $invite) {
                 $invite->lapse($now);
+            }
+            if ($this->announced($e)) {
+                $this->bell->dissolved($team, $name, $members);
             }
             $this->em->flush();
         });
@@ -411,12 +432,22 @@ final class TeamService
                 }
             }
             $this->em->flush();
+            if ($e->getTeamsAnnouncedAt() !== null) {
+                // Retiré au sort après l'annonce : tout le monde est concerné.
+                foreach ($teams as $team) {
+                    $this->bell->teamChanged($team);
+                }
+                $this->em->flush();
+            }
 
             return ['teams' => $teams, 'short' => $short];
         });
     }
 
-    /** « Annoncer les équipes » (tirage) : une seule fois. La cloche et Discord arrivent à l'étape 3. */
+    /**
+     * « Annoncer les équipes » (tirage) : une seule fois. La cloche de chaque membre part ici ;
+     * Discord, après la réponse (EventAnnouncements::teams).
+     */
     public function announce(CommunityEvent $e): CommunityEvent
     {
         if (!$e->isDrawTeams()) {
@@ -432,6 +463,7 @@ final class TeamService
                 throw EventError::refused('no_teams', 'Tire d\'abord les équipes au sort.');
             }
             $e->setTeamsAnnouncedAt($this->clock->now());
+            $this->bell->drawn($e);
             $this->em->flush();
 
             return $e;
@@ -511,16 +543,24 @@ final class TeamService
             }
             $registrations[$id] = $registration;
         }
+        $out = [];
         foreach ($this->roster->members($team) as $current) {
             if (!isset($registrations[$current->getUser()->getId()])) {
                 $current->setTeam(null);
+                $out[] = $current;
             }
         }
         $this->em->flush();
+        $changed = $out !== [];
+        $left = [];
         foreach ($registrations as $registration) {
             if ($registration->getTeam()?->getId() !== $team->getId()) {
-                $this->roster->detach($registration);
+                $from = $this->roster->detach($registration);
+                if ($from['team'] !== null && !$from['dissolved']) {
+                    $left[$from['team']->getId()] = $from['team'];
+                }
                 $this->roster->joined($registration, $team);
+                $changed = true;
             }
         }
         $members = $this->roster->members($team);
@@ -531,7 +571,28 @@ final class TeamService
         }
         $this->em->flush();
 
+        // La cloche des membres concernés : l'équipe composée, celles qu'ils quittent, ceux qui
+        // en sortent. En tirage, seulement après l'annonce (l'annonce prévient tout le monde).
+        if ($changed && $this->announced($e)) {
+            if ($members !== []) {
+                $this->bell->teamChanged($team);
+            }
+            foreach ($left as $other) {
+                $this->bell->teamChanged($other);
+            }
+            foreach ($out as $registration) {
+                $this->bell->unplaced($registration, $team);
+            }
+            $this->em->flush();
+        }
+
         return $team;
+    }
+
+    /** Les membres sont-ils prévenus d'un changement d'équipe : toujours en libre, après l'annonce en tirage. */
+    private function announced(CommunityEvent $e): bool
+    {
+        return $e->isFreeTeams() || $e->getTeamsAnnouncedAt() !== null;
     }
 
     private function newTeam(CommunityEvent $e, ?string $name, ?User $captain): Team

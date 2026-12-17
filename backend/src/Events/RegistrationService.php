@@ -32,6 +32,7 @@ final class RegistrationService
         private readonly EventMembers $members,
         private readonly EventSiteNotifications $bell,
         private readonly TeamRoster $roster,
+        private readonly TeamNotifications $teamBell,
     ) {
     }
 
@@ -180,7 +181,7 @@ final class RegistrationService
                 throw EventError::notFound('Ce membre n\'est pas inscrit.');
             }
 
-            return $this->remove($e, $registration, EventMoment::registrationOpen($e, $this->clock->now()));
+            return $this->remove($e, $registration, EventMoment::registrationOpen($e, $this->clock->now()), TeamNotifications::HOW_ADMIN);
         });
     }
 
@@ -222,15 +223,21 @@ final class RegistrationService
      * Désinscrire (sous le verrou) : quitter son équipe d'abord, puis la liste d'attente remonte.
      * @return ?Registration l'inscription promue depuis la liste d'attente
      */
-    public function removeLocked(CommunityEvent $e, Registration $registration, bool $promote): ?Registration
+    public function removeLocked(CommunityEvent $e, Registration $registration, bool $promote, string $how): ?Registration
     {
-        return $this->remove($e, $registration, $promote);
+        return $this->remove($e, $registration, $promote, $how);
     }
 
-    private function remove(CommunityEvent $e, Registration $registration, bool $promote): ?Registration
+    /** @param string $how qui le retire, pour la cloche de l'équipe (TeamNotifications::HOW_*) */
+    private function remove(CommunityEvent $e, Registration $registration, bool $promote, string $how = TeamNotifications::HOW_LEFT): ?Registration
     {
         $wasRegistered = $registration->isRegistered();
-        $this->roster->detach($registration);
+        $team = $registration->getTeam();
+        $name = $team !== null ? $this->teamBell->name($team) : '';
+        $detached = $this->roster->detach($registration);
+        if ($team !== null) {
+            $this->teamBell->departed($detached, $registration->getUser(), $name, $how);
+        }
         $registration->withdraw($this->clock->now());
         $this->em->flush();
         $promoted = null;
