@@ -5,6 +5,7 @@ namespace App\Events;
 use App\Entity\Events\CommunityEvent;
 use App\Entity\Events\Registration;
 use App\Entity\Events\Result;
+use App\Entity\Events\Team;
 use App\Entity\User;
 use App\Events\EventVocabulary as V;
 use Doctrine\ORM\EntityManagerInterface;
@@ -20,6 +21,12 @@ use Psr\Clock\ClockInterface;
  *   réécrit pas l'histoire). Un événement « pour le plaisir » ne rapporte aucun point.
  * - Rouvrir les résultats repasse en PUBLISHED sans rien effacer.
  * - Sans classement saisi, le loto prend les gagnants du tirage, le skin le décompte des votes.
+ *
+ * Par équipes (lot 12.1, spec 12.1 § 7) : on classe les équipes. Chaque membre présent reçoit
+ * une ligne de résultat (avec `team_id`), la place de son équipe et les points de cette place ;
+ * le gain de l'équipe (proposé d'après la répartition, modifiable) est partagé à parts égales
+ * entre ses présents, arrondi au millier inférieur. Une équipe qui a moins de `team_min` présents
+ * n'est pas classée (réponse 7 du 17 décembre) : ses présents n'ont que la participation.
  */
 final class ResultsService
 {
@@ -30,6 +37,7 @@ final class ResultsService
         private readonly PotService $pot,
         private readonly SkinService $skins,
         private readonly LotoService $loto,
+        private readonly TeamRoster $roster,
     ) {
     }
 
@@ -66,6 +74,9 @@ final class ResultsService
      */
     public function proposal(CommunityEvent $e): array
     {
+        if ($e->isTeam()) {
+            return $this->teamProposal($e);
+        }
         $presents = $this->presents($e);
         $saved = [];
         foreach ($this->results($e) as $result) {
@@ -123,6 +134,9 @@ final class ResultsService
     public function save(CommunityEvent $e, array $rows): array
     {
         $this->assertCanEnter($e);
+        if ($e->isTeam()) {
+            return $this->saveTeams($e, $rows);
+        }
         $presents = $this->presents($e);
         $parsed = [];
         foreach ($rows as $row) {
@@ -182,7 +196,11 @@ final class ResultsService
     public function close(CommunityEvent $e): array
     {
         $this->assertCanEnter($e);
-        if ($this->results($e) === []) {
+        if ($e->isTeam()) {
+            $this->save($e, $this->results($e) === []
+                ? array_values(array_filter(array_map(fn (array $r) => $r['teamId'] === null ? null : ['teamId' => $r['teamId'], 'place' => $r['place'], 'kamasWon' => $r['proposedKamas']], $this->proposal($e))))
+                : $this->savedTeamRows($e));
+        } elseif ($this->results($e) === []) {
             // Rien de saisi : le classement proposé (tirage du loto, votes du skin, ou personne).
             $this->save($e, array_map(fn (array $r) => ['userId' => $r['userId'], 'place' => $r['place'], 'kamasWon' => $r['proposedKamas']], $this->proposal($e)));
         } else {
@@ -221,6 +239,211 @@ final class ResultsService
         $this->em->flush();
 
         return $result;
+    }
+
+    // ── Par équipes ────────────────────────────────────────────────────────────────────────────
+
+    /**
+     * Les présents groupés par équipe (clé : id de l'équipe) ; les présents sans équipe à part.
+     *
+     * @return array{teams: array<int, array{team: Team, members: list<Registration>, classable: bool}>, unplaced: list<Registration>}
+     */
+    public function presentTeams(CommunityEvent $e): array
+    {
+        $teams = [];
+        $unplaced = [];
+        foreach ($this->presents($e) as $registration) {
+            $team = $registration->getTeam();
+            if ($team === null || $team->isDissolved()) {
+                $unplaced[] = $registration;
+                continue;
+            }
+            $teams[$team->getId()] ??= ['team' => $team, 'members' => [], 'classable' => false];
+            $teams[$team->getId()]['members'][] = $registration;
+        }
+        foreach ($teams as $id => $row) {
+            $teams[$id]['classable'] = count($row['members']) >= max(1, (int) $e->getTeamMin());
+        }
+        uasort($teams, fn ($a, $b) => $a['team']->getNumber() <=> $b['team']->getNumber());
+
+        return ['teams' => $teams, 'unplaced' => $unplaced];
+    }
+
+    /**
+     * Le classement proposé, une ligne par équipe présente (puis une par présent sans équipe) :
+     * celui déjà enregistré, sinon les équipes gagnantes du loto ou la somme des votes du skin.
+     *
+     * @return list<array{teamId: ?int, members: list<int>, classable: bool, place: ?int, points: int, kamasWon: ?int, share: ?int, itemsWon: ?string, note: ?string, proposedKamas: ?int}>
+     */
+    private function teamProposal(CommunityEvent $e): array
+    {
+        ['teams' => $teams, 'unplaced' => $unplaced] = $this->presentTeams($e);
+        $saved = [];
+        foreach ($this->results($e) as $result) {
+            if ($result->getTeam() !== null && !isset($saved[$result->getTeam()->getId()])) {
+                $saved[$result->getTeam()->getId()] = $result;
+            }
+        }
+        $places = [];
+        if ($saved !== []) {
+            foreach ($saved as $id => $result) {
+                $places[$id] = $result->getPlace();
+            }
+        } elseif ($e->isLoto()) {
+            foreach ($this->loto->winningDraw($e)?->getWinnerTeamIds() ?? [] as $id) {
+                $places[$id] = 1;
+            }
+        } elseif ($e->isSkin()) {
+            $classable = array_keys(array_filter($teams, fn ($t) => $t['classable']));
+            foreach ($this->skins->teamTally($e, $classable) as $row) {
+                $places[$row['teamId']] = $row['place'];
+            }
+        }
+        foreach ($teams as $id => $row) {
+            $places[$id] = $row['classable'] ? ($places[$id] ?? null) : null;
+        }
+        $places = array_intersect_key($places, $teams);
+        uksort($places, fn ($a, $b) => [$places[$a] === null, $places[$a], $teams[$a]['team']->getNumber()] <=> [$places[$b] === null, $places[$b], $teams[$b]['team']->getNumber()]);
+        $gains = EventScoring::prizeShares($e->getPotKamas(), $this->pot->prizes($e), $places);
+
+        $out = [];
+        foreach ($places as $id => $place) {
+            $team = $teams[$id]['team'];
+            $result = $saved[$id] ?? null;
+            $n = count($teams[$id]['members']);
+            $out[] = [
+                'teamId' => $id,
+                'members' => array_map(fn (Registration $r) => $r->getUser()->getId(), $teams[$id]['members']),
+                'classable' => $teams[$id]['classable'],
+                'place' => $place,
+                'points' => $this->scoring->points($place, $e->countsForSeason()),
+                'kamasWon' => $result !== null ? $team->getKamasWon() : null,
+                'share' => EventScoring::memberShare($result !== null ? $team->getKamasWon() : $gains[$id], $n),
+                'itemsWon' => $result?->getItemsWon(),
+                'note' => $result?->getNote(),
+                'proposedKamas' => $gains[$id],
+            ];
+        }
+        foreach ($unplaced as $registration) {
+            $out[] = [
+                'teamId' => null,
+                'members' => [$registration->getUser()->getId()],
+                'classable' => false,
+                'place' => null,
+                'points' => $this->scoring->points(null, $e->countsForSeason()),
+                'kamasWon' => null,
+                'share' => null,
+                'itemsWon' => null,
+                'note' => null,
+                'proposedKamas' => null,
+            ];
+        }
+
+        return $out;
+    }
+
+    /**
+     * Le classement des équipes saisi : [{teamId, place, kamasWon (de l'équipe), itemsWon?, note?}].
+     * Le serveur écrit une ligne par membre présent ; les équipes absentes de la liste et les
+     * présents sans équipe restent non classés.
+     *
+     * @param list<array<string, mixed>> $rows
+     * @return list<Result>
+     */
+    private function saveTeams(CommunityEvent $e, array $rows): array
+    {
+        ['teams' => $teams, 'unplaced' => $unplaced] = $this->presentTeams($e);
+        $parsed = [];
+        foreach ($rows as $row) {
+            $id = filter_var($row['teamId'] ?? null, FILTER_VALIDATE_INT);
+            if ($id === false || !isset($teams[$id])) {
+                throw EventError::invalid('Seules les équipes présentes peuvent être classées.');
+            }
+            if (isset($parsed[$id])) {
+                throw EventError::invalid('Une équipe apparaît deux fois dans le classement.');
+            }
+            $place = $row['place'] ?? null;
+            if ($place !== null && !is_int($place)) {
+                throw EventError::invalid('Une place est un nombre de 1 à 10.');
+            }
+            if ($place !== null && !$teams[$id]['classable']) {
+                $n = count($teams[$id]['members']);
+                throw EventError::refused('team_short', sprintf('« %s » n\'a que %d présent%s : il en faut %d pour être classée.', TeamRoster::label($teams[$id]['team'], null), $n, $n > 1 ? 's' : '', $e->getTeamMin()));
+            }
+            $kamas = $row['kamasWon'] ?? null;
+            if ($kamas !== null && (!is_int($kamas) || $kamas < 0 || $kamas > PotService::KAMAS_MAX)) {
+                throw EventError::invalid('Les gains en kamas sont invalides.');
+            }
+            $parsed[$id] = [
+                'place' => $place,
+                'kamas' => $kamas,
+                'items' => Text::clean($row['itemsWon'] ?? null, V::ITEMS_WON_MAX, 'Les objets gagnés'),
+                'note' => Text::clean($row['note'] ?? null, V::NOTE_MAX, 'La note'),
+            ];
+        }
+        EventScoring::assertValidPlaces(array_column($parsed, 'place'));
+
+        $existing = [];
+        foreach ($this->results($e) as $result) {
+            if ($result->getUser() !== null) {
+                $existing[$result->getUser()->getId()] = $result;
+            }
+        }
+        $empty = ['place' => null, 'kamas' => null, 'items' => null, 'note' => null];
+        $write = function (Registration $registration, ?Team $team, array $values, ?int $share) use ($e, &$existing) {
+            $id = $registration->getUser()->getId();
+            $result = $existing[$id] ?? null;
+            if ($result === null) {
+                $result = new Result($e, $registration->getUser(), $registration->getCharacter(), $values['place']);
+                $this->em->persist($result);
+            }
+            $result->setTeam($team)
+                ->setPlace($values['place'])
+                ->setKamasWon($share)
+                ->setItemsWon($values['items'])
+                ->setNote($values['note'])
+                ->setPoints($this->scoring->points($values['place'], $e->countsForSeason()));
+            unset($existing[$id]);
+        };
+        foreach ($teams as $id => $row) {
+            $values = $parsed[$id] ?? $empty;
+            $row['team']->setKamasWon($values['kamas']);
+            $share = EventScoring::memberShare($values['kamas'], count($row['members']));
+            foreach ($row['members'] as $registration) {
+                $write($registration, $row['team'], $values, $share);
+            }
+        }
+        foreach ($unplaced as $registration) {
+            $write($registration, null, $empty, null);
+        }
+        foreach ($existing as $gone) {
+            $this->em->remove($gone); // un présent devenu absent
+        }
+        $this->em->flush();
+
+        return $this->results($e);
+    }
+
+    /** @return list<array<string, mixed>> les lignes d'équipe déjà enregistrées (pour republier) */
+    private function savedTeamRows(CommunityEvent $e): array
+    {
+        $rows = [];
+        foreach ($this->results($e) as $result) {
+            $team = $result->getTeam();
+            if ($team === null || isset($rows[$team->getId()])) {
+                continue;
+            }
+            $rows[$team->getId()] = [
+                'teamId' => $team->getId(),
+                'place' => $result->getPlace(),
+                'kamasWon' => $team->getKamasWon(),
+                'itemsWon' => $result->getItemsWon(),
+                'note' => $result->getNote(),
+            ];
+        }
+        $present = $this->presentTeams($e)['teams'];
+
+        return array_values(array_filter($rows, fn ($r) => isset($present[$r['teamId']]) && ($r['place'] === null || $present[$r['teamId']]['classable'])));
     }
 
     private function assertCanEnter(CommunityEvent $e): void

@@ -104,6 +104,19 @@ final class EventScoring
         return $out;
     }
 
+    /**
+     * La part de chaque membre d'une équipe (spec 12.1 § 7) : le gain de l'équipe partagé à parts
+     * égales entre ses présents, arrondi au millier inférieur (le reste n'est pas distribué).
+     */
+    public static function memberShare(?int $teamKamas, int $members): ?int
+    {
+        if ($teamKamas === null || $members < 1) {
+            return null;
+        }
+
+        return intdiv(intdiv($teamKamas, $members), 1000) * 1000;
+    }
+
     private static function thousand(float $kamas): int
     {
         return (int) (round($kamas / 1000) * 1000);

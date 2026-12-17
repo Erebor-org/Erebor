@@ -154,12 +154,15 @@ final class TeamRoster
     /** Le nom affiché : le nom choisi, sinon « Équipe n » (tirage) ou « L'équipe de {capitaine} ». */
     public static function label(Team $team, ?string $captainPseudo): string
     {
-        if ($team->getName() !== null) {
-            return $team->getName();
+        return self::labelOf($team->getName(), $team->getNumber(), $team->getEvent()->isFreeTeams(), $captainPseudo);
+    }
+
+    public static function labelOf(?string $name, int $number, bool $free, ?string $captainPseudo): string
+    {
+        if ($name !== null) {
+            return $name;
         }
 
-        return $team->getEvent()->isFreeTeams() && $captainPseudo !== null
-            ? sprintf('L\'équipe de %s', $captainPseudo)
-            : sprintf('Équipe %d', $team->getNumber());
+        return $free && $captainPseudo !== null ? sprintf('L\'équipe de %s', $captainPseudo) : sprintf('Équipe %d', $number);
     }
 }
