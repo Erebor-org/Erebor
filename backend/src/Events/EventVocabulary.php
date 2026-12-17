@@ -12,14 +12,14 @@ final class EventVocabulary
     public const SKIN = 'SKIN';
     public const TOURNOI = 'TOURNOI';
     public const LOTO = 'LOTO';
-    public const CACHE = 'CACHE';
+    public const ORIENTATION = 'ORIENTATION';
     public const AUTRE = 'AUTRE';
     public const TYPES = [
         self::QUIZ => 'Quiz',
         self::SKIN => 'Concours de skin',
         self::TOURNOI => 'Tournoi',
         self::LOTO => 'Loto Skeunk',
-        self::CACHE => 'Cache-cache',
+        self::ORIENTATION => 'Course d\'orientation',
         self::AUTRE => 'Autre',
     ];
 

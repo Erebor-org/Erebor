@@ -16,7 +16,7 @@ const { default: ManageResults } = await import('../ManageResults.vue');
 
 const person = (userId, pseudo) => ({ userId, pseudo });
 const detail = (over = {}) => ({
-  id: 9, title: 'Cache-cache', type: 'CACHE', status: 'PUBLISHED', startsAt: '2026-12-12T14:00:00Z',
+  id: 9, title: 'Course d’orientation', type: 'ORIENTATION', status: 'PUBLISHED', startsAt: '2026-12-12T14:00:00Z',
   scoring: { participation: 5, scale: { 1: 25, 2: 18, 3: 15 } },
   pot: { kamas: 1800000, prizes: [{ place: 1, percent: 50 }, { place: 2, percent: 30 }, { place: 3, percent: 20 }] },
   raw: { announceDiscord: false },

@@ -5,7 +5,7 @@
         <Kicker size="lg">La vie de la guilde</Kicker>
         <h1 class="tv-h1 er-carved">Les événements d’Erebor</h1>
         <p class="tv-intro">
-          Un événement par mois environ : quiz, concours de skin, tournois, Loto Skeunk, cache-cache… Inscris-toi avec ton
+          Un événement par mois environ : quiz, concours de skin, tournois, Loto Skeunk, courses d’orientation… Inscris-toi avec ton
           personnage principal, suis la cagnotte et grimpe au classement de la saison.
         </p>
       </div>

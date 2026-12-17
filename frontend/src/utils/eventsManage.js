@@ -19,7 +19,7 @@ export const TYPE_HELP = {
   SKIN: 'Les membres déposent une capture, puis votent : le classement vient des votes.',
   TOURNOI: 'Tu saisis le classement final.',
   LOTO: 'Chaque inscrit déclare sa prospection ; la roue désigne le gagnant.',
-  CACHE: 'Tu saisis le classement : qui a trouvé en premier.',
+  ORIENTATION: 'Des étapes à indices : un personnage par étape, tenu en jeu par un donneur.',
   AUTRE: 'Tu saisis le classement à la fin, ou pas de classement.',
 };
 

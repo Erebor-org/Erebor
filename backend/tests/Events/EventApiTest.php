@@ -105,7 +105,7 @@ class EventApiTest extends EventsTestCase
     public function testDatePollThenChooseASlot(): void
     {
         $animator = $this->member('Faldor', ['ROLE_ANIMATEUR']);
-        $e = $this->requestAs($animator, 'POST', '/admin/events', ['type' => V::CACHE, 'title' => 'Cache-cache à Bonta']);
+        $e = $this->requestAs($animator, 'POST', '/admin/events', ['type' => V::ORIENTATION, 'title' => 'Course d\'orientation à Bonta']);
         $id = $e['id'];
         $a = $this->requestAs($animator, 'POST', "/admin/events/$id/poll-slots", ['startsAt' => '2026-12-27T21:00']);
         $this->requestAs($animator, 'POST', "/admin/events/$id/open-poll", ['pollClosesAt' => '2026-12-24T12:00']);

@@ -8,7 +8,7 @@ use Doctrine\ORM\Mapping as ORM;
 
 /**
  * Un événement de guilde (spec 12, § 4) : quiz, concours de skin, tournoi, Loto Skeunk,
- * cache-cache… Préfixe `community_event` pour ne pas confondre avec le journal `guild_event`.
+ * course d'orientation… Préfixe `community_event` pour ne pas confondre avec le journal `guild_event`.
  *
  * Le statut est enregistré (DRAFT, POLL, PUBLISHED, CLOSED, CANCELLED) ; le moment affiché se
  * calcule (EventMoment). Toutes les dates sont en UTC ; la saison est l'année de `starts_at` à
@@ -33,7 +33,7 @@ class CommunityEvent
     #[ORM\Column(type: 'string', length: 80)]
     private string $slug;
 
-    #[ORM\Column(type: 'string', length: 10)]
+    #[ORM\Column(type: 'string', length: 16)]
     private string $type;
 
     #[ORM\Column(type: 'string', length: 10)]

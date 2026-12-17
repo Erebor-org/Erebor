@@ -10,7 +10,7 @@ export const EVENT_TYPES = {
   SKIN: { label: 'Concours de skin', glyph: 'brush' },
   TOURNOI: { label: 'Tournoi', glyph: 'swords' },
   LOTO: { label: 'Loto Skeunk', glyph: 'wheel' },
-  CACHE: { label: 'Cache-cache', glyph: 'eye' },
+  ORIENTATION: { label: 'Course d’orientation', glyph: 'compass' },
   AUTRE: { label: 'Autre', glyph: 'star' },
 };
 
