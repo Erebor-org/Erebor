@@ -13,7 +13,7 @@ use App\Entity\Events\CourseStep;
 final class CourseRoute
 {
     /** @param list<CourseStep> $steps */
-    private function __construct(private readonly array $steps)
+    public function __construct(private readonly array $steps)
     {
     }
 
