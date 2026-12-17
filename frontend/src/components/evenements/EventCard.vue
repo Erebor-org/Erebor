@@ -4,7 +4,7 @@
       <EventIllustration class="evc-img" :illustration="event.illustration" :type="event.type" :icon-size="40">
         <div class="evc-badges">
           <MomentPill :event="event" />
-          <TypeChip :type="event.type" />
+          <span class="evc-chips"><TypeChip :type="event.type" /><TeamChip :event="event" short /></span>
         </div>
       </EventIllustration>
       <div class="evc-body">
@@ -36,6 +36,7 @@ import KamasIcon from './KamasIcon.vue';
 import MomentPill from './MomentPill.vue';
 import PersonName from './PersonName.vue';
 import TypeChip from './TypeChip.vue';
+import TeamChip from './equipes/TeamChip.vue';
 import { cardCountLine, cardDateLine, cardStateLine, kamas } from '@/utils/events';
 
 const props = defineProps({
@@ -57,6 +58,7 @@ const mine = computed(() => ['REGISTERED', 'WAITLIST'].includes(props.event.myRe
 .evc-img { aspect-ratio: 16 / 7.5; }
 .evc-img::after { content: ''; position: absolute; inset: auto 0 0; height: 40%; background: linear-gradient(transparent, var(--er-panel)); pointer-events: none; }
 .evc-badges { position: absolute; inset: 10px 10px auto; z-index: 1; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.evc-chips { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
 .evc-body { display: flex; flex-direction: column; gap: 6px; flex: 1; padding: 14px 16px 16px; }
 .evc-title { margin: 0; font-family: var(--er-font-display); font-size: 19px; font-weight: 700; line-height: 1.2; color: var(--er-gold-pale); }
 .evc-date { margin: 0; font-size: 14px; color: var(--er-text); }

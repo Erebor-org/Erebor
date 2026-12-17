@@ -187,7 +187,12 @@ export function cardStateLine(event, now = new Date()) {
 export function cardCountLine(event) {
   if (event.moment === 'POLL') return 'Inscriptions après le sondage';
   const word = event.type === 'SKIN' ? 'participant' : 'inscrit';
-  return `${event.registered} ${word}${event.registered > 1 ? 's' : ''}`;
+  const people = `${event.registered} ${word}${event.registered > 1 ? 's' : ''}`;
+  // Équipes libres (lot 12.1) : les places comptent les équipes.
+  if (event.participation === 'TEAM' && event.teamFormation === 'FREE' && event.teamCount !== null && event.teamCount !== undefined) {
+    return `${event.teamCount} équipe${event.teamCount > 1 ? 's' : ''} · ${people}`;
+  }
+  return people;
 }
 
 /** Le gagnant d'un terminé : « Kaelith », « Kaelith et Vorgan ». */
