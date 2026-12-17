@@ -95,6 +95,8 @@ const routes = [
   // La gestion : animateurs et table ronde (EVENT_MANAGE vérifié par le serveur à chaque appel).
   { path: '/evenements/gestion', name: 'EventsManage', component: () => import('../views/evenements/EventsManageView.vue'), meta: { requiresAuth: true, requiresRoles: ['ROLE_ANIMATEUR', 'ROLE_SUPER_ADMIN', 'ROLE_OWNERS', 'ROLE_DAMS'] } },
   { path: '/evenements/classement', name: 'EventsRanking', component: () => import('../views/evenements/EventsRankingView.vue'), meta: { requiresAuth: true } },
+  // Lot 12.2 : « Ma station », la page du donneur d'une étape (le serveur répond 404 aux autres).
+  { path: '/evenements/:slug([a-z0-9-]+)/station', name: 'EventStation', component: () => import('../views/evenements/EventStationView.vue'), meta: { requiresAuth: true } },
   { path: '/evenements/:slug([a-z0-9-]+)', name: 'Event', component: () => import('../views/evenements/EventView.vue'), meta: { requiresAuth: true } },
   { path: '/profil', name: 'Profile', component: ProfileView, meta: { requiresAuth: true } },
   // Lot 08 : le parcours guidé du profil d'entraide (?etape=metiers…).
