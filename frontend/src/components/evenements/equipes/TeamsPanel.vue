@@ -2,10 +2,11 @@
   <EventPanel id="equipes" :title="draw ? 'Les équipes tirées' : 'Les équipes'" :badge="badge">
     <p v-if="!teams.length" class="tp-empty">Aucune équipe pour l’instant. Crée la tienne !</p>
     <ul v-else class="tp-grid">
-      <li v-for="t in teams" :key="t.id" class="tp-team" :class="{ 'is-mine': t.mine }">
+      <li v-for="t in teams" :key="t.id" class="tp-team" :class="{ 'is-mine': t.mine, 'is-winner': winners.has(t.id) }">
         <div class="tp-top">
           <h3 class="tp-name">{{ t.name }}<span v-if="t.mine" class="tv-sr-only"> (ton équipe)</span></h3>
-          <span class="tp-pill" :class="`tp-tone--${teamState(t).tone}`">{{ teamState(t).label }}</span>
+          <span v-if="winners.has(t.id)" class="tp-pill tp-tone--green">Gagnante</span>
+          <span v-else class="tp-pill" :class="`tp-tone--${teamState(t).tone}`">{{ teamState(t).label }}</span>
         </div>
         <ul class="tp-members">
           <li v-for="m in t.members" :key="m.userId" class="tp-member">
@@ -41,6 +42,8 @@ const props = defineProps({
 const teams = computed(() => [...(props.event.teams ?? [])].sort((a, b) => b.mine - a.mine));
 const draw = computed(() => isDrawTeams(props.event));
 const loto = computed(() => props.event.type === 'LOTO');
+/** Le loto par équipes : l'équipe du numéro tiré gagne (en vert). */
+const winners = computed(() => new Set((props.event.loto?.draws ?? []).flatMap((d) => d.winnerTeamIds ?? [])));
 const badge = computed(() => {
   const n = props.event.teams?.length ?? 0;
   return !draw.value && props.event.capacity ? `${n} / ${props.event.capacity}` : String(n);
@@ -51,6 +54,7 @@ const badge = computed(() => {
 .tp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
 .tp-team { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border: 1px solid var(--er-line); background: color-mix(in srgb, var(--er-bg) 45%, transparent); }
 .tp-team.is-mine { border-color: var(--er-gold); background: color-mix(in srgb, var(--er-gold) 10%, transparent); }
+.tp-team.is-winner { border-color: var(--er-el-air); background: color-mix(in srgb, var(--er-el-air) 10%, transparent); }
 .tp-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
 .tp-name { margin: 0; font-family: var(--er-font-display); font-size: 18px; font-weight: 700; color: var(--er-gold-pale); overflow-wrap: anywhere; }
 .tp-pill { flex: none; padding: 2px 8px; border: 1px solid currentColor; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
