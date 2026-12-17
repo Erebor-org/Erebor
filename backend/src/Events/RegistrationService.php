@@ -2,6 +2,7 @@
 
 namespace App\Events;
 
+use App\Entity\Characters;
 use App\Entity\Events\CommunityEvent;
 use App\Entity\Events\Registration;
 use App\Entity\User;
@@ -16,6 +17,11 @@ use Psr\Clock\ClockInterface;
  * gestionnaire inscrit encore quelqu'un (même complet).
  *
  * Le concours de skin n'a pas d'inscription directe : déposer son skin inscrit (SkinService).
+ *
+ * Par équipes (lot 12.1) : en équipes libres, on ne s'inscrit pas seul (TeamService crée, fait
+ * rejoindre ou accepter, par `enrolLocked()`, sous le même verrou), les places comptent les
+ * équipes et il n'y a pas de liste d'attente ; se désinscrire, c'est quitter son équipe
+ * (TeamRoster::detach). En tirage au sort, l'inscription reste individuelle.
  */
 final class RegistrationService
 {
@@ -25,6 +31,7 @@ final class RegistrationService
         private readonly EventLock $lock,
         private readonly EventMembers $members,
         private readonly EventSiteNotifications $bell,
+        private readonly TeamRoster $roster,
     ) {
     }
 
@@ -47,6 +54,7 @@ final class RegistrationService
         if ($e->isSkin()) {
             throw EventError::refused('skin_upload', 'Pour participer au concours, dépose ton skin.');
         }
+        self::assertNotFreeTeams($e);
 
         return $this->enrol($e, $user, $prospection);
     }
@@ -54,30 +62,40 @@ final class RegistrationService
     /** L'inscription par le dépôt d'un skin (SkinService) : mêmes règles, sans prospection. */
     public function enrol(CommunityEvent $e, User $user, ?int $prospection): Registration
     {
+        self::assertNotFreeTeams($e);
         $character = $this->members->main($user);
-        $prospection = $this->checkProspection($e, $prospection);
+        $prospection = $this->prospection($e, $prospection);
 
         return $this->lock->run($e, function (CommunityEvent $e) use ($user, $character, $prospection) {
-            $now = $this->clock->now();
-            if (!EventMoment::registrationOpen($e, $now)) {
+            if (!EventMoment::registrationOpen($e, $this->clock->now())) {
                 throw EventError::refused('registration_closed', 'Les inscriptions sont closes.');
             }
-            $registration = $this->find($e, $user);
-            if ($registration?->isActive()) {
-                throw EventError::conflict('already_registered', 'Tu es déjà inscrit.');
-            }
-            $status = $this->isFull($e) ? V::WAITLIST : V::REGISTERED;
-            if ($registration === null) {
-                $registration = new Registration($e, $user, $character, $status, $now);
-                $this->em->persist($registration);
-            } else {
-                $registration->register($status, $character, $now); // se réinscrire : en fin de file
-            }
-            $registration->setProspection($prospection);
-            $this->em->flush();
 
-            return $registration;
+            return $this->enrolLocked($e, $user, $character, $prospection, $this->isFull($e) ? V::WAITLIST : V::REGISTERED);
         });
+    }
+
+    /**
+     * Le cœur de l'inscription, appelé sous le verrou de l'événement (ici ou par TeamService) : une
+     * seule ligne par membre, reprise en fin de file s'il s'était désinscrit.
+     */
+    public function enrolLocked(CommunityEvent $e, User $user, Characters $character, ?int $prospection, string $status): Registration
+    {
+        $now = $this->clock->now();
+        $registration = $this->find($e, $user);
+        if ($registration?->isActive()) {
+            throw EventError::conflict('already_registered', 'Tu es déjà inscrit.');
+        }
+        if ($registration === null) {
+            $registration = new Registration($e, $user, $character, $status, $now);
+            $this->em->persist($registration);
+        } else {
+            $registration->register($status, $character, $now); // se réinscrire : en fin de file
+        }
+        $registration->setProspection($prospection);
+        $this->em->flush();
+
+        return $registration;
     }
 
     /** Les contrôles d'une inscription, sans rien écrire (avant de traiter l'image d'un skin). */
@@ -91,7 +109,7 @@ final class RegistrationService
 
     public function updateProspection(CommunityEvent $e, User $user, ?int $prospection): Registration
     {
-        $prospection = $this->checkProspection($e, $prospection);
+        $prospection = $this->prospection($e, $prospection);
         $registration = $this->find($e, $user);
         if ($registration === null || !$registration->isActive()) {
             throw EventError::notFound('Tu n\'es pas inscrit à cet événement.');
@@ -124,8 +142,11 @@ final class RegistrationService
     /** Un gestionnaire inscrit un membre, même complet ou clos (l'écran prévient du dépassement). */
     public function adminRegister(CommunityEvent $e, User $member, ?int $prospection): Registration
     {
+        if ($e->isFreeTeams()) {
+            throw EventError::refused('team_required', 'En équipes libres, inscris ce membre dans une équipe (onglet Équipes).');
+        }
         $character = $this->members->main($member);
-        $prospection = $this->checkProspection($e, $prospection);
+        $prospection = $this->prospection($e, $prospection);
         if ($e->isClosed() || $e->isCancelled() || $e->isDraft()) {
             throw EventError::refused('not_open', 'Cet événement n\'accepte plus d\'inscription.');
         }
@@ -179,9 +200,14 @@ final class RegistrationService
         return $registration;
     }
 
+    /** Plein : les inscrits atteignent les places ; en équipes libres, les places comptent les équipes. */
     public function isFull(CommunityEvent $e): bool
     {
-        return $e->getCapacity() !== null && $this->countRegistered($e) >= $e->getCapacity();
+        if ($e->getCapacity() === null) {
+            return false;
+        }
+
+        return ($e->isFreeTeams() ? $this->roster->activeCount($e) : $this->countRegistered($e)) >= $e->getCapacity();
     }
 
     public function countRegistered(CommunityEvent $e): int
@@ -192,9 +218,19 @@ final class RegistrationService
         );
     }
 
+    /**
+     * Désinscrire (sous le verrou) : quitter son équipe d'abord, puis la liste d'attente remonte.
+     * @return ?Registration l'inscription promue depuis la liste d'attente
+     */
+    public function removeLocked(CommunityEvent $e, Registration $registration, bool $promote): ?Registration
+    {
+        return $this->remove($e, $registration, $promote);
+    }
+
     private function remove(CommunityEvent $e, Registration $registration, bool $promote): ?Registration
     {
         $wasRegistered = $registration->isRegistered();
+        $this->roster->detach($registration);
         $registration->withdraw($this->clock->now());
         $this->em->flush();
         $promoted = null;
@@ -210,7 +246,8 @@ final class RegistrationService
         return $promoted;
     }
 
-    private function checkProspection(CommunityEvent $e, ?int $prospection): ?int
+    /** La prospection déclarée : obligatoire au loto (bornes du lot 12), ignorée ailleurs. */
+    public function prospection(CommunityEvent $e, ?int $prospection): ?int
     {
         if (!$e->isLoto()) {
             return null;
@@ -223,5 +260,12 @@ final class RegistrationService
         }
 
         return $prospection;
+    }
+
+    private static function assertNotFreeTeams(CommunityEvent $e): void
+    {
+        if ($e->isFreeTeams()) {
+            throw EventError::refused('team_required', 'Cet événement se joue par équipes : crée ton équipe ou rejoins-en une.');
+        }
     }
 }
