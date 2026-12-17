@@ -38,6 +38,7 @@ final class ResultsService
         private readonly SkinService $skins,
         private readonly LotoService $loto,
         private readonly TeamRoster $roster,
+        private readonly CourseQueries $course,
     ) {
     }
 
@@ -85,6 +86,7 @@ final class ResultsService
             }
         }
         $places = [];
+        $notes = [];
         if ($saved !== []) {
             foreach ($saved as $id => $result) {
                 $places[$id] = $result->getPlace();
@@ -97,6 +99,13 @@ final class ResultsService
             foreach ($this->skins->tally($e) as $row) {
                 if (!$row['disqualified']) {
                     $places[$row['userId']] = $row['place'];
+                }
+            }
+        } elseif ($e->isOrientation()) {
+            foreach ($this->courseRanking($e) as ['runner' => $runner, 'place' => $place, 'note' => $note]) {
+                if ($runner->getUser() !== null) {
+                    $places[$runner->getUser()->getId()] = $place;
+                    $notes[$runner->getUser()->getId()] = $note;
                 }
             }
         }
@@ -116,12 +125,33 @@ final class ResultsService
                 'points' => $this->scoring->points($place, $e->countsForSeason()),
                 'kamasWon' => $result?->getKamasWon(),
                 'itemsWon' => $result?->getItemsWon(),
-                'note' => $result?->getNote(),
+                'note' => $result !== null ? $result->getNote() : ($notes[$id] ?? null),
                 'proposedKamas' => $gains[$id],
             ];
         }
 
         return $out;
+    }
+
+    /**
+     * La course d'orientation terminée (lot 12.2, spec 12.2 § 3) : son classement préremplit les
+     * résultats, places de 1 à 10 (au-delà, la participation seule), avec le chrono et les aides en
+     * note (réponse 8). Rien avant « Terminer la course ».
+     *
+     * @return list<array{runner: \App\Entity\Events\CourseRunner, place: ?int, note: string}>
+     */
+    private function courseRanking(CommunityEvent $e): array
+    {
+        if ($e->getCourseFinishedAt() === null) {
+            return [];
+        }
+        $stepCount = count($this->course->steps($e));
+
+        return array_map(fn (array $row) => [
+            'runner' => $row['runner'],
+            'place' => $row['place'] <= V::PLACES_MAX ? $row['place'] : null,
+            'note' => $this->course->resultNote($row, $stepCount),
+        ], $this->course->ranking($e));
     }
 
     /**
@@ -198,11 +228,11 @@ final class ResultsService
         $this->assertCanEnter($e);
         if ($e->isTeam()) {
             $this->save($e, $this->results($e) === []
-                ? array_values(array_filter(array_map(fn (array $r) => $r['teamId'] === null ? null : ['teamId' => $r['teamId'], 'place' => $r['place'], 'kamasWon' => $r['proposedKamas']], $this->proposal($e))))
+                ? array_values(array_filter(array_map(fn (array $r) => $r['teamId'] === null ? null : ['teamId' => $r['teamId'], 'place' => $r['place'], 'kamasWon' => $r['proposedKamas'], 'note' => $r['note']], $this->proposal($e))))
                 : $this->savedTeamRows($e));
         } elseif ($this->results($e) === []) {
             // Rien de saisi : le classement proposé (tirage du loto, votes du skin, ou personne).
-            $this->save($e, array_map(fn (array $r) => ['userId' => $r['userId'], 'place' => $r['place'], 'kamasWon' => $r['proposedKamas']], $this->proposal($e)));
+            $this->save($e, array_map(fn (array $r) => ['userId' => $r['userId'], 'place' => $r['place'], 'kamasWon' => $r['proposedKamas'], 'note' => $r['note']], $this->proposal($e)));
         } else {
             $this->save($e, array_map(fn (Result $r) => [
                 'userId' => $r->getUser()?->getId(),
@@ -278,6 +308,7 @@ final class ResultsService
     private function teamProposal(CommunityEvent $e): array
     {
         ['teams' => $teams, 'unplaced' => $unplaced] = $this->presentTeams($e);
+        $notes = [];
         $saved = [];
         foreach ($this->results($e) as $result) {
             if ($result->getTeam() !== null && !isset($saved[$result->getTeam()->getId()])) {
@@ -297,6 +328,13 @@ final class ResultsService
             $classable = array_keys(array_filter($teams, fn ($t) => $t['classable']));
             foreach ($this->skins->teamTally($e, $classable) as $row) {
                 $places[$row['teamId']] = $row['place'];
+            }
+        } elseif ($e->isOrientation()) {
+            foreach ($this->courseRanking($e) as ['runner' => $runner, 'place' => $place, 'note' => $note]) {
+                if ($runner->getTeam() !== null) {
+                    $places[$runner->getTeam()->getId()] = $place;
+                    $notes[$runner->getTeam()->getId()] = $note;
+                }
             }
         }
         foreach ($teams as $id => $row) {
@@ -320,7 +358,7 @@ final class ResultsService
                 'kamasWon' => $result !== null ? $team->getKamasWon() : null,
                 'share' => EventScoring::memberShare($result !== null ? $team->getKamasWon() : $gains[$id], $n),
                 'itemsWon' => $result?->getItemsWon(),
-                'note' => $result?->getNote(),
+                'note' => $result !== null ? $result->getNote() : ($notes[$id] ?? null),
                 'proposedKamas' => $gains[$id],
             ];
         }

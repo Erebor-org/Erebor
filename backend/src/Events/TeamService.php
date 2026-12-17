@@ -40,6 +40,7 @@ final class TeamService
         private readonly TeamShuffler $shuffler,
         private readonly ResultsService $results,
         private readonly TeamNotifications $bell,
+        private readonly CourseQueries $course,
     ) {
     }
 
@@ -107,6 +108,9 @@ final class TeamService
                 throw EventError::invalid('Tu es déjà dans ton équipe.');
             }
             $this->assertHasMain($invitee);
+            if ($e->isOrientation() && $this->course->isHelper($e, $invitee)) {
+                throw EventError::conflict('helper', 'Ce membre aide à l\'organisation de la course : il ne court pas.');
+            }
             if ($this->registrations->find($e, $invitee)?->isActive()) {
                 throw EventError::conflict('already_in_team', 'Ce membre est déjà dans une équipe de cet événement.');
             }
@@ -259,6 +263,7 @@ final class TeamService
         $name = Text::clean($name, V::TEAM_NAME_MAX, 'Le nom de l\'équipe');
 
         return $this->lock->run($e, function (CommunityEvent $e) use ($member, $teamId, $character, $prospection, $name) {
+            $this->assertTeamsEditable($e);
             $this->assertNotRegistered($e, $member, 'Ce membre est déjà inscrit.');
             $team = $teamId === null ? $this->newTeam($e, $name, $member) : $this->roster->team($e, $teamId);
             $this->assertRoom($team);
@@ -387,6 +392,7 @@ final class TeamService
         $this->assertManageable($e);
 
         return $this->lock->run($e, function (CommunityEvent $e) {
+            $this->assertTeamsEditable($e);
             if (EventMoment::registrationOpen($e, $this->clock->now())) {
                 throw EventError::refused('registration_open', $e->isSkin() ? 'Le tirage se fait une fois le dépôt clos.' : 'Le tirage se fait une fois les inscriptions closes.');
             }
@@ -705,6 +711,7 @@ final class TeamService
     /** Concours de skin : une fois le vote ouvert (et les équipes connues), elles ne bougent plus (réponse 9). */
     private function assertTeamsEditable(CommunityEvent $e): void
     {
+        $this->registrations->assertNotRacing($e); // course d'orientation partie (lot 12.2)
         if (!$e->isSkin()) {
             return;
         }
