@@ -175,6 +175,15 @@ export function teamResults(results = []) {
   return { rows, loose };
 }
 
+/** L'historique du profil : « Les Bouftous, avec Kaelith et Mirelune » (null hors équipe). */
+export function withText(team) {
+  if (!team) return null;
+  const mates = team.teammates ?? [];
+  if (!mates.length) return team.name;
+  const list = mates.length > 1 ? `${mates.slice(0, -1).join(', ')} et ${mates.at(-1)}` : mates[0];
+  return `${team.name}, avec ${list}`;
+}
+
 /** Le skin d'une équipe dans la galerie : les skins groupés par équipe, la mienne d'abord. */
 export function skinsByTeam(items = []) {
   const groups = new Map();
