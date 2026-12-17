@@ -51,6 +51,19 @@ final class EventVocabulary
     public const WAITLIST = 'WAITLIST';
     public const WITHDRAWN = 'WITHDRAWN';
 
+    // Participation (lot 12.1, spec 12.1 § 2).
+    public const INDIVIDUAL = 'INDIVIDUAL';
+    public const TEAM = 'TEAM';
+    public const PARTICIPATIONS = [self::INDIVIDUAL, self::TEAM];
+    public const FREE = 'FREE';
+    public const DRAW = 'DRAW';
+    public const FORMATIONS = [self::FREE, self::DRAW];
+    public const TEAM_SIZE_MIN = 1;
+    public const TEAM_SIZE_MAX = 8;
+    public const TEAM_MIN_DEFAULT = 2;
+    public const TEAM_MAX_DEFAULT = 4;
+    public const TEAM_NAME_MAX = 40;
+
     // Sondage de date.
     public const YES = 'YES';
     public const MAYBE = 'MAYBE';

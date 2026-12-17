@@ -16,6 +16,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'community_event_result')]
 #[ORM\UniqueConstraint(name: 'uniq_community_event_result', columns: ['event_id', 'user_id'])]
 #[ORM\Index(name: 'idx_community_event_result_user', columns: ['user_id'])]
+#[ORM\Index(name: 'idx_community_event_result_team', columns: ['team_id'])]
 class Result
 {
     #[ORM\Id]
@@ -34,6 +35,11 @@ class Result
     #[ORM\ManyToOne(targetEntity: Characters::class)]
     #[ORM\JoinColumn(name: 'character_id', referencedColumnName: 'id', nullable: true, onDelete: 'SET NULL')]
     private ?Characters $character;
+
+    /** L'équipe du membre (lot 12.1), pour grouper et afficher ; null en individuel. */
+    #[ORM\ManyToOne(targetEntity: Team::class)]
+    #[ORM\JoinColumn(name: 'team_id', referencedColumnName: 'id', nullable: true, onDelete: 'SET NULL')]
+    private ?Team $team = null;
 
     #[ORM\Column(type: 'smallint', nullable: true)]
     private ?int $place;
@@ -70,6 +76,8 @@ class Result
     public function getUser(): ?User { return $this->user; }
     public function getCharacter(): ?Characters { return $this->character; }
     public function setCharacter(?Characters $character): self { $this->character = $character; return $this; }
+    public function getTeam(): ?Team { return $this->team; }
+    public function setTeam(?Team $team): self { $this->team = $team; return $this; }
     public function getPlace(): ?int { return $this->place; }
     public function setPlace(?int $place): self { $this->place = $place; return $this; }
     public function getPoints(): int { return $this->points; }

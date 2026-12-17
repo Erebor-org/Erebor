@@ -38,6 +38,10 @@ class Draw
     #[ORM\Column(type: 'json')]
     private array $winnerUserIds;
 
+    /** @var ?list<int> les équipes gagnantes (lot 12.1, par équipes) ; null en individuel */
+    #[ORM\Column(type: 'json', nullable: true)]
+    private ?array $winnerTeamIds = null;
+
     #[ORM\ManyToOne(targetEntity: User::class)]
     #[ORM\JoinColumn(name: 'drawn_by_id', referencedColumnName: 'id', nullable: true, onDelete: 'SET NULL')]
     private ?User $drawnBy;
@@ -64,6 +68,10 @@ class Draw
     public function getRangeMax(): ?int { return $this->rangeMax; }
     /** @return list<int> */
     public function getWinnerUserIds(): array { return $this->winnerUserIds; }
+    /** @return ?list<int> */
+    public function getWinnerTeamIds(): ?array { return $this->winnerTeamIds; }
+    /** @param ?list<int> $ids */
+    public function setWinnerTeamIds(?array $ids): self { $this->winnerTeamIds = $ids === null ? null : array_values($ids); return $this; }
     public function hasWinner(): bool { return $this->winnerUserIds !== []; }
     public function getDrawnBy(): ?User { return $this->drawnBy; }
     public function getDrawnAt(): \DateTimeImmutable { return $this->drawnAt; }
