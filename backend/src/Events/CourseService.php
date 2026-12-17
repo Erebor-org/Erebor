@@ -268,56 +268,7 @@ final class CourseService
 
         return $this->lock->run($e, function (CommunityEvent $e) {
             $now = $this->clock->now();
-            if ($e->getStatus() !== V::PUBLISHED) {
-                throw EventError::refused('not_open', 'La course part d\'un événement publié, avant ses résultats.');
-            }
-            if ($e->isCourseStarted()) {
-                throw EventError::conflict('course_started', 'La course est déjà partie.');
-            }
-            if (EventMoment::registrationOpen($e, $now)) {
-                throw EventError::conflict('registration_open', 'Les inscriptions sont encore ouvertes : le top départ se donne après leur clôture.');
-            }
-            $steps = $this->queries->steps($e);
-            $this->assertReady($steps);
-
-            // Les coureurs : les équipes ou les présents (spec § 3), avec leurs membres.
-            $groups = [];
-            if ($e->isTeam()) {
-                ['teams' => $teams, 'unplaced' => $unplaced] = $this->results->presentTeams($e);
-                if ($unplaced !== []) {
-                    throw EventError::conflict('teams_unsettled', sprintf('%s %s sans équipe : tire ou compose les équipes d\'abord.', self::people($unplaced), count($unplaced) > 1 ? 'sont présents' : 'est présent'));
-                }
-                foreach ($teams as $row) {
-                    if (!$row['classable']) {
-                        throw EventError::conflict('team_short', sprintf('%s a moins de %d membres présents : complète-la ou dissous-la.', self::teamName($row['team'], $row['members']), $e->getTeamMin()));
-                    }
-                    $groups[] = ['team' => $row['team'], 'members' => $row['members']];
-                }
-            } else {
-                $presents = array_values($this->results->presents($e));
-                usort($presents, fn ($a, $b) => [$a->getRegisteredAt(), $a->getId()] <=> [$b->getRegisteredAt(), $b->getId()]);
-                foreach ($presents as $registration) {
-                    $groups[] = ['team' => null, 'members' => [$registration]];
-                }
-            }
-            if ($groups === []) {
-                throw EventError::conflict('no_runner', 'Aucun coureur présent : pointe les présents d\'abord.');
-            }
-            $holders = [];
-            foreach ($steps as $step) {
-                $holders[$step->getHolder()->getId()] = true;
-            }
-            $holding = [];
-            foreach ($groups as $group) {
-                foreach ($group['members'] as $registration) {
-                    if (isset($holders[$registration->getUser()->getId()])) {
-                        $holding[] = $registration;
-                    }
-                }
-            }
-            if ($holding !== []) {
-                throw EventError::conflict('holder_runs', sprintf('%s tient une étape et court aussi : confie l\'étape à quelqu\'un d\'autre ou retire-le des coureurs.', self::people($holding)));
-            }
+            ['steps' => $steps, 'groups' => $groups] = $this->plan($e);
 
             $offsets = CourseRoute::offsets(count($groups), count($steps), $e->hasShiftedStarts());
             $runners = [];
@@ -333,6 +284,82 @@ final class CourseService
 
             return $runners;
         });
+    }
+
+    /**
+     * Ce qui manque pour le top départ, sans rien écrire (la vérification « Prêt » de la régie) ;
+     * null si tout est prêt.
+     */
+    public function startProblem(CommunityEvent $e): ?string
+    {
+        try {
+            $this->plan($e);
+
+            return null;
+        } catch (EventError $error) {
+            return $error->getMessage();
+        }
+    }
+
+    /**
+     * Les vérifications du top départ et les coureurs qu'il créerait : les équipes ou les présents
+     * (spec § 3), avec leurs membres.
+     *
+     * @return array{steps: list<CourseStep>, groups: list<array{team: ?\App\Entity\Events\Team, members: list<\App\Entity\Events\Registration>}>}
+     */
+    private function plan(CommunityEvent $e): array
+    {
+        if ($e->getStatus() !== V::PUBLISHED) {
+            throw EventError::refused('not_open', 'La course part d\'un événement publié, avant ses résultats.');
+        }
+        if ($e->isCourseStarted()) {
+            throw EventError::conflict('course_started', 'La course est déjà partie.');
+        }
+        if (EventMoment::registrationOpen($e, $this->clock->now())) {
+            throw EventError::conflict('registration_open', 'Les inscriptions sont encore ouvertes : le top départ se donne après leur clôture.');
+        }
+        $steps = $this->queries->steps($e);
+        $this->assertReady($steps);
+
+        $groups = [];
+        if ($e->isTeam()) {
+            ['teams' => $teams, 'unplaced' => $unplaced] = $this->results->presentTeams($e);
+            if ($unplaced !== []) {
+                throw EventError::conflict('teams_unsettled', sprintf('%s %s sans équipe : tire ou compose les équipes d\'abord.', self::people($unplaced), count($unplaced) > 1 ? 'sont présents' : 'est présent'));
+            }
+            foreach ($teams as $row) {
+                if (!$row['classable']) {
+                    throw EventError::conflict('team_short', sprintf('%s a moins de %d membres présents : complète-la ou dissous-la.', self::teamName($row['team'], $row['members']), $e->getTeamMin()));
+                }
+                $groups[] = ['team' => $row['team'], 'members' => $row['members']];
+            }
+        } else {
+            $presents = array_values($this->results->presents($e));
+            usort($presents, fn ($a, $b) => [$a->getRegisteredAt(), $a->getId()] <=> [$b->getRegisteredAt(), $b->getId()]);
+            foreach ($presents as $registration) {
+                $groups[] = ['team' => null, 'members' => [$registration]];
+            }
+        }
+        if ($groups === []) {
+            throw EventError::conflict('no_runner', 'Aucun coureur présent : pointe les présents d\'abord.');
+        }
+        $holders = [];
+        foreach ($steps as $step) {
+            $holders[$step->getHolder()->getId()] = true;
+        }
+        $holding = [];
+        foreach ($groups as $group) {
+            foreach ($group['members'] as $registration) {
+                if (isset($holders[$registration->getUser()->getId()])) {
+                    $holding[] = $registration;
+                }
+            }
+        }
+        if ($holding !== []) {
+            throw EventError::conflict('holder_runs', sprintf('%s tient une étape et court aussi : confie l\'étape à quelqu\'un d\'autre ou retire-le des coureurs.', self::people($holding)));
+        }
+
+        return ['steps' => $steps, 'groups' => $groups];
     }
 
     /** @param list<CourseStep> $steps */
