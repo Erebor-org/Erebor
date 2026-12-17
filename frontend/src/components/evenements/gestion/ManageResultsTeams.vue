@@ -9,6 +9,7 @@
       <p class="eg-intro">
         <template v-if="closed">Les résultats sont publiés. Coche « remis » pour chaque membre quand sa part est donnée en jeu ; rouvre les résultats pour les corriger.</template>
         <template v-else-if="detail.type === 'LOTO'">Le classement vient du tirage : l’équipe du gagnant est 1ʳᵉ. Vérifie, puis publie.</template>
+        <template v-else-if="detail.type === 'ORIENTATION'">Le classement vient des chronos (puis des étapes passées). Les gains d’une équipe sont partagés entre ses membres, et chacun reçoit les points de la place de son équipe. Vérifie, puis publie.</template>
         <template v-else-if="detail.type === 'SKIN'">Le classement vient de la somme des votes de chaque équipe. Vérifie, puis publie.</template>
         <template v-else>Classe les équipes : une place par ligne, les ex æquo partagent la même. Chaque membre reçoit les points de la place de son équipe ; les gains de l’équipe sont partagés à parts égales.</template>
       </p>
@@ -119,7 +120,11 @@ import { moveRow, placesProblem, pointsFor, prizeShares, prizesText, sortRows } 
 import { memberShare, teamResultRows, teamResultsPayload, unplacedResults } from '@/utils/eventsTeams';
 import './gestion.css';
 
-const props = defineProps({ detail: { type: Object, required: true } });
+const props = defineProps({
+  detail: { type: Object, required: true },
+  // Course d'orientation (lot 12.2) : le message de fin et « Dévoiler » s'enregistrent avant la publication.
+  beforePublish: { type: Function, default: null },
+});
 const emit = defineEmits(['update']);
 
 const { busy, error, done, run } = useManageAction();
@@ -165,6 +170,7 @@ async function publish() {
   if (!(await confirmAction({ title: `Publier les résultats de « ${props.detail.title} » ?`, body: `Les points de saison sont attribués à chaque membre.${discord}`, confirmLabel: 'Publier les résultats' }))) return;
   apply(async () => {
     if (rows.value.length) await adminEvents.results(props.detail.id, teamResultsPayload(rows.value));
+    if (props.beforePublish) await props.beforePublish();
     return adminEvents.close(props.detail.id);
   }, 'Résultats publiés.');
 }
