@@ -1,7 +1,7 @@
 // La course d'orientation sur la page de l'événement (spec 12.2 § 5.1) : la vue publique et, pour
 // un coureur, « Ma course », suivies en direct (5 s, ETag). Le jour J, avant le top départ, la page
 // s'interroge aussi pour basculer d'elle-même au départ ; une fois la course terminée, elle s'arrête.
-import { computed, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useLivePoll } from './useLivePoll';
 import { course as courseApi } from '@/services/eventsApi';
 
@@ -33,6 +33,16 @@ export function useCourse(getEvent, { poll = useLivePoll } = {}) {
 
   const offset = computed(() => (mine.data.value ? mine.offset.value : pub.offset.value));
 
+  // Les décomptes à la seconde, pendant la course seulement : l'heure du serveur, d'après le décalage.
+  const clientNow = ref(Date.now());
+  let ticker = null;
+  watch(() => pub.data.value?.state === 'RUNNING', (running) => {
+    clearInterval(ticker);
+    ticker = running ? setInterval(() => { clientNow.value = Date.now(); }, 1000) : null;
+  }, { immediate: true });
+  onBeforeUnmount(() => clearInterval(ticker));
+  const nowMs = computed(() => clientNow.value + offset.value);
+
   /** Une action du coureur : la réponse remplace « Ma course », le public se relit. */
   async function act(call) {
     const next = await call(slug.value);
@@ -50,6 +60,7 @@ export function useCourse(getEvent, { poll = useLivePoll } = {}) {
     public: pub.data,
     mine: mine.data,
     offset,
+    nowMs,
     loading: computed(() => pub.loading.value),
     error: computed(() => pub.error.value),
     code: (code) => act((s) => courseApi.code(s, code)),

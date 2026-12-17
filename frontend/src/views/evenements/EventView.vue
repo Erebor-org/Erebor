@@ -15,9 +15,18 @@
         <strong>Événement annulé.</strong> {{ event.cancelReason || 'L’animateur a annulé cet événement.' }}
       </p>
 
-      <div class="evd-layout">
+      <div class="evd-layout" :class="{ 'is-racing': myCourse }">
         <div class="evd-main">
+          <!-- La course d'orientation (lot 12.2) : « Ma course » d'abord, même sur téléphone. -->
+          <MyCourse v-if="myCourse" :mine="myCourse" :course="courseActions" :names="courseView.names" :names-ordered="courseView.namesOrdered" :now-ms="courseNow" />
+
           <ResultsPanel v-if="event.results?.length" :event="event" :laurels="laurels" />
+
+          <template v-if="courseView && !cancelled">
+            <CourseBefore v-if="courseView.state === 'PREP' && event.moment !== 'DONE'" :event="event" :view="courseView" :now="now" />
+            <CourseLiveRanking v-else-if="!myCourse && courseView.live && courseView.state !== 'PREP'" :view="courseView" />
+            <CourseRevealed v-if="courseView.route?.length" :route="courseView.route" />
+          </template>
 
           <LotoDraw v-if="showDraw" :event="event" :laurels="laurels" @won="load" />
 
@@ -61,6 +70,7 @@
               </ul>
             </EventPanel>
           </template>
+          <CourseAside v-if="courseView && !cancelled" :event="event" :view="courseView" :mine="myCourse" :course="courseActions" />
           <PotPanel v-if="showPot" :event="event" :now="now" />
           <BriefPanel :event="event" :now="now" />
           <FramePanel v-if="event.canManage" as="section" variant="pierre" still class="evd-manage">
@@ -103,7 +113,13 @@ import SkinTimeline from '@/components/evenements/SkinTimeline.vue';
 import SkinUpload from '@/components/evenements/SkinUpload.vue';
 import TeamRegistrationPanel from '@/components/evenements/equipes/TeamRegistrationPanel.vue';
 import TeamsPanel from '@/components/evenements/equipes/TeamsPanel.vue';
+import CourseAside from '@/components/evenements/course/CourseAside.vue';
+import CourseBefore from '@/components/evenements/course/CourseBefore.vue';
+import CourseLiveRanking from '@/components/evenements/course/CourseLiveRanking.vue';
+import CourseRevealed from '@/components/evenements/course/CourseRevealed.vue';
+import MyCourse from '@/components/evenements/course/MyCourse.vue';
 import { isFreeTeams, isTeam } from '@/utils/eventsTeams';
+import { useCourse } from '@/composables/useCourse';
 import { useNow } from '@/composables/useNow';
 import { events, eventsError } from '@/services/eventsApi';
 import '@/components/entraide/entraide.css';
@@ -116,6 +132,12 @@ const laurels = ref([]);
 const loading = ref(false);
 const error = ref('');
 const galleryRef = ref(null);
+
+// La course d'orientation (lot 12.2) : sa vue publique et « Ma course », suivies en direct.
+const courseActions = useCourse(() => event.value);
+const courseView = computed(() => (courseActions.enabled.value ? courseActions.public.value : null));
+const myCourse = computed(() => (courseView.value && courseView.value.state !== 'PREP' ? courseActions.mine.value : null));
+const courseNow = computed(() => courseActions.nowMs.value);
 
 const cancelled = computed(() => event.value?.moment === 'CANCELLED');
 const showDraw = computed(() => {
@@ -139,6 +161,9 @@ const showPot = computed(() => {
 const stickyAction = computed(() => {
   const e = event.value;
   if (!e || cancelled.value) return null;
+  if (myCourse.value?.current && myCourse.value.runner.state === 'RUNNING') {
+    return { text: `Étape ${myCourse.value.current.index} sur ${myCourse.value.stepCount}`, cta: 'Mon indice', target: 'ma-course' };
+  }
   if (e.moment === 'POLL' && e.poll?.open) return { text: 'Quand es-tu là ?', cta: 'Répondre' };
   if (e.type === 'SKIN' && e.skin?.depositOpen && !e.skin.myEntry) return { text: 'Le dépôt est ouvert', cta: 'Déposer mon skin' };
   if (e.type === 'SKIN' && e.skin?.voteOpen) return { text: `${e.skin.myVotes.length} vote${e.skin.myVotes.length > 1 ? 's' : ''} sur ${e.skin.votesPerMember}`, cta: 'Voter' };
@@ -153,7 +178,8 @@ const stickyAction = computed(() => {
 });
 
 function goToAction() {
-  const target = event.value.type === 'SKIN' && event.value.skin?.voteOpen
+  const target = stickyAction.value?.target ? document.getElementById(stickyAction.value.target)
+    : event.value.type === 'SKIN' && event.value.skin?.voteOpen
     ? document.getElementById(`skins-${event.value.id}`)
     : document.getElementById('evd-act');
   target?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
@@ -183,8 +209,15 @@ async function onSkinChanged() {
 }
 
 // Les boutons des messages Discord amènent au bon endroit : #participer (inscription, sondage,
-// dépôt d'un skin), #vote (la galerie), #resultats, #equipes (lot 12.1). La page se charge d'abord.
-const ANCHORS = { vote: (e) => `skins-${e.id}`, resultats: (e) => `results-${e.id}`, equipes: () => 'equipes' };
+// dépôt d'un skin), #vote (la galerie), #resultats, #equipes (lot 12.1), #course et #ma-course
+// (lot 12.2). La page se charge d'abord.
+const ANCHORS = {
+  vote: (e) => `skins-${e.id}`,
+  resultats: (e) => `results-${e.id}`,
+  equipes: () => 'equipes',
+  course: () => (myCourse.value ? 'ma-course' : 'course'),
+  'ma-course': () => (myCourse.value ? 'ma-course' : 'course'),
+};
 async function goToAnchor() {
   const key = route.hash.replace(/^#/, '');
   if (!key || !event.value) return;
@@ -201,6 +234,10 @@ watch(() => route.params.slug, async (slug) => {
   goToAnchor();
 }, { immediate: true });
 watch(() => route.hash, goToAnchor);
+// La course arrive après l'événement : #course et #ma-course attendent qu'elle soit là.
+watch(() => `${Boolean(courseView.value)}${Boolean(myCourse.value)}`, () => {
+  if (['#course', '#ma-course'].includes(route.hash)) goToAnchor();
+});
 </script>
 
 <style scoped>
@@ -222,8 +259,9 @@ watch(() => route.hash, goToAnchor);
 .evd-sticky { display: none; }
 @media (max-width: 1100px) {
   .evd-layout { grid-template-columns: minmax(0, 1fr); }
-  /* Une colonne : l'action d'abord, puis le reste. */
+  /* Une colonne : l'action d'abord, puis le reste ; pendant la course, « Ma course » d'abord. */
   .evd-aside { order: -1; }
+  .is-racing .evd-aside { order: 0; }
 }
 @media (max-width: 640px) {
   .evd-page { gap: 14px; }

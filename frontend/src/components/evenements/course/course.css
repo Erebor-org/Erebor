@@ -1,0 +1,46 @@
+/* La course d'orientation (lot 12.2, maquettes Q7 à Q9). Préfixe `co-`. La page de l'événement
+   reste une vitrine sobre ; « Ma course », « Ma station » et la régie sont des outils : lisibles,
+   sans animation (seul le halo de l'étape en cours, coupé par prefers-reduced-motion). Couleurs :
+   les tokens du thème ; vert = --success, jaune = --warning, rouge = --error (états des étapes). */
+
+.co-counters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.co-counter { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border: 1px solid var(--er-line); background: color-mix(in srgb, var(--er-bg) 60%, transparent); min-width: 0; }
+.co-counter-label { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--er-muted); }
+.co-counter-value { font-family: var(--er-font-display); font-size: 30px; font-weight: 700; line-height: 1.1; color: var(--er-gold-pale); font-variant-numeric: tabular-nums; }
+
+/* L'indice : un parchemin, identique dans tous les thèmes */
+.co-clue { padding: 16px 22px; border: 1px solid var(--er-parchment-line); background: linear-gradient(180deg, var(--er-parchment-light), transparent 60%), var(--er-parchment); color: var(--er-ink); box-shadow: inset 0 0 0 4px color-mix(in srgb, var(--er-ink-gold) 25%, transparent); }
+.co-clue-kicker { margin: 0 0 6px; font-family: var(--er-font-display); font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: var(--er-ink-muted); }
+.co-clue-text { margin: 0; font-family: Georgia, serif; font-size: 22px; font-style: italic; line-height: 1.4; color: var(--er-ink); overflow-wrap: anywhere; }
+.co-clue-note { margin: 10px 0 0; font-size: 13px; color: var(--er-ink-soft); }
+.co-clue-aid { margin: 10px 0 0; padding-top: 8px; border-top: 1px dashed var(--er-parchment-line); font-size: 15px; color: var(--er-ink); }
+.co-clue-aid strong { color: var(--er-ink-red); }
+
+.co-box { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border: 1px dashed var(--er-line); min-width: 0; }
+.co-box-title { margin: 0; font-family: var(--er-font-display); font-size: 16px; font-weight: 600; color: var(--er-gold-pale); }
+.co-box-text { margin: 0; font-size: 14px; color: var(--er-text-soft); }
+.co-box-text strong { color: var(--er-gold-pale); font-variant-numeric: tabular-nums; }
+
+.co-ghost-btn { min-height: 44px; padding: 0 14px; font: inherit; font-size: 15px; color: var(--er-text); background: color-mix(in srgb, var(--er-bg) 60%, transparent); border: 1px solid var(--er-line); cursor: pointer; }
+.co-ghost-btn:hover:not(:disabled) { border-color: var(--er-gold); color: var(--er-gold-pale); }
+.co-ghost-btn:disabled { color: var(--er-faint); cursor: not-allowed; }
+.co-ghost-btn:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+.co-note { margin: 0; padding: 10px 14px; border-left: 3px solid var(--er-gold); background: color-mix(in srgb, var(--er-gold) 8%, transparent); font-size: 14px; line-height: 1.5; color: var(--er-text-soft); }
+.co-note strong { color: var(--er-gold-pale); }
+.co-error { margin: 0; font-size: 14px; color: var(--er-red-bright); }
+.co-error:empty { display: none; }
+.co-ok { color: var(--success); }
+
+.co-coords { display: inline-block; padding: 0 5px; border: 1px solid var(--er-line); font-size: 12px; font-weight: 700; color: var(--er-gold-pale); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.co-badge { padding: 2px 8px; border: 1px solid var(--er-line); font-size: 12px; color: var(--er-gold-light); white-space: nowrap; }
+.co-captain { padding: 1px 6px; border: 1px solid var(--er-gold); font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--er-gold-pale); }
+
+@media (max-width: 640px) {
+  .co-counters { gap: 8px; }
+  .co-counter { padding: 8px; }
+  .co-counter-value { font-size: 24px; }
+  .co-clue { padding: 12px 14px; }
+  .co-clue-text { font-size: 19px; }
+}
