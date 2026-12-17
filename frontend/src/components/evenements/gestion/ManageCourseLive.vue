@@ -62,11 +62,13 @@
                 </td>
                 <td class="eg-num cl-chrono" :class="{ 'is-finished': r.finishedAt }">{{ r.finishedAt ? chrono((r.chrono ?? 0) * 1000) : r.abandonedAt ? '—' : chrono(raceMs) }}</td>
                 <td class="cl-actions">
-                  <template v-if="admin.state === 'RUNNING' && !r.finishedAt && !r.abandonedAt">
-                    <button type="button" class="pf-btn pf-btn--sm" :disabled="busy" @click="validate(r)">Valider l’étape</button>
-                  </template>
-                  <button v-if="admin.state === 'RUNNING' && r.validated > 0" type="button" class="pf-btn pf-btn--sm" :disabled="busy" @click="cancel(r)">Annuler</button>
-                  <button v-if="admin.state === 'RUNNING' && !r.finishedAt && !r.abandonedAt" type="button" class="pf-link cl-abandon" :disabled="busy" @click="abandon(r)">Abandon</button>
+                  <div v-if="admin.state === 'RUNNING'" class="cl-actions-in">
+                    <button v-if="!r.finishedAt && !r.abandonedAt" type="button" class="pf-btn pf-btn--sm" :disabled="busy" :aria-label="`Valider l’étape de ${r.name}`" @click="validate(r)">Valider l’étape</button>
+                    <span class="cl-actions-links">
+                      <button v-if="r.validated > 0" type="button" class="pf-link" :disabled="busy" :aria-label="`Annuler la dernière validation de ${r.name}`" @click="cancel(r)">Annuler</button>
+                      <button v-if="!r.finishedAt && !r.abandonedAt" type="button" class="pf-link" :disabled="busy" :aria-label="`Noter l’abandon de ${r.name}`" @click="abandon(r)">Abandon</button>
+                    </span>
+                  </div>
                 </td>
               </tr>
             </tbody>
@@ -222,7 +224,8 @@ async function finish() {
 </script>
 
 <style scoped>
-.cl-start { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+.cl-start { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 28px 20px; border: 1px dashed var(--er-line); text-align: center; }
+.cl-start .eg-intro { align-self: stretch; text-align: left; }
 .cl-problem { margin: 0; padding: 10px 14px; border: 1px solid var(--warning); background: color-mix(in srgb, var(--warning) 10%, transparent); color: var(--er-text); font-size: 14px; }
 .cl-top { display: flex; flex-wrap: wrap; align-items: stretch; gap: 12px; }
 .cl-top .co-counter { min-width: 180px; }
@@ -231,14 +234,15 @@ async function finish() {
 .cl-message { display: flex; flex-direction: column; gap: 6px; padding: 12px; border: 1px solid var(--er-line); }
 .cl-message-row { display: flex; gap: 8px; }
 .cl-message-row .pf-input { flex: 1; min-width: 0; }
-.cl-table { min-width: 860px; }
+.cl-table { min-width: 760px; }
 .cl-th-step { font-size: 10px !important; text-align: center !important; }
-.cl-who { display: flex; flex-direction: column; min-width: 150px; text-align: left; }
+.cl-who { min-width: 140px; text-align: left; }
+.cl-who > span { display: block; }
 .cl-who-name { font-family: var(--er-font-display); font-size: 15px; font-weight: 600; color: var(--er-text); }
 .cl-who-sub { font-size: 12px; font-weight: 400; color: var(--er-muted); }
 tr.is-out .cl-who-name { color: var(--er-text-soft); }
 .cl-td { padding: 4px !important; }
-.cl-cell { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 40px; min-width: 76px; padding: 2px 4px; border: 1px solid var(--er-line); font-size: 13px; color: var(--er-text); font-variant-numeric: tabular-nums; text-align: center; }
+.cl-cell { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 40px; min-width: 64px; padding: 2px 4px; border: 1px solid var(--er-line); font-size: 13px; color: var(--er-text); font-variant-numeric: tabular-nums; text-align: center; }
 .cl-cell small { font-size: 10px; color: var(--er-muted); }
 .cl-cell.is-empty { border-style: dashed; border-color: var(--er-line-soft); color: var(--er-faint); }
 .cl-cell.is-passed { background: color-mix(in srgb, var(--success) 12%, transparent); border-color: color-mix(in srgb, var(--success) 45%, transparent); }
@@ -247,9 +251,9 @@ tr.is-out .cl-who-name { color: var(--er-text-soft); }
 .cl-cell.is-late { border-color: var(--error); background: color-mix(in srgb, var(--error) 18%, transparent); color: var(--er-text); }
 .cl-chrono { font-family: var(--er-font-display); font-size: 16px; font-weight: 700; color: var(--er-gold-pale); }
 .cl-chrono.is-finished { color: var(--success); }
-.cl-actions { white-space: nowrap; text-align: right !important; }
-.cl-actions > * + * { margin-left: 6px; }
-.cl-abandon { font-size: 13px; }
+.cl-actions { white-space: nowrap; }
+.cl-actions-in { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.cl-actions-links { display: flex; gap: 10px; font-size: 13px; }
 .cl-bottom { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
 .cl-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .cl-kicker { margin: 0; font-family: var(--er-font-display); font-size: 13px; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; color: var(--er-gold-light); }

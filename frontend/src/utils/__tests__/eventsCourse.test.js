@@ -89,6 +89,7 @@ describe('le classement en direct', () => {
     expect(out[0]).toMatchObject({ time: '36:04', label: 'arrivée', bar: ['done', 'done', 'done'], mine: false });
     expect(out[1]).toMatchObject({ label: 'étape 2 passée', bar: ['done', 'done', 'todo'], mine: true });
     expect(out[2].label).toBe('abandon');
+    expect(liveRows([{ ...rows[0], validated: 0 }], 3)[0].label).toBe('au départ');
   });
 
   it('écrit les membres d’une équipe', () => {

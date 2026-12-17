@@ -15,16 +15,16 @@
         <strong>Événement annulé.</strong> {{ event.cancelReason || 'L’animateur a annulé cet événement.' }}
       </p>
 
-      <div class="evd-layout" :class="{ 'is-racing': myCourse }">
+      <div class="evd-layout" :class="{ 'is-racing': myCourse && !courseDone }">
         <div class="evd-main">
           <!-- La course d'orientation (lot 12.2) : « Ma course » d'abord, même sur téléphone. -->
-          <MyCourse v-if="myCourse" :mine="myCourse" :course="courseActions" :names="courseView.names" :names-ordered="courseView.namesOrdered" :now-ms="courseNow" />
+          <MyCourse v-if="myCourse && !courseDone" :mine="myCourse" :course="courseActions" :names="courseView.names" :names-ordered="courseView.namesOrdered" :now-ms="courseNow" />
 
           <ResultsPanel v-if="event.results?.length" :event="event" :laurels="laurels" />
 
           <template v-if="courseView && !cancelled">
             <CourseBefore v-if="courseView.state === 'PREP' && event.moment !== 'DONE'" :event="event" :view="courseView" :now="now" />
-            <CourseLiveRanking v-else-if="!myCourse && courseView.live && courseView.state !== 'PREP'" :view="courseView" />
+            <CourseLiveRanking v-else-if="!myCourse && courseView.live && courseView.state !== 'PREP' && !courseDone" :view="courseView" />
             <CourseRevealed v-if="courseView.route?.length" :route="courseView.route" />
           </template>
 
@@ -55,8 +55,8 @@
         <aside class="evd-aside" aria-label="Participer">
           <div id="evd-act" class="evd-act">
             <PollPanel v-if="event.poll && event.moment === 'POLL'" :event="event" :now="now" @update:event="replace" />
-            <TeamRegistrationPanel v-else-if="showTeamRegistration" :event="event" :now="now" :laurels="laurels" @update:event="replace" />
-            <RegistrationPanel v-else-if="showRegistration" :event="event" :now="now" :laurels="laurels" @update:event="replace" />
+            <TeamRegistrationPanel v-else-if="showTeamRegistration && !racing" :event="event" :now="now" :laurels="laurels" @update:event="replace" />
+            <RegistrationPanel v-else-if="showRegistration && !racing" :event="event" :now="now" :laurels="laurels" @update:event="replace" />
             <SkinUpload v-if="event.type === 'SKIN' && !cancelled && (event.skin?.depositOpen || event.skin?.myEntry)" :event="event" @changed="onSkinChanged" />
           </div>
           <template v-if="event.type === 'SKIN' && !cancelled">
@@ -138,6 +138,8 @@ const courseActions = useCourse(() => event.value);
 const courseView = computed(() => (courseActions.enabled.value ? courseActions.public.value : null));
 const myCourse = computed(() => (courseView.value && courseView.value.state !== 'PREP' ? courseActions.mine.value : null));
 const courseNow = computed(() => courseActions.nowMs.value);
+// Résultats publiés : les résultats, le parcours dévoilé et « Ta course » remplacent le direct.
+const courseDone = computed(() => event.value?.moment === 'DONE');
 
 const cancelled = computed(() => event.value?.moment === 'CANCELLED');
 const showDraw = computed(() => {
@@ -152,6 +154,8 @@ const showRegistration = computed(() => event.value.type !== 'SKIN' && !['DONE',
 const showTeams = computed(() => isTeam(event.value) && !['POLL', 'DRAFT'].includes(event.value.moment)
   && (isFreeTeams(event.value) || (event.value.teams?.length ?? 0) > 0));
 const showTeamRegistration = computed(() => isFreeTeams(event.value) && !['DONE', 'CANCELLED', 'DRAFT'].includes(event.value.moment));
+// Pendant la course (lot 12.2), « Ma course » et « Ton équipe » remplacent l'inscription d'un coureur.
+const racing = computed(() => Boolean(myCourse.value) && event.value.moment !== 'DONE');
 const showPot = computed(() => {
   const p = event.value.pot;
   return Boolean(p.kamas || p.items || p.goal) || event.value.moment !== 'DONE';
@@ -215,8 +219,8 @@ const ANCHORS = {
   vote: (e) => `skins-${e.id}`,
   resultats: (e) => `results-${e.id}`,
   equipes: () => 'equipes',
-  course: () => (myCourse.value ? 'ma-course' : 'course'),
-  'ma-course': () => (myCourse.value ? 'ma-course' : 'course'),
+  course: () => (myCourse.value && !courseDone.value ? 'ma-course' : 'course'),
+  'ma-course': () => (myCourse.value && !courseDone.value ? 'ma-course' : 'course'),
 };
 async function goToAnchor() {
   const key = route.hash.replace(/^#/, '');

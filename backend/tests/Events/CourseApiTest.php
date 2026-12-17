@@ -397,7 +397,7 @@ class CourseApiTest extends EventsTestCase
             $etag = $response->getEtag();
             $this->assertNotNull($etag, $uri);
             $this->assertStringContainsString('private', (string) $response->headers->get('Cache-Control'));
-            $this->assertStringContainsString('no-cache', (string) $response->headers->get('Cache-Control'));
+            $this->assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
             $this->assertContains('Authorization', $response->getVary());
             $this->assertArrayHasKey('serverNow', json_decode((string) $response->getContent(), true));
 

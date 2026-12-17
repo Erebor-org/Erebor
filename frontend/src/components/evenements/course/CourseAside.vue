@@ -10,7 +10,7 @@
     <p class="co-box-text">Seul le capitaine écrit aux personnages en jeu, pour éviter le flood. Discutez entre vous sur votre canal de groupe ou en vocal.</p>
   </EventPanel>
 
-  <CourseLiveRanking v-if="mine && view.state !== 'PREP' && view.live" :view="liveView" :mine-id="mine.runner.id" collapsible panel-id="course" />
+  <CourseLiveRanking v-if="mine && view.state !== 'PREP' && view.live && event.moment !== 'DONE'" :view="liveView" :mine-id="mine.runner.id" collapsible panel-id="course" />
 
   <p v-if="mine && view.state === 'RUNNING'" class="co-note">
     Un souci (personnage introuvable, déconnexion) ? Écris à l’animateur en jeu : il peut valider une étape à la main.

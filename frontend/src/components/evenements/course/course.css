@@ -40,6 +40,7 @@
 @media (max-width: 640px) {
   .co-counters { gap: 8px; }
   .co-counter { padding: 8px; }
+  .co-counter-label { font-size: 10px; letter-spacing: .06em; }
   .co-counter-value { font-size: 24px; }
   .co-clue { padding: 12px 14px; }
   .co-clue-text { font-size: 19px; }

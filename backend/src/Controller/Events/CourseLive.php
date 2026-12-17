@@ -17,7 +17,9 @@ use Symfony\Component\HttpFoundation\Response;
  * départ, l'écran ne s'interroge pas en boucle et l'on répond toujours 200 (l'état dépend alors aussi
  * des inscriptions et de l'heure).
  *
- * Jamais de cache partagé : `private, no-cache` et `Vary: Authorization`.
+ * Aucun cache : `private, no-store` et `Vary: Authorization`. Le navigateur ne garde pas de copie
+ * (sinon il ressert l'ancien corps, et son `serverNow` périmé fausse les décomptes) ; c'est l'écran
+ * qui renvoie l'ETag reçu dans `If-None-Match`.
  */
 trait CourseLive
 {
@@ -26,7 +28,7 @@ trait CourseLive
     {
         try {
             $response = new JsonResponse();
-            $response->headers->set('Cache-Control', 'private, no-cache');
+            $response->headers->set('Cache-Control', 'private, no-store');
             $response->setVary(['Authorization']);
             if ($e->isCourseStarted()) {
                 $response->setEtag(md5(implode('|', [
@@ -40,7 +42,7 @@ trait CourseLive
 
             return $response;
         } catch (EventError $error) {
-            return new JsonResponse($error->toArray(), $error->status(), ['Cache-Control' => 'private, no-cache']);
+            return new JsonResponse($error->toArray(), $error->status(), ['Cache-Control' => 'private, no-store']);
         }
     }
 }

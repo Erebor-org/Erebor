@@ -113,7 +113,7 @@ export function liveRows(ranking = [], stepCount = 0, mineId = null) {
       ...r,
       mine: mineId !== null && r.id === mineId,
       bar: Array.from({ length: stepCount }, (_, i) => (i < r.validated ? 'done' : 'todo')),
-      label: r.abandoned ? 'abandon' : r.chrono !== null && r.chrono !== undefined ? 'arrivée' : `étape ${r.validated} passée`,
+      label: r.abandoned ? 'abandon' : r.chrono !== null && r.chrono !== undefined ? 'arrivée' : r.validated ? `étape ${r.validated} passée` : 'au départ',
       time: r.chrono !== null && r.chrono !== undefined ? chrono(r.chrono * 1000) : '',
     }));
 }

@@ -53,7 +53,7 @@
               <span v-if="team && r.captain" class="st-row-sub">capitaine : {{ r.captain.pseudo }}</span>
               <span class="st-row-state">{{ r.text }}</span>
             </div>
-            <button v-if="r.canValidate && data.state === 'RUNNING'" type="button" class="co-ghost-btn" :disabled="busy" @click="validate(r)">Valider</button>
+            <button v-if="r.canValidate && data.state === 'RUNNING'" type="button" class="co-ghost-btn" :disabled="busy" :aria-label="`Valider ${r.name}`" @click="validate(r)">Valider</button>
           </li>
         </ul>
         <p class="co-error" role="alert">{{ error }}</p>

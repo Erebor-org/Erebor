@@ -68,7 +68,7 @@
       </form>
     </template>
 
-    <p v-else-if="state === 'FINISHED'" class="co-note" role="status"><strong>Arrivée !</strong> {{ team ? 'Ton équipe a' : 'Tu as' }} franchi la ligne en {{ chrono((mine.runner.chrono ?? 0) * 1000) }}. Le classement final arrive avec les résultats.</p>
+    <p v-else-if="state === 'FINISHED'" class="co-note" role="status"><strong>Arrivée !</strong> {{ team ? 'Ton équipe a' : 'Tu as' }} franchi la ligne en {{ chrono((mine.runner.chrono ?? 0) * 1000) }}. Le classement final arrive avec les résultats de l’animateur.</p>
     <p v-else-if="state === 'ABANDONED'" class="co-note" role="status">{{ team ? 'Ton équipe a abandonné' : 'Tu as abandonné' }} : merci d’avoir couru ! Tes étapes passées comptent pour le classement.</p>
     <p v-else class="co-note" role="status">La course est terminée. Tes étapes passées comptent pour le classement.</p>
 
@@ -180,7 +180,7 @@ async function abandon() {
 @media (max-width: 640px) {
   .co-mine { gap: 12px; }
   .co-mine-title { font-size: 21px; }
-  .co-helps { gap: 8px; }
+  .co-helps { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .co-code { padding: 10px; }
 }
 </style>

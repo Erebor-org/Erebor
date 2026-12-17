@@ -41,11 +41,13 @@ const passedCount = computed(() => props.nodes.filter((n) => n.state === 'PASSED
 .is-next .co-node-name { color: var(--er-text-soft); font-weight: 500; }
 .co-node-time { min-height: 1.2em; font-size: 12px; color: var(--er-muted); font-variant-numeric: tabular-nums; }
 .is-passed .co-node-time { color: var(--success); }
+/* Téléphone : la frise tient sur une ligne, sans les noms (l'indice dit qui trouver). */
 @media (max-width: 640px) {
-  .co-trail { grid-auto-columns: minmax(56px, 1fr); }
-  .co-dot { width: 38px; height: 38px; font-size: 15px; }
-  .co-node + .co-node::before { top: 19px; }
+  .co-trail { grid-auto-columns: minmax(34px, 1fr); overflow: visible; }
+  .co-node { padding: 0 2px; }
+  .co-dot { width: 32px; height: 32px; font-size: 14px; }
+  .is-current .co-dot { box-shadow: 0 0 0 3px color-mix(in srgb, var(--er-gold) 25%, transparent); }
+  .co-node + .co-node::before { top: 15px; }
   .co-node-name, .co-node-time { display: none; }
-  .is-current .co-node-name { display: block; font-size: 12px; }
 }
 </style>
