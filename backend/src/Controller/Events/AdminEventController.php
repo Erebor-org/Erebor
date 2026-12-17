@@ -17,6 +17,7 @@ use App\Events\PotService;
 use App\Events\RegistrationService;
 use App\Events\ResultsService;
 use App\Events\SkinService;
+use App\Events\TeamService;
 use App\Events\TypePollService;
 use App\Media\MediaStore;
 use App\Media\MediaUrls;
@@ -58,6 +59,7 @@ class AdminEventController extends AbstractController
         private readonly MediaUrls $mediaUrls,
         private readonly EntityManagerInterface $em,
         private readonly Connection $db,
+        private readonly TeamService $teams,
     ) {
     }
 
@@ -235,6 +237,17 @@ class AdminEventController extends AbstractController
             if ($prospection !== null && !is_int($prospection)) {
                 throw EventError::invalid('La prospection est un nombre entier.');
             }
+            if ($e->isFreeTeams()) {
+                // Équipes libres (lot 12.1, réponse 8) : dans l'équipe que le membre veut (`teamId`),
+                // ou une nouvelle dont il est capitaine (`teamId` absent, `teamName` facultatif).
+                $teamId = $data['teamId'] ?? null;
+                if ($teamId !== null && !is_int($teamId)) {
+                    throw EventError::invalid('Choisis l\'équipe.');
+                }
+                $this->teams->adminRegister($e, $this->member($data['userId'] ?? null), $teamId, $prospection, self::text($data, 'teamName'));
+
+                return;
+            }
             $this->registrations->adminRegister($e, $this->member($data['userId'] ?? null), $prospection);
         }, 201);
     }
@@ -298,7 +311,10 @@ class AdminEventController extends AbstractController
         });
     }
 
-    /** Le classement : `{results: [{userId, place, kamasWon, itemsWon, note}]}` (liste complète). */
+    /**
+     * Le classement : `{results: [{userId, place, kamasWon, itemsWon, note}]}` (liste complète) ;
+     * par équipes (lot 12.1) : `[{teamId, place, kamasWon (de l'équipe), itemsWon, note}]`.
+     */
     #[Route('/admin/events/{id<\d+>}/results', name: 'admin_events_results', methods: ['PUT'])]
     public function results(int $id, Request $request, #[CurrentUser] User $user): JsonResponse
     {
