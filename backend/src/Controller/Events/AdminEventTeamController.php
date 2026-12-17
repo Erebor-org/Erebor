@@ -4,6 +4,7 @@ namespace App\Controller\Events;
 
 use App\Entity\Events\CommunityEvent;
 use App\Entity\User;
+use App\Events\EventAnnouncements;
 use App\Events\EventError;
 use App\Events\EventService;
 use App\Events\EventView;
@@ -33,6 +34,7 @@ class AdminEventTeamController extends AbstractController
         private readonly EventView $view,
         private readonly TeamService $teams,
         private readonly TeamView $teamView,
+        private readonly EventAnnouncements $announce,
         private readonly EntityManagerInterface $em,
     ) {
     }
@@ -92,11 +94,11 @@ class AdminEventTeamController extends AbstractController
         });
     }
 
-    /** « Annoncer les équipes » (une fois ; Discord et la cloche arrivent à l'étape 3). */
+    /** « Annoncer les équipes » (une fois) : la cloche de chaque membre, puis Discord. */
     #[Route('/admin/events/{id<\d+>}/teams/announce', name: 'admin_events_team_announce', methods: ['POST'])]
     public function announce(int $id, #[CurrentUser] User $user): JsonResponse
     {
-        return $this->act($id, $user, fn (CommunityEvent $e) => $this->teams->announce($e));
+        return $this->act($id, $user, fn (CommunityEvent $e) => $this->announce->teams($this->teams->announce($e)));
     }
 
     /** @param callable(CommunityEvent): mixed $action */

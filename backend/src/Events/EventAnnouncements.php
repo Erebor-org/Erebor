@@ -31,7 +31,29 @@ final class EventAnnouncements
         private readonly LotoService $loto,
         private readonly DisplayNames $names,
         private readonly ClockInterface $clock,
+        private readonly TeamRoster $roster,
+        private readonly TeamNotifications $teamBell,
     ) {
+    }
+
+    /**
+     * « Annoncer les équipes » (lot 12.1) : la cloche est partie avec l'annonce (TeamService) ;
+     * Discord publie les équipes et leurs capitaines.
+     */
+    public function teams(CommunityEvent $e): CommunityEvent
+    {
+        $teams = [];
+        foreach ($this->roster->teams($e) as $team) {
+            $members = array_map(fn ($r) => $r->getCharacter()?->getPseudo() ?? $this->names->of($r->getUser()), $this->roster->members($team));
+            $teams[] = [
+                'name' => $this->teamBell->name($team),
+                'captain' => $team->getCaptain() !== null ? $this->names->of($team->getCaptain()) : null,
+                'members' => $members,
+            ];
+        }
+        $this->discord->teams($e, $teams);
+
+        return $e;
     }
 
     /** Publié, directement ou en choisissant le créneau du sondage ($fromPoll). */
@@ -104,7 +126,7 @@ final class EventAnnouncements
             if ($r->getPlace() === 1) {
                 $winners[] = $r;
             }
-            $this->bell->send($r->getUser(), EventSiteNotifications::RESULTS, $e, $this->resultText($e, $r, $corrected), ['place' => $r->getPlace(), 'points' => $r->getPoints()]);
+            $this->bell->send($r->getUser(), EventSiteNotifications::RESULTS, $e, $this->resultText($e, $r, $corrected), ['place' => $r->getPlace(), 'points' => $r->getPoints()] + ($r->getTeam() !== null ? ['teamId' => $r->getTeam()->getId(), 'kamasWon' => $r->getKamasWon()] : []));
         }
 
         $winnerCharacter = ($winners[0] ?? null)?->getCharacter();
@@ -113,7 +135,12 @@ final class EventAnnouncements
         $e->setResultsAnnouncedAt($this->clock->now());
         $this->em->flush();
 
-        $this->discord->results($e, $rows, $e->isLoto() ? $this->loto->winningDraw($e) : null, $corrected);
+        $draw = $e->isLoto() ? $this->loto->winningDraw($e) : null;
+        if ($e->isTeam()) {
+            $this->discord->teamResults($e, $this->teamRows($results), $draw, count($rows), $corrected);
+        } else {
+            $this->discord->results($e, $rows, $draw, $corrected);
+        }
         if ($e->countsForSeason() && $e->getSeason() !== null) {
             $this->seasonRewards->settle($e->getSeason());
         }
@@ -121,10 +148,42 @@ final class EventAnnouncements
         return $e;
     }
 
+    /**
+     * Les équipes classées, dans l'ordre des places (les non classées ensuite).
+     *
+     * @param list<Result> $results
+     * @return list<array{name: string, place: ?int, points: int, members: list<string>, kamasWon: ?int}>
+     */
+    private function teamRows(array $results): array
+    {
+        $teams = [];
+        foreach ($results as $r) {
+            $team = $r->getTeam();
+            if ($team === null || $r->getUser() === null) {
+                continue;
+            }
+            $teams[$team->getId()] ??= ['name' => $this->teamBell->name($team), 'place' => $r->getPlace(), 'points' => $r->getPoints(), 'members' => [], 'kamasWon' => $team->getKamasWon()];
+            $teams[$team->getId()]['members'][] = $r->getCharacter()?->getPseudo() ?? $this->names->of($r->getUser());
+        }
+        $rows = array_values($teams);
+        usort($rows, fn ($a, $b) => [$a['place'] === null, $a['place']] <=> [$b['place'] === null, $b['place']]);
+
+        return $rows;
+    }
+
     private function resultText(CommunityEvent $e, Result $r, bool $corrected): string
     {
         $what = sprintf('%s de « %s »', $corrected ? 'Résultats corrigés' : 'Résultats', $e->getTitle());
         $points = $e->countsForSeason() ? sprintf(' (%d pts)', $r->getPoints()) : '';
+        if ($r->getTeam() !== null) {
+            // Par équipes : la place de l'équipe, ta part des gains, tes points.
+            $team = $this->teamBell->name($r->getTeam());
+            $share = $r->getKamasWon() ? sprintf(', ta part : %s', EventFormat::kamas($r->getKamasWon())) : '';
+
+            return $r->getPlace() !== null
+                ? sprintf('%s : « %s » est %s%s%s', $what, $team, EventFormat::place($r->getPlace(), true), $share, $points)
+                : sprintf('%s : merci à « %s »%s', $what, $team, $points);
+        }
 
         return $r->getPlace() !== null
             ? sprintf('%s : tu es %s%s', $what, EventFormat::place($r->getPlace()), $points)

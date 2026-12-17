@@ -25,6 +25,8 @@ final class CommunityEventNotifier
     private const FOOTER = 'Erebor · Événements';
     /** Le blason de la guilde (frontend/public), à côté du titre d'un événement sans illustration. */
     private const LOGO = '/og-image.png';
+    /** Les équipes montrées une à une dans « Annoncer les équipes » (le reste est sur le site). */
+    private const TEAM_FIELDS = 12;
 
     public function __construct(
         private readonly DiscordPublisher $discord,
@@ -41,6 +43,9 @@ final class CommunityEventNotifier
         }
         if ($e->getLocation()) {
             $fields[] = ['name' => 'Rendez-vous', 'value' => $e->getLocation(), 'inline' => true];
+        }
+        if ($e->isTeam()) {
+            $fields[] = ['name' => 'Par équipes', 'value' => self::teamHow($e), 'inline' => false];
         }
         $fields[] = ['name' => 'Cagnotte', 'value' => $this->pot($e), 'inline' => true];
         $fields[] = ['name' => 'Points', 'value' => $e->countsForSeason() ? 'Compte pour la saison ' . $e->getSeason() : 'Pour le plaisir', 'inline' => true];
@@ -185,6 +190,78 @@ final class CommunityEventNotifier
             $this->button($e, 'Voir les résultats', '#resultats'),
             $e->countsForSeason() ? ['label' => 'Le classement de la saison', 'url' => $this->discord->link('/evenements/classement')] : null,
         ]));
+    }
+
+    /**
+     * « Annoncer les équipes » (tirage au sort, spec 12.1 § 10) : chaque équipe, son capitaine et
+     * ses membres.
+     *
+     * @param list<array{name: string, captain: ?string, members: list<string>}> $teams
+     */
+    public function teams(CommunityEvent $e, array $teams): void
+    {
+        $fields = [];
+        foreach (array_slice($teams, 0, self::TEAM_FIELDS) as $team) {
+            $fields[] = ['name' => $team['name'], 'value' => self::members($team['members'], $team['captain']), 'inline' => true];
+        }
+        $more = count($teams) - count($fields);
+        $this->post($e, 'event_teams', [
+            'title' => sprintf('Les équipes de « %s »', $e->getTitle()),
+            'description' => sprintf('%d équipe%s tirée%s au sort parmi les présents. 👑 : le capitaine.%s', count($teams), count($teams) > 1 ? 's' : '', count($teams) > 1 ? 's' : '', $more > 0 ? sprintf(' Les %d autres sont sur le site.', $more) : ''),
+            'color' => DiscordPublisher::GOLD,
+            'fields' => $fields,
+        ], [$this->button($e, 'Voir les équipes', '#equipes'), $this->view($e)]);
+    }
+
+    /**
+     * Les résultats par équipe (spec 12.1 § 10) : le podium des équipes, avec leurs membres.
+     *
+     * @param list<array{name: string, place: ?int, points: int, members: list<string>, kamasWon: ?int}> $teams
+     */
+    public function teamResults(CommunityEvent $e, array $teams, ?Draw $draw, int $participants, bool $corrected): void
+    {
+        $ranked = array_values(array_filter($teams, fn ($t) => $t['place'] !== null && $t['place'] <= 3));
+        $medals = [1 => '🥇', 2 => '🥈', 3 => '🥉'];
+        $lines = array_map(fn ($t) => sprintf('%s **%s** · %s%s', $medals[$t['place']], $t['name'], $e->countsForSeason() ? $t['points'] . ' pts chacun' : EventFormat::place($t['place']), $t['kamasWon'] ? ' · ' . EventFormat::kamas($t['kamasWon']) : '') . "\n" . self::members($t['members'], null), $ranked);
+        if ($draw !== null) {
+            array_unshift($lines, sprintf('Numéro tiré : **%d**', $draw->getNumber()));
+        }
+        $fields = [];
+        if ($lines !== []) {
+            $fields[] = ['name' => $draw !== null ? 'Tirage' : 'Podium', 'value' => DiscordPublisher::lines($lines, 8), 'inline' => false];
+        }
+        $fields[] = ['name' => 'Équipes', 'value' => (string) count($teams), 'inline' => true];
+        $fields[] = ['name' => 'Participants', 'value' => (string) $participants, 'inline' => true];
+        $fields[] = ['name' => 'Cagnotte', 'value' => $this->pot($e), 'inline' => true];
+        $winners = array_values(array_unique(array_map(fn ($t) => $t['name'], array_filter($ranked, fn ($t) => $t['place'] === 1))));
+
+        $this->post($e, $corrected ? 'event_results_corrected' : 'event_results', [
+            'title' => sprintf('%s · %s', $corrected ? 'Résultats corrigés' : 'Résultats', $e->getTitle()),
+            'description' => $winners === [] ? 'Merci à toutes les équipes !' : sprintf('Bravo à %s !', implode(', ', $winners)),
+            'color' => DiscordPublisher::GOLD,
+            'fields' => $fields,
+        ], array_filter([
+            $this->button($e, 'Voir les résultats', '#resultats'),
+            $e->countsForSeason() ? ['label' => 'Le classement de la saison', 'url' => $this->discord->link('/evenements/classement')] : null,
+        ]));
+    }
+
+    /** « De 2 à 4, crée ton équipe… » : la taille et comment s'inscrire. */
+    public static function teamHow(CommunityEvent $e): string
+    {
+        $size = $e->getTeamMin() === $e->getTeamMax()
+            ? sprintf('Par équipes de %d', $e->getTeamMax())
+            : sprintf('Par équipes de %d à %d', $e->getTeamMin(), $e->getTeamMax());
+
+        return $e->isDrawTeams()
+            ? $size . ', tirées au sort parmi les présents : inscris-toi seul, les équipes seront annoncées le jour J.'
+            : $size . ' : crée ton équipe et invite tes coéquipiers, ou rejoins une équipe ouverte, sur le site.';
+    }
+
+    /** @param list<string> $members */
+    private static function members(array $members, ?string $captain): string
+    {
+        return DiscordPublisher::lines(array_map(fn (string $m) => ($m === $captain ? '👑 ' : '• ') . $m, $members), 8, 300) ?: '—';
     }
 
     public function cancelled(CommunityEvent $e): void
