@@ -19,11 +19,14 @@
             <span class="ml-name">{{ item.title }}</span>
             <span class="ml-line" :class="`ml-line--${tone(item)}`">{{ listLine(item, now) }}</span>
           </span>
-          <span v-if="pendingBadge(item)" class="eg-badge" :class="`eg-badge--${pendingBadge(item).tone}`">{{ pendingBadge(item).label }}</span>
+          <span class="ml-badges">
+            <TeamChip :event="item" short />
+            <span v-if="pendingBadge(item)" class="eg-badge" :class="`eg-badge--${pendingBadge(item).tone}`">{{ pendingBadge(item).label }}</span>
+          </span>
         </button>
       </li>
     </ul>
-    <p class="eg-help">Les gestionnaires voient tout. Un brouillon n’est visible que d’eux.</p>
+    <p class="eg-help">Les gestionnaires voient tout. Un brouillon n’est visible que d’eux. « Par équipes » marque les événements en équipes, ici et sur les cartes publiques.</p>
   </FramePanel>
 </template>
 
@@ -32,6 +35,7 @@
 // leur moment et ce qui attend (« Résultats », « Sondage »).
 import FramePanel from '@/components/royaume/FramePanel.vue';
 import EventIllustration from '../EventIllustration.vue';
+import TeamChip from '../equipes/TeamChip.vue';
 import { momentPill } from '@/utils/events';
 import { listLine, pendingBadge } from '@/utils/eventsManage';
 import './gestion.css';
@@ -68,4 +72,6 @@ const tone = (item) => (item.moment === 'RESULTS_PENDING' ? 'red' : momentPill(i
 .ml-line--blue { color: var(--er-el-eau); }
 .ml-line--gold { color: var(--er-gold-light); }
 .ml-line--red { color: var(--er-red-bright); }
+.ml-badges { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex: none; }
+.ml-badges:empty { display: none; }
 </style>

@@ -19,9 +19,10 @@
         <circle cx="12" cy="12" r="2" />
         <path d="M12 3.5v6.5M12 14v6.5M3.5 12H10M14 12h6.5M6 6l4.6 4.6M13.4 13.4 18 18M18 6l-4.6 4.6M10.6 13.4 6 18" />
       </template>
-      <template v-else-if="glyph === 'eye'">
-        <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" />
-        <circle cx="12" cy="12" r="3" />
+      <template v-else-if="glyph === 'compass'">
+        <circle cx="12" cy="12" r="8.5" />
+        <path d="M15.5 8.5l-2 5-5 2 2-5z" />
+        <path d="M12 3.5v1.5M12 19v1.5M3.5 12H5M19 12h1.5" />
       </template>
       <path v-else d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" />
     </g>

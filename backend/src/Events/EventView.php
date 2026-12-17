@@ -38,6 +38,8 @@ final class EventView
         private readonly EventRankingQueries $ranking,
         private readonly TypePollService $typePolls,
         private readonly MediaUrls $media,
+        private readonly TeamView $teamView,
+        private readonly TeamService $teams,
     ) {
     }
 
@@ -92,6 +94,7 @@ final class EventView
             }
         }
         $characters = $this->people->characters($characterIds);
+        $teamCounts = $this->teamView->counts($ids);
         $hosts = $this->people->mains(array_filter(array_map(fn (CommunityEvent $e) => $e->getHost()?->getId(), $events)));
         $person = fn (array $p) => EventPeople::person($p['userId'], $characters[$p['characterId']] ?? null);
 
@@ -131,7 +134,8 @@ final class EventView
                 'winners' => array_map($person, $winners[$id] ?? []),
                 'cancelReason' => $e->getCancelReason(),
                 'cancelledAt' => self::iso($e->getCancelledAt()),
-            ];
+                'teamCount' => $e->isTeam() ? ($teamCounts[$id] ?? 0) : null,
+            ] + TeamView::settings($e);
         }
 
         return $out;
@@ -158,6 +162,9 @@ final class EventView
             }
             if ($canManage) {
                 $row['present'] = $r->getPresent();
+            }
+            if ($e->isTeam() && ($canManage || !$e->isDrawTeams() || $e->getTeamsAnnouncedAt() !== null)) {
+                $row['teamId'] = $r->getTeam()?->getId();
             }
 
             return $row;
@@ -186,8 +193,13 @@ final class EventView
                 'registeredAt' => self::iso($mine->getRegisteredAt()),
                 'waitlistPosition' => $position,
             ] : null,
-            'canRegister' => !$e->isSkin() && EventMoment::registrationOpen($e, $now) && !($mine?->isActive()),
+            'canRegister' => !$e->isSkin() && !$e->isFreeTeams() && EventMoment::registrationOpen($e, $now) && !($mine?->isActive()),
+            // Équipes libres (lot 12.1) : créer son équipe, tant qu'il reste une place d'équipe.
+            'canCreateTeam' => $e->isFreeTeams() && EventMoment::registrationOpen($e, $now) && !($mine?->isActive()) && !$this->registrations->isFull($e),
         ];
+
+        // Les équipes (lot 12.1) : la liste, mon équipe, mes invitations.
+        $view = array_merge($view, $this->teamView->forDetail($e, $viewer, $canManage));
 
         // La cagnotte (montant saisi par l'animateur, décision du 16 décembre 2026).
         $history = $this->pot->history($e);
@@ -202,7 +214,7 @@ final class EventView
         $view['poll'] = $e->getStatus() === V::POLL || ($canManage && $e->isDraft()) ? $this->poll($e, $viewer, $canManage) : null;
 
         // Les résultats, une fois publiés.
-        $view['results'] = $e->isClosed() ? $this->resultLines($this->results->results($e)) : null;
+        $view['results'] = $e->isClosed() ? $this->resultLines($e, $this->results->results($e)) : null;
 
         // Le loto : la plage et les tirages.
         $view['loto'] = $e->isLoto() ? $this->draws($e) : null;
@@ -230,6 +242,11 @@ final class EventView
         $mains = $this->people->mains(array_map(fn ($s) => $s->getUser()->getId(), $entries));
         $myVotes = array_flip($this->skins->myVotes($e, $viewer));
         $tally = $e->isClosed() ? array_column($this->skins->tally($e), null, 'entryId') : [];
+        // Par équipes (lot 12.1) : l'équipe de chaque skin, « Ton coéquipier » sur ceux de mon équipe.
+        $showTeams = $e->isTeam() && (!$e->isDrawTeams() || $e->getTeamsAnnouncedAt() !== null);
+        $teamOf = $showTeams ? $this->skins->teamsByUser($e) : [];
+        $teamNames = $showTeams ? $this->teamView->names($e) : [];
+        $myTeam = $teamOf[$viewer->getId()] ?? null;
         $items = [];
         foreach ($entries as $s) {
             $item = $this->entry($s->getId(), $s->getTitle(), $s->getMedia()->getHash()) + [
@@ -240,6 +257,11 @@ final class EventView
                 'width' => $s->getMedia()->getWidth(),
                 'height' => $s->getMedia()->getHeight(),
             ];
+            if ($showTeams) {
+                $teamId = $teamOf[$s->getUser()->getId()] ?? null;
+                $item['team'] = $teamId !== null ? ['id' => $teamId, 'name' => $teamNames[$teamId] ?? null] : null;
+                $item['teammate'] = $teamId !== null && $teamId === $myTeam && !$item['mine'];
+            }
             if ($e->isClosed()) {
                 $t = $tally[$s->getId()];
                 $item += ['votes' => $t['votes'], 'penalty' => $t['penalty'], 'penaltyReason' => $s->getPenaltyReason(), 'net' => $t['net'], 'place' => $t['place']];
@@ -250,8 +272,16 @@ final class EventView
             usort($items, fn ($a, $b) => [$a['place'] === null, $a['place'], $a['id']] <=> [$b['place'] === null, $b['place'], $b['id']]);
         }
 
+        $teamTally = null;
+        if ($e->isClosed() && $e->isTeam()) {
+            $present = $this->results->presentTeams($e)['teams'];
+            $teamTally = array_map(fn (array $row) => $row + ['name' => $teamNames[$row['teamId']] ?? null], $this->skins->teamTally($e, array_keys(array_filter($present, fn ($t) => $t['classable']))));
+        }
+
         return [
             'items' => $items,
+            'teamTally' => $teamTally,
+            'teamsPending' => $e->isDrawTeams() && $e->getTeamsAnnouncedAt() === null,
             'votesPerMember' => $e->getSkinVotesPerMember(),
             'myVotes' => array_keys($myVotes),
             'voteOpen' => EventMoment::voteOpen($e, $this->clock->now()),
@@ -282,6 +312,7 @@ final class EventView
                 'rangeMax' => $d->getRangeMax(),
                 'drawnAt' => self::iso($d->getDrawnAt()),
                 'winners' => array_map(fn (int $id) => EventPeople::person($id, $characters[$registrations[$id] ?? 0] ?? null), $d->getWinnerUserIds()),
+                'winnerTeamIds' => $d->getWinnerTeamIds(),
             ], $draws),
         ];
     }
@@ -431,11 +462,13 @@ final class EventView
     /** @param list<CommunityEvent> $events */
     public function adminList(array $events, User $viewer): array
     {
+        $events = array_values($events);
         $cards = $this->cards($events, $viewer);
         foreach ($cards as $i => $card) {
             $cards[$i]['pending'] = [
                 'results' => $card['moment'] === V::M_RESULTS_PENDING,
                 'poll' => $card['moment'] === V::M_POLL,
+                'teams' => $this->teams->needsSettling($events[$i]),
             ];
         }
 
@@ -459,7 +492,7 @@ final class EventView
             'publishedAt' => self::iso($e->getPublishedAt()),
             'closedAt' => self::iso($e->getClosedAt()),
             'createdAt' => self::iso($e->getCreatedAt()),
-        ];
+        ] + TeamView::settings($e);
         $view['poll'] = $this->poll($e, $viewer, true);
 
         $history = $this->pot->history($e);
@@ -487,10 +520,20 @@ final class EventView
                 $delivered[$r->getUser()->getId()] = self::iso($r->getDeliveredAt());
             }
         }
-        $view['resultsDraft'] = array_map(fn (array $row) => $row + [
-            'person' => EventPeople::person($row['userId'], $characters[$presents[$row['userId']]->getCharacter()?->getId()] ?? null),
-            'deliveredAt' => $delivered[$row['userId']] ?? null,
-        ], $proposal);
+        $person = fn (int $userId) => EventPeople::person($userId, $characters[$presents[$userId]->getCharacter()?->getId()] ?? null);
+        if ($e->isTeam()) {
+            // Une ligne par équipe (lot 12.1) : ses présents, chacun avec « remis ».
+            $names = $this->teamView->names($e);
+            $view['resultsDraft'] = array_map(fn (array $row) => $row + [
+                'name' => $row['teamId'] !== null ? ($names[$row['teamId']] ?? null) : null,
+                'people' => array_map(fn (int $id) => $person($id) + ['deliveredAt' => $delivered[$id] ?? null], $row['members']),
+            ], $proposal);
+        } else {
+            $view['resultsDraft'] = array_map(fn (array $row) => $row + [
+                'person' => $person($row['userId']),
+                'deliveredAt' => $delivered[$row['userId']] ?? null,
+            ], $proposal);
+        }
         $absents = array_filter($this->registrations->active($e), fn (Registration $r) => $r->isRegistered() && $r->getPresent() === false);
         $absentCharacters = $this->people->characters(array_map(fn (Registration $r) => $r->getCharacter()?->getId(), $absents));
         $view['absents'] = array_values(array_map(fn (Registration $r) => EventPeople::person($r->getUser()->getId(), $absentCharacters[$r->getCharacter()?->getId()] ?? null), $absents));
@@ -563,11 +606,12 @@ final class EventView
     }
 
     /** @param list<Result> $results */
-    private function resultLines(array $results): array
+    private function resultLines(CommunityEvent $e, array $results): array
     {
         $characters = $this->people->characters(array_map(fn (Result $r) => $r->getCharacter()?->getId(), $results));
+        $names = $e->isTeam() ? $this->teamView->names($e) : [];
 
-        return array_map(fn (Result $r) => [
+        return array_map(fn (Result $r) => ($e->isTeam() ? ['team' => $r->getTeam() ? ['id' => $r->getTeam()->getId(), 'name' => $names[$r->getTeam()->getId()] ?? null, 'kamasWon' => $r->getTeam()->getKamasWon()] : null] : []) + [
             'person' => EventPeople::person($r->getUser()?->getId(), $characters[$r->getCharacter()?->getId()] ?? null),
             'place' => $r->getPlace(),
             'points' => $r->getPoints(),

@@ -62,10 +62,10 @@ final class EventFormat
         return number_format($kamas, 0, ',', "\u{202F}") . ' kamas';
     }
 
-    /** « 1ᵉʳ », « 2ᵉ » */
-    public static function place(int $place): string
+    /** « 1ᵉʳ », « 2ᵉ » ; au féminin (une équipe) « 1ʳᵉ ». */
+    public static function place(int $place, bool $feminine = false): string
     {
-        return $place === 1 ? '1ᵉʳ' : $place . 'ᵉ';
+        return $place === 1 ? ($feminine ? '1ʳᵉ' : '1ᵉʳ') : $place . 'ᵉ';
     }
 
     /** Quand : la date, ou pour un skin la période du vote. */

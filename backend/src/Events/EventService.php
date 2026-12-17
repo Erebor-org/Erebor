@@ -297,6 +297,7 @@ final class EventService
                 $e->{$setter}($data[$key]);
             }
         }
+        $this->applyParticipation($e, $data);
         if ($e->isSkin() && $e->getSkinVoteEndsAt() !== null) {
             $e->setEndsAt($e->getSkinVoteEndsAt()); // la fin du concours est la fin du vote (§ 3)
         }
@@ -378,6 +379,66 @@ final class EventService
         }
 
         return $slot;
+    }
+
+    /**
+     * La participation (lot 12.1, spec 12.1 § 2) : `participation`, `teamFormation`, `teamMin`,
+     * `teamMax`. Modifiable tant que personne n'est inscrit (inscriptions actives, réponse 10) ; en
+     * tirage au sort, la taille change encore, pour retirer au sort, jusqu'aux résultats.
+     *
+     * @param array<string, mixed> $data
+     */
+    private function applyParticipation(CommunityEvent $e, array $data): void
+    {
+        $keys = ['participation', 'teamFormation', 'teamMin', 'teamMax'];
+        if (array_intersect($keys, array_keys($data)) === []) {
+            return;
+        }
+        $participation = array_key_exists('participation', $data) ? $data['participation'] : $e->getParticipation();
+        if (!is_string($participation) || !in_array($participation, V::PARTICIPATIONS, true)) {
+            throw EventError::invalid('La participation est individuelle ou par équipes.');
+        }
+        $formation = $min = $max = null;
+        if ($participation === V::TEAM) {
+            $formation = array_key_exists('teamFormation', $data) ? $data['teamFormation'] : ($e->getTeamFormation() ?? V::FREE);
+            if (!is_string($formation) || !in_array($formation, V::FORMATIONS, true)) {
+                throw EventError::invalid('Les équipes sont libres ou tirées au sort.');
+            }
+            $min = array_key_exists('teamMin', $data) ? $data['teamMin'] : ($e->getTeamMin() ?? V::TEAM_MIN_DEFAULT);
+            $max = array_key_exists('teamMax', $data) ? $data['teamMax'] : ($e->getTeamMax() ?? V::TEAM_MAX_DEFAULT);
+            foreach ([$min, $max] as $size) {
+                if (!is_int($size) || $size < V::TEAM_SIZE_MIN || $size > V::TEAM_SIZE_MAX) {
+                    throw EventError::invalid(sprintf('Une équipe a de %d à %d membres.', V::TEAM_SIZE_MIN, V::TEAM_SIZE_MAX));
+                }
+            }
+            if ($min > $max) {
+                throw EventError::invalid('« Au moins » ne dépasse pas « au plus ».');
+            }
+        }
+        $unchanged = $participation === $e->getParticipation() && $formation === $e->getTeamFormation() && $min === $e->getTeamMin() && $max === $e->getTeamMax();
+        if ($unchanged) {
+            return;
+        }
+        if ($e->getId() !== null && $this->hasActiveRegistrations($e)) {
+            $sizeOnly = $participation === $e->getParticipation() && $formation === $e->getTeamFormation();
+            // En tirage, la taille change encore (pour retirer au sort si une équipe est trop
+            // petite), tant qu'aucun résultat n'est saisi.
+            $entered = $this->em->getConnection()->fetchOne('SELECT count(*) FROM community_event_result WHERE event_id = :e', ['e' => $e->getId()]) > 0;
+            if (!($sizeOnly && $e->isDrawTeams() && !$entered)) {
+                throw EventError::conflict('participation_locked', $e->isDrawTeams() && $sizeOnly
+                    ? 'Des résultats sont saisis : la taille des équipes ne change plus.'
+                    : 'Des membres sont inscrits : la participation ne change plus.');
+            }
+        }
+        $e->setParticipation($participation, $formation, $min, $max);
+    }
+
+    private function hasActiveRegistrations(CommunityEvent $e): bool
+    {
+        return (int) $this->em->getConnection()->fetchOne(
+            'SELECT count(*) FROM community_event_registration WHERE event_id = :e AND status <> :w',
+            ['e' => $e->getId(), 'w' => V::WITHDRAWN],
+        ) > 0;
     }
 
     private function hasActivity(CommunityEvent $e): bool

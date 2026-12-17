@@ -116,7 +116,7 @@ class EventAnnouncementsTest extends EventsTestCase
     public function testThePollItsReminderAndTheChosenSlot(): void
     {
         $animator = $this->member('Faldor', ['ROLE_ANIMATEUR']);
-        $e = $this->requestAs($animator, 'POST', '/admin/events', ['type' => V::CACHE, 'title' => 'Cache-cache à Bonta']);
+        $e = $this->requestAs($animator, 'POST', '/admin/events', ['type' => V::ORIENTATION, 'title' => 'Course d\'orientation à Bonta']);
         $id = $e['id'];
         $this->requestAs($animator, 'POST', "/admin/events/$id/poll/remind");
         $this->assertSame(422, $this->status(), 'pas de sondage ouvert');
@@ -137,7 +137,7 @@ class EventAnnouncementsTest extends EventsTestCase
         $this->assertSame(200, $this->status());
 
         $this->assertSame([Bell::DATE_CHOSEN], array_column($this->bell($ondine), 'type'), 'qui a répondu, quelle que soit sa réponse');
-        $this->assertSame('« Cache-cache à Bonta » aura lieu lundi 28 décembre à 20 h 30', $this->bell($ondine)[0]['text']);
+        $this->assertSame('« Course d\'orientation à Bonta » aura lieu lundi 28 décembre à 20 h 30', $this->bell($ondine)[0]['text']);
         $this->assertSame([], $this->bell($quiet));
         $this->assertSame('event_published', self::last($this->channel())['event'] ?? null);
     }

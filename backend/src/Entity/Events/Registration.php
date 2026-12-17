@@ -19,6 +19,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'community_event_registration')]
 #[ORM\UniqueConstraint(name: 'uniq_community_event_registration', columns: ['event_id', 'user_id'])]
 #[ORM\Index(name: 'idx_community_event_registration_queue', columns: ['event_id', 'status', 'registered_at'])]
+#[ORM\Index(name: 'idx_community_event_registration_team', columns: ['team_id'])]
 class Registration
 {
     #[ORM\Id]
@@ -37,6 +38,11 @@ class Registration
     #[ORM\ManyToOne(targetEntity: Characters::class)]
     #[ORM\JoinColumn(name: 'character_id', referencedColumnName: 'id', nullable: true, onDelete: 'SET NULL')]
     private ?Characters $character;
+
+    /** L'équipe (lot 12.1) : null en individuel, et en tirage avant le tirage. */
+    #[ORM\ManyToOne(targetEntity: Team::class)]
+    #[ORM\JoinColumn(name: 'team_id', referencedColumnName: 'id', nullable: true, onDelete: 'SET NULL')]
+    private ?Team $team = null;
 
     #[ORM\Column(type: 'string', length: 10)]
     private string $status;
@@ -80,6 +86,8 @@ class Registration
     public function countsAsPresent(): bool { return $this->status === V::REGISTERED && $this->present !== false; }
     public function getProspection(): ?int { return $this->prospection; }
     public function setProspection(?int $prospection): self { $this->prospection = $prospection; return $this; }
+    public function getTeam(): ?Team { return $this->team; }
+    public function setTeam(?Team $team): self { $this->team = $team; return $this; }
     public function getRegisteredAt(): \DateTimeImmutable { return $this->registeredAt; }
     public function getWithdrawnAt(): ?\DateTimeImmutable { return $this->withdrawnAt; }
     public function getDmRemindedAt(): ?\DateTimeImmutable { return $this->dmRemindedAt; }

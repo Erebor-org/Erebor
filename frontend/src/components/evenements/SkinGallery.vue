@@ -13,7 +13,23 @@
       <p v-if="!data.items.length" class="sg-note">Aucun skin déposé pour l’instant.</p>
 
       <!-- Le podium, une fois les résultats publiés. -->
-      <ol v-if="revealed && podium.length" class="sg-podium" aria-label="Le podium du concours">
+      <!-- Par équipes (lot 12.1, R3) : le classement des équipes, avec le détail de leurs skins. -->
+      <ol v-if="revealed && data.teamTally?.length" class="sg-teams" aria-label="Le classement des équipes">
+        <li v-for="row in data.teamTally" :key="row.teamId" class="sg-team-row" :class="{ 'is-first': row.place === 1 }">
+          <span v-if="row.place" class="sg-place sg-place--inline" :class="`sg-place--${row.place}`">{{ placeText(row.place) }}</span>
+          <span class="sg-team-name">{{ row.name }}</span>
+          <span class="sg-team-skins">
+            <button v-for="item in entriesOf(row)" :key="item.id" type="button" class="sg-team-thumb" :aria-label="`Agrandir le skin de ${item.author.pseudo} (${item.net} vote${item.net > 1 ? 's' : ''})`" @click="openAt(item)">
+              <img :src="mediaUrl(item.thumbUrl)" alt="" loading="lazy" />
+              <span class="sg-team-net" aria-hidden="true">{{ item.net }}</span>
+            </button>
+          </span>
+          <span class="sg-score sg-team-score">{{ row.net }} vote{{ row.net > 1 ? 's' : '' }}</span>
+        </li>
+      </ol>
+      <p v-if="data.teamsPending" class="sg-note">Les équipes seront tirées au sort parmi les skins déposés : la galerie se regroupe une fois les équipes annoncées.</p>
+
+      <ol v-if="revealed && podium.length && !teamMode" class="sg-podium" aria-label="Le podium du concours">
         <li v-for="item in podium" :key="item.id" class="sg-step" :class="`sg-step--${item.place}`">
           <button type="button" class="sg-step-img" :aria-label="`Agrandir le skin de ${item.author.pseudo}`" @click="openAt(item)">
             <img :src="mediaUrl(item.thumbUrl)" alt="" loading="lazy" />
@@ -24,8 +40,10 @@
         </li>
       </ol>
 
-      <ul v-if="data.items.length" class="sg-grid">
-        <li v-for="item in data.items" :key="item.id" class="sg-item" :class="{ 'is-mine': item.mine, 'is-voted': item.myVote, 'is-out': item.disqualified }">
+      <template v-for="g in groups" :key="g.team?.id ?? 'all'">
+      <h3 v-if="teamMode" class="sg-group" :class="{ 'is-mine': g.mine }">{{ g.team ? g.team.name : 'Sans équipe' }}<span v-if="g.mine" class="sg-group-mine"> · ton équipe</span></h3>
+      <ul v-if="g.items.length" class="sg-grid">
+        <li v-for="item in g.items" :key="item.id" class="sg-item" :class="{ 'is-mine': item.mine, 'is-voted': item.myVote, 'is-out': item.disqualified }">
           <button type="button" class="sg-img" :aria-label="`Agrandir le skin de ${item.author.pseudo}`" @click="openAt(item)">
             <img :src="mediaUrl(item.thumbUrl)" alt="" loading="lazy" />
             <span v-if="revealed && item.place" class="sg-place" :class="`sg-place--${item.place}`">{{ placeText(item.place) }}</span>
@@ -40,6 +58,7 @@
           </div>
           <span v-if="item.disqualified" class="sg-flag">Exclu</span>
           <span v-else-if="item.mine" class="sg-flag sg-flag--mine">Ton skin</span>
+          <span v-else-if="item.teammate" class="sg-flag sg-flag--mine">Ton coéquipier</span>
           <button
             v-else-if="voteOpen"
             type="button"
@@ -53,6 +72,8 @@
           </button>
         </li>
       </ul>
+      </template>
+      <p v-if="teamMode && voteOpen" class="sg-note">On ne vote ni pour soi ni pour ses coéquipiers. Le score d’une équipe est la somme des votes de ses skins.</p>
       <p v-if="voteOpen && full" class="sg-note">Tu as donné tes {{ data.votesPerMember }} votes. Retire un vote pour en donner un autre.</p>
       <p v-if="!revealed && data.items.length" class="sg-note">Les votes restent secrets jusqu’aux résultats.</p>
       <p class="sg-error" aria-live="polite">{{ error }}</p>
@@ -82,6 +103,7 @@ import EventPanel from './EventPanel.vue';
 import PersonName from './PersonName.vue';
 import { eventsError, skins } from '@/services/eventsApi';
 import { mediaUrl, placeText } from '@/utils/events';
+import { skinsByTeam } from '@/utils/eventsTeams';
 
 const props = defineProps({
   event: { type: Object, required: true },
@@ -101,6 +123,9 @@ const voteOpen = computed(() => Boolean(data.value?.voteOpen));
 const revealed = computed(() => Boolean(data.value?.revealed));
 const full = computed(() => data.value && data.value.myVotes.length >= data.value.votesPerMember);
 const badge = computed(() => (data.value ? `${data.value.items.length} skin${data.value.items.length > 1 ? 's' : ''} en lice` : ''));
+const teamMode = computed(() => Boolean(data.value?.items.some((i) => i.team)));
+const groups = computed(() => (teamMode.value ? skinsByTeam(data.value.items) : [{ team: null, items: data.value?.items ?? [], mine: false }]));
+const entriesOf = (row) => row.entries.map((id) => data.value.items.find((i) => i.id === id)).filter(Boolean);
 const podium = computed(() => {
   const byPlace = (p) => data.value.items.find((i) => i.place === p);
   return [2, 1, 3].map(byPlace).filter(Boolean);
@@ -191,6 +216,20 @@ defineExpose({ load });
 .sg-vote.is-on { background: var(--er-gold); color: var(--er-on-gold); }
 .sg-vote:disabled { opacity: .45; cursor: not-allowed; }
 .sg-note { margin: 0; font-size: 13px; color: var(--er-muted); }
+.sg-teams { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.sg-team-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 10px 12px; border: 1px solid var(--er-line); }
+.sg-team-row.is-first { border-color: var(--er-medal-gold); background: color-mix(in srgb, var(--er-medal-gold) 8%, transparent); }
+.sg-place--inline { position: static; }
+.sg-team-name { flex: 1; min-width: 140px; font-family: var(--er-font-display); font-size: 17px; font-weight: 700; color: var(--er-gold-pale); }
+.sg-team-skins { display: flex; gap: 6px; }
+.sg-team-thumb { position: relative; width: 48px; aspect-ratio: 4 / 5; padding: 0; border: 1px solid var(--er-line); background: none; cursor: pointer; }
+.sg-team-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.sg-team-thumb:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.sg-team-net { position: absolute; right: 0; bottom: 0; padding: 0 4px; font-size: 11px; font-weight: 700; background: var(--er-bg); color: var(--er-gold-pale); }
+.sg-team-score { white-space: nowrap; }
+.sg-group { margin: 6px 0 0; font-family: var(--er-font-display); font-size: 13px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--er-gold); }
+.sg-group.is-mine { color: var(--er-gold-light); }
+.sg-group-mine { letter-spacing: .06em; text-transform: none; font-family: var(--er-font-body); font-weight: 400; }
 .sg-error { margin: 0; font-size: 14px; color: var(--er-red-bright); }
 .sg-error:empty { display: none; }
 

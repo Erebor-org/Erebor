@@ -12,14 +12,14 @@ final class EventVocabulary
     public const SKIN = 'SKIN';
     public const TOURNOI = 'TOURNOI';
     public const LOTO = 'LOTO';
-    public const CACHE = 'CACHE';
+    public const ORIENTATION = 'ORIENTATION';
     public const AUTRE = 'AUTRE';
     public const TYPES = [
         self::QUIZ => 'Quiz',
         self::SKIN => 'Concours de skin',
         self::TOURNOI => 'Tournoi',
         self::LOTO => 'Loto Skeunk',
-        self::CACHE => 'Cache-cache',
+        self::ORIENTATION => 'Course d\'orientation',
         self::AUTRE => 'Autre',
     ];
 
@@ -50,6 +50,19 @@ final class EventVocabulary
     public const REGISTERED = 'REGISTERED';
     public const WAITLIST = 'WAITLIST';
     public const WITHDRAWN = 'WITHDRAWN';
+
+    // Participation (lot 12.1, spec 12.1 § 2).
+    public const INDIVIDUAL = 'INDIVIDUAL';
+    public const TEAM = 'TEAM';
+    public const PARTICIPATIONS = [self::INDIVIDUAL, self::TEAM];
+    public const FREE = 'FREE';
+    public const DRAW = 'DRAW';
+    public const FORMATIONS = [self::FREE, self::DRAW];
+    public const TEAM_SIZE_MIN = 1;
+    public const TEAM_SIZE_MAX = 8;
+    public const TEAM_MIN_DEFAULT = 2;
+    public const TEAM_MAX_DEFAULT = 4;
+    public const TEAM_NAME_MAX = 40;
 
     // Sondage de date.
     public const YES = 'YES';

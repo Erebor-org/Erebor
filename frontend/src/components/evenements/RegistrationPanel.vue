@@ -29,6 +29,14 @@
           </div>
         </form>
         <p v-else-if="loto && mine.prospection !== null" class="rp-text">Prospection déclarée : <strong>{{ mine.prospection }}</strong></p>
+        <!-- Au tirage (lot 12.1) : « Ton équipe » une fois les équipes annoncées. -->
+        <div v-if="event.myTeam" class="rp-team">
+          <span class="rp-label">Ton équipe</span>
+          <strong class="rp-team-name">{{ event.myTeam.name }}</strong>
+          <span class="rp-text">avec {{ teammates }}</span>
+          <a href="#equipes" class="tv-link rp-team-link">Voir les équipes</a>
+        </div>
+        <p v-else-if="drawTeams && mine.status !== 'WAITLIST'" class="rp-note">Les équipes sont tirées au sort le jour J, parmi les présents. La cloche te donne la tienne.</p>
         <ButtonRoyal v-if="open" variant="secondary" size="sm" :disabled="busy" @click="withdraw">Me désinscrire</ButtonRoyal>
         <p v-else class="rp-note">Les inscriptions sont closes : pour te retirer, préviens l’animateur.</p>
       </template>
@@ -41,6 +49,7 @@
           <p class="rp-note">L’animateur la vérifie en jeu avant le donjon. Tu peux la modifier jusqu’à la clôture.</p>
         </div>
         <ButtonRoyal type="submit" block :disabled="busy">{{ full ? 'M’inscrire sur la liste d’attente' : 'Je m’inscris' }}</ButtonRoyal>
+        <p v-if="drawTeams" class="rp-note">Par équipes {{ teamSizeText(event) }}, tirées au sort le jour J : tu t’inscris seul.</p>
         <p v-if="full" class="rp-note">Les {{ event.capacity }} places sont prises : tu passes inscrit dès qu’une place se libère.</p>
       </form>
 
@@ -62,6 +71,7 @@ import EventCountdown from './EventCountdown.vue';
 import EventPanel from './EventPanel.vue';
 import PersonName from './PersonName.vue';
 import { events, eventsError } from '@/services/eventsApi';
+import { isDrawTeams, teamSizeText } from '@/utils/eventsTeams';
 
 const MIN = 0;
 const MAX = 2000;
@@ -79,6 +89,13 @@ const mine = computed(() => me.value.registration);
 const loto = computed(() => props.event.type === 'LOTO');
 const open = computed(() => props.event.moment === 'OPEN');
 const full = computed(() => props.event.capacity !== null && props.event.registered >= props.event.capacity);
+const drawTeams = computed(() => isDrawTeams(props.event));
+const teammates = computed(() => {
+  const myId = me.value.character?.userId;
+  const others = (props.event.myTeam?.members ?? []).filter((m) => m.userId !== myId)
+    .map((m) => (m.userId === props.event.myTeam.captainUserId ? `${m.pseudo} (capitaine)` : m.pseudo));
+  return others.length ? others.join(', ') : 'personne d’autre';
+});
 const title = computed(() => (mine.value ? 'Ma participation' : 'Je participe'));
 const prospection = ref(mine.value?.prospection ?? null);
 watch(mine, (m) => { prospection.value = m?.prospection ?? prospection.value; });
@@ -123,6 +140,9 @@ async function withdraw() {
 .rp-status { margin: 0; padding: 10px 12px; border-left: 3px solid; }
 .rp-status.is-in { border-color: var(--er-el-air); color: var(--er-el-air); background: color-mix(in srgb, var(--er-el-air) 10%, transparent); font-weight: 700; }
 .rp-status.is-wait { border-color: var(--er-gold); color: var(--er-text); background: color-mix(in srgb, var(--er-gold) 10%, transparent); }
+.rp-team { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border: 1px solid var(--er-gold); background: color-mix(in srgb, var(--er-gold) 8%, transparent); }
+.rp-team-name { font-family: var(--er-font-display); font-size: 18px; color: var(--er-gold-pale); }
+.rp-team-link { align-self: flex-start; font-size: 14px; }
 .rp-msg { margin: 0; font-size: 14px; }
 .rp-msg:empty { display: none; }
 .rp-msg.is-error { color: var(--er-red-bright); }

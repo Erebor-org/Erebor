@@ -29,18 +29,24 @@
           <EventPanel :id="`about-${event.id}`" title="Le principe" collapsible>
             <SimpleMarkdown v-if="event.description" :text="event.description" />
             <p v-else class="evd-soft">L’animateur n’a pas encore écrit le déroulé : il arrive bientôt.</p>
-            <p v-if="event.type === 'LOTO'" class="evd-rule">
+            <p v-if="event.type === 'LOTO' && isTeam(event)" class="evd-rule">
+              Seuls les <strong>présents</strong>, pointés par l’animateur après le donjon, peuvent gagner. Si le numéro est
+              la prospection d’un membre, <strong>toute son équipe gagne</strong> ; deux équipes touchées se partagent la cagnotte.
+            </p>
+            <p v-else-if="event.type === 'LOTO'" class="evd-rule">
               Seuls les <strong>présents</strong>, pointés par l’animateur après le donjon, peuvent gagner. Deux membres à la
               même prospection gagnent ensemble et se partagent la cagnotte.
             </p>
           </EventPanel>
 
-          <ParticipantsPanel v-if="showParticipants" :event="event" :laurels="laurels" />
+          <TeamsPanel v-if="showTeams" :event="event" :laurels="laurels" />
+          <ParticipantsPanel v-else-if="showParticipants" :event="event" :laurels="laurels" />
         </div>
 
         <aside class="evd-aside" aria-label="Participer">
           <div id="evd-act" class="evd-act">
             <PollPanel v-if="event.poll && event.moment === 'POLL'" :event="event" :now="now" @update:event="replace" />
+            <TeamRegistrationPanel v-else-if="showTeamRegistration" :event="event" :now="now" :laurels="laurels" @update:event="replace" />
             <RegistrationPanel v-else-if="showRegistration" :event="event" :now="now" :laurels="laurels" @update:event="replace" />
             <SkinUpload v-if="event.type === 'SKIN' && !cancelled && (event.skin?.depositOpen || event.skin?.myEntry)" :event="event" @changed="onSkinChanged" />
           </div>
@@ -95,6 +101,9 @@ import SimpleMarkdown from '@/components/evenements/SimpleMarkdown.vue';
 import SkinGallery from '@/components/evenements/SkinGallery.vue';
 import SkinTimeline from '@/components/evenements/SkinTimeline.vue';
 import SkinUpload from '@/components/evenements/SkinUpload.vue';
+import TeamRegistrationPanel from '@/components/evenements/equipes/TeamRegistrationPanel.vue';
+import TeamsPanel from '@/components/evenements/equipes/TeamsPanel.vue';
+import { isFreeTeams, isTeam } from '@/utils/eventsTeams';
 import { useNow } from '@/composables/useNow';
 import { events, eventsError } from '@/services/eventsApi';
 import '@/components/entraide/entraide.css';
@@ -116,6 +125,11 @@ const showDraw = computed(() => {
 });
 const showParticipants = computed(() => event.value.type !== 'SKIN' && !['POLL', 'DRAFT'].includes(event.value.moment));
 const showRegistration = computed(() => event.value.type !== 'SKIN' && !['DONE', 'CANCELLED', 'DRAFT'].includes(event.value.moment));
+// Par équipes (lot 12.1) : « Les équipes » à la place des participants, dès qu'il y en a à montrer
+// (en tirage, après l'annonce) ; en équipes libres, « Je participe » crée, rejoint ou accepte.
+const showTeams = computed(() => isTeam(event.value) && !['POLL', 'DRAFT'].includes(event.value.moment)
+  && (isFreeTeams(event.value) || (event.value.teams?.length ?? 0) > 0));
+const showTeamRegistration = computed(() => isFreeTeams(event.value) && !['DONE', 'CANCELLED', 'DRAFT'].includes(event.value.moment));
 const showPot = computed(() => {
   const p = event.value.pot;
   return Boolean(p.kamas || p.items || p.goal) || event.value.moment !== 'DONE';
@@ -128,6 +142,11 @@ const stickyAction = computed(() => {
   if (e.moment === 'POLL' && e.poll?.open) return { text: 'Quand es-tu là ?', cta: 'Répondre' };
   if (e.type === 'SKIN' && e.skin?.depositOpen && !e.skin.myEntry) return { text: 'Le dépôt est ouvert', cta: 'Déposer mon skin' };
   if (e.type === 'SKIN' && e.skin?.voteOpen) return { text: `${e.skin.myVotes.length} vote${e.skin.myVotes.length > 1 ? 's' : ''} sur ${e.skin.votesPerMember}`, cta: 'Voter' };
+  if (isFreeTeams(e) && e.moment === 'OPEN' && !e.myTeam && !e.me?.registration) {
+    if (e.myInvites?.length) return { text: `${e.myInvites.length > 1 ? 'Des équipes t’invitent' : 'Une équipe t’invite'}`, cta: 'Voir' };
+    if (e.me?.canCreateTeam || e.teams?.some((t) => t.open && t.state !== 'complete')) return { text: 'Inscriptions par équipes', cta: 'Créer ou rejoindre' };
+  }
+  if (isFreeTeams(e) && e.myTeam && e.moment === 'OPEN') return { text: `✓ ${e.myTeam.name}`, cta: 'Voir' };
   if (e.me?.canRegister) return { text: e.registrationClosesAt ? 'Inscriptions ouvertes' : 'Inscris-toi', cta: 'Je m’inscris' };
   if (e.me?.registration && e.moment === 'OPEN') return { text: e.me.registration.status === 'WAITLIST' ? 'Tu es sur la liste d’attente' : '✓ Tu es inscrit', cta: 'Voir' };
   return null;
@@ -164,8 +183,8 @@ async function onSkinChanged() {
 }
 
 // Les boutons des messages Discord amènent au bon endroit : #participer (inscription, sondage,
-// dépôt d'un skin), #vote (la galerie), #resultats. La page se charge d'abord.
-const ANCHORS = { vote: (e) => `skins-${e.id}`, resultats: (e) => `results-${e.id}` };
+// dépôt d'un skin), #vote (la galerie), #resultats, #equipes (lot 12.1). La page se charge d'abord.
+const ANCHORS = { vote: (e) => `skins-${e.id}`, resultats: (e) => `results-${e.id}`, equipes: () => 'equipes' };
 async function goToAnchor() {
   const key = route.hash.replace(/^#/, '');
   if (!key || !event.value) return;

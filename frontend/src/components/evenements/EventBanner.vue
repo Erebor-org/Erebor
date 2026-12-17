@@ -5,6 +5,7 @@
       <div class="evb-pills">
         <MomentPill :event="event" />
         <TypeChip :type="event.type" />
+        <TeamChip :event="event" />
         <span class="evb-season">{{ event.countsForSeason ? `Saison ${event.season}` : 'Pour le plaisir' }}</span>
       </div>
       <h1 class="evb-title er-carved">{{ event.title }}</h1>
@@ -24,6 +25,7 @@ import { computed } from 'vue';
 import EventIllustration from './EventIllustration.vue';
 import MomentPill from './MomentPill.vue';
 import TypeChip from './TypeChip.vue';
+import TeamChip from './equipes/TeamChip.vue';
 import { whenText } from '@/utils/events';
 
 const props = defineProps({

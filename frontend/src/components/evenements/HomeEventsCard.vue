@@ -10,7 +10,7 @@
     <template v-else>
       <RouterLink v-if="data.event" :to="`/evenements/${data.event.slug}`" class="hec-event">
         <EventIllustration class="hec-img" :illustration="data.event.illustration" :type="data.event.type" :icon-size="36">
-          <div class="hec-badges"><MomentPill :event="data.event" /></div>
+          <div class="hec-badges"><MomentPill :event="data.event" /><TeamChip :event="data.event" short /></div>
         </EventIllustration>
         <div class="hec-body">
           <h4 class="hec-name">{{ data.event.title }}</h4>
@@ -49,6 +49,7 @@ import EventIllustration from './EventIllustration.vue';
 import EventTypeIcon from './EventTypeIcon.vue';
 import KamasIcon from './KamasIcon.vue';
 import MomentPill from './MomentPill.vue';
+import TeamChip from './equipes/TeamChip.vue';
 import { useNow } from '@/composables/useNow';
 import { events } from '@/services/eventsApi';
 import { actionLine, cardDateLine, homeCountdown, kamas } from '@/utils/events';
@@ -84,7 +85,7 @@ onMounted(async () => {
 .hec-event:focus-visible { outline: 2px solid var(--er-gold); outline-offset: 2px; }
 .hec-img { aspect-ratio: 16 / 6; }
 .hec-img::after { content: ''; position: absolute; inset: auto 0 0; height: 45%; background: linear-gradient(transparent, var(--er-panel)); pointer-events: none; }
-.hec-badges { position: absolute; inset: 10px 10px auto; z-index: 1; }
+.hec-badges { position: absolute; inset: 10px 10px auto; z-index: 1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; }
 .hec-body { display: flex; flex-direction: column; gap: 6px; padding: 10px 14px 14px; }
 .hec-name { margin: 0; font-family: var(--er-font-display); font-size: 20px; font-weight: 600; line-height: 1.2; color: var(--er-gold-pale); }
 .hec-date { margin: 0; font-size: 14px; color: var(--er-text-soft); }

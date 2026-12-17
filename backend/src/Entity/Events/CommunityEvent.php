@@ -8,7 +8,7 @@ use Doctrine\ORM\Mapping as ORM;
 
 /**
  * Un événement de guilde (spec 12, § 4) : quiz, concours de skin, tournoi, Loto Skeunk,
- * cache-cache… Préfixe `community_event` pour ne pas confondre avec le journal `guild_event`.
+ * course d'orientation… Préfixe `community_event` pour ne pas confondre avec le journal `guild_event`.
  *
  * Le statut est enregistré (DRAFT, POLL, PUBLISHED, CLOSED, CANCELLED) ; le moment affiché se
  * calcule (EventMoment). Toutes les dates sont en UTC ; la saison est l'année de `starts_at` à
@@ -33,7 +33,7 @@ class CommunityEvent
     #[ORM\Column(type: 'string', length: 80)]
     private string $slug;
 
-    #[ORM\Column(type: 'string', length: 10)]
+    #[ORM\Column(type: 'string', length: 16)]
     private string $type;
 
     #[ORM\Column(type: 'string', length: 10)]
@@ -115,6 +115,24 @@ class CommunityEvent
     #[ORM\Column(type: 'smallint', nullable: true)]
     private ?int $lotoRangeMax = null;
 
+    // La participation (lot 12.1, spec 12.1 § 2) : INDIVIDUAL (défaut, comme au lot 12) ou TEAM ;
+    // par équipes, la formation (FREE : équipes libres ; DRAW : tirage au sort) et la taille.
+    #[ORM\Column(type: 'string', length: 12, options: ['default' => 'INDIVIDUAL'])]
+    private string $participation = V::INDIVIDUAL;
+
+    #[ORM\Column(type: 'string', length: 8, nullable: true)]
+    private ?string $teamFormation = null;
+
+    #[ORM\Column(type: 'smallint', nullable: true)]
+    private ?int $teamMin = null;
+
+    #[ORM\Column(type: 'smallint', nullable: true)]
+    private ?int $teamMax = null;
+
+    /** « Annoncer les équipes » (tirage) : une fois ; ensuite, seuls les membres concernés sont prévenus. */
+    #[ORM\Column(type: 'datetimetz_immutable', nullable: true)]
+    private ?\DateTimeImmutable $teamsAnnouncedAt = null;
+
     #[ORM\Column(type: 'boolean')]
     private bool $announceDiscord = true;
 
@@ -191,6 +209,26 @@ class CommunityEvent
     public function isCancelled(): bool { return $this->status === V::CANCELLED; }
     public function isSkin(): bool { return $this->type === V::SKIN; }
     public function isLoto(): bool { return $this->type === V::LOTO; }
+    public function getParticipation(): string { return $this->participation; }
+    public function isTeam(): bool { return $this->participation === V::TEAM; }
+    /** Équipes libres : un membre crée son équipe ou en rejoint une ; les places comptent les équipes. */
+    public function isFreeTeams(): bool { return $this->isTeam() && $this->teamFormation === V::FREE; }
+    /** Tirage au sort : inscription seule, l'animateur tire les équipes parmi les présents. */
+    public function isDrawTeams(): bool { return $this->isTeam() && $this->teamFormation === V::DRAW; }
+    public function getTeamFormation(): ?string { return $this->teamFormation; }
+    public function getTeamMin(): ?int { return $this->teamMin; }
+    public function getTeamMax(): ?int { return $this->teamMax; }
+    public function setParticipation(string $participation, ?string $formation, ?int $min, ?int $max): self
+    {
+        $this->participation = $participation;
+        $this->teamFormation = $participation === V::TEAM ? $formation : null;
+        $this->teamMin = $participation === V::TEAM ? $min : null;
+        $this->teamMax = $participation === V::TEAM ? $max : null;
+
+        return $this;
+    }
+    public function getTeamsAnnouncedAt(): ?\DateTimeImmutable { return $this->teamsAnnouncedAt; }
+    public function setTeamsAnnouncedAt(?\DateTimeImmutable $at): self { $this->teamsAnnouncedAt = $at; return $this; }
     public function getTitle(): string { return $this->title; }
     public function setTitle(string $title): self { $this->title = $title; return $this; }
     public function getTheme(): ?string { return $this->theme; }

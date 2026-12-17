@@ -54,6 +54,7 @@
             <span class="ld-who">
               <template v-if="d.winners.length">
                 <PersonName v-for="w in d.winners" :key="w.userId" :person="w" :laurels="laurels" />
+                <span v-if="teamNames(d)" class="ld-team">{{ teamNames(d) }} gagne</span>
               </template>
               <template v-else>Personne : on relance</template>
             </span>
@@ -126,6 +127,11 @@ const highlight = computed(() => {
 });
 const canSpin = computed(() => !busy.value && !spinning.value && lotoNumbers(state.value.range, state.value.draws).length >= 2);
 
+/** Par équipes (lot 12.1) : l'équipe (ou les équipes) du gagnant. */
+function teamNames(draw) {
+  const names = (draw.winnerTeamIds ?? []).map((id) => props.event.teams?.find((t) => t.id === id)?.name).filter(Boolean);
+  return names.join(' et ');
+}
 const recentFirst = computed(() => [...state.value.draws].reverse());
 const badge = computed(() => {
   const r = state.value.range;
@@ -227,6 +233,7 @@ watch(() => state.value.won, (won, was) => {
 .ld-draw.is-won { background: color-mix(in srgb, var(--er-el-air) 12%, transparent); }
 .ld-num { font-family: var(--er-font-display); font-size: 24px; font-weight: 700; color: var(--er-gold-pale); font-variant-numeric: tabular-nums; }
 .ld-who { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 14px; color: var(--er-text-soft); }
+.ld-team { flex-basis: 100%; font-size: 13px; font-weight: 700; color: var(--er-el-air); }
 .ld-draw.is-won .ld-who { color: var(--er-text); font-weight: 700; }
 .ld-time { font-size: 12px; color: var(--er-muted); }
 @media (max-width: 900px) {

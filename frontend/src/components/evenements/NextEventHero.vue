@@ -6,7 +6,7 @@
     <div class="neh-body">
       <Kicker size="sm">Le prochain événement</Kicker>
       <h2 id="neh-title" class="neh-title">{{ event.title }}</h2>
-      <TypeChip :type="event.type" />
+      <div class="neh-chips"><TypeChip :type="event.type" /><TeamChip :event="event" /></div>
       <dl class="neh-facts">
         <div><dt>Quand</dt><dd>{{ when }}</dd></div>
         <div>
@@ -43,6 +43,7 @@ import EventIllustration from './EventIllustration.vue';
 import KamasIcon from './KamasIcon.vue';
 import MomentPill from './MomentPill.vue';
 import TypeChip from './TypeChip.vue';
+import TeamChip from './equipes/TeamChip.vue';
 import { breedId } from '@/utils/classes';
 import { classHead } from '@/utils/dofusAssets';
 import { kamas, potItemsTotal, registeredText, whenText } from '@/utils/events';
@@ -85,6 +86,7 @@ const cta = computed(() => {
 .neh-img :deep(img) { position: absolute; inset: 0; }
 .neh-pill { position: absolute; top: 12px; left: 12px; z-index: 1; }
 .neh-body { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 22px 24px; }
+.neh-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .neh-title { margin: 0; font-family: var(--er-font-display); font-size: 28px; font-weight: 700; line-height: 1.12; color: var(--er-gold-pale); }
 .neh-facts { display: grid; gap: 6px; margin: 2px 0 0; }
 .neh-facts div { display: grid; grid-template-columns: 88px 1fr; gap: 12px; align-items: baseline; }

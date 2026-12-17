@@ -59,6 +59,7 @@
               <span class="ehc-line">
                 {{ e.typeLabel }} · {{ dateText(e.startsAt) }}<template v-if="!e.countsForSeason"> · hors saison</template>
               </span>
+              <span v-if="e.team" class="ehc-line ehc-team">{{ withText(e.team) }}</span>
               <span v-if="e.kamasWon || e.itemsWon" class="ehc-won">
                 <template v-if="e.kamasWon"><KamasIcon :size="13" /> {{ kamas(e.kamasWon) }}</template>
                 <template v-if="e.kamasWon && e.itemsWon"> · </template>
@@ -91,6 +92,7 @@ import EventIllustration from '@/components/evenements/EventIllustration.vue';
 import KamasIcon from '@/components/evenements/KamasIcon.vue';
 import { events } from '@/services/eventsApi';
 import { atText, kamas, placeText } from '@/utils/events';
+import { withText } from '@/utils/eventsTeams';
 
 const props = defineProps({
   /** Le personnage principal du membre dont on lit le profil ; null pour le mien. */
@@ -169,6 +171,7 @@ watch(() => props.characterId, load, { immediate: true });
 .ehc-title { color: var(--er-text); font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
 .ehc-title:hover { color: var(--er-gold-pale); text-decoration: underline; }
 .ehc-line { font-size: 13px; color: var(--er-muted); }
+.ehc-team { color: var(--er-text-soft); }
 .ehc-won { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; font-size: 13px; color: var(--er-gold-light); }
 .ehc-result { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; text-align: right; }
 .ehc-place { font-family: var(--er-font-display); font-size: 17px; color: var(--er-text); white-space: nowrap; }

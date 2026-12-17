@@ -20,6 +20,9 @@ use Psr\Clock\ClockInterface;
  * - Les compteurs restent secrets jusqu'aux résultats (CLOSED) ; seuls les gestionnaires voient le
  *   classement provisoire (tally).
  * - Le classement : votes moins la pénalité ; à égalité, même place ; un skin exclu n'est pas classé.
+ * - Par équipes (lot 12.1) : un skin par membre ; on ne vote pas pour un coéquipier ; le score
+ *   d'une équipe est la somme des nets de ses skins non exclus. En tirage au sort, le vote attend
+ *   que les équipes soient annoncées (réponse 9 du 17 décembre).
  */
 final class SkinService
 {
@@ -93,9 +96,15 @@ final class SkinService
             if (!EventMoment::voteOpen($e, $this->clock->now())) {
                 throw EventError::refused('vote_closed', 'Le vote n\'est pas ouvert.');
             }
+            if ($e->isDrawTeams() && $e->getTeamsAnnouncedAt() === null) {
+                throw EventError::refused('teams_pending', 'Le vote ouvre dès que les équipes sont annoncées.');
+            }
             $entry = $this->entry($e, $entryId);
             if ($entry->getUser()->getId() === $voter->getId()) {
                 throw EventError::refused('own_skin', 'Tu ne peux pas voter pour ton propre skin.');
+            }
+            if ($e->isTeam() && $this->sameTeam($e, $voter->getId(), $entry->getUser()->getId())) {
+                throw EventError::refused('teammate_skin', 'Tu ne peux pas voter pour le skin d\'un coéquipier.');
             }
             if ($entry->isDisqualified()) {
                 throw EventError::refused('disqualified', 'Ce skin a été exclu du concours.');
@@ -177,6 +186,61 @@ final class SkinService
         }
 
         return $rows;
+    }
+
+    /**
+     * Le classement des équipes (par équipes) : la somme des nets de leurs skins non exclus ; à
+     * égalité, même place (1 à 10). Seules les équipes données (`$teamIds`, celles qui ont assez de
+     * présents) sont classées.
+     *
+     * @param list<int> $teamIds
+     * @return list<array{teamId: int, net: int, entries: list<int>, place: ?int}>
+     */
+    public function teamTally(CommunityEvent $e, array $teamIds): array
+    {
+        $teamOf = $this->teamsByUser($e);
+        $wanted = array_flip($teamIds);
+        $rows = [];
+        foreach ($this->tally($e) as $row) {
+            $teamId = $teamOf[$row['userId']] ?? null;
+            if ($teamId === null || !isset($wanted[$teamId]) || $row['disqualified']) {
+                continue;
+            }
+            $rows[$teamId] ??= ['teamId' => $teamId, 'net' => 0, 'entries' => [], 'place' => null];
+            $rows[$teamId]['net'] += $row['net'];
+            $rows[$teamId]['entries'][] = $row['entryId'];
+        }
+        $rows = array_values($rows);
+        usort($rows, fn ($a, $b) => [$b['net'], $a['teamId']] <=> [$a['net'], $b['teamId']]);
+        $previous = null;
+        foreach ($rows as $i => $row) {
+            $place = $previous !== null && $previous['net'] === $row['net'] ? $previous['place'] : $i + 1;
+            $rows[$i]['place'] = $place <= V::PLACES_MAX ? $place : null;
+            $previous = ['net' => $row['net'], 'place' => $place];
+        }
+
+        return $rows;
+    }
+
+    /** @return array<int, int> l'équipe de chaque inscrit (compte → équipe) */
+    public function teamsByUser(CommunityEvent $e): array
+    {
+        $out = [];
+        foreach ($this->em->getConnection()->fetchAllAssociative(
+            'SELECT user_id, team_id FROM community_event_registration WHERE event_id = :e AND status = :s AND team_id IS NOT NULL',
+            ['e' => $e->getId(), 's' => V::REGISTERED],
+        ) as $row) {
+            $out[(int) $row['user_id']] = (int) $row['team_id'];
+        }
+
+        return $out;
+    }
+
+    private function sameTeam(CommunityEvent $e, int $a, int $b): bool
+    {
+        $teams = $this->teamsByUser($e);
+
+        return isset($teams[$a], $teams[$b]) && $teams[$a] === $teams[$b];
     }
 
     /** Pénalité en votes (avec sa raison) ou exclusion, par un gestionnaire. */

@@ -19,6 +19,9 @@ use Psr\Clock\ClockInterface;
  * Est « présent » un inscrit qui n'a pas été pointé absent. La plage de la roue va de la plus
  * petite à la plus grande prospection des présents, sauf si l'animateur la règle (200 nombres au
  * plus).
+ *
+ * Par équipes (lot 12.1) : si le numéro est celui d'un membre présent, son équipe gagne
+ * (`winner_team_ids`) ; deux équipes touchées se partagent la cagnotte.
  */
 final class LotoService
 {
@@ -117,6 +120,16 @@ final class LotoService
                 array_filter($this->presents($e), fn (Registration $r) => $r->getProspection() === $number),
             );
             $draw = new Draw($e, $number, $range['min'], $range['max'], array_values($winners), $by, $now);
+            if ($e->isTeam()) {
+                // Par équipes (spec 12.1 § 6) : l'équipe d'un présent qui a le numéro gagne.
+                $teams = [];
+                foreach ($this->presents($e) as $r) {
+                    if ($r->getProspection() === $number && $r->getTeam() !== null && !$r->getTeam()->isDissolved()) {
+                        $teams[$r->getTeam()->getId()] = true;
+                    }
+                }
+                $draw->setWinnerTeamIds(array_keys($teams));
+            }
             $this->em->persist($draw);
             $this->em->flush();
 

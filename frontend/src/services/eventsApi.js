@@ -39,6 +39,26 @@ export const events = {
   history: (who = {}) => get('/events/history', who.character ? { character: who.character } : undefined),
 };
 
+/**
+ * Les équipes, côté membres (lot 12.1, spec 12.1 § 8). Le serveur vérifie le capitaine, l'invité
+ * et le personnage principal ; chaque action renvoie le détail de l'événement à jour.
+ */
+const slugTeams = (slug) => `/events/${slug}/teams`;
+export const teams = {
+  create: (slug, name, prospection = null) => post(slugTeams(slug), { name: name || null, ...(prospection === null ? {} : { prospection }) }),
+  update: (slug, teamId, data) => patch(`${slugTeams(slug)}/${teamId}`, data),
+  join: (slug, teamId, prospection = null) => post(`${slugTeams(slug)}/${teamId}/join`, prospection === null ? {} : { prospection }),
+  /** Le capitaine : { items: [{ userId, pseudo, class, invited }] }. */
+  invitable: (slug, q) => get(`${slugTeams(slug)}/invitable`, { q }),
+  invite: (slug, teamId, userId) => post(`${slugTeams(slug)}/${teamId}/invites`, { userId }),
+  cancelInvite: (slug, teamId, inviteId) => del(`${slugTeams(slug)}/${teamId}/invites/${inviteId}`),
+  accept: (slug, inviteId, prospection = null) => post(`/events/${slug}/invites/${inviteId}/accept`, prospection === null ? {} : { prospection }),
+  refuse: (slug, inviteId) => post(`/events/${slug}/invites/${inviteId}/refuse`, {}),
+  passCaptain: (slug, teamId, userId) => put(`${slugTeams(slug)}/${teamId}/captain`, { userId }),
+  /** Le capitaine retire un membre ; avec son propre identifiant : quitter l'équipe. */
+  removeMember: (slug, teamId, userId) => del(`${slugTeams(slug)}/${teamId}/members/${userId}`),
+};
+
 export const skins = {
   list: (slug) => get(`/events/${slug}/skins`),
   /** Dépôt ou remplacement (multipart : image, title). */
@@ -99,6 +119,18 @@ export const adminEvents = {
   setPresent: (id, userId, present) => put(`${ev(id)}/registrations/${userId}/present`, { present }),
   judgeSkin: (id, entryId, data) => put(`${ev(id)}/skins/${entryId}`, data),
   lotoRange: (id, min, max) => put(`${ev(id)}/loto/range`, { min, max }),
+  // Les équipes (lot 12.1) : chaque action renvoie le détail de gestion à jour.
+  /** Inscrire en équipes libres : dans `teamId`, ou dans une nouvelle équipe (`teamName`). */
+  registerInTeam: (id, userId, teamId, teamName = null, prospection = null) => post(`${ev(id)}/registrations`, {
+    userId, ...(teamId ? { teamId } : { teamName: teamName || null }), ...(prospection === null ? {} : { prospection }),
+  }),
+  createTeam: (id, name, userIds) => post(`${ev(id)}/teams`, { name: name || null, userIds }),
+  updateTeam: (id, teamId, data) => patch(`${ev(id)}/teams/${teamId}`, data),
+  dissolveTeam: (id, teamId) => del(`${ev(id)}/teams/${teamId}`),
+  composeTeam: (id, teamId, userIds) => put(`${ev(id)}/teams/${teamId}/members`, { userIds }),
+  /** Le tirage : le détail, plus `short` (les équipes sous le minimum). */
+  drawTeams: (id) => post(`${ev(id)}/teams/draw`, {}),
+  announceTeams: (id) => post(`${ev(id)}/teams/announce`, {}),
   // La cagnotte
   /** `itemList` : [{ id, quantity }] pour un objet du jeu, [{ name, quantity }] pour un lot libre. */
   pot: (id, kamas, itemList, note) => put(`${ev(id)}/pot`, { kamas, itemList, note }),
