@@ -89,7 +89,7 @@ class MeController extends AbstractController
                 'id' => $id,
                 'level' => $profile->getLevel(),
                 'elements' => $profile->getElements(),
-                'dofusbookUrl' => $profile->getDofusbookUrl(),
+                'dofusbookUrl' => $profile->getFeaturedUrl(),
                 'sex' => ($profile->getCharacter() ?? $profile->getMule())?->getSex(),
                 'displaySex' => ($profile->getCharacter() ?? $profile->getMule())?->getDisplaySex(),
             ];

@@ -160,7 +160,7 @@ class HelpProfileView
                 'displaySex' => $entity->getDisplaySex(),
                 'level' => $profile?->getLevel(),
                 'elements' => $profile?->getElements() ?? [],
-                'dofusbookUrl' => $profile?->getDofusbookUrl(),
+                'dofusbookUrl' => $profile?->getFeaturedUrl(),
                 'jobs' => $list,
             ];
         }, $played);
