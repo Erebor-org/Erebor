@@ -62,10 +62,10 @@
               <li v-for="st in guild.stuffs" :key="st.url" class="csh-stuff">
                 <span class="csh-stuff-who">{{ st.pseudo }}<span v-if="st.mule" class="csh-mule">mule</span></span>
                 <span class="csh-stuff-what">{{ st.label }}</span>
-                <a :href="st.url" target="_blank" rel="noopener noreferrer" class="csh-link">Dofusbook<span class="sr-only"> de {{ st.pseudo }} (nouvel onglet)</span></a>
+                <a :href="st.url" target="_blank" rel="noopener noreferrer nofollow" class="csh-link">Dofusbook<span class="sr-only"> : {{ st.label }}, de {{ st.pseudo }} (nouvel onglet)</span></a>
               </li>
             </ul>
-            <p v-else class="csh-muted">Aucun Dofusbook partagé pour cette classe. On l’ajoute depuis son profil d’entraide.</p>
+            <p v-else class="csh-muted">Aucun stuff partagé pour cette classe. Chacun met le sien en avant depuis Mon profil.</p>
           </template>
         </section>
 
