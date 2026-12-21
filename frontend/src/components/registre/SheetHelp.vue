@@ -40,8 +40,9 @@
                 <span>{{ c.elements.map((e) => labelOf(ELEMENTS, e)).join('/') }}</span>
               </template>
             </span>
-            <a v-if="c.dofusbookUrl" :href="c.dofusbookUrl" class="hp-link" target="_blank" rel="noopener noreferrer">
-              Dofusbook<span aria-hidden="true"> ↗</span><span class="sr-only"> de {{ c.pseudo }} (nouvel onglet)</span>
+            <!-- Lot 08.1 : le stuff mis en avant, avec son nom -->
+            <a v-if="c.featuredStuff" :href="c.featuredStuff.url" class="hp-link" :title="`Dofusbook : ${c.featuredStuff.label}`" target="_blank" rel="noopener noreferrer nofollow">
+              {{ c.featuredStuff.label }}<span aria-hidden="true"> ↗</span><span class="sr-only"> : stuff Dofusbook de {{ c.pseudo }} (nouvel onglet)</span>
             </a>
             <span v-else class="hp-link-none" aria-hidden="true"></span>
           </li>
@@ -263,7 +264,7 @@ const elementColor = (code) => ELEMENTS.find((e) => e.code === code)?.color;
 .hp-played { list-style: none; margin: 0; padding: 0; }
 .hp-played-row {
   display: grid;
-  grid-template-columns: 34px minmax(0, 1fr) 74px minmax(90px, 130px) 96px;
+  grid-template-columns: 34px minmax(0, 1fr) 74px minmax(90px, 130px) minmax(96px, 170px);
   align-items: center;
   gap: 10px;
   padding: 7px 0;
@@ -276,7 +277,7 @@ const elementColor = (code) => ELEMENTS.find((e) => e.code === code)?.color;
 .hp-elements { display: inline-flex; align-items: center; gap: 3px; font-size: 13px; color: var(--er-ink-soft); }
 .hp-elements > span:last-child { margin-left: 4px; }
 .hp-dot { width: 11px; height: 11px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(58, 36, 20, .35); }
-.hp-link { color: var(--er-ink-red); font-size: 15px; text-decoration: underline; }
+.hp-link { color: var(--er-ink-red); font-size: 15px; text-decoration: underline; overflow-wrap: anywhere; }
 .hp-link:focus-visible, .hp-btn:focus-visible, .hp-ach-btn:focus-visible { outline: 2px solid var(--er-ink-red); outline-offset: 2px; }
 
 /* métiers */
