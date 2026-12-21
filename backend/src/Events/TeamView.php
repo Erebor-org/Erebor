@@ -182,6 +182,7 @@ final class TeamView
             'SELECT u.id FROM "user" u JOIN characters c ON c.id = u.character_id'
             . ' WHERE c.is_archived = false AND c.pseudo ILIKE :q'
             . ' AND NOT EXISTS (SELECT 1 FROM community_event_registration r WHERE r.event_id = :e AND r.user_id = u.id AND r.status <> :w)'
+            . ' AND NOT EXISTS (SELECT 1 FROM community_event_course_helper h WHERE h.event_id = :e AND h.user_id = u.id)'
             . ' ORDER BY lower(c.pseudo) LIMIT ' . self::INVITABLE_LIMIT,
             ['q' => '%' . addcslashes($q, '%_\\') . '%', 'e' => $e->getId(), 'w' => V::WITHDRAWN],
         ));

@@ -56,6 +56,9 @@ class GuildEvent
     public const EVENT_PUBLISHED = 'event.published';
     public const EVENT_CLOSED = 'event.closed';
     public const EVENT_CANCELLED = 'event.cancelled';
+    /** Lot 12.2 : le top départ et la fin d'une course d'orientation (sur le personnage de l'animateur). */
+    public const COURSE_STARTED = 'course.started';
+    public const COURSE_FINISHED = 'course.finished';
 
     #[ORM\Id]
     #[ORM\GeneratedValue]

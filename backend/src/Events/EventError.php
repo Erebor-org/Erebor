@@ -27,6 +27,7 @@ final class EventError extends \RuntimeException
     public static function forbidden(string $message): self { return new self('forbidden', $message, 403); }
     public static function conflict(string $code, string $message): self { return new self($code, $message, 409); }
     public static function refused(string $code, string $message): self { return new self($code, $message, 422); }
+    public static function tooMany(string $message): self { return new self('too_many', $message, 429); }
     public static function noCharacter(): self
     {
         return new self('no_character', 'Relie d\'abord ton personnage principal actif à ton compte.', 403);

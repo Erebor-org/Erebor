@@ -144,7 +144,7 @@ when@test:
     # Les tests des événements (lot 12) appellent les services directement.
     App\Events\:
       resource: '../src/Events/'
-      exclude: '../src/Events/{EventVocabulary.php,EventError.php,Text.php,EventMoment.php,EventRanking.php,EventSeason.php}'
+      exclude: '../src/Events/{EventVocabulary.php,EventError.php,Text.php,EventMoment.php,EventRanking.php,EventSeason.php,CourseRoute.php,CourseRanking.php,CoursePassword.php}'
       autowire: true
       autoconfigure: true
       public: true

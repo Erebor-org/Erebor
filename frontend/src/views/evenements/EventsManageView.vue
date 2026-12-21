@@ -65,13 +65,18 @@
             <ManageInfos v-if="tab === 'infos'" :key="`i-${detail.id}`" :detail="detail" :members="members" @update="onUpdate" @deleted="onDeleted" @go="setTab" />
             <ManagePoll v-else-if="tab === 'sondage'" :key="`p-${detail.id}`" :detail="detail" @update="onUpdate" />
             <ManageRegistrations v-else-if="tab === 'inscrits'" :key="`r-${detail.id}`" :detail="detail" :members="members" @update="onUpdate" />
+            <ManageCourseSteps v-else-if="tab === 'parcours'" :key="`pa-${detail.id}`" :detail="detail" @go="setTab" />
+            <ManageCourseLive v-else-if="tab === 'direct'" :key="`d-${detail.id}`" :detail="detail" @go="setTab" />
             <template v-else-if="tab === 'equipes'">
               <ManageTeamsFree v-if="detail.teamFormation === 'FREE'" :key="`e-${detail.id}`" :detail="detail" :now="now" @update="onUpdate" />
               <ManageTeamsDraw v-else :key="`e-${detail.id}`" :detail="detail" :now="now" @update="onUpdate" />
             </template>
             <ManagePot v-else-if="tab === 'cagnotte'" :key="`c-${detail.id}`" :detail="detail" @update="onUpdate" />
-            <ManageResultsTeams v-else-if="tab === 'resultats' && detail.participation === 'TEAM'" :key="`s-${detail.id}`" :detail="detail" @update="onUpdate" />
-            <ManageResults v-else-if="tab === 'resultats'" :key="`s-${detail.id}`" :detail="detail" @update="onUpdate" />
+            <template v-else-if="tab === 'resultats'">
+              <ManageResultsTeams v-if="detail.participation === 'TEAM'" :key="`s-${detail.id}`" :detail="detail" :before-publish="courseEnding" @update="onUpdate" />
+              <ManageResults v-else :key="`s-${detail.id}`" :detail="detail" :before-publish="courseEnding" @update="onUpdate" />
+              <ManageCourseEnding v-if="detail.type === 'ORIENTATION' && detail.status !== 'CANCELLED'" ref="endingRef" :key="`f-${detail.id}`" :detail="detail" />
+            </template>
           </div>
         </template>
       </FramePanel>
@@ -96,6 +101,9 @@ import ManageList from '@/components/evenements/gestion/ManageList.vue';
 import ManagePoll from '@/components/evenements/gestion/ManagePoll.vue';
 import ManagePot from '@/components/evenements/gestion/ManagePot.vue';
 import ManageRegistrations from '@/components/evenements/gestion/ManageRegistrations.vue';
+import ManageCourseEnding from '@/components/evenements/gestion/ManageCourseEnding.vue';
+import ManageCourseLive from '@/components/evenements/gestion/ManageCourseLive.vue';
+import ManageCourseSteps from '@/components/evenements/gestion/ManageCourseSteps.vue';
 import ManageResults from '@/components/evenements/gestion/ManageResults.vue';
 import ManageResultsTeams from '@/components/evenements/gestion/ManageResultsTeams.vue';
 import ManageTypePoll from '@/components/evenements/gestion/ManageTypePoll.vue';
@@ -132,6 +140,9 @@ const pickerOptions = computed(() => items.value.map((item) => {
 }));
 const creating = computed(() => route.query.nouveau === '1');
 const tabs = computed(() => manageTabs(detail.value));
+// Course d'orientation : le message de fin s'enregistre avant la publication des résultats.
+const endingRef = ref(null);
+const courseEnding = computed(() => (detail.value?.type === 'ORIENTATION' ? () => endingRef.value?.save() : null));
 const tab = computed(() => (tabs.value.some((t) => t.key === route.query.onglet) ? route.query.onglet : 'infos'));
 
 function tabBadge(key) {
@@ -142,6 +153,7 @@ function tabBadge(key) {
   if (key === 'sondage' && d.poll?.slots?.length) return String(d.poll.slots.length);
   if (key === 'equipes' && d.toSettle) return '!';
   if (key === 'equipes' && d.teams) return String(d.teams.length);
+  if (key === 'direct' && d.type === 'ORIENTATION' && d.moment === 'LIVE') return '●';
   return '';
 }
 

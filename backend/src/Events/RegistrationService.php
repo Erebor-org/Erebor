@@ -33,6 +33,7 @@ final class RegistrationService
         private readonly EventSiteNotifications $bell,
         private readonly TeamRoster $roster,
         private readonly TeamNotifications $teamBell,
+        private readonly CourseQueries $course,
     ) {
     }
 
@@ -83,6 +84,7 @@ final class RegistrationService
     public function enrolLocked(CommunityEvent $e, User $user, Characters $character, ?int $prospection, string $status): Registration
     {
         $now = $this->clock->now();
+        $this->assertNotHelper($e, $user, 'Tu t\'es proposé pour aider à l\'organisation : retire ta proposition pour courir.');
         $registration = $this->find($e, $user);
         if ($registration?->isActive()) {
             throw EventError::conflict('already_registered', 'Tu es déjà inscrit.');
@@ -153,6 +155,8 @@ final class RegistrationService
         }
 
         return $this->lock->run($e, function (CommunityEvent $e) use ($member, $character, $prospection) {
+            $this->assertNotRacing($e);
+            $this->assertNotHelper($e, $member, 'Ce membre aide à l\'organisation de la course : il ne peut pas courir.');
             $registration = $this->find($e, $member);
             if ($registration?->isRegistered()) {
                 throw EventError::conflict('already_registered', 'Ce membre est déjà inscrit.');
@@ -176,6 +180,7 @@ final class RegistrationService
     public function adminRemove(CommunityEvent $e, User $member): ?Registration
     {
         return $this->lock->run($e, function (CommunityEvent $e) use ($member) {
+            $this->assertNotRacing($e);
             $registration = $this->find($e, $member);
             if ($registration === null || !$registration->isActive()) {
                 throw EventError::notFound('Ce membre n\'est pas inscrit.');
@@ -195,6 +200,7 @@ final class RegistrationService
         if ($e->isClosed() || $e->isCancelled()) {
             throw EventError::refused('closed', 'Les résultats sont publiés : rouvre-les d\'abord.');
         }
+        $this->assertNotRacing($e);
         $registration->setPresent($present);
         $this->em->flush();
 
@@ -202,6 +208,25 @@ final class RegistrationService
     }
 
     /** Plein : les inscrits atteignent les places ; en équipes libres, les places comptent les équipes. */
+    /**
+     * La course d'orientation partie (lot 12.2, spec 12.2 § 3) : les coureurs sont nés des présents et
+     * des équipes, qui ne bougent plus.
+     */
+    public function assertNotRacing(CommunityEvent $e): void
+    {
+        if ($e->isOrientation() && $e->isCourseStarted()) {
+            throw EventError::conflict('course_started', 'La course est partie : les coureurs, les présents et les équipes sont figés.');
+        }
+    }
+
+    /** Un volontaire de la course d'orientation ne peut pas être inscrit (spec 12.2 § 2). */
+    private function assertNotHelper(CommunityEvent $e, User $user, string $message): void
+    {
+        if ($e->isOrientation() && $this->course->isHelper($e, $user)) {
+            throw EventError::conflict('helper', $message);
+        }
+    }
+
     public function isFull(CommunityEvent $e): bool
     {
         if ($e->getCapacity() === null) {

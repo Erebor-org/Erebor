@@ -4,18 +4,24 @@ import { atText, momentPill, placeText } from './events';
 
 const PARIS = 'Europe/Paris';
 
-/** Les onglets de la gestion, dans l'ordre de la maquette Q5. */
+/** Les onglets de la gestion, dans l'ordre des maquettes Q5 et Q8 (course d'orientation). */
 export const MANAGE_TABS = [
   { key: 'infos', label: 'Infos' },
   { key: 'sondage', label: 'Sondage de date' },
   { key: 'inscrits', label: 'Inscrits' },
+  { key: 'parcours', label: 'Parcours', course: true },
   { key: 'equipes', label: 'Équipes', team: true },
+  { key: 'direct', label: 'En direct', course: true },
   { key: 'cagnotte', label: 'Cagnotte' },
   { key: 'resultats', label: 'Résultats' },
 ];
 
-/** Les onglets d'un événement : « Équipes » seulement par équipes (lot 12.1). */
-export const manageTabs = (detail) => MANAGE_TABS.filter((t) => !t.team || detail?.participation === 'TEAM');
+/**
+ * Les onglets d'un événement : « Équipes » seulement par équipes (lot 12.1), « Parcours » et « En
+ * direct » seulement pour une course d'orientation (lot 12.2).
+ */
+export const manageTabs = (detail) => MANAGE_TABS.filter((t) => (!t.team || detail?.participation === 'TEAM')
+  && (!t.course || detail?.type === 'ORIENTATION'));
 
 /** La phrase d'aide de chaque type, sous le choix du type. */
 export const TYPE_HELP = {

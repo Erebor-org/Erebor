@@ -9,6 +9,7 @@
       <p class="eg-intro">
         <template v-if="closed">Les résultats sont publiés. Coche « remis » quand les gains sont donnés en jeu ; rouvre les résultats pour les corriger.</template>
         <template v-else-if="detail.type === 'LOTO'">Le classement vient du tirage : le gagnant est 1er. Vérifie, puis publie.</template>
+        <template v-else-if="detail.type === 'ORIENTATION'">Le classement vient des chronos (puis des étapes passées). Vérifie, puis publie.</template>
         <template v-else-if="detail.type === 'SKIN'">Le classement vient des votes (pénalités et exclusions comprises). Vérifie, puis publie.</template>
         <template v-else>Classe les présents : une place par ligne, les ex æquo partagent la même. Les gains se proposent d’après la répartition de la cagnotte.</template>
       </p>
@@ -115,7 +116,11 @@ import { kamas } from '@/utils/events';
 import { moveRow, placesProblem, pointsFor, prizeShares, prizesText, resultRows, resultsPayload, sortRows } from '@/utils/eventsManage';
 import './gestion.css';
 
-const props = defineProps({ detail: { type: Object, required: true } });
+const props = defineProps({
+  detail: { type: Object, required: true },
+  // Course d'orientation (lot 12.2) : le message de fin et « Dévoiler » s'enregistrent avant la publication.
+  beforePublish: { type: Function, default: null },
+});
 const emit = defineEmits(['update']);
 
 const { busy, error, done, run } = useManageAction();
@@ -168,6 +173,7 @@ async function publish() {
   if (!(await confirmAction({ title: `Publier les résultats de « ${props.detail.title} » ?`, body: `Les points de saison sont attribués.${discord}`, confirmLabel: 'Publier les résultats' }))) return;
   apply(async () => {
     if (rows.value.length) await adminEvents.results(props.detail.id, resultsPayload(rows.value));
+    if (props.beforePublish) await props.beforePublish();
     return adminEvents.close(props.detail.id);
   }, 'Résultats publiés.');
 }

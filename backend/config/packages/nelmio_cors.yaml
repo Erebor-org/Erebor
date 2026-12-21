@@ -5,8 +5,9 @@ nelmio_cors:
     # would carry the header twice and browsers reject that. The dev-only override lives in
     # config/packages/dev/nelmio_cors.yaml, since local dev runs the Symfony server directly (no nginx).
     allow_credentials: true
-    allow_headers: ["Content-Type", "Authorization", "X-Requested-With"]
-    expose_headers: ["Link"]
+    # If-None-Match et ETag : le direct de la course d'orientation (lot 12.2) répond 304 si rien n'a changé.
+    allow_headers: ["Content-Type", "Authorization", "X-Requested-With", "If-None-Match"]
+    expose_headers: ["Link", "ETag"]
     allow_methods: ["GET", "OPTIONS", "POST", "PUT", "DELETE", "PATCH"]
     max_age: 3600
     hosts: []

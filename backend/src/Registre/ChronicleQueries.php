@@ -142,6 +142,8 @@ final class ChronicleQueries
                 ? sprintf('Remporte l\'événement « %s ».', $d['title'] ?? '?')
                 : sprintf('Publie les résultats de l\'événement « %s ».', $d['title'] ?? '?'),
             'event.cancelled' => sprintf('Annule l\'événement « %s ».', $d['title'] ?? '?'),
+            'course.started' => sprintf('Donne le top départ de « %s » (%s).', $d['title'] ?? '?', $d['runnersText'] ?? '?'),
+            'course.finished' => sprintf('Termine la course « %s ».', $d['title'] ?? '?'),
             'profile.edited_by_lead' => sprintf('Profil d\'entraide modifié par la table ronde (%s).', implode(', ', $d['sections'] ?? []) ?: '?'),
             default => $type,
         };

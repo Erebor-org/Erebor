@@ -38,7 +38,7 @@ class EventApiAccessTest extends EventsTestCase
             if (!str_starts_with($name, 'admin_events_') && !str_starts_with($name, 'admin_media_')) {
                 continue;
             }
-            $path = strtr($route->getPath(), ['{id}' => (string) $event->getId(), '{slotId}' => '999999', '{userId}' => '999999', '{entryId}' => '999999', '{teamId}' => '999999']);
+            $path = strtr($route->getPath(), ['{id}' => (string) $event->getId(), '{slotId}' => '999999', '{userId}' => '999999', '{entryId}' => '999999', '{teamId}' => '999999', '{runnerId}' => '999999']);
             foreach ($route->getMethods() as $method) {
                 $routes[] = [$method, $path];
             }

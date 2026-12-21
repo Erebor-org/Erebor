@@ -24,6 +24,9 @@ Les `event` du salon :
 | `event_vote_opened` | ouverture du vote du concours de skin |
 | `event_results`, `event_results_corrected` | résultats publiés, ou republiés après correction |
 | `event_cancelled` | annulation, avec la raison |
+| `event_course_started` | course d'orientation (lot 12.2) : le top départ, « Top départ ! 7 équipes sont lancées » (ou « 14 coureurs »), bouton « Suivre la course » |
+| `event_course_arrival` | course d'orientation : chaque arrivée, « RaifQa et Cheaker-Mautin franchissent la ligne d'arrivée en 36:04. » Rien à chaque étape, rien sur le parcours |
+| `event_course_results`, `event_course_results_corrected` | course d'orientation : à la publication des résultats, **à la place** de `event_results`. Le message de fin (préparé par le site, modifiable par l'animateur dans Résultats), le classement avec les chronos et les gains, puis le parcours dévoilé (personnage, lieu, indice) si l'animateur le dévoile. Jamais de mot de passe ni de réponse |
 
 - Rien ne part dans le salon si l'animateur a décoché « Annoncer sur Discord ». Les rappels (veille, 1 h avant, message privé) ne partent pas s'il a décoché « Rappels ».
 - Les mentions (`@Joueurs`…) se règlent dans n8n.

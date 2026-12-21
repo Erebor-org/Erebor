@@ -35,12 +35,13 @@ final class EventSiteNotifications
         $this->send($member, self::PROMOTED, $e, sprintf('Une place s\'est libérée : tu es inscrit à « %s »', $e->getTitle()));
     }
 
-    public function send(User $to, string $type, CommunityEvent $e, string $text, array $extra = []): void
+    /** $path : la page de l'événement par défaut, ou une autre adresse du site (« Ma station »). */
+    public function send(User $to, string $type, CommunityEvent $e, string $text, array $extra = [], ?string $path = null): void
     {
         $this->em->persist(new MemberNotification($to, $type, [
             'text' => $text,
             'image' => $this->format->image($e),
             'eventId' => $e->getId(),
-        ] + $extra, EventFormat::link($e), $this->clock->now()));
+        ] + $extra, $path ?? EventFormat::link($e), $this->clock->now()));
     }
 }

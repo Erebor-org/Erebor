@@ -133,6 +133,46 @@ class CommunityEvent
     #[ORM\Column(type: 'datetimetz_immutable', nullable: true)]
     private ?\DateTimeImmutable $teamsAnnouncedAt = null;
 
+    // La course d'orientation (lot 12.2, spec 12.2 § 2) : utilisées pour le type ORIENTATION seulement.
+    #[ORM\Column(type: 'boolean', options: ['default' => false])]
+    private bool $courseShiftedStarts = false;
+
+    #[ORM\Column(type: 'smallint', options: ['default' => V::COURSE_BACKUP_DEFAULT])]
+    private int $courseBackupAfterMin = V::COURSE_BACKUP_DEFAULT;
+
+    #[ORM\Column(type: 'smallint', options: ['default' => V::COURSE_ZONE_DEFAULT])]
+    private int $courseZoneAfterMin = V::COURSE_ZONE_DEFAULT;
+
+    #[ORM\Column(type: 'boolean', options: ['default' => true])]
+    private bool $courseShowNames = true;
+
+    #[ORM\Column(type: 'boolean', options: ['default' => true])]
+    private bool $courseLivePublic = true;
+
+    #[ORM\Column(type: 'datetimetz_immutable', nullable: true)]
+    private ?\DateTimeImmutable $courseStartedAt = null;
+
+    #[ORM\Column(type: 'datetimetz_immutable', nullable: true)]
+    private ?\DateTimeImmutable $courseFinishedAt = null;
+
+    /** Incrémenté à chaque écriture de la course : l'ETag du direct (audit 12.2, § 4). */
+    #[ORM\Column(type: 'integer', options: ['default' => 0])]
+    private int $courseVersion = 0;
+
+    #[ORM\Column(type: 'string', length: V::COURSE_MESSAGE_MAX, nullable: true)]
+    private ?string $courseMessage = null;
+
+    #[ORM\Column(type: 'datetimetz_immutable', nullable: true)]
+    private ?\DateTimeImmutable $courseMessageAt = null;
+
+    /** Le message de fin modifié par l'animateur ; null = celui que le serveur prépare. */
+    #[ORM\Column(type: 'text', nullable: true)]
+    private ?string $courseEndMessage = null;
+
+    /** « Dévoiler le parcours » : effectif seulement une fois les résultats publiés (CLOSED). */
+    #[ORM\Column(type: 'boolean', options: ['default' => true])]
+    private bool $courseRevealed = true;
+
     #[ORM\Column(type: 'boolean')]
     private bool $announceDiscord = true;
 
@@ -229,6 +269,35 @@ class CommunityEvent
     }
     public function getTeamsAnnouncedAt(): ?\DateTimeImmutable { return $this->teamsAnnouncedAt; }
     public function setTeamsAnnouncedAt(?\DateTimeImmutable $at): self { $this->teamsAnnouncedAt = $at; return $this; }
+    public function isOrientation(): bool { return $this->type === V::ORIENTATION; }
+    public function hasShiftedStarts(): bool { return $this->courseShiftedStarts; }
+    public function setShiftedStarts(bool $shifted): self { $this->courseShiftedStarts = $shifted; return $this; }
+    public function getBackupAfterMin(): int { return $this->courseBackupAfterMin; }
+    public function setBackupAfterMin(int $minutes): self { $this->courseBackupAfterMin = $minutes; return $this; }
+    public function getZoneAfterMin(): int { return $this->courseZoneAfterMin; }
+    public function setZoneAfterMin(int $minutes): self { $this->courseZoneAfterMin = $minutes; return $this; }
+    public function showsCourseNames(): bool { return $this->courseShowNames; }
+    public function setShowCourseNames(bool $show): self { $this->courseShowNames = $show; return $this; }
+    public function isCourseLivePublic(): bool { return $this->courseLivePublic; }
+    public function setCourseLivePublic(bool $public): self { $this->courseLivePublic = $public; return $this; }
+    public function getCourseStartedAt(): ?\DateTimeImmutable { return $this->courseStartedAt; }
+    public function setCourseStartedAt(?\DateTimeImmutable $at): self { $this->courseStartedAt = $at; return $this; }
+    public function getCourseFinishedAt(): ?\DateTimeImmutable { return $this->courseFinishedAt; }
+    public function setCourseFinishedAt(?\DateTimeImmutable $at): self { $this->courseFinishedAt = $at; return $this; }
+    public function isCourseStarted(): bool { return $this->courseStartedAt !== null; }
+    /** La course est partie et pas encore terminée : les validations et les aides sont permises. */
+    public function isCourseRunning(): bool { return $this->courseStartedAt !== null && $this->courseFinishedAt === null; }
+    public function getCourseVersion(): int { return $this->courseVersion; }
+    public function bumpCourse(): self { ++$this->courseVersion; return $this; }
+    public function getCourseMessage(): ?string { return $this->courseMessage; }
+    public function getCourseMessageAt(): ?\DateTimeImmutable { return $this->courseMessageAt; }
+    public function setCourseMessage(?string $message, ?\DateTimeImmutable $at): self { $this->courseMessage = $message; $this->courseMessageAt = $at; return $this; }
+    public function getCourseEndMessage(): ?string { return $this->courseEndMessage; }
+    public function setCourseEndMessage(?string $message): self { $this->courseEndMessage = $message; return $this; }
+    public function isCourseRevealed(): bool { return $this->courseRevealed; }
+    public function setCourseRevealed(bool $revealed): self { $this->courseRevealed = $revealed; return $this; }
+    /** Le parcours est public : résultats publiés et « Dévoiler le parcours » coché. */
+    public function isCourseUnveiled(): bool { return $this->isClosed() && $this->courseRevealed; }
     public function getTitle(): string { return $this->title; }
     public function setTitle(string $title): self { $this->title = $title; return $this; }
     public function getTheme(): ?string { return $this->theme; }
