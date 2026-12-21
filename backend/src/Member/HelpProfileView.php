@@ -20,7 +20,8 @@ use Doctrine\ORM\EntityManagerInterface;
 /**
  * Les lectures du profil d'entraide :
  * - `mine()` pour GET /me/help-profile (tout, avec l'état du parcours) ;
- * - `public()` pour l'onglet Entraide de la fiche (GET /members/{characterId}/help-profile).
+ * - `public()` pour l'onglet Entraide de la fiche (GET /members/{characterId}/help-profile) ;
+ * - `stuffs()` pour l'onglet Stuffs de la fiche (GET /members/{characterId}/stuffs, lot 08.1).
  *
  * Même forme dans les deux cas. Les personnages et mules archivés ne sont pas montrés (leurs
  * métiers restent en base). L'avatar Discord est visible de tout membre connecté ; l'ID et
@@ -33,6 +34,7 @@ class HelpProfileView
         private EntityManagerInterface $em,
         private MemberProfileService $profiles,
         private DofusAssets $assets,
+        private MemberStuffService $stuffs,
     ) {
     }
 
@@ -43,6 +45,8 @@ class HelpProfileView
         $view = $this->build($user, $main, true, true);
         $view['onboarding'] = $this->profiles->onboarding($user);
         $view['noJobs'] = ($view['onboarding']['steps']['jobs'] ?? null) !== null && $this->countJobs($view) === 0;
+        // Lot 08.1 : « Ma bibliothèque ».
+        $view['links'] = array_map(MemberStuffService::linkView(...), $this->stuffs->links($user));
         $view['account'] = [
             'hasPassword' => $user->hasPassword(),
             'discordLinked' => $user->getDiscordId() !== null,
@@ -54,6 +58,52 @@ class HelpProfileView
     public function public(Characters $character, ?User $user, bool $sensitive): array
     {
         return $this->build($user, $character, false, $sensitive);
+    }
+
+    /**
+     * L'onglet Stuffs de la fiche (spec 08.1 § 3 et § 4) : les personnages qui ont au moins un
+     * stuff (le principal, puis ses mules non archivées), le mis en avant d'abord, puis la
+     * bibliothèque du compte. Un membre archivé : aucun personnage, sa bibliothèque reste
+     * (décision du 21 décembre 2026). Rien de privé : ni pseudo Ankama, ni notes.
+     */
+    public function stuffs(Characters $main, ?User $user, bool $mine): array
+    {
+        $played = [];
+        if (!$main->isArchived()) {
+            $played[] = ['type' => 'character', 'entity' => $main];
+            $mules = array_filter($main->getMules()->toArray(), fn (Mule $m) => !$m->isArchived());
+            usort($mules, fn (Mule $a, Mule $b) => $a->getId() <=> $b->getId());
+            foreach ($mules as $mule) {
+                $played[] = ['type' => 'mule', 'entity' => $mule];
+            }
+        }
+
+        $characters = [];
+        foreach ($this->characters($played) as $c) {
+            if ($c['stuffs'] === []) {
+                continue;
+            }
+            $stuffs = $c['stuffs'];
+            usort($stuffs, fn ($a, $b) => $b['featured'] <=> $a['featured']);
+            $characters[] = [
+                'type' => $c['type'],
+                'id' => $c['id'],
+                'pseudo' => $c['pseudo'],
+                'class' => $c['class'],
+                'sex' => $c['sex'],
+                'displaySex' => $c['displaySex'],
+                'level' => $c['level'],
+                'stuffs' => $stuffs,
+            ];
+        }
+
+        return [
+            'characterId' => $main->getId(),
+            'pseudo' => $main->getPseudo(),
+            'mine' => $mine,
+            'characters' => $characters,
+            'links' => $user !== null ? array_map(MemberStuffService::linkView(...), $this->stuffs->links($user)) : [],
+        ];
     }
 
     private function build(?User $user, ?Characters $main, bool $own, bool $sensitive): array
@@ -144,11 +194,15 @@ class HelpProfileView
             ];
         }
 
-        return array_map(function (array $p) use ($profiles, $jobs) {
+        $stuffs = $this->stuffs->stuffsByProfile(array_map(fn (PlayedCharacterProfile $p) => $p->getId(), array_values($profiles)));
+
+        return array_map(function (array $p) use ($profiles, $jobs, $stuffs) {
             $entity = $p['entity'];
             $key = $p['type'] . ':' . $entity->getId();
             $profile = $profiles[$key] ?? null;
             $list = $jobs[$key] ?? [];
+            $own = $profile !== null ? ($stuffs[$profile->getId()] ?? []) : [];
+            $featured = array_values(array_filter($own, fn ($s) => $s['featured']))[0] ?? null;
             usort($list, fn ($a, $b) => [$b['level'], $a['name']] <=> [$a['level'], $b['name']]);
 
             return [
@@ -160,7 +214,10 @@ class HelpProfileView
                 'displaySex' => $entity->getDisplaySex(),
                 'level' => $profile?->getLevel(),
                 'elements' => $profile?->getElements() ?? [],
-                'dofusbookUrl' => $profile?->getFeaturedUrl(),
+                // Lot 08.1 : le champ Dofusbook du parcours et l'onglet Entraide lisent le stuff mis en avant.
+                'dofusbookUrl' => $featured['url'] ?? null,
+                'featuredStuff' => $featured !== null ? ['label' => $featured['label'], 'url' => $featured['url']] : null,
+                'stuffs' => $own,
                 'jobs' => $list,
             ];
         }, $played);
@@ -301,7 +358,7 @@ class HelpProfileView
     private function isEmpty(array $view): bool
     {
         foreach ($view['characters'] as $c) {
-            if ($c['level'] !== null || $c['elements'] !== [] || $c['dofusbookUrl'] !== null || $c['jobs'] !== []) {
+            if ($c['level'] !== null || $c['elements'] !== [] || $c['stuffs'] !== [] || $c['jobs'] !== []) {
                 return false;
             }
         }

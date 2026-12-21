@@ -8,6 +8,7 @@ use App\Entity\User;
 use App\Member\HelpProfileError;
 use App\Member\HelpProfileView;
 use App\Member\MemberProfileService;
+use App\Member\MemberStuffService;
 use App\Member\ProfileEditJournal;
 use App\Notification\DisplayNames;
 use App\Notification\RecruitmentNotifier;
@@ -24,6 +25,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
  * Le profil d'entraide (lot 08, spec § 4) :
  * - /me/* : le membre connecté lit et écrit le sien, et seulement le sien ;
  * - /members/{characterId}/help-profile : l'onglet Entraide de la fiche, lisible par tout membre ;
+ * - /members/{characterId}/stuffs : l'onglet Stuffs de la fiche (lot 08.1), lisible par tout membre ;
  * - /members/{characterId}/profile/* : les mêmes lectures et écritures que /me/*, sur le profil
  *   d'un autre membre, pour la table ronde (Voter PROFILE_EDIT). Chaque écriture faite pour un
  *   autre est notée au journal (ProfileEditJournal), visible de la table ronde seulement.
@@ -42,6 +44,7 @@ class MeController extends AbstractController
         private RecruitmentNotifier $recruitment,
         private DisplayNames $names,
         private DofusAssets $assets,
+        private MemberStuffService $stuffs,
     ) {
     }
 
@@ -116,6 +119,41 @@ class MeController extends AbstractController
             usort($list, fn ($a, $b) => [$b['level'], $a['name']] <=> [$a['level'], $b['name']]);
 
             return ['type' => $type, 'id' => $id, 'jobs' => $list];
+        });
+    }
+
+    /** Lot 08.1 : la liste complète des stuffs d'un personnage joué, [{label, url, featured}], dans l'ordre. */
+    #[Route('/me/played/{type}/{id}/stuffs', name: 'me_played_stuffs', requirements: ['type' => 'character|mule', 'id' => '\d+'], methods: ['PUT'])]
+    #[Route('/members/{characterId}/profile/played/{type}/{id}/stuffs', name: 'member_profile_played_stuffs', requirements: ['characterId' => '\d+', 'type' => 'character|mule', 'id' => '\d+'], methods: ['PUT'])]
+    public function replaceStuffs(string $type, int $id, Request $request, #[CurrentUser] User $current, ?int $characterId = null): JsonResponse
+    {
+        return $this->guard(function () use ($type, $id, $request, $current, $characterId) {
+            $user = $this->target($current, $characterId);
+            $profile = $this->stuffs->replaceStuffs($this->profiles->ownedPlayed($user, $type, $id), $this->body($request, true));
+            $this->profiles->touch($user);
+            $this->journal->record($user, $current, 'stuffs');
+
+            return [
+                'type' => $type,
+                'id' => $id,
+                'stuffs' => MemberStuffService::stuffsOf($profile),
+                'dofusbookUrl' => $profile->getFeaturedUrl(),
+            ];
+        });
+    }
+
+    /** Lot 08.1 : la liste complète de la bibliothèque du compte, [{label, url}] ; le serveur déduit le site. */
+    #[Route('/me/links', name: 'me_links', methods: ['PUT'])]
+    #[Route('/members/{characterId}/profile/links', name: 'member_profile_links', requirements: ['characterId' => '\d+'], methods: ['PUT'])]
+    public function replaceLinks(Request $request, #[CurrentUser] User $current, ?int $characterId = null): JsonResponse
+    {
+        return $this->guard(function () use ($request, $current, $characterId) {
+            $user = $this->target($current, $characterId);
+            $links = $this->stuffs->replaceLinks($user, $this->body($request, true));
+            $this->profiles->touch($user);
+            $this->journal->record($user, $current, 'bibliothèque');
+
+            return ['links' => array_map(MemberStuffService::linkView(...), $links)];
         });
     }
 
@@ -218,6 +256,22 @@ class MeController extends AbstractController
         $view['userId'] = $owner?->getId();
 
         return $this->json($view);
+    }
+
+    /**
+     * L'onglet Stuffs de la fiche d'un membre (lot 08.1) : lisible par tout membre connecté.
+     * Sans personnage archivé ni pseudo Ankama ; la bibliothèque du compte relié, s'il y en a un.
+     */
+    #[Route('/members/{characterId}/stuffs', name: 'member_stuffs', requirements: ['characterId' => '\d+'], methods: ['GET'])]
+    public function memberStuffs(int $characterId): JsonResponse
+    {
+        $character = $this->profiles->mainCharacterById($characterId);
+        if (!$character instanceof Characters) {
+            return $this->json(['error' => 'Membre introuvable.'], 404);
+        }
+        $owner = $this->users->findOneBy(['characterId' => $characterId]);
+
+        return $this->json($this->view->stuffs($character, $owner, $owner instanceof User && $owner === $this->getUser()));
     }
 
     /**
