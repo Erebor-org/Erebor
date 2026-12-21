@@ -148,22 +148,39 @@ class WheelApiTest extends TaverneTestCase
         $this->assertLessThanOrEqual(3, $few);
     }
 
-    /** Un profil d'entraide (lot 08) pour un principal ou une mule. */
-    private function profile(?int $characterId, ?int $muleId, ?int $level, array $elements, ?string $url): void
+    /** Un profil d'entraide pour un principal ou une mule ; le lien devient son stuff mis en avant (lot 08.1). */
+    private function profile(?int $characterId, ?int $muleId, ?int $level, array $elements, ?string $url, string $label = 'Mon stuff'): int
+    {
+        $id = (int) $this->db->fetchOne(
+            'INSERT INTO played_character_profile (character_id, mule_id, level, elements, updated_at) VALUES (?, ?, ?, ?, NOW()) RETURNING id',
+            [$characterId, $muleId, $level, json_encode($elements)],
+        );
+        if ($url !== null) {
+            $this->stuff($id, $label, $url, true, 0);
+        }
+
+        return $id;
+    }
+
+    private function stuff(int $profileId, string $label, string $url, bool $featured, int $position): void
     {
         $this->db->executeStatement(
-            'INSERT INTO played_character_profile (character_id, mule_id, level, elements, dofusbook_url, updated_at) VALUES (?, ?, ?, ?, ?, NOW())',
-            [$characterId, $muleId, $level, json_encode($elements), $url],
+            'INSERT INTO played_character_stuff (profile_id, label, url, is_featured, position, created_at, updated_at) VALUES (?, ?, ?, ?, ?, NOW(), NOW())',
+            [$profileId, $label, $url, $featured, $position],
+            [\Doctrine\DBAL\ParameterType::INTEGER, \Doctrine\DBAL\ParameterType::STRING, \Doctrine\DBAL\ParameterType::STRING, \Doctrine\DBAL\ParameterType::BOOLEAN, \Doctrine\DBAL\ParameterType::INTEGER],
         );
     }
 
-    public function testTheClassSheetCountsTheGuildAndListsSixDofusbooksAtMost(): void
+    public function testTheClassSheetCountsTheGuildAndListsSixFeaturedStuffsAtMost(): void
     {
         $iops = [];
+        $profiles = [];
         foreach (['Aldo', 'Bryn', 'Cael', 'Dara', 'Eryn', 'Fael', 'Gwen'] as $i => $pseudo) {
             $iops[$pseudo] = $this->member($pseudo);
-            $this->profile($iops[$pseudo]->getCharacterId(), null, 190 + $i, ['TERRE', 'FEU'], 'https://www.dofusbook.net/fr/equipement/' . $i);
+            $profiles[$pseudo] = $this->profile($iops[$pseudo]->getCharacterId(), null, 190 + $i, ['TERRE', 'FEU'], 'https://www.dofusbook.net/fr/equipement/' . $i, $pseudo === 'Fael' ? 'PvM Feu 200' : 'Mon stuff');
         }
+        // Lot 08.1 : seul le stuff mis en avant compte ; d-bk.net est un lien Dofusbook.
+        $this->stuff($profiles['Gwen'], 'XP sagesse', 'https://d-bk.net/fr/d/pas-en-avant', false, 1);
         // Le joueur (Iop) n'a pas de Dofusbook ; un archivé, un lien hors Dofusbook et une mule Crâ.
         $archived = $this->member('Oxalis');
         $this->profile($archived->getCharacterId(), null, 200, ['AIR'], 'https://www.dofusbook.net/fr/equipement/archive');
@@ -173,7 +190,7 @@ class WheelApiTest extends TaverneTestCase
         $main = $this->em->find(\App\Entity\Characters::class, $this->player->getCharacterId());
         $mule = $this->makeMule('Mulette', $main);
         $this->em->flush();
-        $this->profile(null, $mule->getId(), 150, ['EAU'], 'https://www.dofusbook.net/fr/equipement/mule');
+        $this->profile(null, $mule->getId(), 150, ['EAU'], 'https://d-bk.net/fr/d/mule');
 
         $body = $this->requestAs($this->player, 'GET', '/roues/classes/8/stuffs');
         $this->assertSame(200, $this->status());
@@ -184,15 +201,16 @@ class WheelApiTest extends TaverneTestCase
         $gwen = $body['stuffs'][0];
         $this->assertSame(['characterId', 'pseudo', 'mule', 'level', 'element', 'label', 'url'], array_keys($gwen));
         $this->assertSame([$iops['Gwen']->getCharacterId(), false, 196, 'terre', 'Terre et Feu · niveau 196'], [$gwen['characterId'], $gwen['mule'], $gwen['level'], $gwen['element'], $gwen['label']]);
+        $this->assertSame('PvM Feu 200', $body['stuffs'][1]['label'], 'le nom du stuff, sauf « Mon stuff »');
         $json = json_encode($body);
-        foreach (['#0000', 'ankama', 'discord', 'example.org', 'archive', 'Oxalis'] as $private) {
+        foreach (['#0000', 'ankama', 'discord', 'example.org', 'archive', 'Oxalis', 'pas-en-avant', 'XP sagesse'] as $private) {
             $this->assertStringNotContainsStringIgnoringCase($private, $json, $private);
         }
 
         // Les mules comptent et montrent leur stuff.
         $cra = $this->requestAs($this->player, 'GET', '/roues/classes/9/stuffs');
         $this->assertSame(1, $cra['count']);
-        $this->assertSame([['characterId' => $this->player->getCharacterId(), 'pseudo' => 'Mulette', 'mule' => true, 'level' => 150, 'element' => 'eau', 'label' => 'Eau · niveau 150', 'url' => 'https://www.dofusbook.net/fr/equipement/mule']], $cra['stuffs']);
+        $this->assertSame([['characterId' => $this->player->getCharacterId(), 'pseudo' => 'Mulette', 'mule' => true, 'level' => 150, 'element' => 'eau', 'label' => 'Eau · niveau 150', 'url' => 'https://d-bk.net/fr/d/mule']], $cra['stuffs']);
 
         $this->requestAs($this->player, 'GET', '/roues/classes/19/stuffs');
         $this->assertSame(404, $this->status(), 'pas de classe 19');
