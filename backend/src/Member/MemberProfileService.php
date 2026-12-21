@@ -535,16 +535,14 @@ class MemberProfileService
         $profile->renumberStuffs();
     }
 
+    /** Le champ Dofusbook du parcours : vide (retire le stuff mis en avant) ou un lien de stuff. */
     private function dofusbookUrl(mixed $value): ?string
     {
         if ($value === null || (is_string($value) && trim($value) === '')) {
             return null;
         }
-        if (!is_string($value) || !str_starts_with(trim($value), HelpVocabulary::DOFUSBOOK_PREFIX) || mb_strlen(trim($value)) > 255) {
-            throw HelpProfileError::invalid('Le lien Dofusbook doit commencer par https://www.dofusbook.net/');
-        }
 
-        return trim($value);
+        return LinkSites::stuff($value);
     }
 
     private function note(mixed $value): ?string

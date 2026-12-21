@@ -104,7 +104,7 @@ class MeApiTest extends DatabaseTestCase
         $this->assertSame(200, $saved['level']);
         $this->assertSame([], $saved['elements']);
 
-        foreach ([['level' => 0], ['level' => 201], ['level' => '150'], ['elements' => ['FEU', 'LUMIERE']], ['dofusbookUrl' => 'https://dofusbook.net/x'], ['dofusbookUrl' => 'javascript:alert(1)']] as $bad) {
+        foreach ([['level' => 0], ['level' => 201], ['level' => '150'], ['elements' => ['FEU', 'LUMIERE']], ['dofusbookUrl' => 'http://www.dofusbook.net/x'], ['dofusbookUrl' => 'https://barbofus.com/skins/1'], ['dofusbookUrl' => 'javascript:alert(1)']] as $bad) {
             $this->requestAs($this->member, 'PUT', $uri, $bad);
             $this->assertSame(400, $this->client->getResponse()->getStatusCode(), json_encode($bad));
         }

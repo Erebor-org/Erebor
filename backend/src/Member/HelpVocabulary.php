@@ -92,7 +92,6 @@ final class HelpVocabulary
     public const STEPS_WITHOUT_CHARACTER = [self::STEP_CONTACT, self::STEP_INTERESTS, self::STEP_HELP];
     public const REQUIRED_STEPS_WITHOUT_CHARACTER = [self::STEP_CONTACT];
 
-    public const DOFUSBOOK_PREFIX = 'https://www.dofusbook.net/';
     public const LEVEL_MIN = 1;
     public const LEVEL_MAX = 200;
 

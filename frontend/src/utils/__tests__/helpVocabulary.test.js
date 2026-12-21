@@ -80,6 +80,8 @@ describe('saisies', () => {
     expect(isDofusbookUrl('')).toBe(true);
     expect(isDofusbookUrl('https://www.dofusbook.net/fr/equipement/123')).toBe(true);
     expect(isDofusbookUrl('https://exemple.fr')).toBe(false);
+    expect(isDofusbookUrl('https://d-bk.net/fr/d/1AsiT')).toBe(true);
+    expect(isDofusbookUrl('http://www.dofusbook.net/fr/equipement/123')).toBe(false);
   });
 });
 

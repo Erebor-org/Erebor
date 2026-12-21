@@ -46,16 +46,16 @@ final class WheelClassStuffs
             SELECT c.id AS character_id, c.pseudo, false AS mule, p.level, p.elements, p.dofusbook_url, p.updated_at
             FROM played_character_profile p
             JOIN characters c ON c.id = p.character_id
-            WHERE c.is_archived = false AND LOWER(c.class) = :class AND p.dofusbook_url LIKE :prefix
+            WHERE c.is_archived = false AND LOWER(c.class) = :class AND p.dofusbook_url ~* :hosts
             UNION ALL
             SELECT mc.id AS character_id, m.pseudo, true AS mule, p.level, p.elements, p.dofusbook_url, p.updated_at
             FROM played_character_profile p
             JOIN mules m ON m.id = p.mule_id
             JOIN characters mc ON mc.id = m.main_character_id
-            WHERE m.is_archived = false AND mc.is_archived = false AND LOWER(m.class) = :class AND p.dofusbook_url LIKE :prefix
+            WHERE m.is_archived = false AND mc.is_archived = false AND LOWER(m.class) = :class AND p.dofusbook_url ~* :hosts
             ORDER BY mule ASC, level DESC NULLS LAST, updated_at DESC
             LIMIT 6
-            SQL, ['class' => $class, 'prefix' => HelpVocabulary::DOFUSBOOK_PREFIX . '%']);
+            SQL, ['class' => $class, 'hosts' => '^https://(www\\.)?(dofusbook\\.net|d-bk\\.net)([/?#]|$)']);
 
         $stuffs = [];
         foreach ($rows as $r) {
