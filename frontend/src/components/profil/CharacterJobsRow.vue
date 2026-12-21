@@ -25,7 +25,7 @@
     </template>
 
     <div v-else :id="panelId" class="cjr-edit">
-      <PlayedFields :character="character" :saver="saver" hide-level />
+      <PlayedFields :character="character" :saver="saver" hide-level hide-dofusbook />
       <div class="cjr-joblist">
         <JobList
           :model-value="list"
@@ -60,8 +60,8 @@ import JobList from './JobList.vue';
 import { classIcon, classLabel } from '@/utils/classes';
 
 // Une ligne de « Mes personnages et leurs métiers » (Mon profil, maquette L2) : niveau modifiable
-// sur place, éléments et métiers en lecture ; « Modifier » ouvre les éléments, le Dofusbook, les
-// niveaux des métiers et, pour une mule, le renommage et le changement de classe.
+// sur place, éléments et métiers en lecture ; « Modifier » ouvre les éléments, le portrait, les
+// niveaux des métiers (les stuffs ont leur section depuis le lot 08.1) et, pour une mule, le renommage et le changement de classe.
 const props = defineProps({
   character: { type: Object, required: true },
   list: { type: Array, required: true },

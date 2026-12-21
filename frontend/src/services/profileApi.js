@@ -62,6 +62,10 @@ export const me = {
   updatePlayed: (type, id, body) => put(`${base()}/played/${type}/${id}`, body),
   /** La liste complète des métiers d'un personnage : [{jobId, level}]. */
   replaceJobs: (type, id, jobs) => put(`${base()}/played/${type}/${id}/jobs`, jobs),
+  /** Lot 08.1 : la liste complète des stuffs d'un personnage, [{label, url, featured}]. */
+  replaceStuffs: (type, id, stuffs) => put(`${base()}/played/${type}/${id}/stuffs`, stuffs),
+  /** Lot 08.1 : la liste complète de la bibliothèque, [{label, url}] ; le serveur déduit le site. */
+  replaceLinks: (links) => put(`${base()}/links`, links),
   /** [{dungeonId, status|null, withExpedition}] ; null retire l'état. */
   updateDungeons: (rows) => put(`${base()}/dungeons`, rows),
   replaceTargets: (dungeonId, achievementIds) => put(`${base()}/achievement-targets`, { dungeonId, achievementIds }),
@@ -77,6 +81,8 @@ export const me = {
 export const members = {
   /** L'onglet Entraide de la fiche d'un membre (son personnage principal). */
   helpProfile: (characterId) => get(`/members/${characterId}/help-profile`),
+  /** L'onglet Stuffs de la fiche (lot 08.1) : stuffs des personnages actifs, puis la bibliothèque. */
+  stuffs: (characterId) => get(`/members/${characterId}/stuffs`),
 };
 
 export const discordAuth = {

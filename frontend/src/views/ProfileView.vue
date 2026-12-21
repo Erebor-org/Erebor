@@ -215,6 +215,35 @@
             </p>
           </FramePanel>
 
+          <!-- Lot 08.1 : les stuffs de chaque personnage (5 au plus, un mis en avant) -->
+          <FramePanel v-if="profile.characters.length" as="section" variant="pierre" still class="mp-card" aria-labelledby="mp-stuffs">
+            <div class="mp-card-head">
+              <h2 id="mp-stuffs" class="mp-h2">{{ memberMode ? 'Ses' : 'Mes' }} personnages et leurs stuffs</h2>
+              <span class="mp-visible">
+                <span class="mp-tag">{{ stuffCount }} {{ stuffCount > 1 ? 'stuffs' : 'stuff' }}</span>
+                <SaveStatus :status="savers.stuffs.status.value" :error="savers.stuffs.error.value" />
+              </span>
+            </div>
+            <p class="mp-text">Jusqu'à 5 stuffs Dofusbook par personnage. Donne-leur un nom court : « PvM Feu 200 », « XP sagesse 150 »… Celui mis en avant s'affiche dans l'onglet Entraide et dans « Construis ton équipe ».</p>
+            <div class="mp-chars">
+              <CharacterStuffs v-for="c in profile.characters" :key="`stuffs:${jobKey(c)}`" :character="c" :saver="savers.stuffs" />
+            </div>
+          </FramePanel>
+
+          <!-- Lot 08.1 : la bibliothèque du compte (6 liens au plus, le site est reconnu) -->
+          <FramePanel as="section" variant="pierre" still class="mp-card" aria-labelledby="mp-library">
+            <div class="mp-card-head">
+              <h2 id="mp-library" class="mp-h2">{{ memberMode ? 'Sa' : 'Ma' }} bibliothèque</h2>
+              <span class="mp-visible">
+                <span class="mp-tag">{{ (profile.links ?? []).length }} / 6 liens</span>
+                <SaveStatus :status="savers.links.status.value" :error="savers.links.error.value" />
+              </span>
+            </div>
+            <p class="mp-text">Pour ceux qui tiennent leurs stuffs ou leur collection ailleurs : Dofusbook, DofusCollection, Barbofus, DofusDB ou un autre site. Le site est reconnu tout seul à partir du lien.</p>
+            <LibraryLinks :saver="savers.links" :member-mode="memberMode" />
+            <p class="pf-note mp-links-note">Les liens s'ouvrent dans un nouvel onglet. Le site n'affiche ni n'importe leur contenu.</p>
+          </FramePanel>
+
           <div class="mp-pair">
             <FramePanel as="section" variant="pierre" still class="mp-card" aria-labelledby="mp-contact">
               <div class="mp-card-head">
@@ -350,6 +379,8 @@ import HelpFields from '@/components/profil/HelpFields.vue';
 import MemberEditBanner from '@/components/profil/MemberEditBanner.vue';
 import StandingFigure from '@/components/taverne/StandingFigure.vue';
 import EventHistoryCard from '@/components/profil/EventHistoryCard.vue';
+import CharacterStuffs from '@/components/profil/CharacterStuffs.vue';
+import LibraryLinks from '@/components/profil/LibraryLinks.vue';
 import { appearance } from '@/services/taverneApi';
 import '@/components/profil/profil.css';
 import { useAuthStore } from '@/stores/authStore';
@@ -396,7 +427,8 @@ const ankamaVisible = ref(false);
 const profile = ref(null);
 const jobs = ref([]);
 const loadError = ref('');
-const savers = { chars: useSaver(), contact: useSaver(), ints: useSaver(), help: useSaver() };
+const savers = { chars: useSaver(), stuffs: useSaver(), links: useSaver(), contact: useSaver(), ints: useSaver(), help: useSaver() };
+const stuffCount = computed(() => (profile.value?.characters ?? []).reduce((n, c) => n + (c.stuffs?.length ?? 0), 0));
 provideProfileEditor(profile, savers.chars);
 const jobLists = shallowRef(null);
 
@@ -724,6 +756,8 @@ watch(memberId, async () => {
 
 .mp-visible { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--er-text-soft); }
 .mp-chars { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+.mp-tag { padding: 2px 8px; font-size: 13px; color: var(--er-gold-light); border: 1px solid var(--er-line); white-space: nowrap; }
+.mp-links-note { margin: 14px 0 0; }
 
 .mp-pair { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
 
