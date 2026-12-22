@@ -774,8 +774,9 @@ function onKeydown(e) {
   .sh-halo, .sh-sparks { display: none; }
   .sh-pseudo { font-size: 30px; }
   /* Trois onglets (Entraide, Registre, Taverne) sur la largeur d'un téléphone */
-  .sh-tabs { width: 100%; }
-  .sh-tab { flex: 1; padding: 8px 6px; font-size: 12px; letter-spacing: .06em; }
+  /* Quatre onglets : ils tiennent sur une ligne à 375 px, et passent à la ligne en dessous. */
+  .sh-tabs { width: 100%; flex-wrap: wrap; gap: 4px; }
+  .sh-tab { flex: 1 0 auto; padding: 8px 4px; font-size: 12px; letter-spacing: .05em; }
   .sh-portrait { width: 72px; height: 72px; }
   .sh-facts { grid-template-columns: 1fr; }
   .sh-ascent { grid-template-columns: repeat(8, 26px); gap: 6px; }
