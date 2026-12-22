@@ -20,31 +20,41 @@
     </div>
     <ElementPicker v-if="!hideElements" :model-value="character.elements" :label="`Éléments de ${character.pseudo}`" @update:model-value="onElements" />
     <label v-if="!hideDofusbook" class="pfd-book">
-      <span class="pfd-book-label">Dofusbook <span class="pf-muted">(facultatif)</span></span>
+      <span class="pfd-book-label">Lien Dofusbook de ce personnage <span class="pf-muted">(facultatif)</span></span>
       <input
         class="pf-input"
         type="url"
         :value="bookDraft"
         :aria-invalid="bookInvalid"
-        placeholder="https://www.dofusbook.net/fr/equipement/…"
+        :aria-describedby="bookSeenId"
+        placeholder="https://d-bk.net/fr/d/…"
         @input="onBook($event.target.value)"
       />
     </label>
+    <!-- Lot 08.1 : la reconnaissance en direct ; ce lien devient le stuff mis en avant -->
+    <p v-if="!hideDofusbook" :id="bookSeenId" class="pf-note pfd-seen" :class="{ 'pfd-error': bookInvalid, 'is-ok': bookSeen.ok }" aria-live="polite">
+      <template v-if="bookDraft.trim()">
+        <SiteMark v-if="bookSeen.ok" site="DOFUSBOOK" small />
+        {{ recognitionText(bookSeen) }}
+      </template>
+    </p>
     <p v-if="levelInvalid && !hideLevel" class="pf-note pfd-error">Le niveau va de 1 à 200.</p>
-    <p v-if="bookInvalid" class="pf-note pfd-error">Le lien doit commencer par https://www.dofusbook.net/</p>
   </div>
 </template>
 
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, ref, useId } from 'vue';
 import ElementPicker from './ElementPicker.vue';
 import SegmentedChoice from './SegmentedChoice.vue';
+import SiteMark from './SiteMark.vue';
 import { me } from '@/services/profileApi';
 import { isDofusbookUrl, parseLevel } from '@/utils/helpVocabulary';
+import { recognitionText, recognizeStuff } from '@/utils/linkSites';
 import { useProfileEditor } from '@/composables/useProfileEditor';
 import { useAuthStore } from '@/stores/authStore';
 
 // Niveau, éléments, lien Dofusbook et portrait (homme ou femme) d'un personnage joué (principal ou mule).
+// Le lien Dofusbook (parcours seulement) est le stuff mis en avant (lot 08.1), reconnu en direct.
 // Enregistré à la modification ; une saisie invalide reste affichée et ne part pas.
 const props = defineProps({
   // Un personnage de profile.characters : on le retrouve dans le profil partagé pour le modifier.
@@ -66,6 +76,8 @@ const levelDraft = ref(props.character.level ?? '');
 const bookDraft = ref(props.character.dofusbookUrl ?? '');
 const levelInvalid = computed(() => String(levelDraft.value).trim() !== '' && parseLevel(levelDraft.value) === null);
 const bookInvalid = computed(() => !isDofusbookUrl(bookDraft.value));
+const bookSeen = computed(() => recognizeStuff(bookDraft.value));
+const bookSeenId = `pfd-seen-${useId()}`;
 
 // Portrait du jeu : 0 homme, 1 femme ; null tant que le membre n'a pas choisi (un second clic retire le choix).
 const SEX_OPTIONS = [{ code: 'm', label: 'Homme' }, { code: 'f', label: 'Femme' }];
@@ -116,6 +128,8 @@ function onBook(value) {
 .pfd-level-label { font-family: var(--er-font-display); font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--er-gold-light); }
 .pfd-book { grid-column: 1 / -1; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 12px; }
 .pfd-book-label { font-size: 14px; color: var(--er-text-soft); white-space: nowrap; }
+.pfd-seen { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; min-height: 1.4em; margin: 0; }
+.pfd-seen.is-ok { color: var(--er-el-air); }
 .pfd-sex { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .pfd-sex-hint { font-size: 13px; }
 .pfd-error { grid-column: 1 / -1; color: var(--er-gold-pale); }

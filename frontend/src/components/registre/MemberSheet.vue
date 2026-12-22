@@ -111,6 +111,7 @@
 
           <div :id="`${titleId}-panel`" role="tabpanel" :aria-labelledby="`${titleId}-tab-${tab}`" class="sh-panel">
           <SheetHelp v-if="tab === 'help'" :profile="help" :state="helpState" :pseudo="member.pseudo" :mine="mine" @retry="loadHelp(true)" />
+          <SheetStuffs v-else-if="tab === 'stuffs'" :data="stuffsData" :state="stuffsState" :pseudo="member.pseudo" :mine="mine" @retry="loadStuffs(true)" />
           <SheetTaverne v-else-if="tab === 'taverne'" :data="taverneData" :state="taverneState" :pseudo="member.pseudo" :mine="mine" @retry="loadTaverne(true)" />
           <template v-else>
           <dl class="sh-facts">
@@ -198,6 +199,7 @@ import SheetManagement from './SheetManagement.vue';
 import SheetMules from './SheetMules.vue';
 import SheetHelp from './SheetHelp.vue';
 import SheetTaverne from './SheetTaverne.vue';
+import SheetStuffs from './SheetStuffs.vue';
 import { rewards as rewardsApi } from '@/services/taverneApi';
 import DiscordMark from '@/components/profil/DiscordMark.vue';
 import { members as membersApi } from '@/services/profileApi';
@@ -314,9 +316,10 @@ async function runConfirm() {
   if (ok) confirm.value = null;
 }
 
-// ── onglets : Entraide (par défaut), Registre et Taverne ─────────────────────────
+// ── onglets : Entraide (par défaut), Stuffs (lot 08.1), Registre et Taverne ─────────
 const TABS = [
   { key: 'help', label: 'Entraide' },
+  { key: 'stuffs', label: 'Stuffs' },
   { key: 'registre', label: 'Registre' },
   { key: 'taverne', label: 'Taverne' },
 ];
@@ -359,6 +362,35 @@ async function loadHelp(force = false) {
     if (request === helpRequest) helpState.value = 'error';
   }
 }
+// ── Stuffs (GET /members/{id}/stuffs, lot 08.1) : lus à l'ouverture de l'onglet seulement ──
+const stuffsData = ref(null);
+const stuffsState = ref('loading');
+const stuffsCache = new Map();
+let stuffsRequest = 0;
+async function loadStuffs(force = false) {
+  const id = props.member?.id;
+  if (!id) return;
+  if (!force && stuffsCache.has(id)) {
+    stuffsData.value = stuffsCache.get(id);
+    stuffsState.value = 'ready';
+    return;
+  }
+  const request = ++stuffsRequest;
+  stuffsData.value = null;
+  stuffsState.value = 'loading';
+  try {
+    const data = await membersApi.stuffs(id);
+    if (request !== stuffsRequest) return;
+    stuffsCache.set(id, data);
+    stuffsData.value = data;
+    stuffsState.value = 'ready';
+  } catch {
+    if (request === stuffsRequest) stuffsState.value = 'error';
+  }
+}
+watch([tab, () => props.member?.id], ([t, id]) => {
+  if (t === 'stuffs' && id) loadStuffs();
+});
 // ── Taverne (GET /members/{id}/taverne) : titre à côté de la classe, et l'onglet ──
 const taverneData = ref(null);
 const taverneState = ref('loading');
@@ -464,7 +496,7 @@ watch(() => props.member?.id, (id) => {
   confirm.value = null;
   copied.value = '';
   if (id) { loadHelp(); loadTaverne(); }
-  else { helpCache.clear(); taverneCache.clear(); tab.value = 'help'; }
+  else { helpCache.clear(); taverneCache.clear(); stuffsCache.clear(); tab.value = 'help'; }
 }, { immediate: true });
 
 watch(() => props.member, async (m, old) => {
@@ -742,8 +774,9 @@ function onKeydown(e) {
   .sh-halo, .sh-sparks { display: none; }
   .sh-pseudo { font-size: 30px; }
   /* Trois onglets (Entraide, Registre, Taverne) sur la largeur d'un téléphone */
-  .sh-tabs { width: 100%; }
-  .sh-tab { flex: 1; padding: 8px 6px; font-size: 12px; letter-spacing: .06em; }
+  /* Quatre onglets : ils tiennent sur une ligne à 375 px, et passent à la ligne en dessous. */
+  .sh-tabs { width: 100%; flex-wrap: wrap; gap: 4px; }
+  .sh-tab { flex: 1 0 auto; padding: 8px 4px; font-size: 12px; letter-spacing: .05em; }
   .sh-portrait { width: 72px; height: 72px; }
   .sh-facts { grid-template-columns: 1fr; }
   .sh-ascent { grid-template-columns: repeat(8, 26px); gap: 6px; }

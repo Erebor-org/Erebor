@@ -10,6 +10,7 @@
       </header>
       <PlayedFields :character="c" />
     </article>
+    <p class="pf-note">Les autres stuffs et la bibliothèque s'ajoutent ensuite depuis Mon profil.</p>
     <p class="pf-note">
       Tes personnages viennent du registre. Une mule manque ou n'est plus jouée ? Un enrôleur peut l'ajouter ou l'archiver depuis ta fiche.
     </p>
@@ -22,6 +23,7 @@ import { classIcon, classLabel } from '@/utils/classes';
 import { useProfileEditor } from '@/composables/useProfileEditor';
 
 // Étape « Personnages joués » : niveau, éléments et Dofusbook du principal et de chaque mule.
+// Un seul lien par personnage (son stuff mis en avant, lot 08.1) ; le reste se fait dans Mon profil.
 const { profile } = useProfileEditor();
 </script>
 

@@ -2,6 +2,8 @@
 // backend/src/Member/HelpVocabulary.php : les codes font foi côté serveur, qui refuse
 // tout code inconnu. Ici, seulement les libellés et l'ordre d'affichage.
 
+import { isStuffUrl } from './linkSites';
+
 export const ELEMENTS = [
   { code: 'TERRE', label: 'Terre', color: 'var(--er-el-terre)' },
   { code: 'FEU', label: 'Feu', color: 'var(--er-el-feu)' },
@@ -125,7 +127,6 @@ export const LEVEL_SHORTCUTS = [50, 100, 150, 200];
 export const LEVEL_MIN = 1;
 export const LEVEL_MAX = 200;
 export const NOTE_MAX = 500;
-export const DOFUSBOOK_PREFIX = 'https://www.dofusbook.net/';
 
 export const LEVEL_BANDS = [
   { key: 'all', label: 'Tous', min: null, max: null },
@@ -218,10 +219,10 @@ export function parseLevel(value) {
   return Number.isInteger(n) && n >= LEVEL_MIN && n <= LEVEL_MAX ? n : null;
 }
 
-/** Lien Dofusbook valide (vide permis). */
+/** Lien Dofusbook valide (vide permis) : dofusbook.net ou d-bk.net (lot 08.1, voir linkSites.js). */
 export function isDofusbookUrl(value) {
   const v = (value || '').trim();
-  return v === '' || v.startsWith(DOFUSBOOK_PREFIX);
+  return v === '' || isStuffUrl(v);
 }
 
 /** Les donjons d'un profil, aplatis : Map dungeonId → {status, withExpedition}. */

@@ -11,6 +11,7 @@ use App\Entity\Member\MemberDungeon;
 use App\Entity\Member\MemberProfile;
 use App\Entity\Member\MemberTag;
 use App\Entity\Member\PlayedCharacterProfile;
+use App\Entity\Member\PlayedCharacterStuff;
 use App\Entity\Mule;
 use App\Entity\Referential\DofusAchievement;
 use App\Entity\Referential\DofusDungeon;
@@ -131,7 +132,8 @@ class MemberProfileService
             $profile->setElements($elements);
         }
         if (array_key_exists('dofusbookUrl', $data)) {
-            $profile->setDofusbookUrl($url);
+            // Lot 08.1 : le champ Dofusbook du parcours est le stuff mis en avant.
+            $this->setFeaturedUrl($profile, $url);
         }
         if (array_key_exists('sex', $data)) {
             // Porté par le personnage lui-même (portraits partout sur le site), pas par le profil joué.
@@ -507,16 +509,40 @@ class MemberProfileService
         return array_values(array_filter(array_keys(HelpVocabulary::ELEMENTS), fn ($e) => isset($elements[$e])));
     }
 
+    /**
+     * Le stuff mis en avant d'après le champ Dofusbook du parcours (spec 08.1 § 3). Un lien vide
+     * retire le stuff mis en avant et le suivant dans l'ordre prend sa place : deux écritures,
+     * car l'index unique partiel refuserait deux stuffs mis en avant le temps d'un flush
+     * (Doctrine passe les UPDATE avant les DELETE).
+     */
+    private function setFeaturedUrl(PlayedCharacterProfile $profile, ?string $url): void
+    {
+        if ($url !== null) {
+            $profile->setFeaturedUrl($url);
+
+            return;
+        }
+        $featured = $profile->getFeaturedStuff();
+        if ($featured === null) {
+            return;
+        }
+        $profile->removeStuff($featured);
+        $this->em->flush();
+        $next = $profile->getStuffs()->first();
+        if ($next instanceof PlayedCharacterStuff) {
+            $next->setFeatured(true);
+        }
+        $profile->renumberStuffs();
+    }
+
+    /** Le champ Dofusbook du parcours : vide (retire le stuff mis en avant) ou un lien de stuff. */
     private function dofusbookUrl(mixed $value): ?string
     {
         if ($value === null || (is_string($value) && trim($value) === '')) {
             return null;
         }
-        if (!is_string($value) || !str_starts_with(trim($value), HelpVocabulary::DOFUSBOOK_PREFIX) || mb_strlen(trim($value)) > 255) {
-            throw HelpProfileError::invalid('Le lien Dofusbook doit commencer par https://www.dofusbook.net/');
-        }
 
-        return trim($value);
+        return LinkSites::stuff($value);
     }
 
     private function note(mixed $value): ?string

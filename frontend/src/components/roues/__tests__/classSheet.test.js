@@ -34,7 +34,7 @@ beforeEach(() => {
   fetchClassStuffs.mockResolvedValue({
     count: 3,
     stuffs: [
-      { characterId: 1, pseudo: 'Kaelith', mule: false, level: 200, element: 'terre', label: 'Terre · niveau 200', url: 'https://www.dofusbook.net/fr/equipement/1' },
+      { characterId: 1, pseudo: 'Kaelith', mule: false, level: 200, element: 'terre', label: 'PvM Terre 200', url: 'https://d-bk.net/fr/d/1' },
       { characterId: 2, pseudo: 'Mulette', mule: true, level: 150, element: 'eau', label: 'Eau · niveau 150', url: 'https://www.dofusbook.net/fr/equipement/2' },
     ],
   });
@@ -73,15 +73,16 @@ describe('ClassSheet', () => {
     w.unmount();
   });
 
-  it('« Dans la guilde » : le compte, les Dofusbook (mules comprises), et un cache de 5 minutes', async () => {
+  it('« Dans la guilde » : le compte, les stuffs mis en avant avec leur nom (mules comprises), et un cache de 5 minutes', async () => {
     const w = mount(Host, { attachTo: document.body });
     await w.find('#opener').trigger('click');
     await flushPromises();
     expect(fetchClassStuffs).toHaveBeenCalledWith(11);
     expect(sheet().textContent).toContain('3 membres jouent Sacrieur');
     const links = [...document.querySelectorAll('.csh-stuff a')];
-    expect(links.map((a) => a.getAttribute('href'))).toEqual(['https://www.dofusbook.net/fr/equipement/1', 'https://www.dofusbook.net/fr/equipement/2']);
-    expect(links.every((a) => a.target === '_blank' && a.rel.includes('noopener'))).toBe(true);
+    expect(links.map((a) => a.getAttribute('href'))).toEqual(['https://d-bk.net/fr/d/1', 'https://www.dofusbook.net/fr/equipement/2']);
+    expect(links.every((a) => a.target === '_blank' && a.rel === 'noopener noreferrer nofollow')).toBe(true);
+    expect([...document.querySelectorAll('.csh-stuff-what')].map((e) => e.textContent)).toEqual(['PvM Terre 200', 'Eau · niveau 150']);
     expect(document.querySelectorAll('.csh-mule')).toHaveLength(1);
 
     document.querySelector('.csh-close').click();

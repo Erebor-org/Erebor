@@ -85,6 +85,11 @@ security:
     # Onglet Entraide de la fiche : lisible par tout membre connecté ; l'ID Discord n'est ajouté
     # que pour la table ronde (ROLE_SUPER_ADMIN, vérifié dans MeController).
     - { path: ^/members/\d+/help-profile$, roles: ROLE_USER }
+    # Lot 08.1 : l'onglet Stuffs de la fiche, lisible par tout membre connecté.
+    - { path: ^/members/\d+/stuffs$, roles: ROLE_USER }
+    # Le profil d'un autre membre (lecture et écritures de /members/{id}/profile/*) : la table
+    # ronde seulement, vérifié par ProfileEditVoter dans MeController ; ici, un membre connecté.
+    - { path: ^/members/\d+/profile(/|$), roles: ROLE_USER }
     # La Taverne (lot 10) : tout membre connecté. Jouer exige en plus un principal actif (vérifié
     # dans les contrôleurs de la Taverne) ; essais, indices et scores sont contrôlés par le serveur.
     # Lot 10, étape 5 : l'ornement d'une récompense en PNG, vignette des messages #taverne que
