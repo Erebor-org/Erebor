@@ -12,23 +12,27 @@ security:
     ROLE_ADMIN: ROLE_USER
     # Lot 12 : l'animateur des événements, rôle à part. Il n'hérite d'aucun rôle d'administration et
     # n'en donne aucun ; gérer les événements = ROLE_ANIMATEUR ou ROLE_SUPER_ADMIN (voter EVENT_MANAGE).
-    ROLE_ANIMATEUR: [ROLE_USER]
-    ROLE_USER: []
+    # Il ne donne pas non plus ROLE_USER : c'est le statut du compte qui le donne.
+    ROLE_ANIMATEUR: []
+    # Lot 16 : le statut d'un compte (App\Security\MemberAccess) donne un seul de ces trois rôles.
+    # ROLE_USER = membre actif de la guilde.
+    ROLE_USER: [ROLE_AMI]
+    ROLE_AMI: [ROLE_VOYAGEUR]
+    ROLE_VOYAGEUR: []
 
   # https://symfony.com/doc/current/security.html#loading-the-user-the-user-provider
   providers:
     app_user_provider:
-      entity:
-        class: App\Entity\User
-        property: username
+      # Lit le compte par son identifiant et calcule son statut à chaque requête.
+      id: App\Security\AccountProvider
     # used to reload user from session & other features (e.g. switch_user)
   firewalls:
     login:
-      pattern: ^/login
+      pattern: ^/login$
       stateless: true
       security: false
     register:
-      pattern: ^/register
+      pattern: ^/register(/characters)?$
       stateless: true
       security: false
     dev:
@@ -42,6 +46,8 @@ security:
         path: /logout
         invalidate_session: true
       jwt: ~
+      # 403 « not_member » pour un compte à qui le site n'est pas ouvert.
+      access_denied_handler: App\Security\NotMemberHandler
 
       # activate different ways to authenticate
       # https://symfony.com/doc/current/security.html#the-firewall
@@ -55,14 +61,19 @@ security:
     # Public routes (registration and login). GET /register/characters is the only public
     # character list: active members not yet linked to an account, id/pseudo/class only.
     # The full list GET /characters/ requires an account (rule ^/characters/ below).
-    - { path: ^/register, roles: IS_AUTHENTICATED_ANONYMOUSLY }
-    - { path: ^/login, roles: IS_AUTHENTICATED_ANONYMOUSLY }
+    - { path: '^/register(/characters)?$', roles: PUBLIC_ACCESS }
+    - { path: ^/login$, roles: PUBLIC_ACCESS }
     # Lot 08 : connexion Discord (start, callback, exchange, ticket) : publique, avec une limite
     # de débit. /auth/discord/ticket/link exige un compte (#[IsGranted] dans DiscordController).
     - { path: ^/auth/discord(/|$), roles: PUBLIC_ACCESS }
     # Lot 08, étape 6c : le lien de réinitialisation du mot de passe (jeton à usage unique, 24 h,
     # limite de débit). La génération du lien (/admin/users/{id}/password-reset) reste ROLE_OWNERS.
     - { path: ^/password-reset/, roles: PUBLIC_ACCESS }
+
+    # Lot 16 : son propre compte, pour tous les statuts (MemberAccessListener ferme le reste tant que
+    # le site n'est pas ouvert aux amis et aux voyageurs). Avant ^/user et ^/me, réservés aux membres.
+    - { path: '^/user/(profile|check-disconnect)$', roles: ROLE_VOYAGEUR }
+    - { path: '^/me/(password|discord|discord/link/start)$', roles: ROLE_VOYAGEUR }
 
     # Liste des leads : sert uniquement aux écrans d'avertissements (SUPER_ADMIN+)
     - { path: ^/characters/lead, roles: ROLE_SUPER_ADMIN }
@@ -162,8 +173,9 @@ security:
     # ROLE_OWNERS has unlimited access to all routes via role hierarchy
     # They inherit ROLE_SUPER_ADMIN, ROLE_ADMIN, and ROLE_USER permissions
 
-    # Default: require authentication for all other routes
-    - { path: ^/api, roles: IS_AUTHENTICATED_FULLY }
+    # Lot 16 : une route sans règle est refusée à tout le monde (aucun compte ne porte ce rôle).
+    # AccessMatrixTest échoue tant que la règle manque.
+    - { path: ^/, roles: ROLE_ROUTE_SANS_REGLE }
 
 when@test:
   security:

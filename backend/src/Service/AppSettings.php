@@ -24,7 +24,19 @@ class AppSettings
     /** Part des votants possibles qu'il faut pour qu'un membre soit retenu comme fantôme. */
     public const GHOST_THRESHOLD_PERCENT = 'ghost.threshold_percent';
 
+    /** Lot 16 : ouvrir le site aux amis, puis aux voyageurs. Coupés : ils voient la page « aucun membre actif ». */
+    public const OPEN_TO_FRIENDS = 'access.open_to_friends';
+    public const OPEN_TO_TRAVELERS = 'access.open_to_travelers';
+
     private const DEFINITIONS = [
+        self::OPEN_TO_FRIENDS => [
+            'default' => false,
+            'allowed' => [false, true],
+        ],
+        self::OPEN_TO_TRAVELERS => [
+            'default' => false,
+            'allowed' => [false, true],
+        ],
         self::GHOST_THRESHOLD_PERCENT => [
             'default' => 50,
             'allowed' => [33, 50, 67],

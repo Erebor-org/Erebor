@@ -23,7 +23,7 @@ final class RecruitmentNotifier
 
     public function accountCreated(User $user, ?Characters $character): void
     {
-        $roles = $user->getRoles();
+        $roles = $user->getStoredRoles();
         $elevated = DisplayNames::isAboveUser($roles);
         $discord = self::discordName($user);
 

@@ -14,8 +14,10 @@ use App\Repository\UserRepository;
 use App\Notification\AccountNotifier;
 use App\Events\EventManagers;
 use App\Notification\DisplayNames;
+use App\Member\AllCharacters;
 use App\Security\EffectiveRoles;
 use App\Security\MemberAccess;
+use App\Security\UserPayload;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 class UserController extends AbstractController
@@ -28,24 +30,25 @@ class UserController extends AbstractController
 
     #[Route('/user/profile', name: 'get_user_profile', methods: ['GET'])]
     public function getProfile(
-        CharactersRepository $charactersRepository,
+        AllCharacters $allCharacters,
         EffectiveRoles $effectiveRoles,
         \App\Member\MemberProfileService $memberProfiles,
         \App\Taverne\Seal\SealGuard $seal,
         MemberAccess $memberAccess,
+        EntityManagerInterface $em,
         #[CurrentUser] \App\Entity\User $user
     ): JsonResponse {
         $character = null;
         
         if ($user->getCharacterId()) {
-            // Fetch character with mules
-            $character = $charactersRepository->createQueryBuilder('c')
+            // Son propre personnage, dans la guilde ou non, avec ses mules
+            $character = $allCharacters->reading(fn () => $em->getRepository(\App\Entity\Characters::class)->createQueryBuilder('c')
                 ->leftJoin('c.mules', 'mules')
                 ->addSelect('mules')
                 ->where('c.id = :id')
                 ->setParameter('id', $user->getCharacterId())
                 ->getQuery()
-                ->getOneOrNullResult();
+                ->getOneOrNullResult());
         }
 
         // Format mules
@@ -70,6 +73,7 @@ class UserController extends AbstractController
             'username' => $user->getUsername(),
             'roles' => $effectiveRoles->of($user),
             'member' => $memberAccess->isMember($user),
+            'status' => $memberAccess->payload($user),
             'characterId' => $user->getCharacterId(),
             'character' => $character ? [
                 'id' => $character->getId(),
@@ -77,17 +81,11 @@ class UserController extends AbstractController
                 'ankamaPseudo' => $character->getAnkamaPseudo(),
                 'class' => $character->getClass(),
                 'sex' => $character->getDisplaySex(),
-                'recruitedAt' => $character->getRecruitedAt()->format('Y-m-d'),
+                'recruitedAt' => $character->getRecruitedAt()?->format('Y-m-d'),
+                'circle' => $character->getCircle(),
+                'server' => $character->getServer(),
                 'mules' => $muleList,
-                'rank' => [
-                    'id' => $character->getRank()->getId(),
-                    'name' => $character->getRank()->getName(),
-                    'description' => $character->getRank()->getDescription(),
-                    'requiredDays' => $character->getRank()->getRequiredDays(),
-                    'lead' => $character->getRank()->getLead(),
-                    'recruiter' => $character->getRank()->getRecruiter(),
-                    'needUpdate' => $character->getRank()->getNeedUpdate(),
-                ]
+                'rank' => UserPayload::rank($character->getRank()),
             ] : null,
             // Lot 08 : état du parcours guidé (une requête), pour la modale et la carte d'accueil.
             'onboarding' => $memberProfiles->onboarding($user),
@@ -105,7 +103,7 @@ class UserController extends AbstractController
     #[Route('/admin/users', name: 'get_all_users', methods: ['GET'])]
     public function getAllUsers(
         UserRepository $userRepository,
-        CharactersRepository $charactersRepository
+        AllCharacters $allCharacters
     ): JsonResponse {
         $users = $userRepository->findAll();
         
@@ -113,13 +111,13 @@ class UserController extends AbstractController
         foreach ($users as $user) {
             $character = null;
             if ($user->getCharacterId()) {
-                $character = $charactersRepository->find($user->getCharacterId());
+                $character = $allCharacters->of($user);
             }
             
             $usersData[] = [
                 'id' => $user->getId(),
                 'username' => $user->getUsername(),
-                'roles' => $user->getRoles(),
+                'roles' => $user->getStoredRoles(),
                 'rank' => $user->getRank(),
                 'characterId' => $user->getCharacterId(),
                 'character' => $character ? [
@@ -167,7 +165,7 @@ class UserController extends AbstractController
         if (!is_array($data)) {
             return new JsonResponse(['error' => 'Corps de requête JSON invalide.'], 400);
         }
-        $rolesBefore = $user->getRoles();
+        $rolesBefore = $user->getStoredRoles();
 
         // Update roles if provided
         if (isset($data['roles']) && is_array($data['roles'])) {
@@ -178,7 +176,7 @@ class UserController extends AbstractController
             if ($unknown) {
                 return new JsonResponse(['error' => 'Rôle inconnu : ' . implode(', ', array_map('strval', $unknown))], 400);
             }
-            if (in_array('ROLE_DAMS', $user->getRoles(), true)) {
+            if (in_array('ROLE_DAMS', $user->getStoredRoles(), true)) {
                 $roles[] = 'ROLE_DAMS';
             }
             $user->setRoles($roles);
@@ -219,9 +217,9 @@ class UserController extends AbstractController
 
         // Salon « site-web » : seulement si le rôle affiché change réellement, ou si le compte devient
         // ou cesse d'être animateur des événements (décision du 16 décembre 2026).
-        if (DisplayNames::role($rolesBefore) !== DisplayNames::role($user->getRoles())
-            || DisplayNames::isAnimator($rolesBefore) !== DisplayNames::isAnimator($user->getRoles())) {
-            $accountNotifier->rolesChanged($user, $rolesBefore, $user->getRoles(), $names->of($this->getUser()));
+        if (DisplayNames::role($rolesBefore) !== DisplayNames::role($user->getStoredRoles())
+            || DisplayNames::isAnimator($rolesBefore) !== DisplayNames::isAnimator($user->getStoredRoles())) {
+            $accountNotifier->rolesChanged($user, $rolesBefore, $user->getStoredRoles(), $names->of($this->getUser()));
         }
 
         // Get updated character info
@@ -235,7 +233,7 @@ class UserController extends AbstractController
             'user' => [
                 'id' => $user->getId(),
                 'username' => $user->getUsername(),
-                'roles' => $user->getRoles(),
+                'roles' => $user->getStoredRoles(),
                 'characterId' => $user->getCharacterId(),
                 'character' => $character ? [
                     'id' => $character->getId(),
@@ -282,7 +280,7 @@ class UserController extends AbstractController
         $account = [
             'id' => $user->getId(),
             'username' => $user->getUsername(),
-            'roles' => $user->getRoles(),
+            'roles' => $user->getStoredRoles(),
             'character' => $user->getCharacterId() ? $charactersRepository->find($user->getCharacterId())?->getPseudo() : null,
         ];
 

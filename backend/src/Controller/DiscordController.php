@@ -191,7 +191,7 @@ class DiscordController extends AbstractController
 
     /** « J'ai déjà un compte » : le membre s'est connecté par identifiant, on relie le Discord du ticket. */
     #[Route('/auth/discord/ticket/link', name: 'discord_ticket_link', methods: ['POST'])]
-    #[IsGranted('ROLE_USER')]
+    #[IsGranted('ROLE_VOYAGEUR')]
     public function linkTicket(Request $request, #[CurrentUser] User $user): JsonResponse
     {
         if ($limited = $this->limited($request)) {
@@ -213,7 +213,7 @@ class DiscordController extends AbstractController
 
     /** « Lier mon Discord » : l'adresse à ouvrir dans le navigateur (valable 60 s). */
     #[Route('/me/discord/link/start', name: 'me_discord_link_start', methods: ['POST'])]
-    #[IsGranted('ROLE_USER')]
+    #[IsGranted('ROLE_VOYAGEUR')]
     public function linkStart(#[CurrentUser] User $user): JsonResponse
     {
         if (!$this->discord->isConfigured()) {
@@ -226,7 +226,7 @@ class DiscordController extends AbstractController
     }
 
     #[Route('/me/discord', name: 'me_discord_unlink', methods: ['DELETE'])]
-    #[IsGranted('ROLE_USER')]
+    #[IsGranted('ROLE_VOYAGEUR')]
     public function unlink(#[CurrentUser] User $user): JsonResponse
     {
         try {
@@ -244,7 +244,7 @@ class DiscordController extends AbstractController
      * un jeton marqué amr=discord et émis depuis moins de DISCORD_RESET_WINDOW secondes.
      */
     #[Route('/me/password', name: 'me_password', methods: ['POST'])]
-    #[IsGranted('ROLE_USER')]
+    #[IsGranted('ROLE_VOYAGEUR')]
     public function password(Request $request, #[CurrentUser] User $user, UserPasswordHasherInterface $hasher, JWTTokenManagerInterface $jwt, TokenStorageInterface $tokens): JsonResponse
     {
         $data = $this->jsonBody($request);

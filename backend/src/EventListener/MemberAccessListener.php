@@ -4,10 +4,10 @@ namespace App\EventListener;
 
 use App\Entity\User;
 use App\Security\MemberAccess;
+use App\Security\NotMemberHandler;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
-use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
 
@@ -16,6 +16,9 @@ use Symfony\Component\HttpKernel\KernelEvents;
  * sauf sur les chemins de `app.member_access.open_paths` (son compte et les pages publiques). La
  * liste dit ce qui est ouvert : une route oubliée est fermée. Après le pare-feu (priorité 8) et
  * avant le verrou d'Erebordle (4) ; les droits par rôle d'access_control s'appliquent toujours.
+ *
+ * Lot 16 : quand un Meneur ouvre le site aux amis ou aux voyageurs, ce refus ne les concerne plus, et
+ * access_control seul décide (ROLE_AMI, ROLE_VOYAGEUR).
  */
 #[AsEventListener(event: KernelEvents::REQUEST, priority: 6)]
 final class MemberAccessListener
@@ -35,10 +38,10 @@ final class MemberAccessListener
             return;
         }
         $user = $this->security->getUser();
-        if (!$user instanceof User || $this->access->isMember($user)) {
+        if (!$user instanceof User || $this->access->isOpenTo($user)) {
             return;
         }
-        $event->setResponse(new JsonResponse(['error' => 'not_member', 'message' => MemberAccess::MESSAGE], 403));
+        $event->setResponse(NotMemberHandler::refusal());
     }
 
     private function isOpen(string $path): bool

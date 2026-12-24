@@ -3,7 +3,8 @@
 namespace App\Security;
 
 use App\Entity\User;
-use App\Repository\CharactersRepository;
+use App\Entity\Ranks;
+use App\Member\AllCharacters;
 
 /**
  * Le compte tel que le renvoient la connexion, l'inscription et l'échange Discord (même forme
@@ -12,7 +13,7 @@ use App\Repository\CharactersRepository;
 class UserPayload
 {
     public function __construct(
-        private CharactersRepository $characters,
+        private AllCharacters $characters,
         private EffectiveRoles $effectiveRoles,
         private MemberAccess $memberAccess,
     ) {
@@ -20,7 +21,7 @@ class UserPayload
 
     public function of(User $user): array
     {
-        $character = $user->getCharacterId() ? $this->characters->find($user->getCharacterId()) : null;
+        $character = $this->characters->of($user);
 
         return [
             'id' => $user->getId(),
@@ -28,6 +29,7 @@ class UserPayload
             'roles' => $this->effectiveRoles->of($user),
             // Faux : aucun membre actif, le front n'affiche que la page « aucun membre actif ».
             'member' => $this->memberAccess->isMember($user),
+            'status' => $this->memberAccess->payload($user),
             'characterId' => $user->getCharacterId(),
             'character' => $character ? [
                 'id' => $character->getId(),
@@ -35,17 +37,25 @@ class UserPayload
                 'ankamaPseudo' => $character->getAnkamaPseudo(),
                 'class' => $character->getClass(),
                 'sex' => $character->getDisplaySex(),
-                'recruitedAt' => $character->getRecruitedAt()->format('Y-m-d'),
-                'rank' => [
-                    'id' => $character->getRank()->getId(),
-                    'name' => $character->getRank()->getName(),
-                    'description' => $character->getRank()->getDescription(),
-                    'requiredDays' => $character->getRank()->getRequiredDays(),
-                    'lead' => $character->getRank()->getLead(),
-                    'recruiter' => $character->getRank()->getRecruiter(),
-                    'needUpdate' => $character->getRank()->getNeedUpdate(),
-                ],
+                'recruitedAt' => $character->getRecruitedAt()?->format('Y-m-d'),
+                'circle' => $character->getCircle(),
+                'server' => $character->getServer(),
+                'rank' => self::rank($character->getRank()),
             ] : null,
         ];
+    }
+
+    /** Nul pour un personnage extérieur. */
+    public static function rank(?Ranks $rank): ?array
+    {
+        return $rank ? [
+            'id' => $rank->getId(),
+            'name' => $rank->getName(),
+            'description' => $rank->getDescription(),
+            'requiredDays' => $rank->getRequiredDays(),
+            'lead' => $rank->getLead(),
+            'recruiter' => $rank->getRecruiter(),
+            'needUpdate' => $rank->getNeedUpdate(),
+        ] : null;
     }
 }

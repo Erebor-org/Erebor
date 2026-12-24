@@ -13,12 +13,15 @@ use Symfony\Component\Security\Core\Role\RoleHierarchyInterface;
  */
 class EffectiveRoles
 {
-    public function __construct(private RoleHierarchyInterface $roleHierarchy)
+    public function __construct(private RoleHierarchyInterface $roleHierarchy, private MemberAccess $memberAccess)
     {
     }
 
     public function of(User $user): array
     {
+        // La connexion et l'inscription passent hors du pare-feu : le statut n'y est pas encore calculé.
+        $this->memberAccess->statusOf($user);
+
         return array_values(array_unique($this->roleHierarchy->getReachableRoleNames($user->getRoles())));
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use App\Member\MemberStatus;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
@@ -59,6 +60,26 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?\DateTimeImmutable $discordCheckedAt = null;
 
     /**
+     * Lot 16 : les rôles « membre » et « ancien » portés sur le serveur Discord à la dernière lecture.
+     * Rien d'autre n'est gardé des rôles. Si Discord ne répond pas, les anciennes valeurs restent.
+     */
+    #[ORM\Column(type: 'boolean', nullable: true)]
+    private ?bool $discordIsMember = null;
+
+    #[ORM\Column(type: 'boolean', nullable: true)]
+    private ?bool $discordIsFriend = null;
+
+    #[ORM\Column(type: 'datetime_immutable', nullable: true)]
+    private ?\DateTimeImmutable $discordRolesCheckedAt = null;
+
+    /** Ami ou Voyageur choisi par un Meneur ; nul : automatique. Ne retire jamais l'accès d'un membre actif. */
+    #[ORM\Column(type: 'string', length: 16, nullable: true, enumType: MemberStatus::class)]
+    private ?MemberStatus $forcedStatus = null;
+
+    /** Calculé par MemberAccess à chaque requête, jamais enregistré. Nul : pas encore calculé. */
+    private ?MemberStatus $status = null;
+
+    /**
      * Création du compte (lot 08, étape 7). Vide pour les comptes antérieurs : seuls les comptes
      * créés après la mise en ligne annoncent « Profil complété » dans le salon recrutement.
      */
@@ -81,17 +102,54 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
+    /**
+     * Les droits du compte : ses rôles enregistrés, plus celui de son statut (lot 16). Tant que
+     * MemberAccess n'a pas calculé le statut, c'est le plus bas : fermé par défaut. ROLE_USER n'est
+     * donné que par le statut Membre, ou hérité d'un rôle d'administration.
+     */
     public function getRoles(): array
     {
-        $roles = $this->roles ?: ['ROLE_USER'];
-        
-        // Ensure ROLE_USER is always included
-        if (!in_array('ROLE_USER', $roles)) {
-            $roles[] = 'ROLE_USER';
+        $roles = array_diff($this->roles, ['ROLE_USER', 'ROLE_AMI', 'ROLE_VOYAGEUR']);
+        // Un animateur qui a quitté la guilde n'anime plus (décision du 24 décembre 2026).
+        if ($this->status !== null && $this->status !== MemberStatus::Member) {
+            $roles = array_diff($roles, ['ROLE_ANIMATEUR']);
         }
-        
-        // Symfony Security expects at least ROLE_USER
-        return array_unique($roles);
+
+        return array_values(array_unique([...$roles, ($this->status ?? MemberStatus::Traveler)->role()]));
+    }
+
+    /** Les rôles choisis dans la page Utilisateurs, sans effet du statut (« Utilisateur » par défaut). */
+    public function getStoredRoles(): array
+    {
+        return array_values(array_unique([...$this->roles, 'ROLE_USER']));
+    }
+
+    public function getStatus(): ?MemberStatus { return $this->status; }
+    public function setStatus(MemberStatus $status): self { $this->status = $status; return $this; }
+
+    public function getForcedStatus(): ?MemberStatus { return $this->forcedStatus; }
+
+    public function setForcedStatus(?MemberStatus $forcedStatus): self
+    {
+        if ($forcedStatus === MemberStatus::Member) {
+            throw new \InvalidArgumentException('On ne force pas le statut Membre : il vient du personnage.');
+        }
+        $this->forcedStatus = $forcedStatus;
+
+        return $this;
+    }
+
+    public function isDiscordMember(): ?bool { return $this->discordIsMember; }
+    public function isDiscordFriend(): ?bool { return $this->discordIsFriend; }
+    public function getDiscordRolesCheckedAt(): ?\DateTimeImmutable { return $this->discordRolesCheckedAt; }
+
+    public function setDiscordRoles(bool $isMember, bool $isFriend): self
+    {
+        $this->discordIsMember = $isMember;
+        $this->discordIsFriend = $isFriend;
+        $this->discordRolesCheckedAt = new \DateTimeImmutable();
+
+        return $this;
     }
 
     public function setRoles(array $roles): self
