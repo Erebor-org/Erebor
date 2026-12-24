@@ -56,6 +56,10 @@ deployments:
           DISCORD_CLIENT_ID:
           DISCORD_CLIENT_SECRET:
           DISCORD_GUILD_ID:
+          # Lot 16 : rôles « membre » et « Invité » (anciens) du serveur. Entre guillemets, sinon Helm
+          # en ferait des nombres à virgule. Ce ne sont pas des secrets.
+          DISCORD_ROLE_MEMBER_ID: "821442521334939678"
+          DISCORD_ROLE_FRIEND_ID: "821457248969556029"
           DISCORD_REDIRECT_URI: "https://api.erebor-dofus.fr/auth/discord/callback"
           # Lot 10 : rôle @Joueurs mentionné à l'ouverture des jeux sur #taverne
           # (docs/discord-taverne.md). Vide : l'ouverture part sans mention.

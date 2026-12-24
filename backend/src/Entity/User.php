@@ -143,6 +143,14 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function isDiscordFriend(): ?bool { return $this->discordIsFriend; }
     public function getDiscordRolesCheckedAt(): ?\DateTimeImmutable { return $this->discordRolesCheckedAt; }
 
+    /** Discord délié : plus rien ne prouve ces rôles. */
+    public function clearDiscordRoles(): self
+    {
+        $this->discordIsMember = $this->discordIsFriend = $this->discordRolesCheckedAt = null;
+
+        return $this;
+    }
+
     public function setDiscordRoles(bool $isMember, bool $isFriend): self
     {
         $this->discordIsMember = $isMember;

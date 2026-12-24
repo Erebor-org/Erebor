@@ -6,10 +6,11 @@ Tant que l'application Discord n'est pas configurée, le site fonctionne normale
 
 ## Ce que le site demande à Discord
 
-- Deux autorisations : **`identify`** (identifiant, pseudo, nom affiché, avatar) et **`guilds.members.read`** (pour savoir si le compte est sur le serveur de la guilde).
+- Deux autorisations : **`identify`** (identifiant, pseudo, nom affiché, avatar) et **`guilds.members.read`** (pour savoir si le compte est sur le serveur de la guilde, et s'il porte le rôle « membre » ou celui des anciens).
 - **Jamais l'e-mail.**
 - Le jeton d'accès Discord sert uniquement au retour de Discord. Il n'est ni gardé ni journalisé.
 - La présence sur le serveur est **affichée seulement**, sur la fiche pour la table ronde et dans la page Utilisateurs. **Elle ne bloque rien.**
+- Des rôles, le site ne garde que deux réponses par oui ou non : « membre » et « ancien » (rôle « Invité »). Elles sont relues à chaque connexion par Discord. Si Discord ne répond pas, les anciennes valeurs restent ; délier Discord les efface.
 
 ## 1. Créer l'application Discord (Damien)
 
@@ -37,6 +38,7 @@ Dans le dépôt GitHub, **Settings → Secrets and variables → Actions** :
 - `DISCORD_CLIENT_ID` et `DISCORD_GUILD_ID` sont aussi acceptés en **secret** (la variable l'emporte si les deux existent). Ils doivent être définis au niveau du **dépôt** : le déploiement ne lit ni les *Environments* ni les réglages d'organisation non partagés avec le dépôt.
 - Chaque déploiement vérifie les trois réglages : s'il en manque un, le run affiche l'avertissement « Discord non configuré » (sans bloquer). Après les avoir ajoutés, relancer le dernier run « CD » (*Re-run all jobs*) : les réglages ne sont lus qu'au déploiement.
 - Le déploiement (`.github/workflows/deploy.yml`) les passe à Helm avec `--set-string`. Avec `--set`, Helm transformerait les identifiants de 18 chiffres en nombres à virgule.
+- Les deux rôles (lot 16) sont déjà dans `ops/helm/values.prod.yaml` : `DISCORD_ROLE_MEMBER_ID` et `DISCORD_ROLE_FRIEND_ID`. Si un rôle est recréé sur Discord, son identifiant change : le corriger là. Vides, le site ne reconnaît personne : un enrôleur vérifie chaque demande.
 - L'adresse de retour est déjà fixée dans `ops/helm/values.prod.yaml` (`DISCORD_REDIRECT_URI`).
 - Le site renvoie ensuite vers `SITE_URL` (par défaut `https://erebor-dofus.fr`).
 - Rien d'autre à faire : la table `discord_auth_ticket` est créée par la migration `Version20261211140000`, au déploiement.
@@ -49,6 +51,8 @@ Dans `backend/.env.local` (ce fichier n'est pas commité) :
 DISCORD_CLIENT_ID=…
 DISCORD_CLIENT_SECRET=…
 DISCORD_GUILD_ID=…
+DISCORD_ROLE_MEMBER_ID=821442521334939678
+DISCORD_ROLE_FRIEND_ID=821457248969556029
 DISCORD_REDIRECT_URI=http://localhost:8000/auth/discord/callback
 SITE_URL=http://localhost:5173
 ```
@@ -65,10 +69,12 @@ En dev (`APP_ENV=dev`), `SITE_URL` vaut `http://localhost:5173` par défaut (`co
    - Puis il renvoie vers Discord.
 2. Discord revient sur `GET /auth/discord/callback`. Le `state` doit être à la fois celui du cookie et celui de la base, sinon : `/connexion/discord?erreur=etat`.
 3. Ensuite, deux cas :
-   - **le Discord est déjà relié à un compte** : le pseudo et la présence sur le serveur sont mis à jour. Le front reçoit `/connexion/discord?code=…`, un code valable 60 secondes, à usage unique. Il l'échange contre le JWT avec `POST /auth/discord/exchange` (même réponse que `/login`). **Le JWT ne passe jamais dans l'URL** ;
-   - **le Discord n'est relié à aucun compte** : le front reçoit `/connexion/discord?ticket=…` (10 minutes). `POST /auth/discord/ticket` dit qui est ce Discord. Puis le membre choisit :
+   - **le Discord est déjà relié à un compte** : le pseudo, la présence sur le serveur et les deux rôles sont mis à jour. Le front reçoit `/connexion/discord?code=…`, un code valable 60 secondes, à usage unique. Il l'échange contre le JWT avec `POST /auth/discord/exchange` (même réponse que `/login`). **Le JWT ne passe jamais dans l'URL** ;
+   - **le Discord n'est relié à aucun compte** : le front reçoit `/connexion/discord?ticket=…` (30 minutes). `POST /auth/discord/ticket` dit qui est ce Discord. Puis la personne choisit (lot 16, « Qui frappe à la porte ? ») :
      - « **J'ai déjà un compte** » : il se connecte par identifiant, puis le front envoie `POST /auth/discord/ticket/link` ;
-     - « **Je suis nouveau** » : `POST /register` avec `discordTicket` à la place du mot de passe. Le compte est créé sans mot de passe.
+     - « **Je suis dans la guilde** » ou « **J'ai quitté la guilde** » : elle tape son pseudo exact (`POST /entree/recherche`), puis `POST /entree/relier`. Avec le bon rôle Discord, la fiche est reliée tout de suite ; sinon, une demande part dans le salon recrutement ;
+     - « **Je découvre le site** » : `POST /entree/personnage` crée son personnage, hors de la guilde.
+     - Dans ces trois cas, le compte est créé sans mot de passe, et son identifiant est tiré du pseudo. Les trois routes `/entree/*` partagent avec `POST /register` une limite de 10 essais par minute et par adresse IP.
 4. Les autres retours d'erreur :
    - `?erreur=annule` : refus sur Discord ;
    - `?erreur=discord` : Discord a refusé le code ;
@@ -98,7 +104,7 @@ Le site ne connaît aucune adresse e-mail. Deux voies, expliquées sur `/mot-de-
 
 ### Salon recrutement
 
-Un compte créé avec Discord est annoncé dans le salon recrutement : « vient de créer un compte avec Discord », avec le pseudo Discord (jamais l'ID). Voir la spec, § 10.
+Un compte de membre créé avec Discord est annoncé dans le salon recrutement : « vient de créer un compte avec Discord », avec le pseudo Discord (jamais l'ID). Voir la spec, § 10. Une demande à vérifier y envoie un seul message ; un voyageur n'en envoie aucun.
 
 ### Journal
 

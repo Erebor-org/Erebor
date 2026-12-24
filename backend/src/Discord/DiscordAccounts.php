@@ -34,6 +34,10 @@ class DiscordAccounts
             ->setDiscordAvatar($identity->avatar !== null ? mb_substr($identity->avatar, 0, 64) : null)
             ->setDiscordInGuild($identity->inGuild)
             ->setDiscordCheckedAt(new \DateTimeImmutable());
+        // Lot 16 : si Discord n'a pas répondu, les anciennes valeurs restent.
+        if ($identity->isMember !== null || $identity->isFriend !== null) {
+            $user->setDiscordRoles($identity->isMember ?? $user->isDiscordMember() ?? false, $identity->isFriend ?? $user->isDiscordFriend() ?? false);
+        }
     }
 
     /** @throws DiscordConflict */
@@ -69,7 +73,7 @@ class DiscordAccounts
         }
         $username = $user->getDiscordUsername();
         $user->setDiscordId(null)->setDiscordUsername(null)->setDiscordGlobalName(null)->setDiscordAvatar(null)
-            ->setDiscordLinkedAt(null)->setDiscordInGuild(null)->setDiscordCheckedAt(null);
+            ->setDiscordLinkedAt(null)->setDiscordInGuild(null)->setDiscordCheckedAt(null)->clearDiscordRoles();
         $this->log(GuildEvent::DISCORD_UNLINKED, $user, $actor, ['username' => $username]);
         $this->em->flush();
     }

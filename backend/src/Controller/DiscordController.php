@@ -185,6 +185,8 @@ class DiscordController extends AbstractController
             'avatarUrl' => DiscordIdentity::avatarUrl($identity->id, $identity->avatar),
             // Présence sur le serveur de la guilde (null si le contrôle n'a pas pu se faire).
             'inGuild' => $identity->inGuild,
+            // Lot 16 : porte le rôle des anciens (le personnage créé sera celui d'un Ami).
+            'isFriend' => $identity->isFriend === true,
             'expiresAt' => $ticket->getExpiresAt()->format(DATE_ATOM),
         ]);
     }

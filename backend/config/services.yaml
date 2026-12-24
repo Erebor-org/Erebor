@@ -12,6 +12,10 @@ parameters:
   env(DISCORD_CLIENT_ID): ""
   env(DISCORD_CLIENT_SECRET): ""
   env(DISCORD_GUILD_ID): ""
+  # Lot 16 : rôles « membre » et « Invité » (anciens) du serveur Discord. Vides : le rôle est inconnu,
+  # donc un enrôleur vérifie chaque demande et personne n'est Ami par Discord.
+  env(DISCORD_ROLE_MEMBER_ID): ""
+  env(DISCORD_ROLE_FRIEND_ID): ""
   env(DISCORD_REDIRECT_URI): "http://localhost:8000/auth/discord/callback"
   # Taverne (lot 10, docs/discord-taverne.md) : adresse publique de l'API, pour les vignettes des
   # messages #taverne (l'ornement composé est servi par l'API) ; id du rôle @Joueurs mentionné à
@@ -49,7 +53,7 @@ parameters:
   # reste répond 403 « not_member ».
   app.member_access.open_paths:
     - '^/(login|register)$'
-    - '^/register/characters$'
+    - '^/entree/(recherche|relier|personnage)$'
     - '^/auth/discord/'
     - '^/password-reset/'
     - '^/user/(profile|check-disconnect)$'

@@ -23,6 +23,8 @@ final class KnpuDiscordGateway implements DiscordGateway
         #[Autowire('%env(DISCORD_CLIENT_ID)%')] private string $clientId,
         #[Autowire('%env(DISCORD_CLIENT_SECRET)%')] private string $clientSecret,
         #[Autowire('%env(DISCORD_GUILD_ID)%')] private string $guildId,
+        #[Autowire('%env(DISCORD_ROLE_MEMBER_ID)%')] private string $memberRoleId = '',
+        #[Autowire('%env(DISCORD_ROLE_FRIEND_ID)%')] private string $friendRoleId = '',
     ) {
     }
 
@@ -52,31 +54,47 @@ final class KnpuDiscordGateway implements DiscordGateway
             (string) ($owner['username'] ?? ''),
             $owner['global_name'] ?? null,
             $owner['avatar'] ?? null,
-            $this->inGuild($token->getToken()),
+            ...$this->membership($token->getToken()),
         );
     }
 
-    /** Affiché seulement, jamais bloquant : null si le contrôle n'a pas pu se faire. */
-    private function inGuild(string $accessToken): ?bool
+    /**
+     * Présence sur le serveur, rôle « membre », rôle des anciens. Null : on ne sait pas (serveur ou
+     * rôle non configuré, Discord en panne). Des rôles, on ne garde que ces deux réponses.
+     *
+     * @return array{inGuild: ?bool, isMember: ?bool, isFriend: ?bool}
+     */
+    private function membership(string $accessToken): array
     {
-        if (!preg_match('/^\d{17,20}$/', trim($this->guildId))) {
-            return null;
+        $unknown = ['inGuild' => null, 'isMember' => null, 'isFriend' => null];
+        if (!self::isId($this->guildId)) {
+            return $unknown;
         }
         try {
-            $status = $this->discordClient->request('GET', sprintf('users/@me/guilds/%s/member', trim($this->guildId)), [
+            $response = $this->discordClient->request('GET', sprintf('users/@me/guilds/%s/member', trim($this->guildId)), [
                 'auth_bearer' => $accessToken,
-            ])->getStatusCode();
+            ]);
+            $status = $response->getStatusCode();
+            if ($status === 404) {
+                return ['inGuild' => false, 'isMember' => false, 'isFriend' => false];
+            }
+            if ($status !== 200) {
+                return $unknown;
+            }
+            $roles = $response->toArray()['roles'] ?? null;
         } catch (\Throwable $e) {
             $this->logger->warning('Discord : contrôle d\'appartenance au serveur impossible.', ['exception' => $e->getMessage()]);
 
-            return null;
+            return $unknown;
         }
+        $has = static fn (string $roleId): ?bool => is_array($roles) && self::isId($roleId) ? in_array(trim($roleId), $roles, true) : null;
 
-        return match ($status) {
-            200 => true,
-            404 => false,
-            default => null,
-        };
+        return ['inGuild' => true, 'isMember' => $has($this->memberRoleId), 'isFriend' => $has($this->friendRoleId)];
+    }
+
+    private static function isId(string $value): bool
+    {
+        return (bool) preg_match('/^\d{17,20}$/', trim($value));
     }
 
     private function provider(): \League\OAuth2\Client\Provider\AbstractProvider

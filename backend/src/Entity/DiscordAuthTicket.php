@@ -22,14 +22,14 @@ class DiscordAuthTicket
     public const LINK_INTENT = 'LINK_INTENT';
     /** Le code échangé contre le JWT (60 s). */
     public const CODE = 'CODE';
-    /** Un Discord relié à aucun compte : son identité, en attente (10 min). */
+    /** Un Discord relié à aucun compte : son identité, en attente (30 min, le temps de remplir sa fiche). */
     public const TICKET = 'TICKET';
 
     public const TTL = [
         self::STATE => 600,
         self::LINK_INTENT => 60,
         self::CODE => 60,
-        self::TICKET => 600,
+        self::TICKET => 1800,
     ];
 
     #[ORM\Id]
