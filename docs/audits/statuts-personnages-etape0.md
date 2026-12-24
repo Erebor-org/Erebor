@@ -119,6 +119,14 @@ FROM "user" u LEFT JOIN characters c ON c.id = u.character_id;
 4. **La recherche de pseudo** : la spec veut la même réponse pour « sans résultat » et « refusée », mais aussi un refus propre à « déjà relié », et la maquette montre « Pas de trace de toi ». Je propose un seul message pour introuvable, déjà relié et blacklist : « Aucune fiche libre à ce nom. Si c'est la tienne, écris à la table ronde. » Pour un ancien, le bouton « Créer mon personnage » reste dessous.
 5. **Réglages coupés** : l'entrée reste-t-elle ouverte ? Je propose que oui : on peut choisir, demander et créer son personnage, puis on arrive sur la page V8. « Les portes » se remplissent donc avant l'ouverture.
 
+### Réponses de Damien (24 décembre 2026)
+
+1. Le correctif passe d'abord : fait, PR 87, fusionnée.
+2. Rôle « membre » : `821442521334939678`. Rôle « Invité » (anciens) : `821457248969556029`.
+3. La vue : d'accord.
+4. Un seul message neutre pour la recherche de pseudo : d'accord.
+5. L'entrée reste ouverte quand les réglages sont coupés : d'accord.
+
 ## 9. Choix que je prends, sauf avis contraire
 
 - Une personne en attente de vérification n'a pas de personnage. Refusée, elle peut en créer un.
