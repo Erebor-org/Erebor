@@ -68,6 +68,9 @@ export const useAuthStore = defineStore('auth', {
   getters: {
     username: (state) => state.user?.username || null,
     roles: (state) => state.user?.roles || [],
+    // Faux si le serveur dit qu'aucun membre actif n'est relié au compte (correctif des accès). Une
+    // copie d'avant le correctif n'a pas ce champ : on laisse passer, le serveur refuse de lui-même.
+    isMember: (state) => state.user?.member !== false,
     isAdmin: (state) => state.user?.roles?.includes('ROLE_ADMIN') || false,
     isOwner: (state) => state.user?.roles?.includes('ROLE_OWNERS') || false,
   },

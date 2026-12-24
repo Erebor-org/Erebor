@@ -23,7 +23,9 @@ class ReferentialApiTest extends DatabaseTestCase
         $db = $this->em->getConnection();
         (new DofusdbSynchronizer($this->em, $client, new DofusAssets(null), new TaverneReferentials($db, $client, new ReferentialUpsert($db), new DofusAssets(null))))
             ->run([DofusdbSynchronizer::JOBS, DofusdbSynchronizer::DUNGEONS, DofusdbSynchronizer::ACHIEVEMENTS], false, sys_get_temp_dir());
-        $this->member = $this->makeUser('membre', ['ROLE_USER']);
+        $character = $this->makeCharacter('Membre', $this->makeRank('Néophyte', 0));
+        $this->em->flush();
+        $this->member = $this->makeUser('membre', ['ROLE_USER'], $character);
         $this->em->flush();
     }
 
