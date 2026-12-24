@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Erebor · Entrer sur le site : qui es-tu, créer son personnage, retrouver sa fiche</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&amp;family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&amp;display=swap">
+<style>
+body{margin:0;background:#0e0809}
+a{color:#e8c46a}a:hover{color:#f6dc97}
+button,input,select{font:inherit}
+input::placeholder{color:#a8987f}
+select option{background:#1c1012;color:#f1e6d2}
+:focus-visible{outline:2px solid #f6dc97;outline-offset:2px}
+.lift{transition:transform .25s,box-shadow .25s,border-color .25s}
+.lift:hover{transform:perspective(900px) rotateX(5deg) translateY(-5px);box-shadow:0 22px 36px rgba(0,0,0,.55),0 0 0 1px #d4a648}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.bob{animation:bob 2.6s ease-in-out infinite}
+@keyframes unroll{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes drop{from{transform:translateY(-40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes unfold{0%{transform:perspective(1400px) rotateX(-75deg) scaleY(.4);opacity:0}60%{opacity:1}100%{transform:none;opacity:1}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.unroll{animation:unroll .7s cubic-bezier(.2,.7,.2,1) both}
+.drop{animation:drop .35s ease-out both}
+.unfold{animation:unfold .6s cubic-bezier(.2,.8,.25,1) both;transform-origin:top center}
+.fade{animation:fade .25s ease-out both}
+.roller{position:relative;height:28px;margin:0 -22px;border-radius:14px;background:linear-gradient(180deg,#3a200e 0%,#8a5626 22%,#e0b070 46%,#b07a3c 62%,#5a3418 86%,#2a1608 100%);box-shadow:0 8px 16px rgba(0,0,0,.55)}
+.roller::before,.roller::after{content:"";position:absolute;top:-5px;width:22px;height:38px;border-radius:8px;background:linear-gradient(180deg,#f6dc97,#b8862f 55%,#6b4614)}
+.roller::before{left:-14px}.roller::after{right:-14px}
+.paper{position:relative;color:#3a2414;background:radial-gradient(ellipse 70% 45% at 28% 18%,rgba(255,250,232,.6),transparent 65%),radial-gradient(ellipse 60% 40% at 82% 88%,rgba(122,74,30,.28),transparent 60%),radial-gradient(circle at 12% 70%,rgba(122,74,30,.14),transparent 30%),linear-gradient(90deg,#c4a271 0%,#e6d1a6 7%,#f0e0bb 50%,#e6d1a6 93%,#c4a271 100%)}
+.letter{position:relative;color:#3a2414;background:linear-gradient(180deg,transparent 0,transparent 33.2%,rgba(90,55,25,.18) 33.3%,rgba(255,250,235,.35) 33.6%,transparent 34%,transparent 66.4%,rgba(90,55,25,.18) 66.5%,rgba(255,250,235,.35) 66.8%,transparent 67.2%),radial-gradient(ellipse 70% 50% at 30% 20%,rgba(255,250,232,.55),transparent 65%),radial-gradient(ellipse 60% 40% at 80% 85%,rgba(122,74,30,.3),transparent 60%),#ead8b0;clip-path:polygon(0 1%,3% 0,9% .6%,16% 0,24% .8%,33% .2%,41% .9%,50% .1%,58% .7%,67% 0,75% .8%,83% .2%,91% .9%,97% 0,100% 1.2%,99.4% 12%,100% 25%,99.3% 40%,100% 55%,99.5% 70%,100% 85%,99.4% 99%,94% 100%,86% 99.3%,77% 100%,68% 99.2%,59% 100%,50% 99.4%,41% 100%,32% 99.2%,23% 100%,14% 99.3%,6% 100%,0 99%,.6% 85%,0 70%,.7% 55%,0 40%,.6% 25%,0 12%)}
+.grain{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;opacity:.35}
+.ink{font-family:Cinzel,Georgia,serif;color:#3a2414}
+.pbtn{height:40px;padding:0 14px;background:transparent;border:1px solid rgba(90,55,25,.55);color:#3a2414;cursor:pointer}
+.pbtn:hover{background:rgba(90,55,25,.1)}
+.seal{display:grid;place-items:center;width:78px;height:78px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#c2384a,#8e1b2a 55%,#5c0f1a);box-shadow:0 4px 10px rgba(40,10,10,.45),inset 0 0 0 5px rgba(0,0,0,.12),inset 0 0 0 9px rgba(255,255,255,.06);font-family:Cinzel,serif;font-weight:700;font-size:28px;color:#f3c7b0}
+.row:hover{background:rgba(212,166,72,.08)}
+.realm{background:url(/_blob/ef6d9f3aa63562741044fd173992444b) center 40px/2400px auto no-repeat,radial-gradient(ellipse 80% 40% at 60% 12%,rgba(90,24,32,.55) 0%,rgba(23,11,13,.2) 50%,transparent 75%),url(/_blob/5e5e97fa3d15020f71aa38030eedbc8f) 0 0/512px repeat,#0e0809}
+.peaks-bottom{position:absolute;left:0;right:0;bottom:0;height:640px;background:url(/_blob/ef6d9f3aa63562741044fd173992444b) center bottom/2000px auto no-repeat;opacity:.55;pointer-events:none}
+.slab{position:relative;background:linear-gradient(165deg,rgba(84,34,38,.62),rgba(18,9,11,.92) 72%),url(/_blob/1a747e071c606fc52b8ae42dcfc2afd9) 0 0/380px;border:1px solid rgba(212,166,72,.3);box-shadow:inset 0 1px 0 rgba(255,214,150,.18),inset 0 -4px 8px rgba(0,0,0,.6),inset 0 0 0 4px rgba(0,0,0,.18),0 14px 24px rgba(0,0,0,.55)}
+.slab::before{content:"";position:absolute;inset:4px;pointer-events:none;opacity:.85;background:linear-gradient(#d4a648,#d4a648) 0 0/16px 2px no-repeat,linear-gradient(#d4a648,#d4a648) 0 0/2px 16px no-repeat,linear-gradient(#d4a648,#d4a648) 100% 0/16px 2px no-repeat,linear-gradient(#d4a648,#d4a648) 100% 0/2px 16px no-repeat,linear-gradient(#d4a648,#d4a648) 0 100%/16px 2px no-repeat,linear-gradient(#d4a648,#d4a648) 0 100%/2px 16px no-repeat,linear-gradient(#d4a648,#d4a648) 100% 100%/16px 2px no-repeat,linear-gradient(#d4a648,#d4a648) 100% 100%/2px 16px no-repeat,linear-gradient(#d4a648,#d4a648) 5px 5px/7px 2px no-repeat,linear-gradient(#d4a648,#d4a648) 5px 5px/2px 7px no-repeat,linear-gradient(#d4a648,#d4a648) calc(100% - 5px) 5px/7px 2px no-repeat,linear-gradient(#d4a648,#d4a648) calc(100% - 5px) 5px/2px 7px no-repeat,linear-gradient(#d4a648,#d4a648) 5px calc(100% - 5px)/7px 2px no-repeat,linear-gradient(#d4a648,#d4a648) 5px calc(100% - 5px)/2px 7px no-repeat,linear-gradient(#d4a648,#d4a648) calc(100% - 5px) calc(100% - 5px)/7px 2px no-repeat,linear-gradient(#d4a648,#d4a648) calc(100% - 5px) calc(100% - 5px)/2px 7px no-repeat}
+.slab:hover{border-color:rgba(212,166,72,.7);box-shadow:inset 0 1px 0 rgba(255,214,150,.25),inset 0 -4px 8px rgba(0,0,0,.6),0 0 0 1px #d4a648,0 0 28px rgba(212,166,72,.22),0 22px 36px rgba(0,0,0,.6)}
+.carved{background:linear-gradient(180deg,#fbe7b0 0%,#e2b65a 45%,#a8772a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 rgba(0,0,0,.85)) drop-shadow(0 0 22px rgba(212,166,72,.2))}
+.stone-in{background:url(/_blob/5e5e97fa3d15020f71aa38030eedbc8f) 0 0/300px,#160b0d;box-shadow:inset 0 2px 7px rgba(0,0,0,.75),0 1px 0 rgba(255,214,150,.08)}
+.socket{display:grid;place-items:center;padding:4px;border-radius:50%;background:url(/_blob/1a747e071c606fc52b8ae42dcfc2afd9) center/140px;box-shadow:inset 0 2px 2px rgba(255,214,150,.22),inset 0 -3px 5px rgba(0,0,0,.75),0 8px 16px rgba(0,0,0,.55)}
+.halo{position:absolute;left:50%;top:44%;width:240px;height:300px;margin:-150px 0 0 -120px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,214,130,.55),rgba(212,166,72,.18) 55%,transparent);animation:halo 4s ease-in-out infinite}
+@keyframes halo{0%,100%{opacity:.75;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}
+.fig{transform-origin:50% 92%;animation:figin .9s .5s both cubic-bezier(.2,.8,.2,1),breathe 3.4s 1.4s ease-in-out infinite}
+@keyframes figin{from{opacity:0;transform:translateY(26px) scale(.92);filter:blur(5px) brightness(1.8)}to{opacity:1;transform:none;filter:none}}
+@keyframes breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.012,1.026) translateY(-2px)}}
+.plinth{position:relative;z-index:0;width:170px;height:34px;margin-top:-34px;border-radius:50%;background:radial-gradient(closest-side,rgba(60,32,14,.45),rgba(60,32,14,.15) 70%,transparent);box-shadow:0 0 0 2px rgba(168,122,44,.55) inset}
+.spark{position:absolute;bottom:60px;width:4px;height:4px;border-radius:50%;background:#e8b04a;box-shadow:0 0 6px #e8b04a;animation:spark 4.2s linear infinite;opacity:0}
+@keyframes spark{0%{transform:translateY(0);opacity:0}20%{opacity:.9}100%{transform:translateY(-300px);opacity:0}}
+.flab{font-family:Cinzel,serif;font-size:12px;letter-spacing:.14em;color:#7a5a34}
+.fin{height:40px;padding:0 10px;background:rgba(255,250,235,.55);border:1px solid rgba(90,55,25,.55);color:#3a2414;font:inherit;font-size:16px}
+.fin:focus{outline:2px solid #7a1422;outline-offset:1px}
+.fwarn{margin:0;padding:8px 12px;font-size:15px;border-left:4px solid}
+.fwarn.red{background:rgba(142,27,42,.1);border-color:#7a1422;color:#5c0f1a}
+.fwarn.gold{background:rgba(212,166,72,.18);border-color:#a87a2c;color:#3a2414}
+@keyframes stamp{0%{transform:scale(2.4) rotate(-14deg);opacity:0}60%{transform:scale(.92) rotate(-8deg);opacity:1}100%{transform:scale(1) rotate(-8deg);opacity:1}}
+.stamp{animation:stamp .55s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes toastIn{from{transform:translateY(-14px);opacity:0}to{transform:none;opacity:1}}
+.toast{animation:toastIn .3s ease-out both}
+.slate{background:linear-gradient(180deg,rgba(26,12,14,.85),rgba(14,8,9,.92)),url(/_blob/5e5e97fa3d15020f71aa38030eedbc8f) 0 0/400px}
+
+.frame::before,.frame::after{content:"";position:absolute;z-index:2;width:26px;height:26px;border:2px solid #d4a648;pointer-events:none}
+.frame::before{left:-7px;top:-7px;border-right:0;border-bottom:0}.frame::after{right:-7px;bottom:-7px;border-left:0;border-top:0}
+@keyframes rise{0%{transform:translateY(0);opacity:0}15%{opacity:.9}100%{transform:translateY(-420px);opacity:0}}
+.ember{animation:rise linear infinite}
+@keyframes sway{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}
+@media (prefers-reduced-motion:reduce){.unroll,.drop,.unfold,.fade,.bob,.ember,.sway,.fig,.halo,.spark,.stamp,.toast{animation:none!important}.lift:hover{transform:none}}
+.still:hover{border-color:rgba(212,166,72,.3);box-shadow:inset 0 1px 0 rgba(255,214,150,.18),inset 0 -4px 8px rgba(0,0,0,.6),inset 0 0 0 4px rgba(0,0,0,.18),0 14px 24px rgba(0,0,0,.55)}
+.tbtn{height:40px;padding:0 14px;background:rgba(20,10,12,.55);border:1px solid rgba(212,166,72,.45);color:#f1e6d2;cursor:pointer;font-size:15px;white-space:nowrap}
+.tbtn:hover{border-color:#d4a648;background:rgba(212,166,72,.12)}
+.gbtn{height:44px;padding:0 18px;background:linear-gradient(180deg,#f6dc97,#d4a648 55%,#a87a2c);border:1px solid #6b4614;color:#1a0e0a;font-weight:700;cursor:pointer;white-space:nowrap}
+.rbtn{height:44px;padding:0 18px;background:linear-gradient(180deg,#a82a3a,#7a1422);border:1px solid #d4a648;color:#fbefd6;font-weight:500;cursor:pointer;white-space:nowrap}
+.sm{height:34px;padding:0 10px;font-size:14px}
+.fld{height:44px;padding:0 12px;border:1px solid rgba(212,166,72,.4);color:#f1e6d2;font-size:16px}
+.lab{display:flex;flex-direction:column;gap:6px;font-family:Cinzel,serif;font-size:12px;letter-spacing:.16em;color:#e8c46a}
+.lab .fld,.lab select,.lab textarea{font-family:'Alegreya Sans',sans-serif;letter-spacing:0}
+.note{margin:0;font-size:14px;color:#a8987f}
+.chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;background:rgba(20,10,12,.6);border:1px solid rgba(212,166,72,.35);color:#f1e6d2;font-size:14px}
+.x{width:22px;height:22px;padding:0;background:transparent;border:0;color:#e8c46a;font-size:18px;line-height:1;cursor:pointer}
+.x.big{width:32px;height:32px;font-size:22px}
+.cnt{padding:1px 8px;background:rgba(212,166,72,.18);border:1px solid rgba(212,166,72,.4);color:#f6dc97;font-size:13px;white-space:nowrap}
+.badge{padding:1px 8px;font-size:13px}
+.badge.red{background:rgba(194,56,74,.25);border:1px solid rgba(194,56,74,.7);color:#f6c1c8}
+.badge.gold{background:rgba(212,166,72,.2);border:1px solid rgba(212,166,72,.6);color:#f6dc97}
+.thead{display:grid;gap:14px;padding:12px 18px;font-family:Cinzel,serif;font-size:12px;letter-spacing:.16em;color:#e8c46a;border-bottom:1px solid rgba(212,166,72,.3);text-transform:uppercase}
+.trow{display:grid;gap:14px;align-items:center;padding:10px 18px;border-bottom:1px solid rgba(212,166,72,.12)}
+.trow:hover{background:rgba(212,166,72,.06)}
+.clip{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e9dcc4}
+.railbtn{display:flex;align-items:center;gap:12px;width:100%;padding:10px 10px 10px 9px;border-top:0;border-right:0;border-bottom:0;color:#e9dcc4;cursor:pointer}
+.railbtn:hover{background:rgba(212,166,72,.08)}
+.subnav{display:flex;border:1px solid rgba(212,166,72,.45);background:rgba(20,10,12,.5)}
+.subnav a{display:flex;align-items:center;height:42px;padding:0 18px;color:#e9dcc4;text-decoration:none;font-family:Cinzel,serif;font-size:14px;letter-spacing:.06em}
+.subnav a.cur{background:rgba(212,166,72,.25);color:#f6dc97;box-shadow:inset 0 -2px 0 #d4a648}
+.tile{padding:18px 20px;display:flex;flex-direction:column;gap:4px}
+.tk{font-family:Cinzel,serif;font-size:12px;letter-spacing:.2em;color:#e8c46a}
+.big{font-family:Cinzel,Georgia,serif;font-weight:700;font-size:46px;line-height:1.05}
+.panel{padding:20px 22px;display:flex;flex-direction:column;gap:14px}
+.ph{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}
+.ph h2{margin:0;font-family:Cinzel,serif;font-weight:600;font-size:24px}
+.crow{display:flex;align-items:center;gap:12px;padding:4px 6px}
+.track{flex:1;height:14px;background:rgba(0,0,0,.35);border-radius:0 4px 4px 0;overflow:hidden}
+.fill{display:block;height:100%;background:#b98b2e;border-radius:0 4px 4px 0}
+.val{width:80px;text-align:right;font-variant-numeric:tabular-nums}
+.noimg{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;border:2px dashed rgba(212,166,72,.5);color:#c2b39b;font-family:Cinzel,serif;flex:none}
+.noimg.sm{width:34px;height:34px}
+
+.ptab{height:44px;padding:0 18px;background:transparent;border:1px solid rgba(90,55,25,.45);border-bottom:0;color:#6a4c30;font-family:Cinzel,serif;font-size:14px;letter-spacing:.06em;cursor:pointer}
+.ptab[aria-selected="true"]{background:rgba(255,250,235,.55);color:#3a2414;box-shadow:inset 0 3px 0 #7a1422}
+.plab{font-family:Cinzel,serif;font-size:12px;letter-spacing:.14em;color:#7a5a34}
+.pchip{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:2px 10px;border:1px solid rgba(90,55,25,.45);background:rgba(255,250,235,.4);color:#3a2414;font-size:15px}
+.jchip{display:inline-flex;align-items:center;gap:8px;padding:3px 10px 3px 3px;border:1px solid rgba(90,55,25,.4);background:rgba(255,250,235,.45);font-size:15px;color:#3a2414}
+.jchip img{width:30px;height:30px}
+.jchip strong{font-family:Cinzel,serif;font-size:15px}
+.el{display:inline-block;width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+.avg{display:grid;grid-template-columns:44px repeat(7,minmax(0,1fr));gap:3px;font-size:12px}
+.avg .h{text-align:center;font-family:Cinzel,serif;letter-spacing:.06em}
+.avg .r{display:flex;align-items:center}
+.cell{height:22px;border:1px solid rgba(90,55,25,.3)}
+.dcell{height:34px;border:1px solid rgba(212,166,72,.3);background:rgba(20,10,12,.5);cursor:pointer;padding:0;color:#f6dc97;font-size:13px}
+.dcell[aria-pressed="true"]{background:linear-gradient(180deg,#d4a648,#a87a2c);border-color:#f6dc97;color:#1a0e0a}
+.tog{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;background:rgba(20,10,12,.55);border:1px solid rgba(212,166,72,.4);color:#e9dcc4;cursor:pointer;font-size:15px}
+.tog:hover{border-color:#d4a648}
+.tog[aria-pressed="true"]{background:rgba(212,166,72,.24);border-color:#f6dc97;color:#fbefd6;box-shadow:inset 0 0 0 1px #d4a648}
+.seg{display:inline-flex;border:1px solid rgba(212,166,72,.45)}
+.seg button{height:36px;padding:0 10px;background:rgba(20,10,12,.5);border:0;border-right:1px solid rgba(212,166,72,.25);color:#e9dcc4;cursor:pointer;font-size:14px;white-space:nowrap}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{color:#1a0e0a;font-weight:700}
+.seg .s-p[aria-pressed="true"]{background:#8fb6d8}
+.seg .ico{display:inline-flex;align-items:center;gap:5px}
+.seg .s-c[aria-pressed="true"]{background:#e8c46a}
+.seg .s-w[aria-pressed="true"]{background:#e0909a}
+.step{display:flex;align-items:center;gap:10px;padding:8px 10px;border:0;background:transparent;color:#c2b39b;cursor:pointer;text-align:left;font-size:15px;width:100%}
+.step:hover{background:rgba(212,166,72,.08)}
+.step[aria-current="step"]{background:rgba(212,166,72,.16);color:#fbefd6;box-shadow:inset 3px 0 0 #d4a648}
+.dot{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:1px solid rgba(212,166,72,.55);font-family:Cinzel,serif;font-size:13px;color:#e8c46a}
+.dot.ok{background:linear-gradient(180deg,#f6dc97,#d4a648 55%,#a87a2c);color:#1a0e0a;border-color:#6b4614}
+.req{font-size:12px;color:#e8c46a;letter-spacing:.04em}
+.opt{font-size:12px;color:#a8987f}
+.dbtn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:48px;padding:0 20px;background:#5865f2;border:1px solid #8891f6;color:#fff;font-weight:700;font-size:16px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.dbtn:hover{background:#4752c4}
+.lvl{width:72px;height:40px;padding:0 8px;text-align:center;border:1px solid rgba(212,166,72,.45);color:#fbefd6;font-family:Cinzel,serif;font-size:18px}
+.jtile{display:flex;flex-direction:column;align-items:center;gap:4px;width:84px;padding:6px 2px;background:rgba(20,10,12,.45);border:1px solid rgba(212,166,72,.25);color:#e9dcc4;cursor:pointer;font-size:12px;line-height:1.15;text-align:center}
+.jtile:hover{border-color:#d4a648}
+.jtile[aria-pressed="true"]{background:rgba(212,166,72,.2);border-color:#f6dc97;color:#fbefd6;box-shadow:inset 0 0 0 1px #d4a648}
+.jtile img{width:44px;height:44px}
+.drow{display:grid;grid-template-columns:48px 46px minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:7px 12px;border-bottom:1px solid rgba(212,166,72,.12)}
+.drow:hover{background:rgba(212,166,72,.05)}
+.achrow{display:grid;grid-template-columns:24px 220px minmax(0,1fr);gap:10px;align-items:center;padding:4px 8px;cursor:pointer;font-size:14px}
+.achrow:hover{background:rgba(212,166,72,.06)}
+.achrow input{width:18px;height:18px;accent-color:#e0909a}
+.abtn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 10px;background:rgba(20,10,12,.5);border:1px solid rgba(224,144,154,.55);color:#f1d3d7;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
+.abtn:hover{border-color:#e0909a}
+.abtn[aria-expanded="true"]{background:rgba(224,144,154,.18);border-color:#e0909a;color:#fff}
+.abtn .n{padding:0 6px;background:#e0909a;color:#1a0e0a;font-weight:700;font-size:12px}
+.lnk{padding:0;background:transparent;border:0;color:#e8c46a;font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
+.boss{width:44px;height:44px;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+.check{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:#d9cbb2;cursor:pointer}
+.check input{width:18px;height:18px;accent-color:#d4a648}
+.ring{transform:rotate(-90deg)}
+.toastok{position:absolute;right:28px;top:22px;display:flex;align-items:center;gap:8px;padding:8px 14px;background:#1c1012;border:1px solid #d4a648;color:#f6dc97;font-size:14px}
+.vis{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#a8987f}
+.vis.tr{color:#e3a0a8}
+.phone{position:relative;width:390px;height:844px;border-radius:44px;padding:12px;background:#050304;box-shadow:0 0 0 2px #3a2a1a,0 30px 60px rgba(0,0,0,.6);box-sizing:border-box}
+.screen{position:relative;width:100%;height:100%;border-radius:34px;overflow:hidden}
+.foot{position:relative;margin:0;padding:18px 0 28px;text-align:center;font-size:13px;color:#8f806a}
+
+.kick{font-family:Cinzel,serif;font-size:13px;letter-spacing:.28em;color:#e8c46a}
+.ph h3{margin:0;font-family:Cinzel,serif;font-weight:600;font-size:19px;color:#f6dc97}
+.st{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;font-size:13px;border:1px solid;white-space:nowrap}
+.st.p{border-color:#8fb6d8;color:#cfe2f2}.st.c{border-color:#e8c46a;color:#f6dc97}.st.w{border-color:#e0909a;color:#f1d3d7}.st.g{border-color:#5fbf7a;color:#bfe8c9}.st.r{border-color:#a8987f;color:#c2b39b}
+.por{width:36px;height:36px;border-radius:50%;border:2px solid rgba(212,166,72,.65);background:#e6e6d9;object-fit:cover;flex:none}
+.por.lg{width:56px;height:56px}.por.xs{width:26px;height:26px;border-width:1.5px}
+.row{display:flex;align-items:center;gap:12px}
+.li{display:flex;align-items:center;gap:12px;padding:9px 4px;border-top:1px solid rgba(212,166,72,.14)}
+.li:first-child{border-top:0}
+.li .nm{display:flex;flex-direction:column;line-height:1.2;flex:1;min-width:0}
+.li .nm strong{color:#f1e6d2;font-weight:700}
+.li .nm small{color:#a8987f;font-size:13px}
+.when{font-size:13px;color:#a8987f;white-space:nowrap}
+.rk{display:inline-flex;align-items:center;gap:5px;font-family:Cinzel,serif;font-size:13px;color:#f6dc97;white-space:nowrap}
+.rk i{display:inline-block;width:10px;height:10px;transform:rotate(45deg);background:var(--rc,#d4a648);box-shadow:0 0 0 1px rgba(0,0,0,.6)}
+.kpi{display:flex;flex-direction:column;gap:2px;padding:16px 18px}
+.kpi small{font-size:13px;color:#a8987f}
+.up{color:#9be07a}.down{color:#e0909a}
+.discord{background:#313338;color:#dbdee1;font-family:'Noto Sans','Helvetica Neue',Arial,sans-serif;font-size:15px;line-height:1.4;padding:14px 16px;border-radius:6px}
+.discord .emb{margin-top:6px;padding:10px 14px 12px;background:#2b2d31;border-left:4px solid #d4a648;border-radius:4px;display:flex;flex-direction:column;gap:6px}
+.discord .bot{display:inline-block;margin-left:6px;padding:0 4px;border-radius:3px;background:#5865f2;color:#fff;font-size:11px;font-weight:700;vertical-align:1px}
+.foot{position:relative;margin:0;padding:18px 0 28px;text-align:center;font-size:13px;color:#8f806a}
+.kbd{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 5px;border:1px solid rgba(212,166,72,.5);border-bottom-width:2px;background:rgba(0,0,0,.35);color:#f6dc97;font-family:'Alegreya Sans',sans-serif;font-size:12px;font-weight:700;box-sizing:border-box}
+.hint{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;font-size:14px;color:#d9cbb2;background:rgba(14,8,9,.5);border-left:3px solid rgba(212,166,72,.55)}
+.hint.warn{border-left-color:#f2c94c}.hint.bad{border-left-color:#e0909a}.hint.ok{border-left-color:#9be07a}.hint.info{border-left-color:#8fb6d8}
+.rcard{position:relative;display:flex;flex-direction:column;gap:10px;padding:16px 18px;text-decoration:none;color:#f1e6d2}
+.kind{display:inline-flex;align-items:center;gap:6px;font-family:Cinzel,serif;font-size:12px;letter-spacing:.14em;color:#e8c46a}
+.tag{display:inline-flex;align-items:center;min-height:26px;padding:0 9px;border:1px solid rgba(212,166,72,.4);background:rgba(20,10,12,.45);color:#e9dcc4;font-size:13px}
+.tag.s{border-color:rgba(224,144,154,.6);color:#f1d3d7}
+.slotbar{display:flex;gap:4px}
+.slotbar span{flex:1;height:8px;background:rgba(212,166,72,.18)}
+.av{width:28px;height:28px;border-radius:50%;border:1.5px solid #d4a648;margin-left:-8px;background:#2a1a1c}
+.match{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;background:rgba(143,182,216,.14);border:1px solid rgba(143,182,216,.55);color:#d3e6f5;font-size:13px}
+.gcard{position:relative;display:flex;flex-direction:column;gap:10px;padding:16px 16px 14px;text-decoration:none;color:#f1e6d2;min-height:236px}
+.gico{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 40% 35%,rgba(212,166,72,.35),rgba(20,10,12,.8) 70%);border:1px solid rgba(212,166,72,.55);box-shadow:inset 0 0 12px rgba(0,0,0,.6)}
+.gico img{width:52px;height:52px;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+.done{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border:1px solid #5fbf7a;color:#bfe8c9;font-size:13px;background:rgba(95,191,122,.12)}
+.todo{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border:1px solid rgba(212,166,72,.5);color:#f6dc97;font-size:13px}
+.tbtn,.gbtn,.rbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;box-sizing:border-box}
+.gbtn{color:#1a0e0a}.gbtn:hover{color:#1a0e0a}.rbtn{color:#fbefd6}.rbtn:hover{color:#fff}.tbtn:hover{color:#f6dc97}
+.sb{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 11px 0 8px;font-family:Cinzel,serif;font-size:13px;letter-spacing:.04em;white-space:nowrap;border:1px solid;background:rgba(14,8,9,.6);box-sizing:border-box}
+.sb.m{border-color:#d4a648;color:#f6dc97}.sb.a{border-color:#c9ced6;color:#e3e7ec}.sb.v{border-color:#c08a55;color:#e6b98c}
+.sb.p{background:rgba(255,250,235,.55)}.sb.p.m{border-color:#7a1422;color:#7a1422}.sb.p.a{border-color:#56606e;color:#3d4653}.sb.p.v{border-color:#7a4a1e;color:#6a3d14}
+.ring-m{border-color:#d4a648!important}.ring-a{border-color:#c9ced6!important}.ring-v{border-color:#c08a55!important}
+.choice{display:flex;align-items:center;gap:16px;width:100%;padding:16px 18px;border:1px solid rgba(212,166,72,.45);color:#f1e6d2;text-align:left;cursor:pointer;box-sizing:border-box}
+.choice:hover{border-color:#f6dc97}
+.choice strong{font-family:Cinzel,serif;font-size:19px;color:#f6dc97}
+.cgrid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}
+.cgrid button{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:5px 0 4px;background:rgba(20,10,12,.45);border:1px solid rgba(212,166,72,.25);color:#e9dcc4;cursor:pointer;font-size:12px;line-height:1.15;overflow:hidden}
+.cgrid button[aria-pressed="true"]{background:rgba(212,166,72,.22);border-color:#f6dc97;box-shadow:inset 0 0 0 1px #d4a648}
+.cgrid img{width:42px;height:42px;object-fit:contain}
+.figc{overflow:hidden;position:relative}
+.dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:15px}
+.dl dt{color:#7a5a34}.dl dd{margin:0;text-align:right}
+.mt{width:100%;border-collapse:collapse;font-size:16px}
+.mt th{font-family:Cinzel,serif;font-size:13px;letter-spacing:.06em;font-weight:600;color:#e8c46a;text-align:center;padding:10px 12px;border-bottom:1px solid rgba(212,166,72,.4)}
+.mt th:first-child,.mt td:first-child{text-align:left}
+.mt td{padding:9px 12px;text-align:center;border-bottom:1px solid rgba(212,166,72,.14)}
+.yes{color:#9be07a;font-weight:700}.no{color:#a8987f}
+.sel{appearance:none;background:rgba(20,10,12,.55);border:1px solid rgba(212,166,72,.4);color:#f1e6d2;height:44px;padding:0 12px}
+</style>
+</helmet>
+<div class="realm" style="position: relative; min-height: 1030px; color: #f1e6d2; font-family: 'Alegreya Sans', 'Trebuchet MS', sans-serif; font-size: 17px; line-height: 1.5; overflow: hidden">
+<div class="peaks-bottom" aria-hidden="true"></div>
+<div style="position: relative; z-index: 40; display: flex; justify-content: flex-end; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 36px; font-size: 14px; color: #a8987f; background: rgba(8,4,5,.6)"><span>Maquette · écran</span><div role="group" aria-label="Maquette · écran" style="display: flex; flex-wrap: wrap; border: 1px solid rgba(212,166,72,.5)"><sc-for list="{{views}}" as="r" hint-placeholder-count="5"><button type="button" onClick="{{r.go}}" aria-pressed="{{r.on}}" style="height: 34px; padding: 0 12px; background: {{r.bg}}; color: {{r.c}}; border: 0; cursor: pointer; font-size: 14px">{{r.n}}</button></sc-for></div></div>
+<sc-if value="{{v.qui}}" hint-placeholder-val="{{ true }}">
+<div><header style="position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 16px 36px; border-bottom: 1px solid rgba(212,166,72,.22)"><a href="#" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #f1e6d2"><img src="/_blob/ad756951796f14877244b90e50099d59" alt="" width="44" height="44" style="width: 44px; height: 44px"><span style="font-family: Cinzel, Georgia, serif; font-weight: 700; font-size: 22px; letter-spacing: .18em">EREBOR</span></a><nav aria-label="Navigation principale" style="display: flex; flex-wrap: wrap; gap: 10px 22px; flex: 1; justify-content: center; font-family: Cinzel, Georgia, serif; font-size: 14px; letter-spacing: .05em"></nav></header><main style="position: relative; max-width: 760px; margin: 0 auto; padding: 34px 24px 40px; display: flex; flex-direction: column; gap: 22px"><section class="slab still" style="padding: 32px 36px; display: flex; flex-direction: column; gap: 16px; "><div style="display: flex; align-items: center; gap: 12px; "><span style="display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #5865f2; font-family: Cinzel, serif; font-weight: 700; font-size: 19px">B</span>
+<span style="display: flex; flex-direction: column; line-height: 1.25"><strong>brindille_</strong><span style="font-size: 14px; color: #a8987f">Connecté avec Discord</span></span></div>
+<span class="kick">PREMIÈRE VISITE</span>
+<h1 class="carved" style="margin: 0; font-family: Cinzel, Georgia, serif; font-weight: 700; font-size: 40px; line-height: 1.08">Qui frappe à la porte ?</h1>
+<p style="margin: 0; font-size: 17px; color: #d9cbb2; max-width: 820px">Ta réponse décide de ce que tu verras. Elle pourra changer plus tard, sans recréer de compte.</p>
+<button type="button" class="choice stone-in"><span style="flex: none; display: grid; place-items: center; width: 54px; height: 54px; border: 1px solid; border-radius: 50%; color: #f6dc97; background: rgba(14,8,9,.6)"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 9-7 9-7-9z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"></path><path d="M12 8.5l2.8 3.5-2.8 3.5L9.2 12z" fill="currentColor"></path></svg></span><span style="display: flex; flex-direction: column; gap: 2px; flex: 1"><strong>Je suis dans la guilde</strong><span style="font-size: 16px; color: #d9cbb2">Je retrouve mon personnage dans le registre.</span></span><span aria-hidden="true" style="color: #e8c46a; font-size: 24px">→</span></button>
+<button type="button" class="choice stone-in"><span style="flex: none; display: grid; place-items: center; width: 54px; height: 54px; border: 1px solid; border-radius: 50%; color: #e3e7ec; background: rgba(14,8,9,.6)"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20L9.5 6l3 5L15 7.500 22 20z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path><path d="M9.500 20v-3.500a2.500 2.500 0 015 0V20z" fill="currentColor"></path></svg></span><span style="display: flex; flex-direction: column; gap: 2px; flex: 1"><strong>J'ai quitté la guilde</strong><span style="font-size: 16px; color: #d9cbb2">Je reviens en ami, avec mon ancienne fiche.</span></span><span aria-hidden="true" style="color: #e8c46a; font-size: 24px">→</span></button>
+<button type="button" class="choice stone-in"><span style="flex: none; display: grid; place-items: center; width: 54px; height: 54px; border: 1px solid; border-radius: 50%; color: #e6b98c; background: rgba(14,8,9,.6)"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21L15.500 4.500" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path><path d="M15.500 4.500a3 3 0 103.200 3.600" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path><path d="M3 21h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg></span><span style="display: flex; flex-direction: column; gap: 2px; flex: 1"><strong>Je découvre le site</strong><span style="font-size: 16px; color: #d9cbb2">Je crée mon personnage, sans lien avec la guilde.</span></span><span aria-hidden="true" style="color: #e8c46a; font-size: 24px">→</span></button>
+<p class="note">Le site lit ton pseudo Discord, ta présence sur notre serveur et tes rôles. Jamais ton e-mail ni tes messages.</p></section></main></div>
+</sc-if>
+<sc-if value="{{v.perso}}" hint-placeholder-val="{{ false }}">
+<div><header style="position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 16px 36px; border-bottom: 1px solid rgba(212,166,72,.22)"><a href="#" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #f1e6d2"><img src="/_blob/ad756951796f14877244b90e50099d59" alt="" width="44" height="44" style="width: 44px; height: 44px"><span style="font-family: Cinzel, Georgia, serif; font-weight: 700; font-size: 22px; letter-spacing: .18em">EREBOR</span></a><nav aria-label="Navigation principale" style="display: flex; flex-wrap: wrap; gap: 10px 22px; flex: 1; justify-content: center; font-family: Cinzel, Georgia, serif; font-size: 14px; letter-spacing: .05em"></nav></header><main style="position: relative; max-width: 1240px; margin: 0 auto; padding: 26px 40px 40px; display: flex; flex-direction: column; gap: 22px"><div style="display: flex; flex-direction: column; gap: 4px; "><span class="kick">JE DÉCOUVRE LE SITE</span>
+<h1 class="carved" style="margin: 0; font-family: Cinzel, Georgia, serif; font-weight: 700; font-size: 42px; line-height: 1.08">Crée ton personnage</h1>
+<p style="margin: 0; font-size: 17px; color: #d9cbb2; max-width: 820px">Le même que dans Dofus. Il te représentera partout sur le site : dans les jeux, sur ta fiche, et plus tard dans l'entraide.</p></div>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 430px; gap: 24px; align-items: start"><section class="slab still" style="padding: 22px 24px; display: flex; flex-direction: column; gap: 18px; "><div style="display: grid; grid-template-columns: 1fr 1fr; gap: 18px; "><label class="lab">PSEUDO EN JEU<input class="fld stone-in" value="Brindille" placeholder="" style="width: 100%; box-sizing: border-box"></label>
+<div style="display: flex; flex-direction: column; gap: 6px; "><span class="tk">SERVEUR</span>
+<div class="seg" role="group" style="align-self: flex-start"><button type="button" class="s-c" aria-pressed="true" style="height: 44px; padding: 0 16px">Tylezia</button><button type="button" class="s-c" aria-pressed="false" style="height: 44px; padding: 0 16px">Un autre</button></div></div></div>
+<div style="display: flex; flex-direction: column; gap: 6px; "><span class="tk">CLASSE</span>
+<div class="cgrid" role="group" aria-label="Classe"><button type="button" aria-pressed="false"><img src="/_blob/21d0f0d320fda19d73b34a550f55e334" alt="" width="42" height="42">Féca</button><button type="button" aria-pressed="false"><img src="/_blob/ef3561e930bd94d0e3236d0ce380d913" alt="" width="42" height="42">Osamodas</button><button type="button" aria-pressed="false"><img src="/_blob/08340fe00866946c5f12093b4e5018d5" alt="" width="42" height="42">Enutrof</button><button type="button" aria-pressed="false"><img src="/_blob/eecb76a2e2b665467178a5dde0ca900a" alt="" width="42" height="42">Sram</button><button type="button" aria-pressed="false"><img src="/_blob/a1844763470e9768250538756f5e015d" alt="" width="42" height="42">Xélor</button><button type="button" aria-pressed="false"><img src="/_blob/15f928a484205ac80c4730afd6d204b0" alt="" width="42" height="42">Ecaflip</button><button type="button" aria-pressed="false"><img src="/_blob/0d3fc613d544e93b39bd5c157deb1dd4" alt="" width="42" height="42">Eniripsa</button><button type="button" aria-pressed="false"><img src="/_blob/4a9a0188587f0f9526616ef1d9b81834" alt="" width="42" height="42">Iop</button><button type="button" aria-pressed="false"><img src="/_blob/4d4bcc097290f56910e374085b37ac25" alt="" width="42" height="42">Crâ</button><button type="button" aria-pressed="false"><img src="/_blob/babf47b59564f9e92b6dcd110ba36232" alt="" width="42" height="42">Sadida</button><button type="button" aria-pressed="false"><img src="/_blob/88cd8a4362c57a9e4ed7ceb709d9eaea" alt="" width="42" height="42">Sacrieur</button><button type="button" aria-pressed="false"><img src="/_blob/e2a75f53998f6d915007517c272219f2" alt="" width="42" height="42">Pandawa</button><button type="button" aria-pressed="false"><img src="/_blob/f18257ecf3a371dbfcc2de4e6e39f0e8" alt="" width="42" height="42">Roublard</button><button type="button" aria-pressed="false"><img src="/_blob/76e997a563eef8c7bd7ca89b6363ac01" alt="" width="42" height="42">Zobal</button><button type="button" aria-pressed="false"><img src="/_blob/56f23a30e42f0dd7fb8be21474675384" alt="" width="42" height="42">Steamer</button><button type="button" aria-pressed="false"><img src="/_blob/5fede7fea8da79d1988f31dc972a45be" alt="" width="42" height="42">Eliotrope</button><button type="button" aria-pressed="true"><img src="/_blob/c188ea805baf37f1d18f60bdd567251d" alt="" width="42" height="42">Huppermage</button><button type="button" aria-pressed="false"><img src="/_blob/03f3f76711781f3633b27777bddfad22" alt="" width="42" height="42">Ouginak</button><button type="button" aria-pressed="false"><img src="/_blob/e7f423b17b6cded022330e40d858d079" alt="" width="42" height="42">Forgelance</button><button type="button" aria-pressed="false"><img src="/_blob/104ef4c309affd251694ad848073539f" alt="" width="42" height="42">Bellaphone</button></div></div>
+<div style="display: grid; grid-template-columns: auto auto 1fr; gap: 24px; align-items: end"><div style="display: flex; flex-direction: column; gap: 6px; "><span class="tk">APPARENCE</span>
+<div class="seg" role="group" style="align-self: flex-start"><button type="button" class="s-c" aria-pressed="true" style="height: 44px; padding: 0 16px">Femme</button><button type="button" class="s-c" aria-pressed="false" style="height: 44px; padding: 0 16px">Homme</button></div></div>
+<div style="display: flex; flex-direction: column; gap: 6px; "><span class="tk">NIVEAU</span>
+<input class="lvl stone-in" value="164" aria-label="Niveau" style="height: 44px"></div>
+<span></span></div>
+<div style="border-top: 1px solid rgba(212,166,72,.2); padding-top: 16px; display: flex; flex-direction: column; gap: 12px"><label class="check" style="font-size: 17px; color: #f1e6d2"><input type="checkbox" checked> Je cherche une guilde sur Tylezia</label><span class="note" style="margin-top: -6px">Les enrôleurs d'Erebor verront ta fiche et pourront t'écrire sur Discord. Tu peux décocher quand tu veux.</span></div>
+<label class="lab">PSEUDO ANKAMA<input class="fld stone-in" value="Brindille#4821" placeholder="" style="width: 100%; box-sizing: border-box"></label><p class="note" style="margin-top: -6px">Demandé seulement si tu cherches une guilde. Visible des enrôleurs et de la table ronde, jamais des autres joueurs.</p>
+<div style="display: flex; align-items: center; gap: 12px; "><button type="button" class="gbtn">Entrer sur le site</button>
+<button type="button" class="tbtn" style="height: 44px">Retour</button></div></section>
+<div style="display: flex; flex-direction: column; gap: 12px; "><span class="tk">TA FICHE, EN DIRECT</span>
+<div class="letter" style="width: 100%; box-sizing: border-box; padding: 26px 26px 24px; display: flex; flex-direction: column; gap: 14px"><div style="display: flex; gap: 14px; align-items: flex-end"><div style="flex: none; width: 118px; height: 250px; display: flex; justify-content: center; align-items: flex-end; position: relative"><span class="halo" style="width: 190px; height: 220px; margin: -110px 0 0 -95px"></span><img src="/_blob/0d7b3e6462f622449a9d810905e28525" alt="" width="112" height="250" style="width: 112px; height: 250px; object-fit: cover; object-position: 0% 0; position: relative"></div><div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; padding-bottom: 12px"><span class="plab">FICHE DE VOYAGE</span><h3 class="ink" style="margin: 0; font-size: 28px; line-height: 1.08">Brindille</h3><span style="font-size: 17px">Huppermage · niveau 164</span><span><span class="sb v p"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21L15.500 4.500" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path><path d="M15.500 4.500a3 3 0 103.200 3.600" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path><path d="M3 21h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>Voyageur</span></span></div></div><dl class="dl" style="border-top: 1px solid rgba(90,55,25,.35); padding-top: 12px"><dt>Serveur</dt><dd>Tylezia</dd><dt>Sur le site depuis</dt><dd>aujourd'hui</dd><dt>Guilde</dt><dd>en cherche une</dd></dl></div>
+<p class="note">Ni rang, ni date d'arrivée en guilde, ni enrôleur : un voyageur n'est pas dans le registre.</p></div></div></main></div>
+</sc-if>
+<sc-if value="{{v.membre}}" hint-placeholder-val="{{ false }}">
+<div><header style="position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 16px 36px; border-bottom: 1px solid rgba(212,166,72,.22)"><a href="#" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #f1e6d2"><img src="/_blob/ad756951796f14877244b90e50099d59" alt="" width="44" height="44" style="width: 44px; height: 44px"><span style="font-family: Cinzel, Georgia, serif; font-weight: 700; font-size: 22px; letter-spacing: .18em">EREBOR</span></a><nav aria-label="Navigation principale" style="display: flex; flex-wrap: wrap; gap: 10px 22px; flex: 1; justify-content: center; font-family: Cinzel, Georgia, serif; font-size: 14px; letter-spacing: .05em"></nav></header><main style="position: relative; max-width: 1160px; margin: 0 auto; padding: 34px 24px 40px; display: flex; flex-direction: column; gap: 22px"><div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: stretch"><section class="slab still" style="padding: 28px 30px; display: flex; flex-direction: column; gap: 16px; "><span class="kick">JE SUIS DANS LA GUILDE</span>
+<h1 class="carved" style="margin: 0; font-family: Cinzel, Georgia, serif; font-weight: 700; font-size: 32px; line-height: 1.08">Quel est ton personnage ?</h1>
+<label class="lab">PSEUDO DANS LE REGISTRE<input class="fld stone-in" value="Tisonne" placeholder="" style="width: 100%; box-sizing: border-box"></label>
+<div class="stone-in" style="display: flex; align-items: center; gap: 14px; padding: 12px 14px; border: 1px solid #d4a648"><img src="/_blob/03f3f76711781f3633b27777bddfad22" alt="" width="52" height="52" class="ring-m" style="flex: none; width: 52px; height: 52px; border-radius: 50%; border: 2px solid; background: #e6e6d9; object-fit: cover; box-sizing: border-box"><span style="display: flex; flex-direction: column; line-height: 1.25; flex: 1"><strong style="font-size: 19px">Tisonne</strong><span style="font-size: 15px; color: #c2b39b">Ouginak · dans la guilde depuis mai 2026</span></span><span class="yes" aria-hidden="true" style="font-size: 22px">✓</span></div>
+<div class="hint ok"><span>Ton Discord porte le rôle <strong>membre</strong> : ton compte est relié tout de suite.</span></div>
+<div style="display: flex; align-items: center; gap: 12px; "><button type="button" class="gbtn">C'est moi, entrer</button>
+<button type="button" class="tbtn" style="height: 44px">Retour</button></div></section>
+<section class="slab still" style="padding: 28px 30px; display: flex; flex-direction: column; gap: 16px; "><span class="kick">SANS LE RÔLE « MEMBRE »</span>
+<h1 class="carved" style="margin: 0; font-family: Cinzel, Georgia, serif; font-weight: 700; font-size: 32px; line-height: 1.08">Un enrôleur va vérifier</h1>
+<label class="lab">PSEUDO DANS LE REGISTRE<input class="fld stone-in" value="Nyxelle" placeholder="" style="width: 100%; box-sizing: border-box"></label>
+<div class="stone-in" style="display: flex; align-items: center; gap: 14px; padding: 12px 14px; border: 1px solid #d4a648"><img src="/_blob/babf47b59564f9e92b6dcd110ba36232" alt="" width="52" height="52" class="ring-m" style="flex: none; width: 52px; height: 52px; border-radius: 50%; border: 2px solid; background: #e6e6d9; object-fit: cover; box-sizing: border-box"><span style="display: flex; flex-direction: column; line-height: 1.25; flex: 1"><strong style="font-size: 19px">Nyxelle</strong><span style="font-size: 15px; color: #c2b39b">Sadida · dans la guilde depuis hier</span></span><span class="yes" aria-hidden="true" style="font-size: 22px">✓</span></div>
+<div class="hint warn"><span>Ton Discord n'a pas encore le rôle <strong>membre</strong>. Un enrôleur doit confirmer que ce personnage est bien le tien.</span></div>
+<div style="display: flex; align-items: center; gap: 12px; "><button type="button" class="gbtn">Envoyer la demande</button>
+<button type="button" class="tbtn" style="height: 44px">Retour</button></div></section></div>
+<p class="note" style="text-align: center">Il faut taper son pseudo : la liste des membres sans compte n'est plus affichée à l'inscription.</p></main></div>
+</sc-if>
+<sc-if value="{{v.ami}}" hint-placeholder-val="{{ false }}">
+<div><header style="position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 16px 36px; border-bottom: 1px solid rgba(212,166,72,.22)"><a href="#" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #f1e6d2"><img src="/_blob/ad756951796f14877244b90e50099d59" alt="" width="44" height="44" style="width: 44px; height: 44px"><span style="font-family: Cinzel, Georgia, serif; font-weight: 700; font-size: 22px; letter-spacing: .18em">EREBOR</span></a><nav aria-label="Navigation principale" style="display: flex; flex-wrap: wrap; gap: 10px 22px; flex: 1; justify-content: center; font-family: Cinzel, Georgia, serif; font-size: 14px; letter-spacing: .05em"></nav></header><main style="position: relative; max-width: 1160px; margin: 0 auto; padding: 34px 24px 40px; display: flex; flex-direction: column; gap: 22px"><div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: stretch"><section class="slab still" style="padding: 28px 30px; display: flex; flex-direction: column; gap: 16px; "><span class="kick">J'AI QUITTÉ LA GUILDE</span>
+<h1 class="carved" style="margin: 0; font-family: Cinzel, Georgia, serif; font-weight: 700; font-size: 32px; line-height: 1.08">Te revoilà !</h1>
+<label class="lab">TON PSEUDO À L'ÉPOQUE<input class="fld stone-in" value="Corbalt" placeholder="" style="width: 100%; box-sizing: border-box"></label>
+<div class="stone-in" style="display: flex; align-items: center; gap: 14px; padding: 12px 14px; border: 1px solid #d4a648"><img src="/_blob/4d4bcc097290f56910e374085b37ac25" alt="" width="52" height="52" class="ring-a" style="flex: none; width: 52px; height: 52px; border-radius: 50%; border: 2px solid; background: #e6e6d9; object-fit: cover; box-sizing: border-box"><span style="display: flex; flex-direction: column; line-height: 1.25; flex: 1"><strong style="font-size: 19px">Corbalt</strong><span style="font-size: 15px; color: #c2b39b">Crâ · membre de mars 2024 à août 2026</span></span><span class="yes" aria-hidden="true" style="font-size: 22px">✓</span></div>
+<div class="hint ok"><span>Ton Discord porte le rôle réservé aux anciens : tu entres comme <strong>Ami de la Montagne</strong>.</span></div>
+<p style="margin: 0; font-size: 16px; color: #d9cbb2; max-width: 820px">Tu retrouves tes personnages, tes métiers, tes stuffs et tes titres de la Taverne. Ton passé dans la guilde reste au registre.</p>
+<div style="display: flex; align-items: center; gap: 12px; "><button type="button" class="gbtn">C'est moi, entrer</button>
+<button type="button" class="tbtn" style="height: 44px">Retour</button></div></section>
+<section class="slab still" style="padding: 28px 30px; display: flex; flex-direction: column; gap: 16px; "><span class="kick">AUCUNE FICHE À CE NOM</span>
+<h1 class="carved" style="margin: 0; font-family: Cinzel, Georgia, serif; font-weight: 700; font-size: 32px; line-height: 1.08">Pas de trace de toi</h1>
+<label class="lab">TON PSEUDO À L'ÉPOQUE<input class="fld stone-in" value="Vieux-Fourneau" placeholder="" style="width: 100%; box-sizing: border-box"></label>
+<div class="hint warn"><span>Le registre ne connaît pas ce pseudo. Tu étais peut-être là avant le site.</span></div>
+<p style="margin: 0; font-size: 16px; color: #d9cbb2; max-width: 820px">Crée ton personnage : même formulaire qu'un voyageur, et ton rôle Discord fait de toi un Ami de la Montagne.</p>
+<div style="display: flex; align-items: center; gap: 12px; "><button type="button" class="gbtn">Créer mon personnage</button>
+<button type="button" class="tbtn" style="height: 44px">Chercher un autre pseudo</button></div></section></div></main></div>
+</sc-if>
+<sc-if value="{{v.cas}}" hint-placeholder-val="{{ false }}">
+<div><header style="position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 16px 36px; border-bottom: 1px solid rgba(212,166,72,.22)"><a href="#" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #f1e6d2"><img src="/_blob/ad756951796f14877244b90e50099d59" alt="" width="44" height="44" style="width: 44px; height: 44px"><span style="font-family: Cinzel, Georgia, serif; font-weight: 700; font-size: 22px; letter-spacing: .18em">EREBOR</span></a><nav aria-label="Navigation principale" style="display: flex; flex-wrap: wrap; gap: 10px 22px; flex: 1; justify-content: center; font-family: Cinzel, Georgia, serif; font-size: 14px; letter-spacing: .05em"></nav></header><main style="position: relative; max-width: 1280px; margin: 0 auto; padding: 34px 24px 40px; display: flex; flex-direction: column; gap: 22px"><div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; align-items: stretch"><section class="slab still" style="padding: 22px 24px; display: flex; flex-direction: column; gap: 14px; "><span class="kick">DEMANDE ENVOYÉE</span>
+<h2 style="margin: 0; font-family: Cinzel, serif; font-weight: 600; font-size: 24px; line-height: 1.2; color: #f6dc97">Un enrôleur va te répondre</h2>
+<p style="margin: 0; font-size: 16px; color: #d9cbb2; max-width: 820px">En attendant, tu te promènes sur le site comme un voyageur. Dès que c'est validé, tout s'ouvre, sans te reconnecter.</p>
+<div style="display: flex; align-items: center; gap: 12px; "><img src="/_blob/babf47b59564f9e92b6dcd110ba36232" alt="" width="44" height="44" class="ring-v" style="flex: none; width: 44px; height: 44px; border-radius: 50%; border: 2px solid; background: #e6e6d9; object-fit: cover; box-sizing: border-box">
+<div style="display: flex; flex-direction: column; gap: 0px; "><strong>Nyxelle</strong>
+<span class="note">demande envoyée il y a 5 min</span></div></div>
+<button type="button" class="gbtn">Voir le site</button></section>
+<section class="slab still" style="padding: 22px 24px; display: flex; flex-direction: column; gap: 14px; "><span class="kick">CE PSEUDO EST DÉJÀ PRIS</span>
+<h2 style="margin: 0; font-family: Cinzel, serif; font-weight: 600; font-size: 24px; line-height: 1.2; color: #f6dc97">Siisko est dans le registre</h2>
+<p style="margin: 0; font-size: 16px; color: #d9cbb2; max-width: 820px">Sur Tylezia, un pseudo n'appartient qu'à un joueur. Si c'est bien toi, passe par « Je suis dans la guilde ».</p>
+<div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap"><button type="button" class="gbtn">C'est moi</button>
+<button type="button" class="tbtn" style="height: 44px">Changer de pseudo</button></div></section>
+<section class="slab still" style="padding: 22px 24px; display: flex; flex-direction: column; gap: 14px; "><span class="kick">INSCRIPTION REFUSÉE</span>
+<h2 style="margin: 0; font-family: Cinzel, serif; font-weight: 600; font-size: 24px; line-height: 1.2; color: #f6dc97">Nous ne pouvons pas ouvrir ce compte</h2>
+<p style="margin: 0; font-size: 16px; color: #d9cbb2; max-width: 820px">Si tu penses que c'est une erreur, écris à la table ronde sur notre Discord.</p>
+<button type="button" class="tbtn" style="height: 44px; align-self: flex-start">Retour</button>
+<p class="note">Joueur sur la blacklist : le message reste neutre et ne dit pas pourquoi.</p></section></div></main></div>
+</sc-if>
+<p class="foot">Erebor · site de fans · Dofus et ses visuels © Ankama Games</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1030}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { v: 'qui' }; }
+  renderVals() {
+    const V = [["qui", "1 · Qui es-tu ?"], ["perso", "2 · Voyageur : créer son personnage"], ["membre", "3 · Membre"], ["ami", "4 · Ancien membre"], ["cas", "5 · Attente et refus"]];
+    const s = this.state.v, v = {}; V.forEach(([k]) => { v[k] = k === s; });
+    return { v, views: V.map(([k, n]) => ({ n, on: k === s, bg: k === s ? '#d4a648' : 'rgba(20,10,12,.6)', c: k === s ? '#1a0e0a' : '#e9dcc4', go: () => this.setState({ v: k }) })) };
+  }
+}
+</script>
+</body>
+</html>
