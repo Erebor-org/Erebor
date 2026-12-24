@@ -6,18 +6,26 @@ import SealedNotice from './components/taverne/SealedNotice.vue'
 import MemberSheetHost from './components/registre/MemberSheetHost.vue'
 import ConfirmHost from './components/royaume/ConfirmHost.vue'
 import { useAuthStore } from './stores/authStore'
-import { computed, onMounted, onBeforeUnmount } from 'vue'
-import { useRoute } from 'vue-router'
-import { onSealed, startDisconnectPolling, stopDisconnectPolling } from './config/axios'
+import { computed, onMounted, onBeforeUnmount, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { onNotMember, onSealed, startDisconnectPolling, stopDisconnectPolling } from './config/axios'
 import { setSealed } from './utils/taverneSeal'
 
 const authStore = useAuthStore()
 const route = useRoute()
+const router = useRouter()
 
 // Verrou d'Erebordle (lot 10) : un 423 « sealed » du serveur grise Membres et, sur les pages qui
 // montrent des membres (meta.sealed du routeur), l'avis remplace la page le temps de la partie.
 onSealed(setSealed)
 const sealedHere = computed(() => Boolean(authStore.user?.sealed && route.meta.sealed))
+
+// Correctif des accès : sans membre actif, une seule page. Dès que le serveur le dit (un refus, ou la
+// lecture du compte), on y va, même si une autre page était ouverte ou en train de s'ouvrir.
+onNotMember(() => authStore.patchUser({ member: false }))
+watch(() => Boolean(authStore.token && !authStore.isMember && route.meta.requiresAuth), (closed) => {
+  if (closed) router.replace({ name: 'NoMember' })
+})
 
 onMounted(async () => {
   // Disable profile fetch on mount - it's causing logout issues
@@ -56,7 +64,7 @@ onBeforeUnmount(() => {
       </div>
     </div>
     <!-- La fiche de membre, une seule pour tout le site : un clic sur un portrait l'ouvre (spec 10.1, § 10). -->
-    <MemberSheetHost v-if="authStore.user" />
+    <MemberSheetHost v-if="authStore.user && authStore.isMember" />
     <!-- Les confirmations du site (useConfirm), à la place de window.confirm. -->
     <ConfirmHost />
   </div>

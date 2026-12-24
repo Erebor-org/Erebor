@@ -24,7 +24,9 @@
   const showScrollToTop = ref(false);
 
   const user = computed(() => authStore.user);
-  const isLoggedIn = computed(() => authStore.token !== null);
+  // Un compte sans membre actif (correctif des accès) voit la barre d'un visiteur : ni rubriques, ni
+  // cloche, ni profil. Sa seule page a le bouton « Se déconnecter ».
+  const isLoggedIn = computed(() => authStore.token !== null && authStore.isMember);
   const roles = computed(() => user.value?.roles || []);
 
   // Private Guild Wars 2 section, not part of the role hierarchy
@@ -273,6 +275,7 @@
           <div v-if="!isLoggedIn" class="flex items-center gap-3">
             <ThemeToggle />
             <RouterLink
+              v-if="!authStore.token"
               to="/inscription"
               class="nav-cta"
             >
