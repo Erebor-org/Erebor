@@ -1,12 +1,13 @@
 <template>
   <div class="nm">
     <!-- Une demande attend un enrôleur -->
-    <EntryPending v-if="request?.state === 'EN_ATTENTE'" :request="request">
+    <EntryPending v-if="request?.state === 'EN_ATTENTE'" :request="request" :open="authStore.isGuest">
+      <ButtonRoyal v-if="authStore.isGuest" to="/accueil">Voir le site</ButtonRoyal>
       <ButtonRoyal variant="secondary" @click="authStore.logout()">Se déconnecter</ButtonRoyal>
     </EntryPending>
 
     <!-- Pas encore de fiche, ou un voyageur qui rejoint la guilde -->
-    <EntryFlow v-else-if="!hasCharacter || joining" :key="joining ? 'join' : 'enter'" :start="joining ? 'MEMBRE' : 'choice'" :friend="status === 'AMI'" @leave="joining = false">
+    <EntryFlow v-else-if="!hasCharacter || joining" :key="joining ? 'join' : 'enter'" :start="joining ? 'MEMBRE' : 'choice'" :friend="status === 'AMI'" @leave="leaveJoining">
       <template #notice><p v-if="refused" class="pf-callout">{{ refused }}</p></template>
       <template #more><p class="nm-out"><button type="button" class="pf-link" @click="authStore.logout()">Se déconnecter</button></p></template>
     </EntryFlow>
@@ -36,7 +37,7 @@
 
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import FramePanel from '@/components/royaume/FramePanel.vue';
 import ButtonRoyal from '@/components/royaume/ButtonRoyal.vue';
 import EntryFlow from '@/components/entree/EntryFlow.vue';
@@ -55,6 +56,7 @@ import { useAuthStore } from '@/stores/authStore';
 const CHECK_MS = 60_000;
 const authStore = useAuthStore();
 const router = useRouter();
+const route = useRoute();
 let timer = null;
 
 const user = computed(() => authStore.user ?? {});
@@ -62,14 +64,21 @@ const status = computed(() => user.value.status?.key ?? 'VOYAGEUR');
 const request = computed(() => user.value.request);
 const hasCharacter = computed(() => Boolean(user.value.characterId));
 const outsider = computed(() => user.value.character?.circle === 'EXTERIEUR');
-const joining = ref(false);
+// ?rejoindre=1 : depuis l'accueil d'un voyageur à qui le site est ouvert.
+const joining = ref(Boolean(route.query.rejoindre));
+function leaveJoining() {
+  joining.value = false;
+  if (authStore.isGuest) router.replace('/accueil');
+}
 const refused = computed(() => (request.value?.state === 'REFUSEE'
   ? `Un enrôleur n'a pas reconnu « ${request.value.pseudo} » comme ton personnage. Si c'est une erreur, écris à la table ronde.` : ''));
 
 async function check() {
   if (document.hidden) return;
   await authStore.syncRoles({ force: true });
-  if (authStore.token && authStore.isMember) router.replace('/accueil');
+  // Membre, ou le site vient de s'ouvrir à lui (sa page d'attente garde « Voir le site »).
+  const opened = authStore.isGuest && hasCharacter.value && !joining.value && request.value?.state !== 'EN_ATTENTE';
+  if (authStore.token && (authStore.isMember || opened)) router.replace('/accueil');
 }
 
 onMounted(() => {

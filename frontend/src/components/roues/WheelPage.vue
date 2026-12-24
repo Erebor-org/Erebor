@@ -7,7 +7,7 @@
         <p class="wp-lead">{{ intro }}</p>
       </div>
       <nav class="wp-tabs" aria-label="Les roues">
-        <RouterLink v-for="t in TABS" :key="t.name" :to="{ name: t.name }" class="wp-tab" :class="{ 'is-on': t.name === active }" :aria-current="t.name === active ? 'page' : undefined">
+        <RouterLink v-for="t in tabs" :key="t.name" :to="{ name: t.name }" class="wp-tab" :class="{ 'is-on': t.name === active }" :aria-current="t.name === active ? 'page' : undefined">
           <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
             <template v-if="t.name === 'Wheel'">
               <circle cx="9" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8" />
@@ -69,6 +69,7 @@ import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import FramePanel from '@/components/royaume/FramePanel.vue';
 import Kicker from '@/components/royaume/Kicker.vue';
+import { useAuthStore } from '@/stores/authStore';
 
 const props = defineProps({
   title: { type: String, required: true },
@@ -89,6 +90,9 @@ const TABS = [
   { name: 'NumberWheel', label: 'Nombres' },
 ];
 const route = useRoute();
+// Lot 16 : la roue des membres n'existe pas pour un ami ou un voyageur.
+const auth = useAuthStore();
+const tabs = computed(() => (auth.isMember ? TABS : TABS.filter((t) => t.name !== 'Wheel')));
 const active = computed(() => route?.name);
 const sides = computed(() => [
   ...(props.leftTitle ? [{ key: 'left', title: props.leftTitle }] : []),

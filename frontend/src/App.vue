@@ -22,8 +22,12 @@ const sealedHere = computed(() => Boolean(authStore.user?.sealed && route.meta.s
 
 // Correctif des accès : sans membre actif, une seule page. Dès que le serveur le dit (un refus, ou la
 // lecture du compte), on y va, même si une autre page était ouverte ou en train de s'ouvrir.
-onNotMember(() => authStore.patchUser({ member: false }))
-watch(() => Boolean(authStore.token && !authStore.isMember && route.meta.requiresAuth), (closed) => {
+onNotMember(() => {
+  authStore.patchUser({ member: false })
+  // Lot 16 : un Meneur a peut-être refermé le site aux amis ou aux voyageurs.
+  authStore.syncRoles({ force: true })
+})
+watch(() => Boolean(authStore.token && !authStore.isMember && route.meta.requiresAuth && !(authStore.isGuest && route.meta.guests)), (closed) => {
   if (closed) router.replace({ name: 'NoMember' })
 })
 

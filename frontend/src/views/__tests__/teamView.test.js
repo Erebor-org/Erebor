@@ -9,6 +9,9 @@ import { SAVE_KEY, OLD_SAVE_KEY } from '@/utils/teamState';
 // pendant un tirage, « Enchaîner » s'arrête à l'équipe complète, le mode de l'étape 3, « ou je la
 // choisis », les tailles inactives, le but en B6 et plus, la sauvegarde et l'ancienne sauvegarde.
 const spins = [];
+// Lot 16 : un membre (les amis et les voyageurs n'ont ni « Dans la guilde » ni la roue des membres).
+const auth = vi.hoisted(() => ({ isMember: true }));
+vi.mock('@/stores/authStore', () => ({ useAuthStore: () => auth }));
 vi.mock('@/components/roues/WheelStage3D.vue', () => ({
   __esModule: true,
   default: defineComponent({

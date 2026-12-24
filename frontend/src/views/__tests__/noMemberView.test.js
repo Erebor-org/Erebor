@@ -9,7 +9,7 @@ const replace = vi.fn();
 const push = vi.fn();
 vi.mock('@/config/axios', () => ({ default: { get: (...a) => get(...a) }, startDisconnectPolling: vi.fn() }));
 vi.mock('@/router', () => ({ default: { push: (...a) => push(...a), currentRoute: { value: { path: '/' } } } }));
-vi.mock('vue-router', () => ({ useRouter: () => ({ replace }) }));
+vi.mock('vue-router', () => ({ useRouter: () => ({ replace }), useRoute: () => ({ query: {} }) }));
 
 const user = (member, more = {}) => ({ username: 'corbalt', roles: ['ROLE_USER'], characterId: 7, character: { id: 7, pseudo: 'Corbalt', circle: 'GUILDE' }, ...more, ...(member === undefined ? {} : { member }) });
 let wrapper;
@@ -64,6 +64,17 @@ describe('compte sans membre actif', () => {
     expect(w.text()).toContain('Un enrôleur va te répondre');
     expect(w.text()).toContain('Nyxelle');
     expect(w.text()).not.toContain('Qui frappe');
+  });
+
+  it('demande en attente et site ouvert aux voyageurs : « Voir le site » (lot 16)', async () => {
+    const pending = (open) => ({ characterId: null, character: null, status: { key: 'VOYAGEUR', open }, request: { state: 'EN_ATTENTE', kind: 'MEMBRE', pseudo: 'Nyxelle', class: 'cra', sex: 1, createdAt: new Date().toISOString() } });
+    const w = await open(user(false, pending(false)), user(false, pending(false)));
+    expect(w.text()).not.toContain('Voir le site');
+    get.mockResolvedValue({ data: user(false, pending(true)) });
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(w.text()).toContain('Voir le site');
+    expect(w.text()).toContain('tu te promènes sur le site comme un voyageur');
+    expect(replace).not.toHaveBeenCalled();
   });
 
   it('un voyageur voit sa fiche, et peut dire qu\'il est dans la guilde', async () => {

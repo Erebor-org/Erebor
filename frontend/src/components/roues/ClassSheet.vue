@@ -51,7 +51,7 @@
           <p class="csh-src">D’après le guide « Les éléments des classes » de Huzounet, résumé avec nos mots.</p>
         </section>
 
-        <section class="csh-sec" aria-labelledby="csh-guild">
+        <section v-if="auth.isMember" class="csh-sec" aria-labelledby="csh-guild">
           <h3 id="csh-guild" class="csh-h">Dans la guilde</h3>
           <p v-if="loading" class="csh-muted">Chargement…</p>
           <p v-else-if="error === 'sealed'" class="csh-muted">Les registres sont scellés le temps de ta partie d’Erebordle : reviens après.</p>
@@ -96,6 +96,7 @@ import RoleBadge from '@/components/roues/RoleBadge.vue';
 import { fetchClassStuffs } from '@/services/wheelApi';
 import { WAY_KEYS, classInfo, wayAdvice } from '@/utils/classRoles';
 import { classIcon } from '@/utils/classes';
+import { useAuthStore } from '@/stores/authStore';
 
 const props = defineProps({
   /** La classe ouverte, ou null pour fermer. */
@@ -112,6 +113,8 @@ const LINKS = [
   { label: 'Dofusbook', url: 'https://www.dofusbook.net/fr/', hint: 'des stuffs pour chaque classe' },
 ];
 
+// Lot 16 : « Dans la guilde » n'est montré, et demandé au serveur, que pour un membre.
+const auth = useAuthStore();
 const dialogRef = ref(null);
 const titleRef = ref(null);
 const guild = ref(null);
@@ -162,7 +165,7 @@ watch(() => props.classKey, async (key, before) => {
   if (!key) return;
   if (!before) opener = document.activeElement;
   const i = classInfo(key);
-  if (i?.breedId) load(i.breedId);
+  if (i?.breedId && auth.isMember) load(i.breedId);
   await nextTick();
   titleRef.value?.focus();
 }, { immediate: true });

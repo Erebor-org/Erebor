@@ -317,27 +317,13 @@
     </RegistreDialog>
 
     <!-- Mot de passe -->
-    <RegistreDialog :open="passwordOpen" labelledby="mp-pw-title" variant="pierre" @close="passwordOpen = false">
-      <form class="mp-dialog" @submit.prevent="savePassword">
-        <h2 id="mp-pw-title" class="mp-dialog-title">{{ account.hasPassword ? 'Changer le mot de passe' : 'Définir un mot de passe' }}</h2>
-        <p v-if="!account.hasPassword" class="pf-note">Avec un mot de passe, tu pourras aussi te connecter avec ton identifiant « {{ user?.username }} ».</p>
-        <p v-else-if="skipCurrent" class="pf-note">Tu viens de te connecter avec Discord : pas besoin de l'ancien mot de passe.</p>
-        <template v-if="account.hasPassword && !skipCurrent">
-          <label class="pf-label" for="mp-pw-current">Mot de passe actuel</label>
-          <input id="mp-pw-current" v-model="pw.current" class="pf-input" type="password" autocomplete="current-password" />
-        </template>
-        <label class="pf-label" for="mp-pw-new">Nouveau mot de passe</label>
-        <input id="mp-pw-new" v-model="pw.next" class="pf-input" type="password" autocomplete="new-password" aria-describedby="mp-pw-rule" />
-        <p id="mp-pw-rule" class="pf-note">Au moins 6 caractères.</p>
-        <label class="pf-label" for="mp-pw-confirm">Confirme le mot de passe</label>
-        <input id="mp-pw-confirm" v-model="pw.confirm" class="pf-input" type="password" autocomplete="new-password" />
-        <p v-if="dialogError" class="pf-callout pf-callout--error" role="alert">{{ dialogError }}</p>
-        <div class="mp-dialog-foot">
-          <button type="button" class="pf-btn" @click="passwordOpen = false">Annuler</button>
-          <ButtonRoyal type="submit" size="sm" :disabled="dialogBusy">{{ dialogBusy ? 'Enregistrement…' : 'Enregistrer' }}</ButtonRoyal>
-        </div>
-      </form>
-    </RegistreDialog>
+    <PasswordDialog
+      :open="passwordOpen"
+      :has-password="account.hasPassword"
+      :discord-linked="account.discordLinked"
+      @close="passwordOpen = false"
+      @saved="profile.account = { ...profile.account, hasPassword: true }"
+    />
 
     <ToolConfirm
       :open="confirmUnlink"
@@ -356,7 +342,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref, shallowRef, watch } from 'vue';
+import { computed, onMounted, ref, shallowRef, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import axios from '@/config/axios';
 import Kicker from '@/components/royaume/Kicker.vue';
@@ -376,6 +362,7 @@ import ContactFields from '@/components/profil/ContactFields.vue';
 import DmReminderSetting from '@/components/entraide/DmReminderSetting.vue';
 import InterestFields from '@/components/profil/InterestFields.vue';
 import HelpFields from '@/components/profil/HelpFields.vue';
+import PasswordDialog from '@/components/profil/PasswordDialog.vue';
 import MemberEditBanner from '@/components/profil/MemberEditBanner.vue';
 import StandingFigure from '@/components/taverne/StandingFigure.vue';
 import EventHistoryCard from '@/components/profil/EventHistoryCard.vue';
@@ -385,10 +372,11 @@ import { appearance } from '@/services/taverneApi';
 import '@/components/profil/profil.css';
 import { useAuthStore } from '@/stores/authStore';
 import { useToasts } from '@/composables/useToasts';
+import { useDiscordReturn } from '@/composables/useDiscordReturn';
 import { useSaver } from '@/composables/useSaver';
 import { provideProfileEditor } from '@/composables/useProfileEditor';
 import { jobKey, useJobLists } from '@/composables/useJobLists';
-import { discordLogin, me, referentials, errorMessage, errorCode } from '@/services/profileApi';
+import { me, referentials, errorMessage } from '@/services/profileApi';
 import { DUNGEON_STATES, EMPTY_TAGS, journeySteps, missingRequired } from '@/utils/helpVocabulary';
 import { classIcon, classLabel } from '@/utils/classes';
 import { formatDuration, seniorityDays } from '@/utils/seniority';
@@ -402,6 +390,7 @@ const route = useRoute();
 const router = useRouter();
 const authStore = useAuthStore();
 const { toast, toastError } = useToasts();
+const readDiscordReturn = useDiscordReturn();
 
 const user = computed(() => authStore.user);
 const character = computed(() => user.value?.character ?? null);
@@ -578,45 +567,8 @@ async function saveClass(cls) {
 
 // ── Compte : mot de passe et Discord ──
 const passwordOpen = ref(false);
-const pw = reactive({ current: '', next: '', confirm: '' });
 const confirmUnlink = ref(false);
-
-// Mot de passe oublié (étape 6d) : juste après une connexion par Discord, le serveur n'exige pas
-// l'ancien. Le serveur reste juge : s'il le réclame quand même, le champ réapparaît.
-const skipCurrent = ref(false);
-
-function openPassword() {
-  skipCurrent.value = account.value.discordLinked && discordLogin.isFresh();
-  Object.assign(pw, { current: '', next: '', confirm: '' });
-  dialogError.value = '';
-  passwordOpen.value = true;
-}
-
-async function savePassword() {
-  dialogError.value = '';
-  if (pw.next.length < 6) { dialogError.value = 'Le mot de passe doit faire au moins 6 caractères.'; return; }
-  if (pw.next !== pw.confirm) { dialogError.value = 'Les deux mots de passe ne sont pas identiques.'; return; }
-  dialogBusy.value = true;
-  try {
-    await me.setPassword(pw.next, account.value.hasPassword && !skipCurrent.value ? pw.current : undefined);
-    const had = account.value.hasPassword;
-    profile.value.account = { ...profile.value.account, hasPassword: true };
-    authStore.patchUser({ hasPassword: true });
-    passwordOpen.value = false;
-    toast(had ? 'Mot de passe changé.' : 'Mot de passe défini : tu peux aussi te connecter avec ton identifiant.');
-  } catch (e) {
-    if (errorCode(e) === 'current_password' && skipCurrent.value) {
-      skipCurrent.value = false;
-      dialogError.value = 'Le délai après la connexion Discord est passé : indique ton mot de passe actuel.';
-      return;
-    }
-    dialogError.value = errorCode(e) === 'current_password'
-      ? 'Le mot de passe actuel n\'est pas le bon.'
-      : errorMessage(e, 'Le mot de passe n\'a pas pu être enregistré.');
-  } finally {
-    dialogBusy.value = false;
-  }
-}
+const openPassword = () => { passwordOpen.value = true; };
 
 async function unlinkDiscord() {
   dialogBusy.value = true;
@@ -633,25 +585,6 @@ async function unlinkDiscord() {
   } finally {
     dialogBusy.value = false;
   }
-}
-
-// ── Retour de Discord (/profil?discord=… ou ?erreur=indisponible) ──
-const DISCORD_RETURNS = {
-  relie: ['ok', 'Discord est relié à ton compte. Tu peux maintenant te connecter avec Discord.'],
-  pris: ['error', 'Ce Discord est déjà relié à un autre compte. Contacte la table ronde sur Discord : le Meneur peut délier l\'ancien compte.'],
-  autre: ['error', 'Ton compte est déjà relié à un autre Discord. Délie-le d\'abord pour en relier un nouveau.'],
-  expire: ['error', 'La demande a expiré. Clique de nouveau sur « Lier mon Discord ».'],
-  annule: ['ok', 'Liaison annulée : rien n\'a changé.'],
-  discord: ['error', 'Discord n\'a pas répondu. Réessaie dans un instant.'],
-};
-function readDiscordReturn() {
-  const { discord, erreur, ...rest } = route.query;
-  if (!discord && !erreur) return;
-  const [tone, text] = erreur === 'indisponible'
-    ? ['error', 'La connexion Discord n\'est pas disponible pour le moment.']
-    : DISCORD_RETURNS[discord] ?? ['error', 'La liaison Discord n\'a pas abouti.'];
-  (tone === 'ok' ? toast : toastError)(text);
-  router.replace({ query: rest });
 }
 
 onMounted(async () => {

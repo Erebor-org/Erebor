@@ -1,7 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import { useAuthStore } from '@/stores/authStore';
 import { setProfileTarget } from '@/services/profileApi';
-import HomeView from '../views/HomeView.vue';
+import AccueilView from '../views/AccueilView.vue';
 import Register from '../views/RegisterPage.vue';
 // Les pages se chargent à la demande (audit des lenteurs) : le premier chargement ne télécharge plus
 // le registre, les statistiques, les roues, les pages de gestion et GW2. L'accueil et la page
@@ -16,7 +16,7 @@ const WheelClassesView = () => import('../views/WheelClassesView.vue');
 const NumberWheelView = () => import('../views/NumberWheelView.vue');
 const ManageUsers = () => import('../views/ManageUsers.vue');
 const ManageSpecialRanks = () => import('../views/ManageSpecialRanks.vue');
-const ProfileView = () => import('../views/ProfileView.vue');
+const ProfileView = () => import('../views/MonProfilView.vue');
 const GhostMembers = () => import('../views/GhostMembers.vue');
 const ArchiveFromLog = () => import('../views/ArchiveFromLog.vue');
 const RecruitmentDashboard = () => import('../views/RecruitmentDashboard.vue');
@@ -28,13 +28,14 @@ const Gw2LegendaryDetail = () => import('../views/gw2/Gw2LegendaryDetail.vue');
 // Pages de gestion : le serveur refuse déjà ces appels aux simples membres, on évite d'afficher une page vide.
 const ADMIN_ROLES = ['ROLE_ADMIN', 'ROLE_SUPER_ADMIN', 'ROLE_OWNERS'];
 
+// Lot 16, meta.guests : les pages ouvertes aux amis et aux voyageurs quand un Meneur leur ouvre le site.
 const routes = [
   { path: '/', redirect: () => {
       const authStore = useAuthStore();
       return authStore.token ? '/accueil' : '/inscription'; // ✅ Redirect based on login state
     } 
   },
-  { path: '/accueil', name: 'Home', component: HomeView, meta: { requiresAuth: true } },
+  { path: '/accueil', name: 'Home', component: AccueilView, meta: { requiresAuth: true, guests: true } },
   { path: '/inscription', name: 'Register', component: Register },
   { path: '/membres', name: 'Registre', component: RegistreView, meta: { sealed: true, requiresAuth: true } },
   // ancienne page de gestion des membres, remplacée par le registre (étape 3) : les liens restent valides
@@ -65,8 +66,8 @@ const routes = [
   },
   { path: '/roue', redirect: '/roue/membres' },
   { path: '/roue/membres', name: 'Wheel', component: WheelView, meta: { sealed: true, requiresAuth: true } },
-  { path: '/roue/classes', name: 'WheelClasses', component: WheelClassesView, meta: { requiresAuth: true } },
-  { path: '/roue/nombres', name: 'NumberWheel', component: NumberWheelView, meta: { requiresAuth: true } },
+  { path: '/roue/classes', name: 'WheelClasses', component: WheelClassesView, meta: { requiresAuth: true, guests: true } },
+  { path: '/roue/nombres', name: 'NumberWheel', component: NumberWheelView, meta: { requiresAuth: true, guests: true } },
   { path: '/utilisateurs', name: 'ManageUsers', component: ManageUsers, meta: { sealed: true, requiresAuth: true, requiresRoles: ['ROLE_OWNERS'] } },
   { path: '/rangs-fonction', name: 'ManageSpecialRanks', component: ManageSpecialRanks, meta: { sealed: true, requiresAuth: true, requiresRoles: ['ROLE_OWNERS'] } },
   // Lot 09 : l'entraide. Le serveur vérifie chaque droit (ROLE_USER, auteur, table ronde).
@@ -100,7 +101,7 @@ const routes = [
   // Lot 12.2 : « Ma station », la page du donneur d'une étape (le serveur répond 404 aux autres).
   { path: '/evenements/:slug([a-z0-9-]+)/station', name: 'EventStation', component: () => import('../views/evenements/EventStationView.vue'), meta: { requiresAuth: true } },
   { path: '/evenements/:slug([a-z0-9-]+)', name: 'Event', component: () => import('../views/evenements/EventView.vue'), meta: { requiresAuth: true } },
-  { path: '/profil', name: 'Profile', component: ProfileView, meta: { requiresAuth: true } },
+  { path: '/profil', name: 'Profile', component: ProfileView, meta: { requiresAuth: true, guests: true } },
   // Lot 08 : le parcours guidé du profil d'entraide (?etape=metiers…).
   { path: '/profil/parcours', name: 'ProfileJourney', component: () => import('../views/ProfileJourneyView.vue'), meta: { requiresAuth: true } },
   // Retour de Discord (?code=, ?ticket= ou ?erreur=) : public, la page échange ou propose la suite.
@@ -135,6 +136,9 @@ const router = createRouter({
   routes
 });
 
+const waiting = (auth) => auth.user?.request?.state === 'EN_ATTENTE';
+const canVisit = (auth) => auth.isGuest && (Boolean(auth.user?.characterId) || waiting(auth));
+
 // ✅ Redirect users who are not logged in
 router.beforeEach(async (to, from, next) => {
   const authStore = useAuthStore();
@@ -144,12 +148,19 @@ router.beforeEach(async (to, from, next) => {
   if (to.meta.requiresAuth && !authStore.token) {
     next('/inscription');
   }
-  // Correctif des accès : un compte sans membre actif n'a qu'une page ; les autres n'y vont pas.
+  // Correctif des accès, puis lot 16 : sans membre actif, on n'ouvre que les pages des amis et des
+  // voyageurs, si un Meneur les a ouvertes et si l'on a un personnage (ou une demande en attente).
   else if (to.meta.requiresAuth && !authStore.isMember) {
-    next({ name: 'NoMember' });
+    if (!canVisit(authStore)) next({ name: 'NoMember' });
+    else if (to.meta.guests) next();
+    else next('/accueil');
   }
-  else if (to.name === 'NoMember' && (!authStore.token || authStore.isMember)) {
-    next(authStore.token ? '/accueil' : '/inscription');
+  else if (to.name === 'NoMember' && !authStore.token) {
+    next('/inscription');
+  }
+  // Un voyageur y revient pour rejoindre la guilde (?rejoindre=1) ou relire sa demande.
+  else if (to.name === 'NoMember' && (authStore.isMember || (canVisit(authStore) && !to.query.rejoindre && !waiting(authStore)))) {
+    next('/accueil');
   }
   // Role-restricted routes: check the roles from the backend, not the localStorage copy.
   // If the backend can't be reached, deny access.

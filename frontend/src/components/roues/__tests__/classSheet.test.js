@@ -7,6 +7,9 @@ import { flushPromises, mount } from '@vue/test-utils';
 // « À 200 » d'après classRoles, « Dans la guilde » (cache de 5 minutes, 423 pendant Erebordle),
 // fermeture par Échap avec retour du focus.
 const fetchClassStuffs = vi.fn();
+// Lot 16 : un membre (les amis et les voyageurs n'ont ni « Dans la guilde » ni la roue des membres).
+const auth = vi.hoisted(() => ({ isMember: true }));
+vi.mock('@/stores/authStore', () => ({ useAuthStore: () => auth }));
 vi.mock('@/services/wheelApi', () => ({ fetchClassStuffs: (...a) => fetchClassStuffs(...a) }));
 
 const { default: ClassSheet, clearClassSheetCache } = await import('../ClassSheet.vue');
@@ -115,5 +118,15 @@ describe('ClassSheet', () => {
     expect(sheet()).toBeNull();
     expect(document.activeElement).toBe(opener);
     w.unmount();
+  });
+
+  it('un ami ou un voyageur n’a pas « Dans la guilde », et rien n’est demandé au serveur', async () => {
+    auth.isMember = false;
+    const w = mount(Host, { props: { initial: 'sacrieur' }, attachTo: document.body });
+    await flushPromises();
+    expect(sheet().textContent).not.toContain('Dans la guilde');
+    expect(fetchClassStuffs).not.toHaveBeenCalled();
+    w.unmount();
+    auth.isMember = true;
   });
 });

@@ -39,9 +39,13 @@ const GW2 = [
  * Une rubrique est soit un lien ({ key, label, to }), soit un menu ({ key, label, groups }),
  * où groups = [{ title, items: [{ key, label, to, countKey?, beta? }] }] (title vide : sans titre).
  */
-export function navFor(roles = [], { sealed = false } = {}) {
+export function navFor(roles = [], { sealed = false, status = 'MEMBRE' } = {}) {
   const staff = isStaff(roles);
   const sections = [{ key: 'home', label: 'Accueil', to: '/accueil' }];
+  // Lot 16 : un ami ou un voyageur n'a que les deux outils sans données de la guilde.
+  if (status !== 'MEMBRE') {
+    return [...sections, { key: 'wheels', label: 'Roues', groups: [{ title: '', items: WHEELS.filter((w) => w.key !== 'wheel-members') }] }];
+  }
 
   // « Membres » (le registre) est un lien seul pour tout le monde. Les enrôleurs et plus ont en
   // plus l'onglet « Outils » : les outils du registre que leur rôle permet (décisions du 9 déc. 2026).

@@ -4,6 +4,8 @@
   import { useRouter, useRoute } from 'vue-router';
   import ThemeToggle from './ThemeToggle.vue';
   import NotificationBell from './entraide/NotificationBell.vue';
+  import StatusIcon from './royaume/StatusIcon.vue';
+  import { statusOf } from '@/utils/memberStatus';
   import { useThemeStore } from '@/stores/themeStore';
   import { navFor, isSectionActive, isStaff, matchesPath } from '@/utils/navigation';
   import { fetchToolCounts } from '@/services/registreApi';
@@ -25,8 +27,10 @@
 
   const user = computed(() => authStore.user);
   // Un compte sans membre actif (correctif des accès) voit la barre d'un visiteur : ni rubriques, ni
-  // cloche, ni profil. Sa seule page a le bouton « Se déconnecter ».
-  const isLoggedIn = computed(() => authStore.token !== null && authStore.isMember);
+  // cloche, ni profil. Sa seule page a le bouton « Se déconnecter ». Lot 16 : un ami ou un voyageur à
+  // qui le site est ouvert a son menu court et son profil, sans la cloche (elle est de la guilde).
+  const isLoggedIn = computed(() => authStore.token !== null && (authStore.isMember || authStore.isGuest));
+  const status = computed(() => (authStore.isMember ? 'MEMBRE' : user.value?.status?.key ?? 'VOYAGEUR'));
   const roles = computed(() => user.value?.roles || []);
 
   // Private Guild Wars 2 section, not part of the role hierarchy
@@ -35,7 +39,7 @@
   // Rubriques de la barre (spec 06) : une seule source, utils/navigation.js, pour le bureau et le
   // mobile. Le serveur reste seul juge des droits : on ne fait que masquer.
   // Pendant une partie d'Erebordle, Membres est grisé (le serveur scelle le registre : lot 10).
-  const sections = computed(() => (isLoggedIn.value ? navFor(roles.value, { sealed: Boolean(user.value?.sealed) }) : []));
+  const sections = computed(() => (isLoggedIn.value ? navFor(roles.value, { sealed: Boolean(user.value?.sealed), status: status.value }) : []));
   const LOCKED_HINT = 'Scellé le temps de ta partie d’Erebordle';
   const isActive = (section) => isSectionActive(section, route.path);
   const isItemActive = (item) => matchesPath(item.to, route.path);
@@ -284,7 +288,7 @@
           </div>
 
           <!-- Cloche de l'entraide (lot 09), aussi dans la barre mobile -->
-          <div v-if="isLoggedIn" data-nav-menu="bell">
+          <div v-if="isLoggedIn && authStore.isMember" data-nav-menu="bell">
             <NotificationBell :open="openMenu === 'bell'" @toggle="toggleMenu('bell')" @close="closeMenus" />
           </div>
 
@@ -300,12 +304,13 @@
               type="button"
               @click="toggleMenu('profile')"
             >
-              <span class="profile-avatar">
+              <span class="profile-avatar" :class="`profile-avatar--${statusOf(status).tone}`">
                 <img :src="characterIcon" alt="" />
               </span>
               <span class="profile-text hidden md:flex" :class="{ 'lg:hidden xl:flex': isDams }">
                 <span class="profile-name">{{ user?.character?.pseudo || user?.username }}</span>
-                <span v-if="rankName" class="profile-rank">{{ rankName }}</span>
+                <span v-if="!authStore.isMember" class="profile-rank profile-status" :class="`profile-status--${statusOf(status).tone}`"><StatusIcon :status="status" :size="14" />{{ statusOf(status).short }}</span>
+                <span v-else-if="rankName" class="profile-rank">{{ rankName }}</span>
               </span>
               <svg class="hidden md:block w-4 h-4 profile-caret" :class="{ 'lg:hidden xl:block': isDams }" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
             </button>
@@ -648,6 +653,11 @@ a.brand:focus-visible { outline: 2px solid var(--ring); outline-offset: 4px; }
   background-color: var(--er-red);
   overflow: hidden;
 }
+.profile-avatar.profile-avatar--silver { border-color: var(--er-medal-silver); }
+.profile-avatar.profile-avatar--bronze { border-color: var(--er-medal-bronze); }
+.profile-status { display: inline-flex; align-items: center; gap: 4px; }
+.profile-status.profile-status--silver { color: var(--er-medal-silver); }
+.profile-status.profile-status--bronze { color: var(--er-medal-bronze); }
 .profile-avatar img {
   width: 100%;
   height: 100%;

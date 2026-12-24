@@ -1,8 +1,8 @@
 <template>
   <section class="cf" aria-labelledby="en-title">
     <header class="cf-head">
-      <Kicker>{{ friend ? 'J\'ai quitté la guilde' : 'Je découvre le site' }}</Kicker>
-      <h1 id="en-title" class="en-title er-carved" tabindex="-1">Crée ton personnage</h1>
+      <Kicker>{{ editing ? 'Mon profil' : friend ? 'J\'ai quitté la guilde' : 'Je découvre le site' }}</Kicker>
+      <h1 id="en-title" class="en-title er-carved" tabindex="-1">{{ editing ? 'Mon personnage' : 'Crée ton personnage' }}</h1>
       <p class="en-lead">Le même que dans Dofus. Il te représentera partout sur le site.</p>
     </header>
     <FramePanel variant="pierre" still class="cf-panel">
@@ -42,8 +42,8 @@
         </div>
         <p v-if="error || failure" class="pf-callout pf-callout--error" role="alert">{{ error || failure }}</p>
         <div class="en-actions">
-          <ButtonRoyal type="submit" :disabled="busy">{{ busy ? 'Un instant…' : 'Créer mon personnage' }}</ButtonRoyal>
-          <button type="button" class="pf-btn" @click="$emit('back')">Retour</button>
+          <ButtonRoyal type="submit" :disabled="busy">{{ busy ? 'Un instant…' : editing ? 'Enregistrer' : 'Créer mon personnage' }}</ButtonRoyal>
+          <button v-if="!editing" type="button" class="pf-btn" @click="$emit('back')">Retour</button>
         </div>
       </form>
     </FramePanel>
@@ -70,6 +70,8 @@ import { SERVERS } from '@/utils/memberStatus';
 // saisie reste là quand on revient changer un pseudo déjà pris.
 const props = defineProps({
   friend: { type: Boolean, default: false },
+  // Depuis « Mon profil » : le même formulaire, pour changer son personnage.
+  editing: { type: Boolean, default: false },
   busy: { type: Boolean, default: false },
   failure: { type: String, default: '' },
 });

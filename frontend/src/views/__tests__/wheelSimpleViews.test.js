@@ -7,6 +7,9 @@ import { createMemoryHistory, createRouter } from 'vue-router';
 // La roue des nombres (spec 11, § 6 et § 9) : rien ne bouge pendant un tirage, la validation de
 // la plage. « Construis ton équipe » a ses tests dans teamView.test.js.
 const spins = [];
+// Lot 16 : un membre (les amis et les voyageurs n'ont ni « Dans la guilde » ni la roue des membres).
+const auth = vi.hoisted(() => ({ isMember: true }));
+vi.mock('@/stores/authStore', () => ({ useAuthStore: () => auth }));
 vi.mock('@/components/roues/WheelStage3D.vue', () => ({
   __esModule: true,
   default: defineComponent({

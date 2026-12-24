@@ -75,6 +75,12 @@ describe('navFor', () => {
     expect(sectionItems(section(DAMS, 'gw2')).map((i) => i.to)).toEqual(['/gw2/personnages', '/gw2/inventaire', '/gw2/legendaires']);
   });
 
+  it('un ami ou un voyageur n’a que l’accueil et les deux outils ouverts, quel que soit son rôle (lot 16)', () => {
+    ['AMI', 'VOYAGEUR'].forEach((status) => [MEMBER, MENEUR].forEach((roles) => {
+      expect(navFor(roles, { status }).flatMap(sectionItems).map((i) => i.to)).toEqual(['/accueil', '/roue/classes', '/roue/nombres']);
+    }));
+  });
+
   it('commence toujours par l’accueil, à sa nouvelle adresse', () => {
     expect(navFor([])[0]).toEqual({ key: 'home', label: 'Accueil', to: '/accueil' });
   });
