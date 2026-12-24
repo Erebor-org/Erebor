@@ -43,6 +43,8 @@ const routes = [
   // ancienne adresse de la Veille (« Membres fantômes ») : les liens et favoris restent valables
   { path: '/fantomes', redirect: '/veille' },
   { path: '/blacklist', name: 'Blacklist', component: Blacklist, meta: { requiresAuth: true, requiresRoles: ADMIN_ROLES } },
+  // Lot 16 : « Les portes de la Montagne » (demandes, voyageurs, amis).
+  { path: '/portes', name: 'Doors', component: () => import('../views/DoorsView.vue'), meta: { sealed: true, requiresAuth: true, requiresRoles: ADMIN_ROLES } },
   { path: '/fiches-a-completer', name: 'ErebordleIncomplete', component: () => import('../views/ErebordleIncomplete.vue'), meta: { sealed: true, requiresAuth: true, requiresRoles: ADMIN_ROLES } },
   { path: '/archivage', name: 'ArchiveFromLog', component: ArchiveFromLog, meta: { sealed: true, requiresAuth: true, requiresRoles: ADMIN_ROLES } },
   { path: '/avertissements/:id/:pseudo', name: 'ViewWarnings', component: ManageWarnings, meta: { sealed: true, requiresAuth: true, requiresRoles: ['ROLE_SUPER_ADMIN', 'ROLE_OWNERS'] } },

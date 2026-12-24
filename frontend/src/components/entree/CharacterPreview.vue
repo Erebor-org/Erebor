@@ -13,21 +13,33 @@
       </div>
     </div>
     <dl class="cv-facts">
+      <div v-if="period"><dt>En guilde</dt><dd>{{ period }}</dd></div>
+      <div v-else-if="character.joinedSite"><dt>Sur le site depuis</dt><dd>{{ monthLabel(character.joinedSite) }}</dd></div>
       <div><dt>Serveur</dt><dd>{{ serverLabel(character.server) }}</dd></div>
-      <div v-if="character.seeksGuild !== undefined"><dt>Guilde</dt><dd>{{ character.seeksGuild ? 'en cherche une' : 'aucune' }}</dd></div>
+      <div v-if="!period && character.seeksGuild !== undefined"><dt>Guilde</dt><dd>{{ character.seeksGuild ? 'en cherche une' : 'aucune' }}</dd></div>
+      <div v-if="character.mules != null && !Array.isArray(character.mules)"><dt>Mules</dt><dd>{{ character.mules }}</dd></div>
+      <slot name="facts" />
     </dl>
   </div>
 </template>
 
 <script setup>
+import { computed } from 'vue';
 import StatusPlate from '@/components/royaume/StatusPlate.vue';
 import { classFigure, classLabel, FALLBACK_FIGURE, figurePosition } from '@/utils/classes';
-import { serverLabel } from '@/utils/memberStatus';
+import { monthLabel, serverLabel } from '@/utils/memberStatus';
 
 // La fiche d'un ami ou d'un voyageur, sur parchemin (V1, écran 2) : ni rang, ni date, ni enrôleur.
-defineProps({
+const props = defineProps({
   character: { type: Object, required: true },
   status: { type: String, default: 'VOYAGEUR' },
+});
+// Un ancien membre : son passé dans la guilde (`since`/`until` d'une fiche, dates du compte sinon).
+const period = computed(() => {
+  const since = props.character.since ?? props.character.recruitedAt;
+  const until = props.character.until ?? props.character.archivedAt;
+  if (!since) return '';
+  return until ? `${monthLabel(since)} à ${monthLabel(until)}` : `dès ${monthLabel(since)}`;
 });
 </script>
 
@@ -51,7 +63,7 @@ defineProps({
 .cv-pseudo { font-family: var(--er-font-display); font-size: 27px; font-weight: 700; line-height: 1.1; overflow-wrap: anywhere; }
 .cv-class { font-size: 17px; }
 .cv-facts { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--er-parchment-line); }
-.cv-facts div { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; font-size: 16px; }
-.cv-facts dt { color: var(--er-ink-soft); }
-.cv-facts dd { margin: 0; }
+.cv-facts :deep(div) { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; font-size: 16px; }
+.cv-facts :deep(dt) { color: var(--er-ink-soft); }
+.cv-facts :deep(dd) { margin: 0; }
 </style>

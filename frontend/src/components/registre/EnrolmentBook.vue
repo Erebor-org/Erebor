@@ -29,6 +29,24 @@
               <input ref="firstInput" v-model="pseudo" class="eb-input" maxlength="255" autocomplete="off" :aria-invalid="pseudoBlocked ? 'true' : 'false'" />
             </label>
             <p v-if="blacklistedPseudo" class="eb-alert" role="alert">« {{ pseudo.trim() }} » est sur la blacklist d’Erebor : l’inscription est bloquée.</p>
+            <!-- Lot 16 : le pseudo d'un voyageur. Le recruter sur la même ligne, ou dire que ce n'est pas lui. -->
+            <div v-else-if="traveler" class="eb-warn" role="status">
+              <template v-if="choice === 'recruit'">
+                Le compte {{ travelerName }} sera relié à cette fiche : ses titres, ses métiers et ses stuffs restent.
+                <button type="button" class="eb-link" @click="choice = null">Changer</button>
+              </template>
+              <template v-else-if="choice === 'other'">
+                Une nouvelle fiche sera créée. Le voyageur qui porte ce pseudo sera invité à en changer.
+                <button type="button" class="eb-link" @click="choice = null">Changer</button>
+              </template>
+              <template v-else>
+                {{ traveler.pseudo }} existe déjà sur le site, en voyageur ({{ travelerName }}). C'est la même personne&nbsp;?
+                <span class="eb-choices">
+                  <button type="button" class="eb-btn eb-btn--ink" @click="recruitTraveler">Oui, le recruter</button>
+                  <button type="button" class="eb-btn" @click="choice = 'other'">Ce n'est pas lui</button>
+                </span>
+              </template>
+            </div>
             <p v-else-if="known?.status === 'active'" class="eb-alert" role="alert">
               {{ knownText }}
               <button v-if="known.kind === 'character'" type="button" class="eb-link" @click="$emit('open', known.id)">Ouvrir sa fiche</button>
@@ -160,6 +178,7 @@ import { useAuthStore } from '@/stores/authStore';
 import { REGISTRE_KEY } from '@/composables/useRegistreActions';
 import { useBlacklist } from '@/composables/useBlacklist';
 import { createCharacter, fetchRecruiters, lookupPseudo } from '@/services/registreApi';
+import { doorsApi } from '@/services/doorsApi';
 import { CLASS_KEYS, classIcon, classLabel } from '@/utils/classes';
 import { pseudoOwner, pseudoTakenText } from '@/utils/registre';
 import { rankLogo } from '@/utils/rankTiers';
@@ -254,7 +273,18 @@ const knownText = computed(() => {
   if (k.kind === 'mule') return `« ${k.pseudo} » est déjà le pseudo d’une mule de ${k.mainPseudo}.`;
   return `${k.pseudo} est déjà dans le registre${k.rank ? ` (${k.rank})` : ''}.`;
 });
-const pseudoBlocked = computed(() => blacklistedPseudo.value || !!known.value);
+// Lot 16 : un voyageur porte ce pseudo. On choisit : le recruter ('recruit') ou ce n'est pas lui ('other').
+const traveler = computed(() => (known.value?.circle === 'EXTERIEUR' ? known.value.traveler ?? null : null));
+const travelerName = computed(() => (traveler.value?.discord?.username
+  ? `${traveler.value.discord.username} sur Discord` : `compte ${traveler.value?.username ?? 'inconnu'}`));
+const choice = ref(null);
+watch(() => traveler.value?.id, () => { choice.value = null; });
+function recruitTraveler() {
+  choice.value = 'recruit';
+  if (!cls.value) cls.value = traveler.value.class;
+  if (!ankama.value.trim()) ankama.value = traveler.value.ankamaPseudo ?? '';
+}
+const pseudoBlocked = computed(() => blacklistedPseudo.value || (traveler.value ? !choice.value : !!known.value));
 
 // ── recrutement ─────────────────────────────────────────────────────────
 const dateError = computed(() => {
@@ -341,7 +371,7 @@ async function seal() {
   const name = pseudo.value.trim();
   let created = null;
   const done = await registre.run(async () => {
-    created = await createCharacter({
+    const body = {
       pseudo: name,
       ankamaPseudo: ankama.value.trim(),
       class: cls.value,
@@ -349,7 +379,9 @@ async function seal() {
       recruiterId: recruiter.value.id,
       notes: note.value.trim() || null,
       mules: mules.map((m) => ({ pseudo: m.pseudo.trim(), ankamaPseudo: muleAnkama(m), class: m.cls })),
-    });
+    };
+    if (traveler.value && choice.value === 'recruit') created = await doorsApi.recruit(traveler.value.id, { ...body, confirmed: true });
+    else created = await createCharacter(traveler.value ? { ...body, notTheTraveler: true } : body);
   }, `Sceau apposé : ${name} rejoint la guilde.`, { fallback: 'L’inscription a échoué.' });
   busy.value = false;
   if (done && created?.id) emit('open', created.id);
@@ -403,6 +435,7 @@ async function seal() {
 :deep(.eb-input[aria-invalid='true']) { border-color: var(--er-ink-red); }
 .eb-textarea { resize: vertical; min-height: 120px; }
 .eb-muted { color: var(--er-ink-muted); font-size: 14px; }
+.eb-choices { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .eb-alert, .eb-warn {
   margin: 0;
   padding: 8px 10px;

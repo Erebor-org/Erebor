@@ -35,7 +35,7 @@
 
       <section class="tl-content" :aria-labelledby="titleId">
         <header class="tl-head">
-          <span class="tl-kicker">Outils du registre</span>
+          <span class="tl-kicker">{{ kicker }}</span>
           <h1 :id="titleId" class="er-carved tl-title">
             {{ title }}
             <span v-if="badge" class="tl-badge">{{ badge }}</span>
@@ -68,6 +68,7 @@ import './tools.css';
 const props = defineProps({
   tool: { type: String, required: true },
   title: { type: String, required: true },
+  kicker: { type: String, default: 'Outils du registre' },
   intro: { type: String, default: '' },
   badge: { type: String, default: '' },
   counts: { type: Object, default: () => ({}) },

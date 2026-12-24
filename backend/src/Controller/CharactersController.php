@@ -8,7 +8,6 @@ use App\Entity\GuildEvent;
 use App\Entity\Mule;
 use App\EventListener\GuildEventListener;
 use App\Repository\CharactersRepository;
-use App\Repository\RanksRepository; // Ensure this is correctly imported
 use App\Repository\MuleRepository; // Added for switchWithMule
 use App\Service\NotificationService;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;

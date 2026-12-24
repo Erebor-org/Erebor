@@ -1,6 +1,6 @@
 <template>
   <span class="splate" :class="[`splate--${info.tone}`, { 'splate--ink': ink }]">
-    <StatusIcon :status="status" :size="16" />{{ short ? info.short : info.label }}
+    <StatusIcon :status="status" :size="16" />{{ label || (short ? info.short : info.label) }}
   </span>
 </template>
 
@@ -13,6 +13,8 @@ import { statusOf } from '@/utils/memberStatus';
 const props = defineProps({
   status: { type: String, required: true },
   short: { type: Boolean, default: false },
+  // Le rang d'un membre, à la place de « Membre ».
+  label: { type: String, default: '' },
   // Sur parchemin : encre brune, la médaille passe dans le filet.
   ink: { type: Boolean, default: false },
 });
@@ -35,4 +37,5 @@ const info = computed(() => statusOf(props.status));
 .splate--gold { --tone: var(--er-medal-gold); }
 .splate--silver { --tone: var(--er-medal-silver); }
 .splate--ink { color: var(--er-ink); background: var(--er-parchment-light); border-color: var(--er-ink-soft); }
+.splate :deep(svg) { flex: none; }
 </style>
