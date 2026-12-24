@@ -31,6 +31,7 @@ Chaque composant est montré sur la page interne **`/styleguide`** (accessible a
 - **`AvatarStack`** : des avatars ronds qui se chevauchent (-8 px), avec « +N ».
 - **`ProgressBar`** : un fond sombre, une bordure or fine et un remplissage en dégradé `#8e1b2a → #d4a648`.
 - **`IsoIcon`** : de petites icônes isométriques en SVG (bloc avec bannière, parchemin, table ronde), comme dans la maquette, en 60 × 60.
+- **`StatusPlate`** : la plaque de statut (lot 16), toujours une icône et un nom : losange or pour un membre (ou son rang, avec `label`), montagne argent pour un ami, bâton bronze pour un voyageur. Option `ink` sur parchemin. Le bord du portrait prend la même médaille.
 - **`StatFigure`** : un grand chiffre en Cinzel 42 px avec sa légende. La valeur mise en avant est en or avec un léger halo.
 
 ## Blocs de l'accueil
