@@ -14,6 +14,7 @@ class UserPayload
     public function __construct(
         private CharactersRepository $characters,
         private EffectiveRoles $effectiveRoles,
+        private MemberAccess $memberAccess,
     ) {
     }
 
@@ -25,6 +26,8 @@ class UserPayload
             'id' => $user->getId(),
             'username' => $user->getUsername(),
             'roles' => $this->effectiveRoles->of($user),
+            // Faux : aucun membre actif, le front n'affiche que la page « aucun membre actif ».
+            'member' => $this->memberAccess->isMember($user),
             'characterId' => $user->getCharacterId(),
             'character' => $character ? [
                 'id' => $character->getId(),

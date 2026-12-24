@@ -221,7 +221,8 @@ class RegistreApiTest extends DatabaseTestCase
         }
         $this->em->flush();
 
-        $types = array_column($this->requestAs($g['member'], 'GET', '/characters/' . $actif->getId() . '/chronicle'), 'type');
+        // Lue par l'enrôleur : le membre vient d'être archivé, il n'a plus accès (correctif des accès).
+        $types = array_column($this->requestAs($g['admin'], 'GET', '/characters/' . $actif->getId() . '/chronicle'), 'type');
         $this->assertSame(1, count(array_keys($types, 'mule_left')), 'la mule partie avec son principal ne fait pas de ligne');
         $this->assertContains('left', $types);
     }

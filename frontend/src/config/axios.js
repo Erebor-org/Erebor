@@ -86,6 +86,13 @@ export function onSealed(handler) {
   sealedHandler = handler;
 }
 
+// Correctif des accès : un compte sans membre actif reçoit 403 « not_member » partout, sauf sur son
+// propre compte. App.vue s'abonne ici pour ouvrir la page « aucun membre actif ».
+let notMemberHandler = null;
+export function onNotMember(handler) {
+  notMemberHandler = handler;
+}
+
 // Délai maximum d'un appel (docs/audits/performance-etape0.md) : sans lui, un appel bloqué côté
 // serveur laissait un chargement tourner sans fin. Large exprès : un appel légitime ne l'atteint pas.
 axios.defaults.timeout = 30000;
@@ -119,6 +126,9 @@ axios.interceptors.response.use(
   (error) => {
     if (error.response?.status === 423 && error.response.data?.error === 'sealed') {
       sealedHandler?.(true);
+    }
+    if (error.response?.status === 403 && error.response.data?.error === 'not_member') {
+      notMemberHandler?.();
     }
     if (error.response?.status === 401) {
       // Don't redirect on 401 for profile endpoint on initial page load (refresh)

@@ -103,6 +103,8 @@ const routes = [
   { path: '/profil/parcours', name: 'ProfileJourney', component: () => import('../views/ProfileJourneyView.vue'), meta: { requiresAuth: true } },
   // Retour de Discord (?code=, ?ticket= ou ?erreur=) : public, la page échange ou propose la suite.
   { path: '/connexion/discord', name: 'DiscordLogin', component: () => import('../views/DiscordLoginView.vue') },
+  // Correctif des accès : la page d'un compte connecté sans membre actif.
+  { path: '/sans-membre', name: 'NoMember', component: () => import('../views/NoMemberView.vue') },
   // Mot de passe oublié (lot 08, étape 6d) : pages publiques ; le serveur vérifie le lien.
   { path: '/mot-de-passe-oublie', name: 'PasswordForgot', component: () => import('../views/PasswordResetView.vue') },
   { path: '/mot-de-passe/:token', name: 'PasswordReset', component: () => import('../views/PasswordResetView.vue') },
@@ -139,7 +141,14 @@ router.beforeEach(async (to, from, next) => {
   // If the route requires auth and there's no token, redirect to register
   if (to.meta.requiresAuth && !authStore.token) {
     next('/inscription');
-  } 
+  }
+  // Correctif des accès : un compte sans membre actif n'a qu'une page ; les autres n'y vont pas.
+  else if (to.meta.requiresAuth && !authStore.isMember) {
+    next({ name: 'NoMember' });
+  }
+  else if (to.name === 'NoMember' && (!authStore.token || authStore.isMember)) {
+    next(authStore.token ? '/accueil' : '/inscription');
+  }
   // Role-restricted routes: check the roles from the backend, not the localStorage copy.
   // If the backend can't be reached, deny access.
   else if (to.meta.requiresRoles) {
