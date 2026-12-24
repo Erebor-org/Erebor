@@ -93,7 +93,6 @@ export const discordAuth = {
   exchange: (code) => post('/auth/discord/exchange', { code }),
   ticket: (ticket) => post('/auth/discord/ticket', { ticket }),
   linkTicket: (ticket) => post('/auth/discord/ticket/link', { ticket }),
-  register: (username, characterId, discordTicket) => post('/register', { username, characterId, discordTicket }),
 };
 
 // Mot de passe oublié (étape 6). Les droits sont vérifiés par le serveur : la génération du lien

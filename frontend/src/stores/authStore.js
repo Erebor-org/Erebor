@@ -101,11 +101,11 @@ export const useAuthStore = defineStore('auth', {
       localStorage.setItem('user', JSON.stringify(this.user));
     },
 
-    // Inscription. Avec un ticket Discord, pas de mot de passe : le compte se connecte par Discord.
-    async register(username, password, characterId, discordTicket = null, to = '/accueil') {
+    // Inscription par identifiant et mot de passe (lot 16) : « Je suis dans la guilde » seulement.
+    // `pseudo` est celui du registre ; un enrôleur vérifie, donc on arrive sur la page d'attente.
+    async register(username, password, pseudo, to = '/sans-membre') {
       try {
-        const body = discordTicket ? { username, characterId, discordTicket } : { username, password, characterId };
-        const response = await axios.post(`${API_URL}/register`, body);
+        const response = await axios.post(`${API_URL}/register`, { username, password, pseudo });
         this.openSession(response.data.token, response.data.user, to);
       } catch (error) {
         console.error("Erreur d'inscription:", error.response?.data || error.message);

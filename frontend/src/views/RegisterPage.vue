@@ -62,21 +62,11 @@
         <!-- Inscription par identifiant et mot de passe -->
         <form v-else class="rp-form" novalidate @submit.prevent="register">
           <p v-if="errorMessage" class="pf-callout pf-callout--error" role="alert">{{ errorMessage }}</p>
-          <p v-if="successMessage" class="pf-callout" role="status">{{ successMessage }}</p>
+          <p class="rp-foot">Sans Discord, l'inscription est réservée aux membres de la guilde : un enrôleur vérifie que le personnage est bien le tien.</p>
           <div>
-            <span id="rp-char-label" class="pf-label">Ton personnage principal</span>
-            <div v-if="selectedCharacter && !showCharacterList" class="rp-chosen">
-              <span class="pf-portrait pf-portrait--sm"><img :src="classIcon(selectedCharacter.class, selectedCharacter)" alt="" /></span>
-              <span class="rp-chosen-name">{{ selectedCharacter.pseudo }} <small>{{ classLabel(selectedCharacter.class) }}</small></span>
-              <button type="button" class="pf-btn pf-btn--sm" @click="showCharacterList = true">Modifier</button>
-            </div>
-            <CharacterChoice
-              v-else
-              :characters="characters"
-              :loading="charactersLoading"
-              :model-value="form.characterId"
-              @update:model-value="selectCharacter"
-            />
+            <label class="pf-label" for="rp-reg-char">Ton pseudo dans le registre</label>
+            <input id="rp-reg-char" v-model="form.character" class="pf-input" type="text" autocomplete="off" maxlength="255" aria-describedby="rp-reg-char-note" />
+            <p id="rp-reg-char-note" class="pf-note">Celui de ton personnage principal, écrit en entier.</p>
           </div>
           <div>
             <label class="pf-label" for="rp-reg-user">Identifiant du site</label>
@@ -106,14 +96,14 @@
               {{ passwordsMatch ? '✓ Les mots de passe correspondent.' : 'Les mots de passe ne correspondent pas.' }}
             </p>
           </div>
-          <ButtonRoyal type="submit" class="rp-submit" :disabled="registering">{{ registering ? 'Inscription…' : 'Créer mon compte' }}</ButtonRoyal>
+          <ButtonRoyal type="submit" class="rp-submit" :disabled="registering">{{ registering ? 'Inscription…' : 'Envoyer la demande' }}</ButtonRoyal>
           <p class="rp-foot">
-            Ton personnage n'apparaît pas ? Un enrôleur doit d'abord t'inscrire au registre : demande-le dans le salon recrutement.
+            Tu viens d'arriver ? Un enrôleur doit d'abord t'inscrire au registre : demande-le dans le salon recrutement. Tu as quitté la guilde, ou tu découvres le site ? Passe par Discord.
           </p>
         </form>
 
         <p class="pf-note rp-privacy">
-          Avec Discord, le site lit seulement ton pseudo, ton identifiant et ta présence sur le serveur de la guilde. Jamais ton e-mail ni tes messages.
+          Avec Discord, le site lit seulement ton pseudo, ton identifiant, ta présence sur le serveur de la guilde et tes rôles. Jamais ton e-mail ni tes messages.
         </p>
       </div>
     </FramePanel>
@@ -121,22 +111,19 @@
 </template>
 
 <script setup>
-import { computed, h, onMounted, ref } from 'vue';
+import { computed, h, ref } from 'vue';
 import { useAuthStore } from '@/stores/authStore';
-import axios from '@/config/axios';
 import Kicker from '@/components/royaume/Kicker.vue';
 import FramePanel from '@/components/royaume/FramePanel.vue';
 import ButtonRoyal from '@/components/royaume/ButtonRoyal.vue';
 import DiscordMark from '@/components/profil/DiscordMark.vue';
-import CharacterChoice from '@/components/profil/CharacterChoice.vue';
 import '@/components/profil/profil.css';
-import { discordAuth, errorCode } from '@/services/profileApi';
-import { classIcon, classLabel } from '@/utils/classes';
+import { discordAuth, errorCode, errorMessage as messageOf } from '@/services/profileApi';
 
 // Connexion et inscription (lot 08, maquette L5) : Discord en premier, l'identifiant et le mot
-// de passe juste dessous. L'inscription classique reste possible, avec les mêmes contrôles.
+// de passe juste dessous. L'inscription par mot de passe reste possible pour un membre de la guilde
+// (lot 16) : elle envoie toujours une demande aux enrôleurs.
 
-const API_URL = import.meta.env.VITE_API_URL;
 const authStore = useAuthStore();
 const discordUrl = discordAuth.loginUrl();
 
@@ -174,70 +161,29 @@ async function login() {
 }
 
 // ── Inscription ──
-const form = ref({ pseudo: '', password: '', confirmPassword: '', characterId: null });
-const characters = ref([]);
-const charactersLoading = ref(true);
-const showCharacterList = ref(true);
-const selectedCharacter = computed(() => characters.value.find((c) => c.id === form.value.characterId));
+const form = ref({ character: '', pseudo: '', password: '', confirmPassword: '' });
 const passwordsMatch = computed(() => form.value.password === form.value.confirmPassword);
 const errorMessage = ref('');
-const successMessage = ref('');
 const registering = ref(false);
-
-function selectCharacter(id) {
-  form.value.characterId = id;
-  showCharacterList.value = false;
-}
-
-async function fetchCharacters() {
-  try {
-    // Liste publique dédiée à l'inscription : membres actifs pas encore liés à un compte.
-    const response = await axios.get(`${API_URL}/register/characters`);
-    characters.value = response.data;
-  } catch (error) {
-    console.error('Error fetching characters:', error);
-  } finally {
-    charactersLoading.value = false;
-  }
-}
 
 async function register() {
   errorMessage.value = '';
-  successMessage.value = '';
-  if (!form.value.characterId) { errorMessage.value = 'Choisis ton personnage principal.'; return; }
-  if (!form.value.pseudo || form.value.pseudo.trim() === '') { errorMessage.value = 'Choisis un identifiant de connexion.'; return; }
-  if (form.value.pseudo.length < 3) { errorMessage.value = 'L\'identifiant doit contenir au moins 3 caractères.'; return; }
+  if (!form.value.character.trim()) { errorMessage.value = 'Écris ton pseudo dans le registre.'; return; }
+  if (!form.value.pseudo.trim()) { errorMessage.value = 'Choisis un identifiant de connexion.'; return; }
+  if (form.value.pseudo.trim().length < 3) { errorMessage.value = 'L\'identifiant doit contenir au moins 3 caractères.'; return; }
   if (!form.value.password || form.value.password.length < 6) { errorMessage.value = 'Le mot de passe doit contenir au moins 6 caractères.'; return; }
   if (!passwordsMatch.value) { errorMessage.value = 'Les mots de passe ne correspondent pas.'; return; }
 
   registering.value = true;
   try {
-    await authStore.register(form.value.pseudo, form.value.password, form.value.characterId);
-    successMessage.value = 'Inscription réussie ! Redirection…';
+    await authStore.register(form.value.pseudo.trim(), form.value.password, form.value.character.trim());
   } catch (error) {
-    const errorData = error.response?.data || {};
-    const errorText = (errorData.error || '').toLowerCase();
-    if (errorText.includes('already exists') || errorText.includes('username already')) {
-      errorMessage.value = 'Cet identifiant est déjà utilisé. Choisis-en un autre.';
-    } else if (errorText.includes('character not found')) {
-      errorMessage.value = 'Le personnage choisi n\'existe pas.';
-    } else if (errorText.includes('archived character')) {
-      errorMessage.value = 'Impossible de relier le compte à un personnage archivé.';
-    } else if (errorText.includes('already linked')) {
-      errorMessage.value = 'Ce personnage est déjà relié à un autre compte.';
-    } else if (errorText.includes('must be at least')) {
-      errorMessage.value = errorData.error;
-    } else if (errorText.includes('missing')) {
-      errorMessage.value = 'Informations manquantes : remplis tous les champs.';
-    } else {
-      errorMessage.value = errorData.error || 'L\'inscription a échoué. Réessaie dans un instant.';
-    }
+    errorMessage.value = messageOf(error, 'L\'inscription a échoué. Réessaie dans un instant.');
   } finally {
     registering.value = false;
   }
 }
 
-onMounted(fetchCharacters);
 </script>
 
 <style scoped>
@@ -287,9 +233,6 @@ onMounted(fetchCharacters);
 .rp-submit { width: 100%; }
 .rp-foot { margin: 0; font-size: 15px; line-height: 1.5; color: var(--er-text-soft); }
 .rp-privacy { margin: 18px 0 0; }
-.rp-chosen { display: flex; align-items: center; gap: 12px; padding: 8px 10px; background: color-mix(in srgb, var(--er-gold) 12%, transparent); border: 1px solid var(--er-gold); }
-.rp-chosen-name { flex: 1; font-size: 16px; color: var(--er-text); }
-.rp-chosen-name small { display: block; font-size: 14px; color: var(--er-text-soft); }
 .rp-ok { color: var(--er-gold-light); }
 .rp-ko { color: var(--er-gold-pale); }
 @media (max-width: 640px) {

@@ -11,7 +11,7 @@ vi.mock('@/config/axios', () => ({ default: { get: (...a) => get(...a) }, startD
 vi.mock('@/router', () => ({ default: { push: (...a) => push(...a), currentRoute: { value: { path: '/' } } } }));
 vi.mock('vue-router', () => ({ useRouter: () => ({ replace }) }));
 
-const user = (member) => ({ username: 'corbalt', roles: ['ROLE_USER'], ...(member === undefined ? {} : { member }) });
+const user = (member, more = {}) => ({ username: 'corbalt', roles: ['ROLE_USER'], characterId: 7, character: { id: 7, pseudo: 'Corbalt', circle: 'GUILDE' }, ...more, ...(member === undefined ? {} : { member }) });
 let wrapper;
 async function open(stored, answer) {
   localStorage.setItem('token', 't');
@@ -48,6 +48,33 @@ describe('compte sans membre actif', () => {
     get.mockResolvedValue({ data: user(true) });
     await vi.advanceTimersByTimeAsync(60_000);
     expect(replace).toHaveBeenCalledWith('/accueil');
+  });
+
+  it('sans personnage : les trois chemins, et la demande refusée est expliquée', async () => {
+    const none = { characterId: null, character: null, request: { state: 'REFUSEE', kind: 'MEMBRE', pseudo: 'Nyxelle' } };
+    const w = await open(user(false, none), user(false, none));
+    expect(w.text()).toContain('Qui frappe à la porte ?');
+    expect(w.text()).toContain('n\'a pas reconnu « Nyxelle »');
+    expect(w.text()).not.toContain('Discord, ta présence');
+  });
+
+  it('une demande en attente : le nom, et rien à refaire', async () => {
+    const pending = { characterId: null, character: null, request: { state: 'EN_ATTENTE', kind: 'MEMBRE', pseudo: 'Nyxelle', class: 'cra', sex: 1, createdAt: new Date().toISOString() } };
+    const w = await open(user(false, pending), user(false, pending));
+    expect(w.text()).toContain('Un enrôleur va te répondre');
+    expect(w.text()).toContain('Nyxelle');
+    expect(w.text()).not.toContain('Qui frappe');
+  });
+
+  it('un voyageur voit sa fiche, et peut dire qu\'il est dans la guilde', async () => {
+    const traveler = { status: { key: 'VOYAGEUR' }, character: { id: 7, pseudo: 'Brindille', class: 'huppermage', sex: 1, circle: 'EXTERIEUR', server: 'TYLEZIA' } };
+    const w = await open(user(false, traveler), user(false, traveler));
+    expect(w.text()).toContain('Ton personnage est prêt');
+    expect(w.text()).toContain('Fiche de voyage');
+    await w.findAll('button').find((b) => b.text() === 'Je suis dans la guilde').trigger('click');
+    expect(w.text()).toContain('Quel est ton personnage ?');
+    await w.findAll('button').find((b) => b.text() === 'Retour').trigger('click');
+    expect(w.text()).toContain('Ton personnage est prêt');
   });
 
   it('déconnecte', async () => {
