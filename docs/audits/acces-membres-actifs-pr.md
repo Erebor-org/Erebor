@@ -23,7 +23,7 @@ statistiques, les événements et l'entraide.
   Elle relit le compte au retour sur l'onglet et chaque minute, et rouvre le site seule.
 - `/user/profile`, la connexion et l'inscription renvoient un champ `member`.
 
-## Choix à confirmer
+## Choix validés par Damien (24 décembre 2026)
 
 - **Un animateur d'événements sans membre actif perd l'accès** : `ROLE_ANIMATEUR` n'est pas un rôle
   d'administration.
