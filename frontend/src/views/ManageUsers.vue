@@ -6,6 +6,19 @@
     intro="Les comptes du site : leur rôle, qui fixe ce qu'ils peuvent faire, et le personnage qui les représente."
   >
     <div class="us">
+      <!-- Lot 16 : ouvrir le site hors de la guilde. Coupé au départ ; le serveur applique tout de suite. -->
+      <FramePanel variant="pierre" still class="us-legend" aria-labelledby="us-open-title">
+        <h2 id="us-open-title" class="us-h2">Ouvrir le site hors de la guilde</h2>
+        <p v-if="accessError" class="tool-error" role="alert">{{ accessError }} <button type="button" class="tool-btn tool-btn--sm" @click="loadAccess">Réessayer</button></p>
+        <template v-for="s in ACCESS" v-else :key="s.key">
+          <label class="us-switch">
+            <input type="checkbox" role="switch" :checked="access?.[s.key] === true" :disabled="!access || savingAccess" @change="changeAccess(s, $event)" />
+            <span><strong>{{ s.label }}</strong><span>{{ s.help }}</span></span>
+          </label>
+        </template>
+        <p class="tool-note">Ouvert, ils ont leur fiche, leur compte, « Construis ton équipe » et la roue des nombres. Rien de la guilde. Fermé, ils voient la page « Ton personnage est prêt ».</p>
+      </FramePanel>
+
       <div class="tool-bar">
         <input
           v-model="searchQuery"
@@ -96,6 +109,21 @@
               :aria-label="`Personnage lié à ${row.username}`"
               :options="characterOptions(row)"
               @update:model-value="(v) => changeCharacter(row, v)"
+            />
+          </span>
+        </template>
+        <template #cell-status="{ row }">
+          <span class="us-status">
+            <StatusPlate v-if="row.status" :status="row.status.key" short />
+            <ErSelect
+              v-if="row.status && (row.status.key !== 'MEMBRE' || row.forcedStatus)"
+              class="us-select"
+              trigger-class="er-stone-in tool-input"
+              :model-value="row.forcedStatus ?? ''"
+              :disabled="savingId === row.id"
+              :aria-label="`Statut de ${row.username}`"
+              :options="STATUS_OPTIONS"
+              @update:model-value="(v) => changeStatus(row, v || null)"
             />
           </span>
         </template>
@@ -204,6 +232,8 @@ import ToolTable from '@/components/registre/tools/ToolTable.vue';
 import ToolConfirm from '@/components/registre/tools/ToolConfirm.vue';
 import FramePanel from '@/components/royaume/FramePanel.vue';
 import ButtonRoyal from '@/components/royaume/ButtonRoyal.vue';
+import StatusPlate from '@/components/royaume/StatusPlate.vue';
+import { statusOf } from '@/utils/memberStatus';
 import RegistreDialog from '@/components/registre/RegistreDialog.vue';
 import { useAuthStore } from '@/stores/authStore';
 import { passwordReset } from '@/services/profileApi';
@@ -289,9 +319,10 @@ async function copyReset() {
 
 const columns = [
   { key: 'account', label: 'Compte', width: 'minmax(140px, 1fr)' },
-  { key: 'role', label: 'Rôle sur le site', width: 'minmax(220px, 1.1fr)' },
-  { key: 'character', label: 'Personnage lié', width: 'minmax(240px, 1.3fr)' },
-  { key: 'actions', label: '', width: '300px', align: 'right' },
+  { key: 'status', label: 'Statut', width: 'minmax(130px, .7fr)' },
+  { key: 'role', label: 'Rôle sur le site', width: 'minmax(190px, 1fr)' },
+  { key: 'character', label: 'Personnage lié', width: 'minmax(200px, 1.1fr)' },
+  { key: 'actions', label: '', width: '210px', align: 'right' },
 ];
 
 const activeIds = computed(() => new Set(characters.value.map((c) => c.id)));
@@ -421,9 +452,62 @@ async function changeAnimator(user, checked) {
 function characterOptions(row) {
   return [
     { value: '', label: 'Aucun personnage lié' },
-    ...(row.character && !activeIds.value.has(row.character.id) ? [{ value: row.character.id, label: `${row.character.pseudo} (archivé)` }] : []),
+    ...(row.character && !activeIds.value.has(row.character.id) ? [{ value: row.character.id, label: `${row.character.pseudo} (${row.character.circle === 'EXTERIEUR' ? 'hors guilde' : 'archivé'})` }] : []),
     ...characters.value.map((c) => ({ value: c.id, label: c.pseudo })),
   ];
+}
+
+// ── Statut (lot 16) : calculé par le serveur, ou choisi ici ──
+const STATUS_OPTIONS = [
+  { value: '', label: 'Automatique' },
+  { value: 'AMI', label: 'Choisi : Ami' },
+  { value: 'VOYAGEUR', label: 'Choisi : Voyageur' },
+];
+async function changeStatus(user, forced) {
+  const previous = user.forcedStatus;
+  if (forced === previous) return;
+  user.forcedStatus = forced;
+  savingId.value = user.id;
+  try {
+    const { data } = await axios.put(`${API_URL}/admin/users/${user.id}`, { forcedStatus: forced });
+    user.status = data.user.status;
+    toast(`Statut de ${user.username} : ${statusOf(user.status.key).label}${forced ? '' : ' (automatique)'}.`);
+  } catch (error) {
+    user.forcedStatus = previous;
+    toastError(apiError(error, 'Le statut n’a pas pu être changé.'));
+  } finally {
+    savingId.value = null;
+  }
+}
+
+// ── Les deux réglages d'ouverture (lot 16) ──
+const ACCESS = [
+  { key: 'access.open_to_friends', label: 'Ouvrir aux amis', help: 'Les anciens membres et le rôle Discord «\u00a0ancien\u00a0».', done: ['Le site est ouvert aux amis.', 'Le site est fermé aux amis.'] },
+  { key: 'access.open_to_travelers', label: 'Ouvrir aux voyageurs', help: 'Tous les autres comptes, dont ceux qui attendent la réponse d’un enrôleur.', done: ['Le site est ouvert aux voyageurs.', 'Le site est fermé aux voyageurs.'] },
+];
+const access = ref(null);
+const accessError = ref('');
+const savingAccess = ref(false);
+async function loadAccess() {
+  accessError.value = '';
+  try {
+    access.value = (await axios.get(`${API_URL}/admin/settings`)).data.settings;
+  } catch (error) {
+    accessError.value = apiError(error, 'Les réglages n’ont pas pu être lus.');
+  }
+}
+async function changeAccess(setting, event) {
+  const open = event.target.checked;
+  savingAccess.value = true;
+  try {
+    access.value = (await axios.put(`${API_URL}/admin/settings`, { [setting.key]: open })).data.settings;
+    toast(setting.done[open ? 0 : 1]);
+  } catch (error) {
+    event.target.checked = !open; // le serveur a refusé : la case reprend sa place
+    toastError(apiError(error, 'Le réglage n’a pas pu être enregistré.'));
+  } finally {
+    savingAccess.value = false;
+  }
 }
 
 async function changeCharacter(user, value) {
@@ -461,7 +545,7 @@ async function deleteUser() {
   }
 }
 
-onMounted(() => Promise.all([load(), loadCharacters()]));
+onMounted(() => Promise.all([load(), loadCharacters(), loadAccess()]));
 </script>
 
 <style scoped>
@@ -479,6 +563,7 @@ onMounted(() => Promise.all([load(), loadCharacters()]));
 .us-discord-name { font-size: 12px; color: var(--er-faint); overflow-wrap: anywhere; }
 .us-role, .us-char { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .us-role { flex-wrap: wrap; }
+.us-role .us-select { min-width: 140px; }
 .us-animator { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 4px; color: var(--er-text-soft); font-size: 14px; cursor: pointer; white-space: nowrap; }
 .us-animator input { width: 18px; height: 18px; accent-color: var(--er-gold); }
 .us-select { flex: 1; min-width: 0; }
@@ -486,6 +571,13 @@ onMounted(() => Promise.all([load(), loadCharacters()]));
 .us-portrait { flex: none; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--er-line); object-fit: cover; }
 .us-portrait--none { display: inline-flex; align-items: center; justify-content: center; color: var(--er-red-bright); font-weight: 700; }
 .us-char.is-none .us-select :deep(.ers-trigger) { color: var(--er-red-bright); border-color: color-mix(in srgb, var(--er-red-bright) 55%, transparent); }
+.us-status { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
+.us-status .us-select { flex: none; width: 100%; }
+.us-switch { display: flex; align-items: center; gap: 12px; min-height: 48px; cursor: pointer; }
+.us-switch input { flex: none; width: 22px; height: 22px; accent-color: var(--er-gold); }
+.us-switch input:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.us-switch > span { display: flex; flex-direction: column; line-height: 1.35; }
+.us-switch span span { font-size: 15px; color: var(--er-text-soft); }
 .us-actions { display: inline-flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 .us-reset { margin: 0; text-align: center; }
 .us-reset-box { display: flex; flex-direction: column; gap: 12px; font-size: 16px; color: var(--er-text-soft); }
