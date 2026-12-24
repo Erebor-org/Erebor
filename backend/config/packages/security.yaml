@@ -75,6 +75,8 @@ security:
     # le site n'est pas ouvert aux amis et aux voyageurs). Avant ^/user et ^/me, réservés aux membres.
     - { path: '^/user/(profile|check-disconnect)$', roles: ROLE_VOYAGEUR }
     - { path: '^/me/(password|discord|discord/link/start)$', roles: ROLE_VOYAGEUR }
+    # Son propre personnage, quand le site lui est ouvert (absent d'app.member_access.open_paths).
+    - { path: ^/me/character$, roles: ROLE_VOYAGEUR }
 
     # Liste des leads : sert uniquement aux écrans d'avertissements (SUPER_ADMIN+)
     - { path: ^/characters/lead, roles: ROLE_SUPER_ADMIN }
@@ -166,6 +168,11 @@ security:
     # Guild Wars 2 private section - ROLE_DAMS only. No role inherits ROLE_DAMS, so OWNERS
     # do NOT get it (also enforced by #[IsGranted] on Gw2Controller)
     - { path: ^/gw2, roles: ROLE_DAMS }
+
+    # Lot 16 : « Les portes » (demandes, voyageurs, amis). Délier exige ROLE_SUPER_ADMIN (DoorsController).
+    - { path: ^/portes(/|$), roles: ROLE_ADMIN }
+    # La fiche d'un ami, pour les membres ; celle d'un voyageur, pour les enrôleurs (DoorsService).
+    - { path: ^/fiches/\d+$, roles: ROLE_USER }
 
     # Compteurs de la colonne des outils du registre : enrôleurs et plus (détail filtré par rôle
     # dans RegistreToolsController)

@@ -104,7 +104,7 @@ class AccessMatrixTest extends DatabaseTestCase
         }
         $this->assertSame([], $wrong);
         $this->assertSame([
-            'DELETE me_discord_unlink', 'GET check_user_disconnect', 'GET get_user_profile', 'POST me_discord_link_start', 'POST me_password',
+            'DELETE me_discord_unlink', 'GET check_user_disconnect', 'GET get_user_profile', 'POST me_discord_link_start', 'POST me_password', 'PUT me_character',
         ], $open, 'ce qu\'un ami ou un voyageur peut appeler');
     }
 }

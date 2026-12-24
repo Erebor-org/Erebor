@@ -62,7 +62,7 @@ class DiscordChannelsTest extends DatabaseTestCase
     // Lot 16 : par identifiant et mot de passe, un enrôleur vérifie toujours : un seul message.
     public function testAPasswordAccountSendsOneRequestToRecruitment(): void
     {
-        $member = $this->makeCharacter('Nouvelle', $this->makeRank('Néophyte', 1));
+        $this->makeCharacter('Nouvelle', $this->makeRank('Néophyte', 1));
         $this->em->flush();
 
         $this->client->request('POST', '/register', [], [], ['CONTENT_TYPE' => 'application/json'], json_encode([
@@ -76,7 +76,7 @@ class DiscordChannelsTest extends DatabaseTestCase
         $this->assertSame('membership_requested', $sent[0]['event']);
         $this->assertStringStartsWith('**nouvelle** dit être **Nouvelle**, membre de la guilde.', $sent[0]['embeds'][0]['description']);
         $this->assertSame(['Nouvelle (Iop)', 'Non relié'], array_column($sent[0]['embeds'][0]['fields'], 'value'));
-        $this->assertSame('https://erebor-dofus.fr/membres?fiche=' . $member->getId(), $sent[0]['embeds'][0]['url']);
+        $this->assertSame('https://erebor-dofus.fr/portes', $sent[0]['embeds'][0]['url']);
     }
 
     public function testRoleChangesAndDeletionsAreAnnounced(): void

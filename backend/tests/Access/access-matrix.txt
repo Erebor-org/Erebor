@@ -8,6 +8,7 @@ DELETE blacklist_character_delete : ROLE_ADMIN
 DELETE blacklist_delete : ROLE_ADMIN
 DELETE characters_delete : ROLE_USER + ROLE_ADMIN
 DELETE delete_user : ROLE_OWNERS
+DELETE doors_unlink : ROLE_ADMIN + ROLE_SUPER_ADMIN
 DELETE events_course_help_withdraw : ROLE_USER
 DELETE events_skin_unvote : ROLE_USER
 DELETE events_skin_withdraw : ROLE_USER
@@ -51,6 +52,7 @@ GET directory_job : ROLE_USER
 GET directory_popular : ROLE_USER
 GET discord_callback : PUBLIC_ACCESS
 GET discord_start : PUBLIC_ACCESS
+GET doors : ROLE_ADMIN
 GET events_course : ROLE_USER
 GET events_course_mine : ROLE_USER
 GET events_course_station : ROLE_USER
@@ -94,6 +96,7 @@ GET member_stuffs : ROLE_USER
 GET mules_list : ROLE_ADMIN
 GET mules_show : ROLE_ADMIN
 GET notifications_list : ROLE_USER
+GET outsider_sheet : ROLE_USER
 GET password_reset_show : PUBLIC_ACCESS
 GET ranks_list : ROLE_USER
 GET recruitment_dashboard : ROLE_ADMIN
@@ -164,6 +167,9 @@ POST directory_offer_passage : ROLE_USER
 POST discord_exchange : PUBLIC_ACCESS
 POST discord_ticket : PUBLIC_ACCESS
 POST discord_ticket_link : PUBLIC_ACCESS + ROLE_VOYAGEUR
+POST doors_accept : ROLE_ADMIN
+POST doors_recruit : ROLE_ADMIN
+POST doors_refuse : ROLE_ADMIN
 POST entry_character : PUBLIC_ACCESS
 POST entry_link : PUBLIC_ACCESS
 POST entry_search : PUBLIC_ACCESS
@@ -239,6 +245,7 @@ PUT events_team_captain : ROLE_USER
 PUT events_type_poll_vote : ROLE_USER
 PUT ghost_update_threshold : ROLE_ADMIN
 PUT me_achievement_targets : ROLE_USER
+PUT me_character : ROLE_VOYAGEUR
 PUT me_dm_reminders_update : ROLE_USER
 PUT me_dungeons : ROLE_USER
 PUT me_help_profile_update : ROLE_USER

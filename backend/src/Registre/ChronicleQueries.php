@@ -59,7 +59,7 @@ final class ChronicleQueries
     SQL;
 
     /** Lignes du journal réservées à la table ronde : retirées de la chronique des autres. */
-    private const LEAD_ONLY_EVENTS = "AND e.type NOT IN ('profile.edited_by_lead', 'account.password_reset_link', 'account.password_reset', 'help_request.closed_by_lead')";
+    private const LEAD_ONLY_EVENTS = "AND e.type NOT IN ('profile.edited_by_lead', 'account.password_reset_link', 'account.password_reset', 'help_request.closed_by_lead', 'account.linked', 'account.link_refused', 'account.unlinked', 'account.status_forced')";
     private const SENSITIVE_SQL = <<<'SQL'
           UNION ALL
 
@@ -136,6 +136,12 @@ final class ChronicleQueries
             'discord.unlinked' => 'Délie son compte Discord.',
             'account.password_reset_link' => 'Lien de réinitialisation du mot de passe généré.',
             'account.password_reset' => 'Mot de passe réinitialisé avec le lien.',
+            'account.linked' => sprintf('Le compte « %s » est relié à cette fiche%s.', $d['username'] ?? '?', ($d['request'] ?? false) ? ' après vérification' : ' grâce à son rôle Discord'),
+            'account.link_refused' => sprintf('La demande du compte « %s » est refusée.', $d['username'] ?? '?'),
+            'account.unlinked' => sprintf('Le compte « %s » est délié de cette fiche.', $d['username'] ?? '?'),
+            'account.status_forced' => ($d['to'] ?? null) !== null
+                ? sprintf('Statut du compte « %s » forcé : %s.', $d['username'] ?? '?', $d['to'])
+                : sprintf('Statut du compte « %s » de nouveau automatique.', $d['username'] ?? '?'),
             'help_request.closed_by_lead' => sprintf('Sa demande d\'entraide « %s » est close par la table ronde.', $d['title'] ?? '?'),
             'event.published' => sprintf('Publie l\'événement « %s ».', $d['title'] ?? '?'),
             'event.closed' => ($d['won'] ?? false)

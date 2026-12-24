@@ -22,6 +22,8 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  *   m = ΣP ÷ ΣPmax et a = ΣPmax ÷ ΣE. Précision = (P + C·m·a) ÷ (Pmax + C·a) : chacun part avec
  *   C énigmes à la moyenne de la guilde ; classé à partir de `min` énigmes.
  *
+ * Lot 16 : rien d'avant l'entrée en guilde ne compte (voir LadderQueries).
+ *
  * Une seule requête : la Renommée et les parties de chaque membre actif, et les totaux de la
  * guilde ; le rang dans chaque classement en sort, donc la place dans l'autre aussi.
  * Le mot « ascension » est celui du code comme de l'écran ; jamais « brut » ni « pondéré ».
@@ -75,8 +77,9 @@ final class GamesLadder
         $rows = $this->db->fetchAllAssociative(<<<'SQL'
             WITH r AS (
                 SELECT e.user_id, sum(e.points) AS renown, max(e.created_at) AS reached_at
-                FROM renown_entry e
+                FROM renown_entry e JOIN "user" eu ON eu.id = e.user_id JOIN characters c ON c.id = eu.character_id
                 WHERE e.ladder = :ladder
+                  AND (c.joined_guild_at IS NULL OR e.created_at >= c.joined_guild_at AT TIME ZONE 'UTC')
                   AND (CAST(:from AS date) IS NULL OR (e.day >= CAST(:from AS date) AND e.day < CAST(:to AS date)))
                 GROUP BY e.user_id
             ), p AS (
@@ -84,7 +87,9 @@ final class GamesLadder
                        sum(p.score) AS points,
                        sum(CASE WHEN z.game = 'DOFUSDLE' AND z.level = 'EXPERT' THEN CAST(:maxExpert AS int) ELSE CAST(:maxNormal AS int) END) AS points_max
                 FROM taverne_play p JOIN taverne_puzzle z ON z.id = p.puzzle_id
-                WHERE p.mode = 'DAILY' AND p.status IN ('GAGNEE', 'PERDUE', 'ABANDON')
+                JOIN "user" pu ON pu.id = p.user_id JOIN characters c ON c.id = pu.character_id
+                WHERE (c.joined_guild_at IS NULL OR p.started_at >= c.joined_guild_at AT TIME ZONE 'UTC')
+                  AND p.mode = 'DAILY' AND p.status IN ('GAGNEE', 'PERDUE', 'ABANDON')
                   AND (CAST(:from AS date) IS NULL OR (z.day >= CAST(:from AS date) AND z.day < CAST(:to AS date)))
                 GROUP BY p.user_id
             )

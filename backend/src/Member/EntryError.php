@@ -29,6 +29,11 @@ final class EntryError extends \RuntimeException
         return new self('Ton compte a déjà un personnage.', 'already', 409);
     }
 
+    public static function inRegistry(): self
+    {
+        return new self('Ta fiche est au registre : un enrôleur peut la corriger.', 'in_registry', 409);
+    }
+
     public static function pending(): self
     {
         return new self('Tu as déjà une demande en attente : un enrôleur va te répondre.', 'pending', 409);

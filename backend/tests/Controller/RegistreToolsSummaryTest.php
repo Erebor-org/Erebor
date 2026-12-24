@@ -60,6 +60,7 @@ class RegistreToolsSummaryTest extends DatabaseTestCase
 
         $this->assertResponseIsSuccessful();
         $this->assertSame([
+            'portes' => 0,
             'blacklist' => 1,
             'ghosts' => 1,
             'erebordle' => 4, // les principaux actifs sans recruteur : fiches à compléter pour Erebordle
@@ -75,7 +76,7 @@ class RegistreToolsSummaryTest extends DatabaseTestCase
         $summary = $this->requestAs($this->tableRonde, 'GET', '/registre/outils/resume');
 
         $this->assertResponseIsSuccessful();
-        $this->assertSame(['blacklist' => 1, 'ghosts' => 1, 'erebordle' => 4, 'warnings' => 1], $summary);
+        $this->assertSame(['portes' => 0, 'blacklist' => 1, 'ghosts' => 1, 'erebordle' => 4, 'warnings' => 1], $summary);
     }
 
     public function testEnroleurSeesOnlyHisTools(): void
@@ -83,7 +84,7 @@ class RegistreToolsSummaryTest extends DatabaseTestCase
         $summary = $this->requestAs($this->enroleur, 'GET', '/registre/outils/resume');
 
         $this->assertResponseIsSuccessful();
-        $this->assertSame(['blacklist' => 0, 'ghosts' => 0, 'erebordle' => 4], $summary);
+        $this->assertSame(['portes' => 0, 'blacklist' => 0, 'ghosts' => 0, 'erebordle' => 4], $summary);
     }
 
     public function testMemberIsRefused(): void

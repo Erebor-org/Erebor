@@ -67,7 +67,7 @@ class GuildEventListener
             if ($entity instanceof Mule && !$entity->isArchived()) {
                 $main = $entity->getMainCharacter();
                 // Mules déclarées à l'arrivée du membre : l'arrivée suffit dans le fil.
-                if ($main?->isInGuild() && !$uow->isScheduledForInsert($main)) {
+                if ($main?->isInGuild() && !$uow->isScheduledForInsert($main) && !isset($uow->getEntityChangeSet($main)['circle'])) {
                     $events[] = (new GuildEvent(GuildEvent::MULE_ADDED, $main))
                         ->setMule($entity)
                         ->setPayload(['class' => $entity->getClass()]);

@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\Characters;
+use App\Member\DoorsService;
 use App\Taverne\Draw\Eligibility;
 use App\Taverne\TaverneVocabulary as V;
 use Doctrine\DBAL\ArrayParameterType;
@@ -19,7 +20,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
  */
 class RegistreToolsController extends AbstractController
 {
-    public function __construct(private readonly Connection $connection, private readonly Eligibility $eligibility)
+    public function __construct(private readonly Connection $connection, private readonly Eligibility $eligibility, private readonly DoorsService $doors)
     {
     }
 
@@ -28,6 +29,9 @@ class RegistreToolsController extends AbstractController
     public function summary(): JsonResponse
     {
         $counts = [];
+
+        // Lot 16 : les demandes à vérifier, dans « Les portes ».
+        $counts['portes'] = $this->doors->pendingCount();
 
         // Enrôleurs et plus : liste noire, membres signalés dans la manche du mois.
         $counts['blacklist'] = $this->count('SELECT COUNT(*) FROM blacklist');

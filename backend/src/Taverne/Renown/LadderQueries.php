@@ -9,6 +9,9 @@ use Doctrine\DBAL\Connection;
  * Les classements de la Renommée : des sommes SQL sur `renown_entry` (index ladder, season,
  * user_id), jamais un compteur. Seuls les membres actifs (principal non archivé) y figurent.
  * À égalité, le premier arrivé au total passe devant.
+ *
+ * Lot 16 : ce qu'un membre a gagné en voyageur, avant d'entrer dans la guilde (joined_guild_at, en
+ * UTC ; vide pour les autres), reste à lui mais ne compte dans aucun classement.
  */
 final class LadderQueries
 {
@@ -28,6 +31,7 @@ final class LadderQueries
             JOIN "user" u ON u.id = e.user_id
             JOIN characters c ON c.id = u.character_id AND c.is_archived = false
             WHERE e.ladder = :ladder AND (CAST(:season AS varchar) IS NULL OR e.season = :season)
+              AND (c.joined_guild_at IS NULL OR e.created_at >= c.joined_guild_at AT TIME ZONE 'UTC')
             GROUP BY e.user_id
             ORDER BY points DESC, reached_at ASC, e.user_id ASC
             LIMIT :limit
@@ -57,6 +61,7 @@ final class LadderQueries
             WHERE e.ladder = :ladder
               AND (CAST(:season AS varchar) IS NULL OR e.season = :season)
               AND (CAST(:day AS date) IS NULL OR e.day = CAST(:day AS date))
+              AND (c.joined_guild_at IS NULL OR e.created_at >= c.joined_guild_at AT TIME ZONE 'UTC')
             GROUP BY e.user_id
             HAVING sum(e.points) > 0
             ORDER BY points DESC, reached_at ASC, e.user_id ASC
@@ -87,6 +92,7 @@ final class LadderQueries
                 JOIN "user" u ON u.id = p.user_id
                 JOIN characters c ON c.id = u.character_id AND c.is_archived = false
                 WHERE p.mode = 'FREE' AND p.game = :game AND p.difficulty = :difficulty AND p.status <> 'EN_COURS' AND p.score > 0
+                  AND (c.joined_guild_at IS NULL OR p.started_at >= c.joined_guild_at AT TIME ZONE 'UTC')
                   AND (CAST(:from AS timestamptz) IS NULL OR (p.started_at >= CAST(:from AS timestamptz) AND p.started_at < CAST(:to AS timestamptz)))
                 ORDER BY p.user_id, p.score DESC, CAST(p.state->>'tries' AS int) ASC NULLS LAST, p.duration_ms ASC, p.finished_at ASC
             ) p

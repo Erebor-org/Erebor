@@ -23,8 +23,8 @@ class GuildWitnessTest extends TaverneTestCase
 {
     private const NAMES = '/t(é|\\\\u00e9|e)moin/iu';
 
-    /** Lectures qui montrent un compte exprès (page Utilisateurs, OWNERS), ou qui appellent Discord ou GW2. */
-    private const SKIPPED = '/^(get_all_users|discord_|gw2_|_logout|api_login|password_reset)/';
+    /** Lectures qui montrent un compte exprès (page Utilisateurs, OWNERS ; « Les portes », enrôleurs), ou qui appellent Discord ou GW2. */
+    private const SKIPPED = '/^(get_all_users|doors$|discord_|gw2_|_logout|api_login|password_reset)/';
 
     private User $reader;
     private Characters $main;

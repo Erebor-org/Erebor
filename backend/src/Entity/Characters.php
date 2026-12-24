@@ -131,6 +131,16 @@ class Characters
     public function getJoinedGuildAt(): ?\DateTimeImmutable { return $this->joinedGuildAt; }
     public function isSeekingGuild(): bool { return $this->seeksGuild; }
 
+    public function moveToServer(string $server): self
+    {
+        if ($this->isInGuild() || !in_array($server, [self::SERVER_TYLEZIA, self::SERVER_OTHER], true)) {
+            throw new \LogicException('Seul un extérieur change de serveur.');
+        }
+        $this->server = $server;
+
+        return $this;
+    }
+
     public function setSeeksGuild(bool $seeksGuild): self
     {
         if ($seeksGuild && ($this->isInGuild() || $this->server !== self::SERVER_TYLEZIA)) {
@@ -234,8 +244,11 @@ class Characters
         return $this;
     }
 
-    public function setAnkamaPseudo(string $ankamaPseudo): self
+    public function setAnkamaPseudo(?string $ankamaPseudo): self
     {
+        if ($ankamaPseudo === null && $this->isInGuild()) {
+            throw new \LogicException('Un membre a un pseudo Ankama.');
+        }
         $this->ankamaPseudo = $ankamaPseudo;
         return $this;
     }

@@ -82,6 +82,9 @@ parameters:
     - '^/notifications(/|$)'
     - '^/taverne/ladders(/|$)'
     - '^/registre/outils/erebordle(/|$)'
+    # Lot 16 : les portes citent des membres et leurs recruteurs.
+    - '^/portes(/|$)'
+    - '^/fiches/'
     # Lot 11 : la roue des membres et la fiche de classe (la roue des nombres n'appelle pas le serveur).
     - '^/roues/membres(/|$)'
     - '^/roues/classes/\d+/stuffs$'

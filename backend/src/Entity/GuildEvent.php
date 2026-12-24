@@ -50,6 +50,11 @@ class GuildEvent
     // Mot de passe oublié (étape 6c) : lien généré par un Owner, puis utilisé (table ronde seulement).
     public const PASSWORD_RESET_LINK = 'account.password_reset_link';
     public const PASSWORD_RESET_DONE = 'account.password_reset';
+    /** Lot 16 : un compte relié à sa fiche, une demande refusée, un compte délié, un statut forcé (table ronde seulement). */
+    public const ACCOUNT_LINKED = 'account.linked';
+    public const ACCOUNT_LINK_REFUSED = 'account.link_refused';
+    public const ACCOUNT_UNLINKED = 'account.unlinked';
+    public const ACCOUNT_STATUS_FORCED = 'account.status_forced';
     // Lot 09 : une demande d'entraide close par la table ronde (chronique de la table ronde seulement).
     public const HELP_REQUEST_CLOSED_BY_LEAD = 'help_request.closed_by_lead';
     /** Lot 12 : un événement publié, clos (sur le personnage du gagnant) ou annulé. */
@@ -92,12 +97,25 @@ class GuildEvent
     #[ORM\Column(type: 'json', options: ['jsonb' => true])]
     private array $payload = [];
 
-    public function __construct(string $type, Characters $character, ?\DateTimeInterface $occurredAt = null)
+    public function __construct(string $type, ?Characters $character, ?\DateTimeInterface $occurredAt = null)
     {
         $this->type = $type;
         $this->character = $character;
-        $this->characterPseudo = $character->getPseudo();
+        $this->characterPseudo = $character?->getPseudo() ?? '';
         $this->occurredAt = $occurredAt ?? new \DateTime();
+    }
+
+    /**
+     * Lot 16 : ce qui arrive à un compte. Rattaché à sa fiche si elle est de la guilde ; sinon la
+     * ligne garde seulement le pseudo (un personnage extérieur n'entre pas dans les données de la guilde).
+     */
+    public static function account(string $type, User $user, ?Characters $character, array $payload = []): self
+    {
+        $event = new self($type, $character);
+        $event->characterPseudo = $character?->getPseudo() ?? $user->getUsername();
+        $event->character = $character?->isInGuild() ? $character : null;
+
+        return $event->setPayload($payload + ['userId' => $user->getId(), 'username' => $user->getUsername()]);
     }
 
     public function getId(): ?int { return $this->id; }

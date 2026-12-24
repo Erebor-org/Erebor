@@ -68,7 +68,8 @@ final class MemberAccess
         return ['key' => $status->value, 'label' => $status->label(), 'short' => $status->shortLabel(), 'open' => $this->isOpenTo($user)];
     }
 
-    private function isManager(User $user): bool
+    /** Enrôleur et au-dessus, d'après les rôles enregistrés. */
+    public function isManager(User $user): bool
     {
         return in_array('ROLE_ADMIN', $this->hierarchy->getReachableRoleNames($user->getStoredRoles()), true);
     }

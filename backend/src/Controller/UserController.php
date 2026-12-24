@@ -14,7 +14,11 @@ use App\Repository\UserRepository;
 use App\Notification\AccountNotifier;
 use App\Events\EventManagers;
 use App\Notification\DisplayNames;
+use App\Entity\GuildEvent;
 use App\Member\AllCharacters;
+use App\Member\EntryError;
+use App\Member\EntryService;
+use App\Member\MemberStatus;
 use App\Security\EffectiveRoles;
 use App\Security\MemberAccess;
 use App\Security\UserPayload;
@@ -88,7 +92,7 @@ class UserController extends AbstractController
                 'server' => $character->getServer(),
                 'mules' => $muleList,
                 'rank' => UserPayload::rank($character->getRank()),
-            ] : null,
+            ] + $userPayload->outside($user, $character) : null,
             // Lot 08 : état du parcours guidé (une requête), pour la modale et la carte d'accueil.
             'onboarding' => $memberProfiles->onboarding($user),
             'hasPassword' => $user->hasPassword(),
@@ -100,12 +104,27 @@ class UserController extends AbstractController
         return new JsonResponse($userData);
     }
 
+    /** Lot 16 : un ami ou un voyageur change son propre personnage. Une fiche du registre n'est pas modifiable ici. */
+    #[Route('/me/character', name: 'me_character', methods: ['PUT'])]
+    public function updateOwnCharacter(Request $request, EntryService $entry, UserPayload $userPayload, #[CurrentUser] \App\Entity\User $user): JsonResponse
+    {
+        $data = json_decode($request->getContent(), true);
+        try {
+            $entry->update($user, is_array($data) ? $data : []);
+        } catch (EntryError $e) {
+            return new JsonResponse(['error' => $e->getMessage(), 'code' => $e->reason] + $e->extra, $e->status);
+        }
+
+        return new JsonResponse(['user' => $userPayload->of($user)]);
+    }
+
     // Admin endpoints - OWNERS only (also enforced by access_control on ^/admin/users)
     #[IsGranted('ROLE_OWNERS')]
     #[Route('/admin/users', name: 'get_all_users', methods: ['GET'])]
     public function getAllUsers(
         UserRepository $userRepository,
-        AllCharacters $allCharacters
+        AllCharacters $allCharacters,
+        MemberAccess $memberAccess
     ): JsonResponse {
         $users = $userRepository->findAll();
         
@@ -128,7 +147,11 @@ class UserController extends AbstractController
                     'ankamaPseudo' => $character->getAnkamaPseudo(),
                     'class' => $character->getClass(),
                     'sex' => $character->getDisplaySex(),
+                    'circle' => $character->getCircle(),
                 ] : null,
+                // Lot 16 : le statut calculé, et le choix éventuel d'un Meneur (nul : automatique).
+                'status' => $memberAccess->payload($user),
+                'forcedStatus' => $user->getForcedStatus()?->value,
                 'forceDisconnectAt' => $user->getForceDisconnectAt()?->format('Y-m-d H:i:s'),
                 // Lot 08 : badge « Discord relié » et bouton « Délier » de la page Utilisateurs.
                 'hasPassword' => $user->hasPassword(),
@@ -155,7 +178,10 @@ class UserController extends AbstractController
         CharactersRepository $charactersRepository,
         EntityManagerInterface $em,
         AccountNotifier $accountNotifier,
-        DisplayNames $names
+        DisplayNames $names,
+        EntryService $entry,
+        AllCharacters $allCharacters,
+        MemberAccess $memberAccess
     ): JsonResponse {
         $user = $userRepository->find($id);
         
@@ -186,12 +212,25 @@ class UserController extends AbstractController
             $user->setForceDisconnectAt(new \DateTime());
         }
 
+        // Lot 16 : le statut forcé (Ami, Voyageur, ou nul pour revenir au calcul). Il ne retire jamais
+        // l'accès d'un membre actif : on archive sa fiche pour cela.
+        if (array_key_exists('forcedStatus', $data)) {
+            $forced = is_string($data['forcedStatus']) ? MemberStatus::tryFrom($data['forcedStatus']) : null;
+            if ($forced === MemberStatus::Member || ($forced === null && $data['forcedStatus'] !== null)) {
+                return new JsonResponse(['error' => 'Statut inconnu : choisis Ami, Voyageur ou automatique.'], 400);
+            }
+            if ($forced !== $user->getForcedStatus()) {
+                $user->setForcedStatus($forced);
+                $em->persist(GuildEvent::account(GuildEvent::ACCOUNT_STATUS_FORCED, $user, $allCharacters->of($user), ['to' => $forced?->label()])->setActor($this->getUser()));
+            }
+        }
+
         // Update character association if provided. array_key_exists et non isset : avec isset,
         // « Aucun personnage » (null) ne déliait jamais le compte malgré le message de succès.
         if (array_key_exists('characterId', $data)) {
             $oldCharacterId = $user->getCharacterId();
             if ($data['characterId'] === null) {
-                $user->setCharacterId(null);
+                $entry->detach($user);
             } else {
                 $character = is_numeric($data['characterId']) ? $charactersRepository->find((int) $data['characterId']) : null;
                 if (!$character) {
@@ -206,7 +245,9 @@ class UserController extends AbstractController
                         return new JsonResponse(['error' => sprintf('Ce personnage est déjà lié au compte « %s ».', $linked->getUsername())], 409);
                     }
                 }
-                $user->setCharacterId($character->getId());
+                if ($character->getId() !== $oldCharacterId) {
+                    $entry->attach($user, $character);
+                }
             }
             
             // Force disconnect if character was changed (different from current)
@@ -224,11 +265,7 @@ class UserController extends AbstractController
             $accountNotifier->rolesChanged($user, $rolesBefore, $user->getStoredRoles(), $names->of($this->getUser()));
         }
 
-        // Get updated character info
-        $character = null;
-        if ($user->getCharacterId()) {
-            $character = $charactersRepository->find($user->getCharacterId());
-        }
+        $character = $allCharacters->of($user);
 
         return new JsonResponse([
             'message' => 'User updated successfully',
@@ -236,6 +273,8 @@ class UserController extends AbstractController
                 'id' => $user->getId(),
                 'username' => $user->getUsername(),
                 'roles' => $user->getStoredRoles(),
+                'status' => $memberAccess->payload($user),
+                'forcedStatus' => $user->getForcedStatus()?->value,
                 'characterId' => $user->getCharacterId(),
                 'character' => $character ? [
                     'id' => $character->getId(),
@@ -243,15 +282,7 @@ class UserController extends AbstractController
                     'ankamaPseudo' => $character->getAnkamaPseudo(),
                     'class' => $character->getClass(),
                     'sex' => $character->getDisplaySex(),
-                    'rank' => [
-                        'id' => $character->getRank()->getId(),
-                        'name' => $character->getRank()->getName(),
-                        'description' => $character->getRank()->getDescription(),
-                        'requiredDays' => $character->getRank()->getRequiredDays(),
-                        'lead' => $character->getRank()->getLead(),
-                        'recruiter' => $character->getRank()->getRecruiter(),
-                        'needUpdate' => $character->getRank()->getNeedUpdate(),
-                    ]
+                    'rank' => UserPayload::rank($character->getRank()),
                 ] : null
             ]
         ]);
@@ -265,7 +296,8 @@ class UserController extends AbstractController
         EntityManagerInterface $em,
         CharactersRepository $charactersRepository,
         AccountNotifier $accountNotifier,
-        DisplayNames $names
+        DisplayNames $names,
+        EntryService $entry
     ): JsonResponse {
         $user = $userRepository->find($id);
         
@@ -286,6 +318,8 @@ class UserController extends AbstractController
             'character' => $user->getCharacterId() ? $charactersRepository->find($user->getCharacterId())?->getPseudo() : null,
         ];
 
+        // Son personnage extérieur est gardé, archivé : son pseudo redevient libre.
+        $entry->detach($user);
         $em->remove($user);
         $em->flush();
 

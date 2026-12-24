@@ -7,6 +7,7 @@ use App\Entity\Member\MembershipRequest;
 use App\Entity\Ranks;
 use App\Entity\User;
 use App\Member\AllCharacters;
+use App\Registre\PseudoRegistry;
 use Doctrine\DBAL\Connection;
 
 /**
@@ -20,6 +21,7 @@ class UserPayload
         private EffectiveRoles $effectiveRoles,
         private MemberAccess $memberAccess,
         private Connection $db,
+        private PseudoRegistry $pseudos,
     ) {
     }
 
@@ -46,7 +48,7 @@ class UserPayload
                 'circle' => $character->getCircle(),
                 'server' => $character->getServer(),
                 'rank' => self::rank($character->getRank()),
-            ] : null,
+            ] + $this->outside($user, $character) : null,
         ];
     }
 
@@ -76,6 +78,31 @@ class UserPayload
             'pseudo' => $row['pseudo'],
             'class' => $row['class'],
             'sex' => Characters::displaySexOf($row['sex'], $row['id']),
+        ];
+    }
+
+    /**
+     * Lot 16 : ce qu'un ami ou un voyageur voit de plus sur sa fiche. Rien pour un membre.
+     *
+     * @return array{archivedAt?: ?string, joinedSite?: ?string, level?: ?int, seeksGuild?: bool, pseudoTaken?: bool}
+     */
+    public function outside(User $user, Characters $character): array
+    {
+        if ($this->memberAccess->isMember($user)) {
+            return [];
+        }
+        $level = $this->db->fetchOne('SELECT level FROM played_character_profile WHERE character_id = ?', [$character->getId()]);
+        $homonym = !$character->isInGuild() && $character->getServer() === Characters::SERVER_TYLEZIA
+            ? $this->pseudos->find($character->getPseudo(), ['character' => $character->getId()])
+            : null;
+
+        return [
+            'archivedAt' => $character->getArchivedAt()?->format('Y-m-d'),
+            'joinedSite' => $user->getCreatedAt()?->format('Y-m-d'),
+            'level' => $level === false || $level === null ? null : (int) $level,
+            'seeksGuild' => $character->isSeekingGuild(),
+            // Un membre porte ce pseudo (« Ce n'est pas lui ») : le voyageur est invité à changer le sien.
+            'pseudoTaken' => $homonym !== null && $homonym['circle'] === Characters::CIRCLE_GUILD && $homonym['status'] === 'active',
         ];
     }
 

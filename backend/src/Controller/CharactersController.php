@@ -22,7 +22,10 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use App\Repository\BlacklistRepository;
 use App\Validation\MemberFields;
+use App\Member\DoorsService;
 use App\Registre\ChronicleQueries;
+use App\Registre\Enrolment;
+use App\Registre\EnrolmentError;
 use App\Registre\PseudoRegistry;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
@@ -172,143 +175,19 @@ class CharactersController extends AbstractController
     #[IsGranted('ROLE_ADMIN')]
     public function create(
         Request $request,
-        EntityManagerInterface $em,
-        RanksRepository $ranksRepository,
-        CharactersRepository $charactersRepository,
-        BlacklistRepository $blacklistRepository,
-        PseudoRegistry $pseudoRegistry
+        Enrolment $enrolment
     ): JsonResponse {
         $data = json_decode($request->getContent(), true);
         if (!is_array($data)) {
             return $this->json(['error' => 'Corps de requête JSON invalide.'], 400);
         }
-
-        // Champs obligatoires du personnage principal : le front les exige, le serveur aussi
-        // (un appel direct ou un front défaillant ne doit pas créer un membre incomplet).
-        $pseudo = self::trimmedString($data['pseudo'] ?? null);
-        $ankamaPseudo = self::trimmedString($data['ankamaPseudo'] ?? null);
-        $class = self::normalizedClass($data['class'] ?? null);
-        if ($pseudo === null) {
-            return $this->json(['error' => 'Le pseudo est obligatoire.'], 400);
-        }
-        if ($ankamaPseudo === null) {
-            return $this->json(['error' => 'Le pseudo Ankama est obligatoire.'], 400);
-        }
-        if ($class === null) {
-            return $this->json(['error' => 'La classe est obligatoire et doit être une classe valide.'], 400);
-        }
-        if (empty($data['recruiterId']) || !is_numeric($data['recruiterId'])) {
-            return $this->json(['error' => 'Le recruteur est obligatoire.'], 400);
-        }
-        if (empty($data['recruitedAt'])) {
-            return $this->json(['error' => 'La date de recrutement est obligatoire.'], 400);
-        }
-        if ($blacklistRepository->matchesPseudo($pseudo) || $blacklistRepository->matchesAnkamaPseudo($ankamaPseudo)) {
-            return $this->json(['error' => 'Ce personnage est blacklisté.'], 400);
-        }
-
-        $mulesData = [];
-        if (isset($data['mules'])) {
-            if (!is_array($data['mules'])) {
-                return $this->json(['error' => 'Le champ "mules" doit être une liste.'], 400);
-            }
-            foreach ($data['mules'] as $index => $muleData) {
-                $mulePseudo = self::trimmedString($muleData['pseudo'] ?? null);
-                $muleAnkama = self::trimmedString($muleData['ankamaPseudo'] ?? null);
-                $muleClass = self::normalizedClass($muleData['class'] ?? null);
-                if ($mulePseudo === null || $muleAnkama === null || $muleClass === null) {
-                    return $this->json(['error' => sprintf('Mule n°%d incomplète : pseudo, pseudo Ankama et classe sont obligatoires.', $index + 1)], 400);
-                }
-                if ($blacklistRepository->matchesPseudo($mulePseudo) || $blacklistRepository->matchesAnkamaPseudo($muleAnkama)) {
-                    return $this->json(['error' => sprintf('La mule "%s" est blacklistée.', $mulePseudo)], 400);
-                }
-                $mulesData[] = ['pseudo' => $mulePseudo, 'ankamaPseudo' => $muleAnkama, 'class' => $muleClass];
-            }
-        }
-
-        // Pseudo unique (personnages et mules, actifs ou archivés) : 409 avec le porteur actuel,
-        // pour que le registre propose sa fiche ou sa réintégration.
-        $seen = [];
-        foreach (array_merge([$pseudo], array_column($mulesData, 'pseudo')) as $candidate) {
-            $key = mb_strtolower($candidate);
-            if (isset($seen[$key])) {
-                return $this->json(['error' => sprintf('Le pseudo « %s » est saisi deux fois.', $candidate)], 400);
-            }
-            $seen[$key] = true;
-            if ($found = $pseudoRegistry->find($candidate)) {
-                return $this->json(PseudoRegistry::conflict($found), 409);
-            }
-        }
-
-        $recruiter = $charactersRepository->find((int) $data['recruiterId']);
-        if (!$recruiter || $recruiter->isArchived()) {
-            return $this->json(['error' => 'Recruteur introuvable ou archivé.'], 400);
-        }
-
         try {
-            $recruitedAt = new \DateTime($data['recruitedAt']);
-    
-            if ($recruitedAt > new \DateTime()) {
-                return $this->json(['error' => 'The creation date cannot be in the future'], 400);
-            }
-        } catch (\Exception $e) {
-            return $this->json(['error' => 'Invalid creation date format'], 400);
+            // Lot 16 : { notTheTraveler: true } quand le pseudo est celui d'un voyageur et que « ce n'est pas lui ».
+            $character = $enrolment->enrol($data, null, ($data['notTheTraveler'] ?? false) === true);
+        } catch (EnrolmentError $e) {
+            return $this->json($e->body, $e->status);
         }
 
-        // Calcul de la différence de jours
-        $now = new \DateTime();
-        $daysDifference = $recruitedAt->diff($now)->days;
-        // Ensure minimum 1 day difference
-        if ($daysDifference === 0) {
-            $daysDifference = 1;
-        }
-        // Rang d'ancienneté classique (jamais un rang de fonction lead, attribué à part par les Meneurs)
-        $rank = $ranksRepository->findClassicRankForDays($daysDifference);
-
-        if (!$rank || $rank === 0) {
-            return $this->json(['error' => 'No suitable rank found'], 404);
-        }
-
-        // Créer le personnage principal
-        $character = new Characters();
-        // userId / isArchived ne viennent jamais du client : un import crée un membre actif, non lié.
-        $character->setPseudo($pseudo)
-                ->setAnkamaPseudo($ankamaPseudo)
-                ->setClass($class)
-                ->setRecruitedAt($recruitedAt)
-                ->setRank($rank)
-                ->setIsArchived(false)
-                ->setNotes(is_string($data['notes'] ?? null) ? $data['notes'] : null)
-                ->setRecruiter($recruiter);
-
-        // Persister le personnage principal
-        $em->persist($character);
-        
-        // Traiter les mules si elles sont présentes
-        if (count($mulesData) > 0) {
-            foreach ($mulesData as $muleData) {
-                // Créer une nouvelle mule
-                $mule = new Mule();
-                $mule->setPseudo($muleData['pseudo'])
-                     ->setAnkamaPseudo($muleData['ankamaPseudo'])
-                     ->setClass($muleData['class'])
-                     ->setIsArchived(false)
-                     ->setMainCharacter($character);
-                
-                // Persister la mule
-                $em->persist($mule);
-                
-                // We don't send mule notification here since this is part of a new character creation
-                // Mule notifications are only sent when adding mules to existing characters (in MuleController)
-            }
-        }
-        
-        // Exécuter les requêtes en base de données
-        $em->flush();
-        
-        // Refresh the character entity to ensure all relationships are loaded
-        $em->refresh($character);
-        
         // Préparer la réponse avec le personnage principal et ses mules
         $response = [
             'id' => $character->getId(),
@@ -351,7 +230,7 @@ class CharactersController extends AbstractController
         }
         
         // Send notification after ensuring all relationships are loaded
-        $this->notificationService->notify('character_import', $character);
+        $enrolment->announce($character);
 
         return $this->json($response, 200, [], [
             'groups' => 'characters_list',
@@ -406,14 +285,20 @@ class CharactersController extends AbstractController
      */
     #[Route('/characters/lookup', name: 'characters_lookup', methods: ['GET'])]
     #[IsGranted('ROLE_ADMIN')]
-    public function lookup(Request $request, PseudoRegistry $pseudoRegistry): JsonResponse
+    public function lookup(Request $request, PseudoRegistry $pseudoRegistry, DoorsService $doors): JsonResponse
     {
         $pseudo = MemberFields::text($request->query->get('pseudo'));
         if ($pseudo === null) {
             return $this->json(['error' => 'Le paramètre « pseudo » est obligatoire.'], 400);
         }
 
-        return $this->json($pseudoRegistry->find($pseudo) ?? ['status' => 'unknown', 'pseudo' => $pseudo]);
+        $found = $pseudoRegistry->find($pseudo);
+        if ($found !== null && $found['circle'] === Characters::CIRCLE_OUTSIDE) {
+            // Lot 16 : un voyageur porte ce pseudo ; le registre propose de le recruter.
+            $found['traveler'] = $doors->traveler($found['id']);
+        }
+
+        return $this->json($found ?? ['status' => 'unknown', 'pseudo' => $pseudo]);
     }
 
     /**

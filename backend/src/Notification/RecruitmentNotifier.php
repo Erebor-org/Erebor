@@ -104,7 +104,7 @@ final class RecruitmentNotifier
             'character' => $character->getPseudo(),
             'characterId' => $character->getId(),
             'discord' => self::discordName($user),
-        ], self::sheet($character->getId()), self::FOOTER);
+        ], '/portes', self::FOOTER);
     }
 
     /** Lot 16 : un joueur de la blacklist a essayé d'entrer. Lui n'a vu qu'un refus sans raison. */

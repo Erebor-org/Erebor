@@ -5,6 +5,7 @@ namespace App\Member;
 use App\Discord\DiscordAccounts;
 use App\Discord\DiscordIdentity;
 use App\Entity\Characters;
+use App\Entity\GuildEvent;
 use App\Entity\Member\MembershipRequest;
 use App\Entity\Member\PlayedCharacterProfile;
 use App\Entity\User;
@@ -77,6 +78,9 @@ final class EntryService
             if ($direct) {
                 $this->attach($user, $character);
                 $this->em->flush();
+                // Au journal, pour que « Les portes » montre qui est entré tout seul et permette de délier.
+                $this->em->persist(GuildEvent::account(GuildEvent::ACCOUNT_LINKED, $user, $character)->setActor($user));
+                $this->em->flush();
                 $account === null
                     ? $this->notifier->accountCreated($user, $character)
                     : $this->notifier->accountLinked($user, $character);
@@ -103,6 +107,86 @@ final class EntryService
     {
         $this->assertCanEnter($account, true);
 
+        ['pseudo' => $pseudo, 'class' => $class, 'server' => $server, 'sex' => $sex, 'level' => $level, 'seeks' => $seeks, 'ankama' => $ankama] = $this->fields($data, $account, $identity);
+
+        return $this->atomically(function () use ($pseudo, $class, $server, $sex, $level, $seeks, $ankama, $account, $identity): User {
+            $character = Characters::outsider($pseudo, $class, $server)->setSex($sex)->setSeeksGuild($seeks);
+            if ($ankama !== null) {
+                $character->setAnkamaPseudo($ankama);
+            }
+            $this->em->persist($character);
+            if ($level !== null) {
+                $this->em->persist(PlayedCharacterProfile::forCharacter($character)->setLevel($level));
+            }
+            $user = $account ?? $this->newAccount($pseudo, $identity, null);
+            $this->em->flush();
+            $user->setCharacterId($character->getId());
+            $this->em->flush();
+
+            return $user;
+        }, EntryError::pseudoTaken($pseudo, false));
+    }
+
+    /**
+     * Un voyageur ou un ami change son personnage depuis « Mon profil ». Une fiche du registre ne se
+     * change pas ici : elle appartient à la guilde.
+     *
+     * @param array<string, mixed> $data les mêmes champs qu'à la création
+     *
+     * @throws EntryError
+     */
+    public function update(User $user, array $data): void
+    {
+        $character = $this->characters->of($user);
+        if ($character === null || $character->isInGuild()) {
+            throw EntryError::inRegistry();
+        }
+        $f = $this->fields($data, $user, null, $character);
+        $this->atomically(function () use ($character, $f): User|null {
+            // Dans cet ordre : la base refuse « cherche une guilde » hors de Tylezia.
+            $character->setSeeksGuild(false)->moveToServer($f['server'])->setSeeksGuild($f['seeks'])
+                ->setPseudo($f['pseudo'])->setClass($f['class'])->setSex($f['sex'])->setAnkamaPseudo($f['ankama']);
+            $profile = $this->em->getRepository(PlayedCharacterProfile::class)->findOneBy(['character' => $character]);
+            if ($profile === null && $f['level'] !== null) {
+                $this->em->persist($profile = PlayedCharacterProfile::forCharacter($character));
+            }
+            $profile?->setLevel($f['level']);
+            $this->em->flush();
+
+            return null;
+        }, EntryError::pseudoTaken($f['pseudo'], false));
+    }
+
+    /**
+     * Relie un compte à sa fiche de la guilde. Son personnage extérieur, s'il en avait un, est gardé
+     * sans compte et archivé : son pseudo ne bloque plus personne.
+     */
+    public function attach(User $user, Characters $character): void
+    {
+        $this->detach($user);
+        $user->setCharacterId($character->getId());
+    }
+
+    /** Le compte perd son personnage. Un extérieur est archivé avec : son pseudo ne bloque plus personne. */
+    public function detach(User $user): void
+    {
+        $previous = $this->characters->of($user);
+        if ($previous !== null && !$previous->isInGuild()) {
+            $previous->setSeeksGuild(false)->setIsArchived(true);
+        }
+        $user->setCharacterId(null);
+    }
+
+    /**
+     * Les champs d'un personnage extérieur, vérifiés : saisie, blacklist, pseudo libre sur Tylezia.
+     *
+     * @param array<string, mixed> $data
+     * @return array{pseudo: string, class: string, server: string, sex: ?int, level: ?int, seeks: bool, ankama: ?string}
+     *
+     * @throws EntryError
+     */
+    private function fields(array $data, ?User $account, ?DiscordIdentity $identity, ?Characters $current = null): array
+    {
         $pseudo = MemberFields::text($data['pseudo'] ?? null) ?? throw EntryError::invalid('Écris ton pseudo en jeu.');
         $class = MemberFields::className($data['class'] ?? null) ?? throw EntryError::invalid('Choisis ta classe.');
         $server = $data['server'] ?? Characters::SERVER_TYLEZIA;
@@ -129,39 +213,11 @@ final class EntryService
             $this->notifier->entryRefused($pseudo, $ankama, $account, $identity);
             throw EntryError::refused();
         }
-        if ($tylezia && ($found = $this->pseudos->find($pseudo)) !== null) {
+        if ($tylezia && ($found = $this->pseudos->find($pseudo, ['character' => $current?->getId()])) !== null) {
             throw EntryError::pseudoTaken($found['pseudo'], $found['circle'] === Characters::CIRCLE_GUILD);
         }
 
-        return $this->atomically(function () use ($pseudo, $class, $server, $sex, $level, $seeks, $ankama, $account, $identity): User {
-            $character = Characters::outsider($pseudo, $class, $server)->setSex($sex)->setSeeksGuild($seeks);
-            if ($ankama !== null) {
-                $character->setAnkamaPseudo($ankama);
-            }
-            $this->em->persist($character);
-            if ($level !== null) {
-                $this->em->persist(PlayedCharacterProfile::forCharacter($character)->setLevel($level));
-            }
-            $user = $account ?? $this->newAccount($pseudo, $identity, null);
-            $this->em->flush();
-            $user->setCharacterId($character->getId());
-            $this->em->flush();
-
-            return $user;
-        }, EntryError::pseudoTaken($pseudo, false));
-    }
-
-    /**
-     * Relie un compte à sa fiche de la guilde. Son personnage extérieur, s'il en avait un, est gardé
-     * sans compte et archivé : son pseudo ne bloque plus personne.
-     */
-    public function attach(User $user, Characters $character): void
-    {
-        $previous = $this->characters->of($user);
-        if ($previous !== null && !$previous->isInGuild()) {
-            $previous->setSeeksGuild(false)->setIsArchived(true);
-        }
-        $user->setCharacterId($character->getId());
+        return ['pseudo' => $pseudo, 'class' => $class, 'server' => $server, 'sex' => $sex, 'level' => $level, 'seeks' => $seeks, 'ankama' => $ankama];
     }
 
     /**
