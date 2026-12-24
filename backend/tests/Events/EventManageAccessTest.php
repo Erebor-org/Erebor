@@ -46,7 +46,7 @@ class EventManageAccessTest extends DatabaseTestCase
         $token = new UsernamePasswordToken($user, 'main', $user->getRoles());
         $decider = static::getContainer()->get(AccessDecisionManagerInterface::class);
 
-        $this->assertTrue($decider->decide($token, ['ROLE_USER']));
+        $this->assertFalse($decider->decide($token, ['ROLE_USER']), 'c\'est le statut qui donne ROLE_USER (lot 16)');
         $this->assertFalse($decider->decide($token, ['ROLE_ADMIN']));
         $this->assertFalse($decider->decide($token, ['ROLE_SUPER_ADMIN']));
     }
@@ -61,7 +61,7 @@ class EventManageAccessTest extends DatabaseTestCase
         $this->requestAs($owner, 'PUT', "/admin/users/{$bob->getId()}", ['roles' => ['ROLE_ADMIN', 'ROLE_ANIMATEUR']]);
         $this->assertResponseIsSuccessful();
         $this->em->clear();
-        $this->assertEqualsCanonicalizing(['ROLE_ADMIN', 'ROLE_ANIMATEUR', 'ROLE_USER'], $this->reload($bob->getId())->getRoles());
+        $this->assertEqualsCanonicalizing(['ROLE_ADMIN', 'ROLE_ANIMATEUR', 'ROLE_USER'], $this->reload($bob->getId())->getStoredRoles());
         $sent = $this->sentTo('site_web');
         $this->assertCount(1, $sent);
         $this->assertSame("**meneur** a changé le rôle de **bob** :\nEnroleur → **Enroleur + Animateur**", $sent[0]['embeds'][0]['description']);
@@ -70,7 +70,7 @@ class EventManageAccessTest extends DatabaseTestCase
         HttpRecorder::reset();
         $this->requestAs($owner, 'PUT', "/admin/users/{$bob->getId()}", ['roles' => ['ROLE_USER', 'ROLE_ANIMATEUR']]);
         $this->em->clear();
-        $this->assertEqualsCanonicalizing(['ROLE_ANIMATEUR', 'ROLE_USER'], array_values(array_unique($this->reload($bob->getId())->getRoles())));
+        $this->assertEqualsCanonicalizing(['ROLE_ANIMATEUR', 'ROLE_USER'], $this->reload($bob->getId())->getStoredRoles());
 
         // Retirer la case : annoncé aussi.
         HttpRecorder::reset();

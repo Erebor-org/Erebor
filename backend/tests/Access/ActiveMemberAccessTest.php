@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Tests\Controller;
+namespace App\Tests\Access;
 
 use App\Entity\Characters;
 use App\Entity\User;
@@ -44,29 +44,13 @@ class ActiveMemberAccessTest extends DatabaseTestCase
     /** @return iterable<string, array{0: string, 1: string}> nom => [méthode, chemin rempli] */
     private function closedRoutes(): iterable
     {
-        foreach (static::getContainer()->get(RouterInterface::class)->getRouteCollection() as $name => $route) {
-            $path = $route->getPath();
-            // Les images publiques (sans compte) et les routes internes de Symfony.
-            if (str_starts_with($name, '_') || in_array($name, self::OPEN_ROUTES, true)
-                || str_starts_with($path, '/media/') || str_starts_with($path, '/taverne/ornaments/')) {
+        foreach (RouteSamples::all(static::getContainer()->get(RouterInterface::class)) as $name => [$methods, $path]) {
+            // Les images publiques (sans compte).
+            if (in_array($name, self::OPEN_ROUTES, true) || str_starts_with($path, '/media/') || str_starts_with($path, '/taverne/ornaments/')) {
                 continue;
             }
-            $path = preg_replace_callback('/\{(\w+)\}/', function (array $m) use ($route, $name): string {
-                $requirement = $route->getRequirement($m[1]);
-                foreach (['1', 'x', 'dofusdle', 'daily', 'character', 'day', '2026-12', '2026-12-24', str_repeat('a', 64)] as $value) {
-                    if ($requirement === null || preg_match('#^(?:' . $requirement . ')$#', $value)) {
-                        return $value;
-                    }
-                }
-                foreach (explode('|', $requirement) as $value) {
-                    if (preg_match('#^[\w-]+$#', $value)) {
-                        return $value;
-                    }
-                }
-                $this->fail("Valeur d'essai à ajouter pour {$m[1]} de $name ($requirement)");
-            }, $path);
 
-            yield $name => [$route->getMethods()[0] ?? 'GET', $path];
+            yield $name => [$methods[0], $path];
         }
     }
 
@@ -83,8 +67,7 @@ class ActiveMemberAccessTest extends DatabaseTestCase
             // Les trois comptes se relaient : la règle ne dépend pas de la route.
             $user = [$without, $archived, $archivedAnimator][$count % 3];
             $body = $this->requestAs($user, $method, $path, $method === 'GET' ? null : []);
-            // Refusé par ce correctif, ou déjà par access_control (rôle insuffisant, sans corps JSON).
-            $refused = $this->client->getResponse()->getStatusCode() === 403 && in_array($body['error'] ?? null, ['not_member', null], true);
+            $refused = $this->client->getResponse()->getStatusCode() === 403 && ($body['error'] ?? null) === 'not_member';
             if (!$refused) {
                 $open[] = sprintf('%s %s (%s) : %d', $method, $path, $name, $this->client->getResponse()->getStatusCode());
             }

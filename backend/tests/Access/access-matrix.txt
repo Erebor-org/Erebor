@@ -1,0 +1,266 @@
+DELETE admin_events_course_cancel : ROLE_USER + EVENT_MANAGE
+DELETE admin_events_delete : ROLE_USER + EVENT_MANAGE
+DELETE admin_events_slot_remove : ROLE_USER + EVENT_MANAGE
+DELETE admin_events_team_dissolve : ROLE_USER + EVENT_MANAGE
+DELETE admin_events_unregister : ROLE_USER + EVENT_MANAGE
+DELETE admin_user_discord_unlink : ROLE_OWNERS
+DELETE blacklist_character_delete : ROLE_ADMIN
+DELETE blacklist_delete : ROLE_ADMIN
+DELETE characters_delete : ROLE_USER + ROLE_ADMIN
+DELETE delete_user : ROLE_OWNERS
+DELETE events_course_help_withdraw : ROLE_USER
+DELETE events_skin_unvote : ROLE_USER
+DELETE events_skin_withdraw : ROLE_USER
+DELETE events_team_invite_cancel : ROLE_USER
+DELETE events_team_member_remove : ROLE_USER
+DELETE events_withdraw : ROLE_USER
+DELETE ghost_comment_delete : ROLE_ADMIN
+DELETE ghost_unvote : ROLE_ADMIN
+DELETE ghost_vote_delete : ROLE_ADMIN
+DELETE gw2_legendaries_untrack : ROLE_DAMS
+DELETE me_discord_unlink : ROLE_VOYAGEUR
+DELETE mules_delete : ROLE_ADMIN
+DELETE warnings_delete : ROLE_SUPER_ADMIN
+GET admin_events_course : ROLE_USER + EVENT_MANAGE
+GET admin_events_ideas : ROLE_USER + EVENT_MANAGE
+GET admin_events_illustrations : ROLE_USER + EVENT_MANAGE
+GET admin_events_items : ROLE_USER + EVENT_MANAGE
+GET admin_events_list : ROLE_USER + EVENT_MANAGE
+GET admin_events_members : ROLE_USER + EVENT_MANAGE
+GET admin_events_show : ROLE_USER + EVENT_MANAGE
+GET admin_events_teams : ROLE_USER + EVENT_MANAGE
+GET api_characters : ROLE_USER
+GET api_register_characters : PUBLIC_ACCESS
+GET app_settings_list : ROLE_OWNERS
+GET blacklist_get : ROLE_ADMIN
+GET blacklist_show : ROLE_ADMIN
+GET character_chronicle : ROLE_USER
+GET character_mules : ROLE_USER
+GET characters_list : ROLE_USER
+GET characters_lookup : ROLE_USER + ROLE_ADMIN
+GET characters_show : ROLE_USER
+GET characters_with_lead : ROLE_SUPER_ADMIN
+GET characters_with_recruiter_rank : ROLE_USER
+GET check_user_disconnect : ROLE_VOYAGEUR
+GET dashboard_activity : ROLE_USER
+GET dashboard_home : ROLE_USER
+GET directory_achievement : ROLE_USER
+GET directory_can_help : ROLE_USER
+GET directory_counts : ROLE_USER
+GET directory_dungeon : ROLE_USER
+GET directory_job : ROLE_USER
+GET directory_popular : ROLE_USER
+GET discord_callback : PUBLIC_ACCESS
+GET discord_start : PUBLIC_ACCESS
+GET events_course : ROLE_USER
+GET events_course_mine : ROLE_USER
+GET events_course_station : ROLE_USER
+GET events_draws : ROLE_USER
+GET events_history : ROLE_USER
+GET events_ics : ROLE_USER
+GET events_list : ROLE_USER
+GET events_next : ROLE_USER
+GET events_ranking : ROLE_USER
+GET events_show : ROLE_USER
+GET events_skins : ROLE_USER
+GET events_team_invitable : ROLE_USER
+GET events_type_poll_current : ROLE_USER
+GET get_all_users : ROLE_OWNERS
+GET get_user_profile : ROLE_VOYAGEUR
+GET ghost_character_history : ROLE_ADMIN
+GET ghost_current : ROLE_ADMIN
+GET ghost_registry : ROLE_ADMIN
+GET ghost_rounds_list : ROLE_ADMIN
+GET ghost_totals : ROLE_ADMIN
+GET gw2_character : ROLE_DAMS
+GET gw2_characters : ROLE_DAMS
+GET gw2_inventory : ROLE_DAMS
+GET gw2_legendaries_catalog : ROLE_DAMS
+GET gw2_legendaries_combined : ROLE_DAMS
+GET gw2_legendaries_tracked : ROLE_DAMS
+GET gw2_legendary : ROLE_DAMS
+GET gw2_tokeninfo : ROLE_DAMS
+GET hello : ROLE_USER
+GET help_requests_list : ROLE_USER
+GET help_requests_show : ROLE_USER
+GET me_dm_reminders : ROLE_USER
+GET me_help_profile : ROLE_USER
+GET me_help_requests : ROLE_USER
+GET me_help_summary : ROLE_USER
+GET media_full : PUBLIC_ACCESS
+GET media_thumb : PUBLIC_ACCESS
+GET member_help_profile : ROLE_USER
+GET member_profile : ROLE_USER
+GET member_stuffs : ROLE_USER
+GET mules_list : ROLE_ADMIN
+GET mules_show : ROLE_ADMIN
+GET notifications_list : ROLE_USER
+GET password_reset_show : PUBLIC_ACCESS
+GET ranks_list : ROLE_USER
+GET recruitment_dashboard : ROLE_ADMIN
+GET referentials_areas : ROLE_USER
+GET referentials_dungeon_achievements : ROLE_USER
+GET referentials_dungeons : ROLE_USER
+GET referentials_jobs : ROLE_USER
+GET registre_tools_erebordle : ROLE_ADMIN
+GET registre_tools_summary : ROLE_ADMIN
+GET special_ranks_overview : ROLE_OWNERS
+GET statistics : ROLE_USER
+GET taverne_daily : ROLE_USER
+GET taverne_free_show : ROLE_USER
+GET taverne_image : ROLE_USER
+GET taverne_ladder : ROLE_USER
+GET taverne_member_tab : ROLE_USER
+GET taverne_month_podium : ROLE_USER
+GET taverne_my_appearance : ROLE_USER
+GET taverne_my_progress : ROLE_USER
+GET taverne_ornament_png : PUBLIC_ACCESS
+GET taverne_pantheon : ROLE_USER
+GET taverne_rewards : ROLE_USER
+GET taverne_search : ROLE_USER
+GET taverne_today : ROLE_USER
+GET user : ROLE_USER
+GET warnings_by_character : ROLE_SUPER_ADMIN
+GET warnings_get_all : ROLE_SUPER_ADMIN
+GET wheel_class_stuffs : ROLE_USER
+GET wheel_members : ROLE_USER
+HEAD media_full : PUBLIC_ACCESS
+HEAD media_thumb : PUBLIC_ACCESS
+PATCH admin_events_team_update : ROLE_USER + EVENT_MANAGE
+PATCH events_registration_update : ROLE_USER
+PATCH events_team_update : ROLE_USER
+PATCH help_requests_update : ROLE_USER
+POST admin_events_cancel : ROLE_USER + EVENT_MANAGE
+POST admin_events_close : ROLE_USER + EVENT_MANAGE
+POST admin_events_course_abandon : ROLE_USER + EVENT_MANAGE
+POST admin_events_course_finish : ROLE_USER + EVENT_MANAGE
+POST admin_events_course_message : ROLE_USER + EVENT_MANAGE
+POST admin_events_course_start : ROLE_USER + EVENT_MANAGE
+POST admin_events_course_validate : ROLE_USER + EVENT_MANAGE
+POST admin_events_create : ROLE_USER + EVENT_MANAGE
+POST admin_events_draw : ROLE_USER + EVENT_MANAGE
+POST admin_events_ideas_seen : ROLE_USER + EVENT_MANAGE
+POST admin_events_open_poll : ROLE_USER + EVENT_MANAGE
+POST admin_events_poll_remind : ROLE_USER + EVENT_MANAGE
+POST admin_events_publish : ROLE_USER + EVENT_MANAGE
+POST admin_events_register : ROLE_USER + EVENT_MANAGE
+POST admin_events_reopen : ROLE_USER + EVENT_MANAGE
+POST admin_events_slot_add : ROLE_USER + EVENT_MANAGE
+POST admin_events_slot_choose : ROLE_USER + EVENT_MANAGE
+POST admin_events_team_announce : ROLE_USER + EVENT_MANAGE
+POST admin_events_team_create : ROLE_USER + EVENT_MANAGE
+POST admin_events_team_draw : ROLE_USER + EVENT_MANAGE
+POST admin_events_type_poll_create : ROLE_USER + EVENT_MANAGE
+POST admin_media_upload : ROLE_USER + EVENT_MANAGE
+POST admin_user_password_reset : ROLE_OWNERS
+POST api_login : PUBLIC_ACCESS
+POST api_register : PUBLIC_ACCESS
+POST archive_log_analyze : ROLE_ADMIN
+POST archive_log_execute : ROLE_ADMIN
+POST blacklist_character_create : ROLE_ADMIN
+POST blacklist_create : ROLE_ADMIN
+POST character_switch_with_mule : ROLE_USER + ROLE_ADMIN
+POST characters_create : ROLE_ADMIN
+POST directory_offer_passage : ROLE_USER
+POST discord_exchange : PUBLIC_ACCESS
+POST discord_ticket : PUBLIC_ACCESS
+POST discord_ticket_link : PUBLIC_ACCESS + ROLE_VOYAGEUR
+POST events_course_abandon : ROLE_USER
+POST events_course_backup : ROLE_USER
+POST events_course_code : ROLE_USER
+POST events_course_help_offer : ROLE_USER
+POST events_course_station_validate : ROLE_USER
+POST events_course_zone : ROLE_USER
+POST events_idea : ROLE_USER
+POST events_register : ROLE_USER
+POST events_skin_submit : ROLE_USER
+POST events_team_create : ROLE_USER
+POST events_team_invite : ROLE_USER
+POST events_team_invite_accept : ROLE_USER
+POST events_team_invite_refuse : ROLE_USER
+POST events_team_join : ROLE_USER
+POST force_disconnect_user : ROLE_OWNERS
+POST ghost_close : ROLE_ADMIN
+POST ghost_comment : ROLE_ADMIN
+POST ghost_vote : ROLE_ADMIN
+POST gw2_legendaries_track : ROLE_DAMS
+POST help_requests_close : ROLE_USER
+POST help_requests_create : ROLE_USER
+POST help_requests_decide : ROLE_USER
+POST help_requests_invitation : ROLE_USER
+POST help_requests_invite : ROLE_USER
+POST help_requests_join : ROLE_USER
+POST help_requests_leave : ROLE_USER
+POST help_requests_preview : ROLE_USER
+POST me_discord_link_start : ROLE_VOYAGEUR
+POST me_onboarding_dismiss_card : ROLE_USER
+POST me_onboarding_prompted : ROLE_USER
+POST me_onboarding_step : ROLE_USER
+POST me_password : ROLE_VOYAGEUR
+POST member_profile_onboarding_step : ROLE_USER
+POST mule_create : ROLE_ADMIN
+POST notifications_read : ROLE_USER
+POST password_reset_apply : PUBLIC_ACCESS
+POST special_ranks_remove : ROLE_OWNERS
+POST taverne_daily_give_up : ROLE_USER
+POST taverne_daily_guess : ROLE_USER
+POST taverne_daily_hint : ROLE_USER
+POST taverne_daily_reset : ROLE_USER + ROLE_OWNERS
+POST taverne_daily_start : ROLE_USER
+POST taverne_free_end : ROLE_USER
+POST taverne_free_guess : ROLE_USER
+POST taverne_free_hint : ROLE_USER
+POST taverne_free_start : ROLE_USER
+POST warnings_create : ROLE_SUPER_ADMIN
+PUT admin_events_course_ending : ROLE_USER + EVENT_MANAGE
+PUT admin_events_course_settings : ROLE_USER + EVENT_MANAGE
+PUT admin_events_course_steps : ROLE_USER + EVENT_MANAGE
+PUT admin_events_delivered : ROLE_USER + EVENT_MANAGE
+PUT admin_events_loto_range : ROLE_USER + EVENT_MANAGE
+PUT admin_events_pot : ROLE_USER + EVENT_MANAGE
+PUT admin_events_present : ROLE_USER + EVENT_MANAGE
+PUT admin_events_prizes : ROLE_USER + EVENT_MANAGE
+PUT admin_events_results : ROLE_USER + EVENT_MANAGE
+PUT admin_events_skin_judge : ROLE_USER + EVENT_MANAGE
+PUT admin_events_slot_move : ROLE_USER + EVENT_MANAGE
+PUT admin_events_team_compose : ROLE_USER + EVENT_MANAGE
+PUT admin_events_type_poll_update : ROLE_USER + EVENT_MANAGE
+PUT admin_events_update : ROLE_USER + EVENT_MANAGE
+PUT app_settings_update : ROLE_OWNERS
+PUT blacklist_update : ROLE_ADMIN
+PUT character_unarchive : ROLE_USER + ROLE_ADMIN
+PUT characters_update : ROLE_USER + ROLE_ADMIN
+PUT characters_update_isArchived : ROLE_USER + ROLE_ADMIN
+PUT events_poll_answer : ROLE_USER
+PUT events_skin_vote : ROLE_USER
+PUT events_team_captain : ROLE_USER
+PUT events_type_poll_vote : ROLE_USER
+PUT ghost_update_threshold : ROLE_ADMIN
+PUT me_achievement_targets : ROLE_USER
+PUT me_dm_reminders_update : ROLE_USER
+PUT me_dungeons : ROLE_USER
+PUT me_help_profile_update : ROLE_USER
+PUT me_links : ROLE_USER
+PUT me_played_jobs : ROLE_USER
+PUT me_played_stuffs : ROLE_USER
+PUT me_played_update : ROLE_USER
+PUT member_profile_achievement_targets : ROLE_USER
+PUT member_profile_dungeons : ROLE_USER
+PUT member_profile_links : ROLE_USER
+PUT member_profile_played_jobs : ROLE_USER
+PUT member_profile_played_stuffs : ROLE_USER
+PUT member_profile_played_update : ROLE_USER
+PUT member_profile_update : ROLE_USER
+PUT mule_archive : ROLE_ADMIN
+PUT mule_unarchive : ROLE_ADMIN
+PUT mule_update_class : ROLE_USER
+PUT mules_update : ROLE_ADMIN
+PUT special_ranks_set : ROLE_OWNERS
+PUT taverne_my_appearance_update : ROLE_USER
+PUT taverne_my_favorites : ROLE_USER
+PUT update_character_class : ROLE_USER
+PUT update_character_pseudo : ROLE_USER
+PUT update_character_recruitment : ROLE_USER + ROLE_ADMIN
+PUT update_mule_pseudo : ROLE_USER
+PUT update_user : ROLE_OWNERS
+PUT warnings_update : ROLE_SUPER_ADMIN
