@@ -79,11 +79,8 @@ class DiscordAuthTest extends DatabaseTestCase
         $this->assertSame(400, $this->client->getResponse()->getStatusCode());
     }
 
-    public function testUnknownDiscordGetsATicketThenRegistersWithoutPassword(): void
+    public function testUnknownDiscordGetsATicketThenEntersWithoutPassword(): void
     {
-        $rank = $this->makeRank('Néophyte', 0);
-        $free = $this->makeCharacter('Gimli', $rank);
-        $this->em->flush();
 
         $back = $this->discordLogin('code-inconnu');
         $this->assertSame('/connexion/discord', $back['path']);
@@ -96,8 +93,8 @@ class DiscordAuthTest extends DatabaseTestCase
         $this->assertArrayNotHasKey('id', $who);
         $this->assertFalse($who['inGuild'], 'la page « Discord non relié » montre la présence sur le serveur');
 
-        $this->client->request('POST', '/register', [], [], ['CONTENT_TYPE' => 'application/json'], json_encode([
-            'username' => 'gimli', 'discordTicket' => $ticket, 'characterId' => $free->getId(),
+        $this->client->request('POST', '/entree/personnage', [], [], ['CONTENT_TYPE' => 'application/json'], json_encode([
+            'pseudo' => 'gimli', 'class' => 'enutrof', 'ticket' => $ticket,
         ]));
         $this->assertSame(201, $this->client->getResponse()->getStatusCode());
         $created = json_decode($this->client->getResponse()->getContent(), true);
@@ -107,10 +104,10 @@ class DiscordAuthTest extends DatabaseTestCase
         $this->assertNull($row['password'], 'compte créé sans mot de passe');
         $this->assertSame(self::INCONNU, $row['discord_id']);
         $this->assertFalse($row['discord_in_guild'], 'affiché, jamais bloquant');
-        $this->assertSame($free->getId(), $row['character_id']);
+        $this->assertSame($created['user']['characterId'], $row['character_id']);
 
         // Le ticket ne sert qu'une fois.
-        $this->client->request('POST', '/register', [], [], ['CONTENT_TYPE' => 'application/json'], json_encode(['username' => 'gimli2', 'discordTicket' => $ticket]));
+        $this->client->request('POST', '/entree/personnage', [], [], ['CONTENT_TYPE' => 'application/json'], json_encode(['pseudo' => 'gimli2', 'class' => 'iop', 'ticket' => $ticket]));
         $this->assertSame(400, $this->client->getResponse()->getStatusCode());
 
         // Ensuite, Discord le reconnaît.
@@ -169,7 +166,7 @@ class DiscordAuthTest extends DatabaseTestCase
         $ticket = $this->discordLogin('code-inconnu')['query']['ticket'];
         $this->makeUser('rapide', ['ROLE_USER'])->setDiscordId(self::INCONNU);
         $this->em->flush();
-        $this->client->request('POST', '/register', [], [], ['CONTENT_TYPE' => 'application/json'], json_encode(['username' => 'lent', 'discordTicket' => $ticket]));
+        $this->client->request('POST', '/entree/personnage', [], [], ['CONTENT_TYPE' => 'application/json'], json_encode(['pseudo' => 'lent', 'class' => 'iop', 'ticket' => $ticket]));
         $this->assertSame(409, $this->client->getResponse()->getStatusCode());
         $this->assertSame('discord_taken', json_decode($this->client->getResponse()->getContent(), true)['code']);
 

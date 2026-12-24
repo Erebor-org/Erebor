@@ -43,24 +43,24 @@ class RecruitmentNotificationsTest extends DatabaseTestCase
 
     public function testAnAccountCreatedWithDiscordSaysSo(): void
     {
-        $identity = new DiscordIdentity('123456789012345678', 'galadriel_lothlorien', 'Galadriel', null, true);
+        $identity = new DiscordIdentity('123456789012345678', 'galadriel_lothlorien', 'Galadriel', null, true, true, false);
         $ticket = static::getContainer()->get(DiscordTickets::class)->issue(DiscordAuthTicket::TICKET, null, $identity->toArray());
-        $this->client->request('POST', '/register', [], [], ['CONTENT_TYPE' => 'application/json'], json_encode([
-            'username' => 'galadriel', 'discordTicket' => $ticket, 'characterId' => $this->main->getId(),
+        $this->client->request('POST', '/entree/relier', [], [], ['CONTENT_TYPE' => 'application/json'], json_encode([
+            'kind' => 'MEMBRE', 'pseudo' => $this->main->getPseudo(), 'ticket' => $ticket,
         ]));
         $this->assertResponseIsSuccessful();
 
         $message = $this->sent()[0];
         $embed = $message['embeds'][0];
         $this->assertSame('account_created', $message['event']);
-        $this->assertSame('**galadriel** vient de créer un compte avec Discord.', $embed['description']);
+        $this->assertSame('**Galadriel** vient de créer un compte avec Discord.', $embed['description']);
         $this->assertSame(['Personnage lié', 'Rôle', 'Discord'], array_column($embed['fields'], 'name'));
         $this->assertSame('Galadriel (@galadriel_lothlorien)', $embed['fields'][2]['value']);
         $this->assertTrue($message['data']['viaDiscord']);
         $this->assertStringNotContainsString('123456789012345678', json_encode($message), 'jamais l\'ID Discord');
 
         $this->em->clear();
-        $user = $this->em->getRepository(User::class)->findOneBy(['username' => 'galadriel']);
+        $user = $this->em->getRepository(User::class)->findOneBy(['username' => 'Galadriel']);
         $this->assertNotNull($user->getCreatedAt(), 'la date de création est notée à l\'inscription');
     }
 

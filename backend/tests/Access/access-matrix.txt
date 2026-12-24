@@ -30,7 +30,6 @@ GET admin_events_members : ROLE_USER + EVENT_MANAGE
 GET admin_events_show : ROLE_USER + EVENT_MANAGE
 GET admin_events_teams : ROLE_USER + EVENT_MANAGE
 GET api_characters : ROLE_USER
-GET api_register_characters : PUBLIC_ACCESS
 GET app_settings_list : ROLE_OWNERS
 GET blacklist_get : ROLE_ADMIN
 GET blacklist_show : ROLE_ADMIN
@@ -165,6 +164,9 @@ POST directory_offer_passage : ROLE_USER
 POST discord_exchange : PUBLIC_ACCESS
 POST discord_ticket : PUBLIC_ACCESS
 POST discord_ticket_link : PUBLIC_ACCESS + ROLE_VOYAGEUR
+POST entry_character : PUBLIC_ACCESS
+POST entry_link : PUBLIC_ACCESS
+POST entry_search : PUBLIC_ACCESS
 POST events_course_abandon : ROLE_USER
 POST events_course_backup : ROLE_USER
 POST events_course_code : ROLE_USER

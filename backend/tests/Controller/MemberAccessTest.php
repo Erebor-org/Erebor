@@ -177,7 +177,7 @@ class MemberAccessTest extends DatabaseTestCase
         $this->assertStringNotContainsString('note de gestion confidentielle', json_encode($list));
     }
 
-    /** Le registre complet n'est plus public : l'inscription passe par GET /register/characters. */
+    /** Le registre n'est pas public : à l'entrée, on tape son pseudo (POST /entree/recherche). */
     public function testAnonymousCannotReadTheMemberList(): void
     {
         $this->setUpGuild();

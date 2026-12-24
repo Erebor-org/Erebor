@@ -1,171 +1,63 @@
 <?php
 namespace App\Controller;
 
+use App\Entity\Member\MembershipRequest;
 use App\Entity\User;
-use App\Notification\RecruitmentNotifier;
+use App\Member\EntryError;
+use App\Member\EntryService;
 use App\Repository\UserRepository;
-use App\Repository\CharactersRepository;
-use App\Discord\DiscordAccounts;
-use App\Discord\DiscordConflict;
-use App\Discord\DiscordIdentity;
-use App\Discord\DiscordTickets;
-use App\Entity\DiscordAuthTicket;
-use App\Security\EffectiveRoles;
 use App\Security\UserPayload;
+use App\Validation\MemberFields;
 use Doctrine\ORM\EntityManagerInterface;
 use Lexik\Bundle\JWTAuthenticationBundle\Services\JWTTokenManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
-use Symfony\Component\Security\Http\Attribute\CurrentUser;
 
 class AuthController extends AbstractController
 {
-    private $entityManager;
-    private $passwordHasher;
-    private CharactersRepository $charactersRepository;
-
     public function __construct(
-        EntityManagerInterface $entityManager,
-        UserPasswordHasherInterface $passwordHasher,
-        CharactersRepository $charactersRepository,
-        private EffectiveRoles $effectiveRoles,
-        private RecruitmentNotifier $recruitmentNotifier,
-        private UserPayload $userPayload,
-        private DiscordTickets $discordTickets,
-        private DiscordAccounts $discordAccounts,
+        private readonly EntityManagerInterface $entityManager,
+        private readonly UserPasswordHasherInterface $passwordHasher,
+        private readonly UserPayload $userPayload,
     ) {
-        $this->entityManager = $entityManager;
-        $this->passwordHasher = $passwordHasher;
-        $this->charactersRepository = $charactersRepository;
     }
 
     /**
-     * Seule liste publique de personnages : ceux qu'un nouveau compte peut choisir à l'inscription
-     * (membres actifs, pas encore liés à un compte). Ni pseudo Ankama, ni mules, ni rang : le
-     * registre complet (GET /characters/) est réservé aux comptes connectés.
+     * L'inscription par identifiant et mot de passe : « Je suis dans la guilde » seulement (lot 16,
+     * § 4). Rien ne prouve qui l'on est, donc un enrôleur vérifie toujours. Le compte est créé
+     * voyageur ; ni rang, ni rôle, ni personnage ne viennent du navigateur.
      */
-    #[Route('/register/characters', name: 'api_register_characters', methods: ['GET'])]
-    public function registrableCharacters(): JsonResponse
-    {
-        $characters = $this->charactersRepository->createQueryBuilder('c')
-            ->where('c.isArchived = false')
-            ->andWhere(sprintf(
-                'c.id NOT IN (SELECT u.characterId FROM %s u WHERE u.characterId IS NOT NULL)',
-                User::class
-            ))
-            ->orderBy('c.pseudo', 'ASC')
-            ->getQuery()
-            ->getResult();
-
-        return $this->json(array_map(fn ($c) => [
-            'id' => $c->getId(),
-            'pseudo' => $c->getPseudo(),
-            'class' => $c->getClass(),
-            'sex' => $c->getDisplaySex(),
-        ], $characters));
-    }
-
     #[Route('/register', name: 'api_register', methods: ['POST'])]
-    public function register(Request $request, JWTTokenManagerInterface $jwtManager, UserRepository $userRepository): JsonResponse
-    {
+    public function register(
+        Request $request,
+        JWTTokenManagerInterface $jwtManager,
+        EntryService $entry,
+        #[Autowire(service: 'limiter.entry')] RateLimiterFactoryInterface $limiter,
+    ): JsonResponse {
+        if (!$limiter->create($request->getClientIp() ?? 'inconnu')->consume()->isAccepted()) {
+            return new JsonResponse(['error' => 'Trop de tentatives : réessaie dans une minute.', 'code' => 'too_many'], 429, ['Retry-After' => 60]);
+        }
         $data = json_decode($request->getContent(), true);
-
-        // Support both 'username' and 'pseudo' for backward compatibility
-        $username = $data['username'] ?? $data['pseudo'] ?? null;
-
-        // Lot 08 : « Je suis nouveau » après « Se connecter avec Discord » : un ticket Discord
-        // (10 min, usage unique) remplace le mot de passe. Le compte est créé sans mot de passe.
-        $discordTicket = null;
-        if (isset($data['discordTicket'])) {
-            $discordTicket = $this->discordTickets->peek(DiscordAuthTicket::TICKET, $data['discordTicket']);
-            if ($discordTicket === null) {
-                return new JsonResponse(['error' => 'Le lien avec Discord a expiré : reconnecte-toi avec Discord.', 'code' => 'discord_ticket'], 400);
-            }
+        $username = is_array($data) ? MemberFields::text($data['username'] ?? null) : null;
+        $password = is_array($data) ? $data['password'] ?? null : null;
+        if ($username === null || mb_strlen($username) < 3) {
+            return new JsonResponse(['error' => 'L\'identifiant doit contenir au moins 3 caractères.', 'code' => 'invalid'], 400);
+        }
+        if (!is_string($password) || mb_strlen($password) < 6 || mb_strlen($password) > 4096) {
+            return new JsonResponse(['error' => 'Le mot de passe doit contenir au moins 6 caractères.', 'code' => 'invalid'], 400);
+        }
+        try {
+            $user = $entry->link(MembershipRequest::KIND_MEMBER, $data['pseudo'] ?? null, null, null, $username, $this->passwordHasher->hashPassword(new User(), $password));
+        } catch (EntryError $e) {
+            return new JsonResponse(['error' => $e->getMessage(), 'code' => $e->reason], $e->status);
         }
 
-        if (!$username || (!isset($data['password']) && $discordTicket === null)) {
-            return new JsonResponse(['error' => 'Missing required fields (username and password)'], 400);
-        }
-
-        // Validate username length
-        if (strlen($username) < 3) {
-            return new JsonResponse(['error' => 'Username must be at least 3 characters long'], 400);
-        }
-
-        // Check if username already exists
-        $existingUser = $userRepository->findOneBy(['username' => $username]);
-        if ($existingUser) {
-            return new JsonResponse(['error' => 'Username already exists'], 409);
-        }
-
-        // Validate password length
-        if ($discordTicket === null && strlen($data['password']) < 6) {
-            return new JsonResponse(['error' => 'Password must be at least 6 characters long'], 400);
-        }
-
-        $user = new User();
-        $user->setUsername($username);
-        $user->setCreatedAt(new \DateTimeImmutable());
-        if ($discordTicket === null) {
-            $user->setPassword($this->passwordHasher->hashPassword($user, $data['password']));
-        } else {
-            $identity = DiscordIdentity::fromArray($discordTicket->getPayload());
-            if ($this->discordAccounts->findLinked($identity) !== null) {
-                return new JsonResponse(['error' => DiscordConflict::TAKEN, 'code' => 'discord_taken'], 409);
-            }
-            $user->setDiscordId($identity->id)->setDiscordLinkedAt(new \DateTimeImmutable());
-            $this->discordAccounts->refresh($user, $identity);
-        }
-
-        // Set characterId if provided
-        if (isset($data['characterId']) && $data['characterId'] !== null) {
-            // Validate that the character exists and is not archived
-            $character = $this->charactersRepository->find($data['characterId']);
-            if (!$character) {
-                return new JsonResponse(['error' => 'Character not found'], 404);
-            }
-            if ($character->isArchived()) {
-                return new JsonResponse(['error' => 'Cannot link account to archived character'], 400);
-            }
-            
-            // Check if character is already linked to another user
-            $existingUserWithCharacter = $userRepository->findOneBy(['characterId' => $data['characterId']]);
-            if ($existingUserWithCharacter) {
-                return new JsonResponse(['error' => 'Character is already linked to another account'], 409);
-            }
-            
-            $user->setCharacterId($data['characterId']);
-        }
-
-        // Inscription publique : rang et rôles ne viennent jamais du client (sinon n'importe qui
-        // pourrait s'inscrire en ROLE_OWNERS / ROLE_DAMS). Les promotions passent par /admin/users.
-        $user->setRank('user');
-        $user->setRoles(['ROLE_USER']);
-
-        $this->entityManager->persist($user);
-        $this->entityManager->flush();
-        if ($discordTicket !== null) {
-            $this->discordTickets->discard($discordTicket);
-        }
-
-        // Generate JWT token for the new user
-        $token = $jwtManager->create($user);
-
-        $character = $user->getCharacterId() ? $this->charactersRepository->find($user->getCharacterId()) : null;
-
-        // Salon « recrutement » (lot 08, étape 7) : qui s'inscrit, à quel personnage, avec ou sans Discord.
-        $this->recruitmentNotifier->accountCreated($user, $character);
-
-        $userData = $this->userPayload->of($user);
-
-        return new JsonResponse([
-            'message' => 'User created successfully',
-            'token' => $token,
-            'user' => $userData
-        ], 201);
+        return new JsonResponse(['token' => $jwtManager->create($user), 'user' => $this->userPayload->of($user)], 201);
     }
 
     #[Route('/login', name: 'api_login', methods: ['POST'])]

@@ -32,6 +32,8 @@ class NotificationService
     private array $webhookUrls = [
         'character_import' => 'https://n8n.neitosden.fr/webhook/import_character',
         'blacklist_added' => 'https://n8n.neitosden.fr/webhook/blacklist',
+        // Lot 16 : même salon, message déjà construit (RecruitmentNotifier::entryRefused).
+        'blacklist_message' => 'https://n8n.neitosden.fr/webhook/blacklist',
         'warning_added' => 'https://n8n.neitosden.fr/webhook/warning',
         'archivage_added' => 'https://n8n.neitosden.fr/webhook/archivage',
         'mule_import' => 'https://n8n.neitosden.fr/webhook/mule_import',
@@ -140,7 +142,7 @@ class NotificationService
                 'embeds' => [$this->buildSwitchMainEmbed($data)],
             ],
             // Message déjà construit par App\Ghost\GhostNotifier.
-            'ghost', 'au_revoir', 'site_web', 'recrutement', 'entraide', 'entraide_dm', 'taverne', 'evenements' => $data,
+            'ghost', 'au_revoir', 'site_web', 'recrutement', 'entraide', 'entraide_dm', 'taverne', 'evenements', 'blacklist_message' => $data,
             default => throw new \InvalidArgumentException(sprintf('Unsupported event type: %s', $eventType)),
         };
     }

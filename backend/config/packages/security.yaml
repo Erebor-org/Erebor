@@ -32,7 +32,7 @@ security:
       stateless: true
       security: false
     register:
-      pattern: ^/register(/characters)?$
+      pattern: ^/register$
       stateless: true
       security: false
     dev:
@@ -58,10 +58,11 @@ security:
   # Easy way to control access for large sections of your site
   # Note: Only the *first* access control that matches will be used
   access_control:
-    # Public routes (registration and login). GET /register/characters is the only public
-    # character list: active members not yet linked to an account, id/pseudo/class only.
-    # The full list GET /characters/ requires an account (rule ^/characters/ below).
-    - { path: '^/register(/characters)?$', roles: PUBLIC_ACCESS }
+    # Public routes (registration and login).
+    - { path: ^/register$, roles: PUBLIC_ACCESS }
+    # Lot 16 : entrer sur le site. Sans compte, il faut un ticket Discord ; avec un compte, le sien
+    # (vérifié dans EntryController). Limite de débit : 10 par minute et par adresse.
+    - { path: '^/entree/(recherche|relier|personnage)$', roles: PUBLIC_ACCESS }
     - { path: ^/login$, roles: PUBLIC_ACCESS }
     # Lot 08 : connexion Discord (start, callback, exchange, ticket) : publique, avec une limite
     # de débit. /auth/discord/ticket/link exige un compte (#[IsGranted] dans DiscordController).

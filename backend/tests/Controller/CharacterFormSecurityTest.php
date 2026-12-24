@@ -168,13 +168,14 @@ class CharacterFormSecurityTest extends DatabaseTestCase
         $this->em->flush();
 
         $this->client->request('POST', '/register', [], [], ['CONTENT_TYPE' => 'application/json'], json_encode([
-            'username' => 'intrus', 'password' => 'secret123', 'characterId' => $free->getId(),
+            'username' => 'intrus', 'password' => 'secret123', 'pseudo' => 'Libre', 'characterId' => $free->getId(),
             'roles' => ['ROLE_OWNERS', 'ROLE_DAMS'], 'rank' => 'owner',
         ]));
 
         $this->assertLessThan(300, $this->client->getResponse()->getStatusCode(), (string) $this->client->getResponse()->getContent());
         $roles = $this->em->getConnection()->fetchOne('SELECT roles FROM "user" WHERE username = ?', ['intrus']);
         $this->assertSame(['ROLE_USER'], json_decode($roles, true));
+        $this->assertNull($this->em->getConnection()->fetchOne('SELECT character_id FROM "user" WHERE username = ?', ['intrus']), 'un personnage envoyé par son numéro est ignoré');
     }
 
     // ------------------------------------------------------------------ deuxième vague

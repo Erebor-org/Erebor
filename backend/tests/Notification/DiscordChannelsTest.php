@@ -59,36 +59,24 @@ class DiscordChannelsTest extends DatabaseTestCase
 
     // ── site-web ────────────────────────────────────────────────────────────
 
-    // Depuis le 13 décembre 2026, la création d'un compte part dans le salon recrutement.
-    public function testNewAccountIsAnnouncedInRecruitmentAndAnElevatedRoleIsFlagged(): void
+    // Lot 16 : par identifiant et mot de passe, un enrôleur vérifie toujours : un seul message.
+    public function testAPasswordAccountSendsOneRequestToRecruitment(): void
     {
         $member = $this->makeCharacter('Nouvelle', $this->makeRank('Néophyte', 1));
         $this->em->flush();
 
         $this->client->request('POST', '/register', [], [], ['CONTENT_TYPE' => 'application/json'], json_encode([
-            'username' => 'nouvelle', 'password' => 'secret123', 'characterId' => $member->getId(),
+            'username' => 'nouvelle', 'password' => 'secret123', 'pseudo' => 'nouvelle', 'roles' => ['ROLE_OWNERS'],
         ]));
         $this->assertResponseIsSuccessful();
 
         $this->assertSame([], $this->sent('site_web'), 'plus de « Nouveau compte » dans site-web');
-        $created = $this->sent('recrutement')[0];
-        $this->assertSame('account_created', $created['event']);
-        $this->assertSame('**nouvelle** vient de créer un compte.', $created['embeds'][0]['description']);
-        $this->assertSame('Nouvelle (Iop)', $created['embeds'][0]['fields'][0]['value']);
-        $this->assertSame('Utilisateur', $created['embeds'][0]['fields'][1]['value']);
-        $this->assertCount(2, $created['embeds'][0]['fields']);
-        $this->assertSame('https://erebor-dofus.fr/membres?fiche=' . $member->getId(), $created['embeds'][0]['url']);
-        $this->assertFalse($created['data']['viaDiscord']);
-
-        // Un rôle envoyé par le navigateur est ignoré : le compte reste « Utilisateur », rien à signaler.
-        HttpRecorder::reset();
-        $this->client->request('POST', '/register', [], [], ['CONTENT_TYPE' => 'application/json'], json_encode([
-            'username' => 'intrus', 'password' => 'secret123', 'roles' => ['ROLE_OWNERS'],
-        ]));
-        $flagged = $this->sent('recrutement')[0];
-        $this->assertSame('https://erebor-dofus.fr/utilisateurs', $flagged['embeds'][0]['url'], 'sans personnage : la page Utilisateurs');
-        $this->assertSame('Utilisateur', $flagged['embeds'][0]['fields'][1]['value']);
-        $this->assertFalse($flagged['data']['elevated']);
+        $sent = $this->sent('recrutement');
+        $this->assertCount(1, $sent);
+        $this->assertSame('membership_requested', $sent[0]['event']);
+        $this->assertStringStartsWith('**nouvelle** dit être **Nouvelle**, membre de la guilde.', $sent[0]['embeds'][0]['description']);
+        $this->assertSame(['Nouvelle (Iop)', 'Non relié'], array_column($sent[0]['embeds'][0]['fields'], 'value'));
+        $this->assertSame('https://erebor-dofus.fr/membres?fiche=' . $member->getId(), $sent[0]['embeds'][0]['url']);
     }
 
     public function testRoleChangesAndDeletionsAreAnnounced(): void

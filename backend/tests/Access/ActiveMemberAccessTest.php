@@ -17,7 +17,7 @@ class ActiveMemberAccessTest extends DatabaseTestCase
 {
     /** Ce qui reste ouvert à un compte sans membre actif : son propre compte, et les pages publiques. */
     private const OPEN_ROUTES = [
-        'api_login', 'api_register', 'api_register_characters',
+        'api_login', 'api_register', 'entry_search', 'entry_link', 'entry_character',
         'discord_start', 'discord_callback', 'discord_exchange', 'discord_ticket', 'discord_ticket_link',
         'password_reset_show', 'password_reset_apply',
         'get_user_profile', 'check_user_disconnect',
@@ -122,9 +122,11 @@ class ActiveMemberAccessTest extends DatabaseTestCase
         $this->assertSame(400, $this->client->getResponse()->getStatusCode(), 'le contrôleur répond');
     }
 
-    public function testAnAccountCreatedWithoutCharacterIsNotAMember(): void
+    public function testAnAccountCreatedByPasswordIsNotAMember(): void
     {
-        $this->client->request('POST', '/register', [], [], ['CONTENT_TYPE' => 'application/json'], json_encode(['username' => 'visiteur', 'password' => 'secret-1']));
+        $this->character('Visiteur', false);
+        $this->em->flush();
+        $this->client->request('POST', '/register', [], [], ['CONTENT_TYPE' => 'application/json'], json_encode(['username' => 'visiteur', 'password' => 'secret-1', 'pseudo' => 'Visiteur']));
         $this->assertSame(201, $this->client->getResponse()->getStatusCode());
         $this->assertFalse(json_decode($this->client->getResponse()->getContent(), true)['user']['member']);
     }

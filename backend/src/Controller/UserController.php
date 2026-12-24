@@ -35,6 +35,7 @@ class UserController extends AbstractController
         \App\Member\MemberProfileService $memberProfiles,
         \App\Taverne\Seal\SealGuard $seal,
         MemberAccess $memberAccess,
+        UserPayload $userPayload,
         EntityManagerInterface $em,
         #[CurrentUser] \App\Entity\User $user
     ): JsonResponse {
@@ -74,6 +75,7 @@ class UserController extends AbstractController
             'roles' => $effectiveRoles->of($user),
             'member' => $memberAccess->isMember($user),
             'status' => $memberAccess->payload($user),
+            'request' => $userPayload->request($user),
             'characterId' => $user->getCharacterId(),
             'character' => $character ? [
                 'id' => $character->getId(),

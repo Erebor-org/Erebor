@@ -2,7 +2,9 @@
 
 namespace App\Notification;
 
+use App\Discord\DiscordIdentity;
 use App\Entity\Characters;
+use App\Entity\Member\MembershipRequest;
 use App\Entity\User;
 use App\Member\HelpVocabulary;
 
@@ -15,6 +17,8 @@ use App\Member\HelpVocabulary;
 final class RecruitmentNotifier
 {
     public const CHANNEL = 'recrutement';
+    /** Le salon de la blacklist, avec un message déjà construit. */
+    public const BLACKLIST_CHANNEL = 'blacklist_message';
     private const FOOTER = 'Recrutement · Système Erebor';
 
     public function __construct(private readonly DiscordPublisher $discord)
@@ -62,6 +66,73 @@ final class RecruitmentNotifier
             'viaDiscord' => $discord !== null,
             'discord' => $discord,
         ], self::sheet($character?->getId()), self::FOOTER);
+    }
+
+    /** Lot 16 : un compte qui existait déjà retrouve sa fiche, prouvée par son rôle Discord. */
+    public function accountLinked(User $user, Characters $character): void
+    {
+        $this->discord->publish(self::CHANNEL, 'account_linked', [
+            'title' => '🔗 Compte relié à sa fiche',
+            'description' => sprintf('**%s** a retrouvé sa fiche : **%s**.', $user->getUsername(), $character->getPseudo()),
+            'color' => DiscordPublisher::BLUE,
+            'fields' => self::who($user, $character),
+        ], ['userId' => $user->getId(), 'username' => $user->getUsername(), 'character' => $character->getPseudo(), 'characterId' => $character->getId()],
+            self::sheet($character->getId()), self::FOOTER);
+    }
+
+    /** Lot 16 : une demande à vérifier, un seul message par demande. */
+    public function membershipRequested(MembershipRequest $request): void
+    {
+        $user = $request->getUser();
+        $character = $request->getCharacter();
+        $former = $request->getKind() === MembershipRequest::KIND_FORMER;
+        $this->discord->publish(self::CHANNEL, 'membership_requested', [
+            'title' => '🚪 Une demande à vérifier',
+            'description' => sprintf(
+                "**%s** dit être **%s**, %s. Son Discord n'a pas suffi à le prouver : un enrôleur doit vérifier.",
+                $user->getUsername(),
+                $character->getPseudo(),
+                $former ? 'un ancien membre' : 'membre de la guilde'
+            ),
+            'color' => DiscordPublisher::GOLD,
+            'fields' => self::who($user, $character),
+        ], [
+            'requestId' => $request->getId(),
+            'kind' => $request->getKind(),
+            'userId' => $user->getId(),
+            'username' => $user->getUsername(),
+            'character' => $character->getPseudo(),
+            'characterId' => $character->getId(),
+            'discord' => self::discordName($user),
+        ], self::sheet($character->getId()), self::FOOTER);
+    }
+
+    /** Lot 16 : un joueur de la blacklist a essayé d'entrer. Lui n'a vu qu'un refus sans raison. */
+    public function entryRefused(string $pseudo, ?string $ankamaPseudo, ?User $account, ?DiscordIdentity $identity): void
+    {
+        $discord = $account !== null ? self::discordName($account) : ($identity !== null ? '@' . $identity->username : null);
+        $fields = [['name' => 'Pseudo', 'value' => $pseudo, 'inline' => true]];
+        if ($ankamaPseudo !== null) {
+            $fields[] = ['name' => 'Pseudo Ankama', 'value' => $ankamaPseudo, 'inline' => true];
+        }
+        if ($discord !== null) {
+            $fields[] = ['name' => 'Discord', 'value' => $discord, 'inline' => true];
+        }
+        $this->discord->publish(self::BLACKLIST_CHANNEL, 'entry_refused', [
+            'title' => '⛔ Entrée refusée sur le site',
+            'description' => 'Un joueur de la blacklist a voulu créer son personnage. Le site a refusé sans dire pourquoi.',
+            'color' => DiscordPublisher::RED,
+            'fields' => $fields,
+        ], ['pseudo' => $pseudo, 'ankamaPseudo' => $ankamaPseudo, 'discord' => $discord], '/blacklist', 'Blacklist · Système Erebor');
+    }
+
+    /** @return list<array{name: string, value: string, inline: bool}> */
+    private static function who(User $user, Characters $character): array
+    {
+        return [
+            ['name' => 'Personnage', 'value' => sprintf('%s (%s)', $character->getPseudo(), $character->getClass()), 'inline' => true],
+            ['name' => 'Discord', 'value' => self::discordName($user) ?? 'Non relié', 'inline' => true],
+        ];
     }
 
     /**

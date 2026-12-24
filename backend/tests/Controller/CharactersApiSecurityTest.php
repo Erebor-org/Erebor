@@ -32,28 +32,11 @@ class CharactersApiSecurityTest extends DatabaseTestCase
     }
 
     /** Inscription : seuls les membres actifs et non liés, sans pseudo Ankama ni mules ni rang. */
-    public function testRegistrationListIsMinimalAndPublic(): void
+    /** Lot 16 : la liste des membres sans compte n'est plus publique, on tape son pseudo. */
+    public function testRegistrationListIsGone(): void
     {
-        $rank = $this->makeRank('Membre', 0);
-        $free = $this->makeCharacter('Libre', $rank);
-        $free->setNotes('note de gestion confidentielle');
-        $this->makeMule('MuleLibre', $free);
-        $linked = $this->makeCharacter('DejaLie', $rank);
-        $gone = $this->makeCharacter('Parti', $rank);
-        $gone->setIsArchived(true);
-        $this->em->flush();
-        $this->makeUser('proprio', ['ROLE_USER'], $linked);
-        $this->em->flush();
-
         $this->client->request('GET', '/register/characters');
-
-        $this->assertSame(200, $this->client->getResponse()->getStatusCode());
-        $content = (string) $this->client->getResponse()->getContent();
-        $this->assertSame([
-            ['id' => $free->getId(), 'pseudo' => 'Libre', 'class' => 'Iop', 'sex' => $free->getDisplaySex()],
-        ], json_decode($content, true));
-        $this->assertStringNotContainsString('#0000', $content);
-        $this->assertStringNotContainsString('note de gestion', $content);
+        $this->assertContains($this->client->getResponse()->getStatusCode(), [401, 404]);
     }
 
     /** Les mules d'un membre : format explicite, sans remonter au personnage principal ni à ses notes. */

@@ -135,7 +135,7 @@ class CharactersController extends AbstractController
         return $data;
     }
 
-    // Réservée aux comptes connectés. La page d'inscription utilise GET /register/characters
+    // Réservée aux comptes connectés. À l'entrée du site, on tape son pseudo (POST /entree/recherche)
     // (AuthController), qui ne renvoie ni pseudo Ankama, ni mules, ni membres archivés.
     #[Route('/characters/', name: 'characters_list', methods: ['GET'])]
     #[IsGranted('ROLE_USER')]
