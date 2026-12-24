@@ -41,8 +41,10 @@ TEST_DB_URL = postgresql://erebor:erebor@postgres-test:5432/erebor?serverVersion
 test-db: ## Start the throwaway test Postgres and (re)create the schema from the entities
 	docker-compose -f ./docker-compose.yml --profile test up -d postgres-test
 	@until docker-compose -f ./docker-compose.yml exec -T postgres-test pg_isready -U erebor -d erebor_test >/dev/null 2>&1; do sleep 1; done
-	docker-compose -f ./docker-compose.yml exec -T -e APP_ENV=test -e 'DATABASE_URL=$(TEST_DB_URL)' backend php bin/console doctrine:schema:drop --force --full-database -q
+	# Toute la base jetable, vue `characters` comprise (doctrine:schema:drop échoue sur une vue).
+	docker-compose -f ./docker-compose.yml exec -T postgres-test psql -q -U erebor -d erebor_test -c 'DROP SCHEMA public CASCADE' -c 'CREATE SCHEMA public'
 	docker-compose -f ./docker-compose.yml exec -T -e APP_ENV=test -e 'DATABASE_URL=$(TEST_DB_URL)' backend php bin/console doctrine:schema:create -q
+	docker-compose -f ./docker-compose.yml exec -T -e APP_ENV=test -e 'DATABASE_URL=$(TEST_DB_URL)' backend php bin/console app:guilde:schema
 
 test: ## Run the backend test suite (run `make test-db` once before)
 	docker-compose -f ./docker-compose.yml exec -T backend php bin/phpunit

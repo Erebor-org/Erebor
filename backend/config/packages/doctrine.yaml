@@ -18,6 +18,12 @@ doctrine:
         validate_xml_mapping: true
         naming_strategy: doctrine.orm.naming_strategy.underscore_number_aware
         auto_mapping: true
+        # Lot 16 : Doctrine ne lit que les personnages de la guilde. App\Member\AllCharacters est le
+        # seul service qui lève ce filtre.
+        filters:
+            guild_only:
+                class: App\Doctrine\GuildFilter
+                enabled: true
         identity_generation_preferences:
             Doctrine\DBAL\Platforms\PostgreSQLPlatform: identity
         mappings:

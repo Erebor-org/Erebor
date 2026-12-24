@@ -9,11 +9,21 @@ use Doctrine\Common\Collections\Collection;
 
 
 #[ORM\Entity(repositoryClass: CharactersRepository::class)]
-#[ORM\Table(name: "characters")]
+// Lot 16 : la table porte aussi les personnages des amis et des voyageurs. `characters` est la vue
+// limitée à la guilde (App\Doctrine\GuildSchema), et le filtre App\Doctrine\GuildFilter fait de même
+// ici : hors de App\Member\AllCharacters, on ne lit que la guilde.
+#[ORM\Table(name: "all_characters")]
 #[ORM\Index(name: "idx_characters_recruited_at", columns: ["recruited_at"])]
 #[ORM\Index(name: "idx_characters_archived_at", columns: ["archived_at"])]
 class Characters
 {
+    public const CIRCLE_GUILD = 'GUILDE';
+    public const CIRCLE_OUTSIDE = 'EXTERIEUR';
+
+    /** Erebor joue sur Tylezia. */
+    public const SERVER_TYLEZIA = 'TYLEZIA';
+    public const SERVER_OTHER = 'AUTRE';
+
     /** Classes jouables (clés utilisées par le front, en minuscules). */
     public const CLASSES = [
         'iop', 'cra', 'eniripsa', 'sram', 'xelor', 'ecaflip', 'enutrof', 'sadida', 'osamodas', 'feca',
@@ -45,8 +55,22 @@ class Characters
     #[ORM\Column(type: 'string', length: 255)]
     private string $pseudo;
 
-    #[ORM\Column(type: 'string', length: 255)]
-    private string $ankamaPseudo;
+    /** Facultatif pour un extérieur ; toujours présent pour un membre (contrainte en base). */
+    #[ORM\Column(type: 'string', length: 255, nullable: true)]
+    private ?string $ankamaPseudo = null;
+
+    #[ORM\Column(type: 'string', length: 16, options: ['default' => self::CIRCLE_GUILD])]
+    private string $circle = self::CIRCLE_GUILD;
+
+    #[ORM\Column(type: 'string', length: 16, nullable: true)]
+    private ?string $server = self::SERVER_TYLEZIA;
+
+    #[ORM\Column(type: 'boolean', options: ['default' => false])]
+    private bool $seeksGuild = false;
+
+    /** L'instant du recrutement d'un voyageur : la Renommée d'avant ne compte pas pour la guilde. */
+    #[ORM\Column(type: 'datetime_immutable', nullable: true)]
+    private ?\DateTimeImmutable $joinedGuildAt = null;
 
     #[ORM\Column(type: 'string', length: 255)]
     private string $class;
@@ -65,6 +89,58 @@ class Characters
     {
         $this->mules = new ArrayCollection();
     }
+
+    /** Le personnage d'un ami ou d'un voyageur : ni rang, ni enrôleur, ni date de recrutement. */
+    public static function outsider(string $pseudo, string $class, string $server = self::SERVER_TYLEZIA): self
+    {
+        if (!in_array($server, [self::SERVER_TYLEZIA, self::SERVER_OTHER], true)) {
+            throw new \InvalidArgumentException(sprintf('Serveur inconnu : %s.', $server));
+        }
+        $character = new self();
+        $character->circle = self::CIRCLE_OUTSIDE;
+        $character->server = $server;
+
+        return $character->setPseudo($pseudo)->setClass($class);
+    }
+
+    /** Recruter : la même ligne entre dans la guilde. Il n'y a pas de chemin inverse (on archive). */
+    public function joinGuild(Ranks $rank, \DateTimeInterface $recruitedAt, string $ankamaPseudo, ?self $recruiter): self
+    {
+        if ($this->isInGuild()) {
+            throw new \LogicException('Ce personnage est déjà dans la guilde.');
+        }
+        $this->circle = self::CIRCLE_GUILD;
+        $this->server = self::SERVER_TYLEZIA;
+        $this->seeksGuild = false;
+        $this->joinedGuildAt = new \DateTimeImmutable();
+
+        return $this->setRank($rank)->setRecruitedAt($recruitedAt)->setAnkamaPseudo($ankamaPseudo)->setRecruiter($recruiter);
+    }
+
+    /** Changement de principal : le nouveau reprend l'entrée en guilde de l'ancien. */
+    public function takeArrivalFrom(self $previous): self
+    {
+        $this->joinedGuildAt = $previous->joinedGuildAt;
+
+        return $this;
+    }
+
+    public function isInGuild(): bool { return $this->circle === self::CIRCLE_GUILD; }
+    public function getCircle(): string { return $this->circle; }
+    public function getServer(): ?string { return $this->server; }
+    public function getJoinedGuildAt(): ?\DateTimeImmutable { return $this->joinedGuildAt; }
+    public function isSeekingGuild(): bool { return $this->seeksGuild; }
+
+    public function setSeeksGuild(bool $seeksGuild): self
+    {
+        if ($seeksGuild && ($this->isInGuild() || $this->server !== self::SERVER_TYLEZIA)) {
+            throw new \LogicException('Seul un extérieur de Tylezia peut chercher une guilde.');
+        }
+        $this->seeksGuild = $seeksGuild;
+
+        return $this;
+    }
+
     // Getter and Setter for mules
 
     public function getMules(): Collection
@@ -111,7 +187,7 @@ class Characters
         return $this->pseudo;
     }
 
-    public function getAnkamaPseudo(): string
+    public function getAnkamaPseudo(): ?string
     {
         return $this->ankamaPseudo;
     }
@@ -202,12 +278,12 @@ class Characters
     }
 
 
-    #[ORM\Column(type: 'datetime')]
-    #[Assert\NotNull]
+    /** Nulle pour un extérieur seulement (contrainte en base). */
+    #[ORM\Column(type: 'datetime', nullable: true)]
     #[Assert\LessThanOrEqual('today', message: 'The creation date cannot be in the future.')]
-    private \DateTimeInterface $recruitedAt;
+    private ?\DateTimeInterface $recruitedAt = null;
 
-    public function getRecruitedAt(): \DateTimeInterface
+    public function getRecruitedAt(): ?\DateTimeInterface
     {
         return $this->recruitedAt;
     }
@@ -221,11 +297,11 @@ class Characters
 
 
     #[ORM\ManyToOne(targetEntity: Ranks::class)]
-    #[ORM\JoinColumn(nullable: false)]
-    private Ranks $rank;
+    #[ORM\JoinColumn(nullable: true)]
+    private ?Ranks $rank = null;
 
     // Getters and Setters
-    public function getRank(): Ranks
+    public function getRank(): ?Ranks
     {
         return $this->rank;
     }

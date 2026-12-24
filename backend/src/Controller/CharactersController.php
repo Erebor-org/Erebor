@@ -881,6 +881,7 @@ class CharactersController extends AbstractController
             ->setRecruiter($character->getRecruiter());
         // Le membre est le même : on garde sa date de départ éventuelle, pas « maintenant ».
         $newCharacter->setArchivedAt($mule->isArchived() ? ($mule->getArchivedAt() ?? $character->getArchivedAt()) : null);
+        $newCharacter->takeArrivalFrom($character);
         $em->persist($newCharacter);
         $em->flush(); // pour obtenir l'ID du nouveau main
 

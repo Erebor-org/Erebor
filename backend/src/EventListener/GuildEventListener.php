@@ -24,6 +24,9 @@ use Symfony\Bundle\SecurityBundle\Security;
  * Non journalisé : arrivées et montées d'ancienneté (déduites de recruited_at + ranks), mules
  * créées en même temps que leur main, entités créées déjà archivées.
  *
+ * Lot 16 : rien n'est journalisé pour un personnage hors de la guilde, ni au moment où il y entre
+ * (une arrivée se déduit de recruited_at).
+ *
  * La date d'archivage elle-même est tenue par Characters/Mule::setIsArchived().
  */
 #[AsDoctrineListener(event: Events::onFlush)]
@@ -64,7 +67,7 @@ class GuildEventListener
             if ($entity instanceof Mule && !$entity->isArchived()) {
                 $main = $entity->getMainCharacter();
                 // Mules déclarées à l'arrivée du membre : l'arrivée suffit dans le fil.
-                if ($main && !$uow->isScheduledForInsert($main)) {
+                if ($main?->isInGuild() && !$uow->isScheduledForInsert($main)) {
                     $events[] = (new GuildEvent(GuildEvent::MULE_ADDED, $main))
                         ->setMule($entity)
                         ->setPayload(['class' => $entity->getClass()]);
@@ -75,7 +78,7 @@ class GuildEventListener
         foreach ($uow->getScheduledEntityUpdates() as $entity) {
             $changes = $uow->getEntityChangeSet($entity);
 
-            if ($entity instanceof Characters) {
+            if ($entity instanceof Characters && $entity->isInGuild() && !isset($changes['circle'])) {
                 if (isset($changes['isArchived']) && $changes['isArchived'][0] !== $changes['isArchived'][1]) {
                     $events[] = $entity->isArchived()
                         ? (new GuildEvent(GuildEvent::LEFT, $entity))->setPayload($this->departurePayload($entity))
@@ -101,7 +104,7 @@ class GuildEventListener
                 }
             }
 
-            if ($entity instanceof Mule && $entity->getMainCharacter()) {
+            if ($entity instanceof Mule && $entity->getMainCharacter()?->isInGuild()) {
                 foreach (['pseudo' => GuildEvent::RENAMED, 'class' => GuildEvent::CLASS_CHANGED] as $field => $type) {
                     if ($this->changed($changes, $field)) {
                         $events[] = (new GuildEvent($type, $entity->getMainCharacter()))
@@ -111,7 +114,7 @@ class GuildEventListener
                 }
             }
 
-            if ($entity instanceof Mule && $entity->getMainCharacter()
+            if ($entity instanceof Mule && $entity->getMainCharacter()?->isInGuild()
                 && isset($changes['isArchived']) && $changes['isArchived'][0] !== $changes['isArchived'][1]) {
                 $main = $entity->getMainCharacter();
                 $mainChanges = $uow->isScheduledForUpdate($main) ? $uow->getEntityChangeSet($main) : [];
@@ -123,7 +126,7 @@ class GuildEventListener
         }
 
         foreach ($uow->getScheduledEntityDeletions() as $entity) {
-            if ($entity instanceof Characters) {
+            if ($entity instanceof Characters && $entity->isInGuild()) {
                 $events[] = (new GuildEvent(GuildEvent::CHARACTER_DELETED, $entity))
                     ->detachCharacter()
                     ->setPayload(['characterId' => $entity->getId(), 'wasArchived' => $entity->isArchived()]);

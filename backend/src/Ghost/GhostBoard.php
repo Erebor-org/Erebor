@@ -281,7 +281,7 @@ class GhostBoard
             FROM tally t
             JOIN characters c ON c.id = t.character_id
             JOIN ranks r ON r.id = c.rank_id
-            GROUP BY c.id, r.id
+            GROUP BY c.id, c.pseudo, c.class, c.sex, c.is_archived, r.id
         SQL, ['current' => $currentRoundId]);
 
         $result = array_map(fn (array $r) => [
