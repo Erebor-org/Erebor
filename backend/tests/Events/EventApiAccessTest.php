@@ -103,7 +103,8 @@ class EventApiAccessTest extends EventsTestCase
     public function testWritingNeedsAnActiveMainCharacter(): void
     {
         $event = $this->event();
-        $sans = $this->makeUser('sans-perso', ['ROLE_USER']);
+        // Un rôle de gestion : sans personnage, un simple compte est arrêté avant (MemberAccessListener).
+        $sans = $this->makeUser('sans-perso', ['ROLE_ADMIN']);
         $this->em->flush();
         $response = $this->requestAs($sans, 'POST', '/events/' . $event->getSlug() . '/registration', []);
         $this->assertSame(403, $this->status());

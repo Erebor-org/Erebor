@@ -28,7 +28,8 @@ class StatisticsControllerTest extends DatabaseTestCase
         $this->makeCharacter('GardienAlice', $this->gardien, '-200 days', $this->alice);
         $this->makeCharacter('GardienBob', $this->gardien, '-300 days', $bob);
         $this->makeCharacter('NeoAlice', $neophyte, '-3 days', $this->alice);
-        $this->member = $this->makeUser('membre', ['ROLE_USER']);
+        $this->em->flush();
+        $this->member = $this->makeUser('membre', ['ROLE_USER'], $bob);
         $this->em->flush();
     }
 

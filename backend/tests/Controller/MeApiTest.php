@@ -328,7 +328,8 @@ class MeApiTest extends DatabaseTestCase
 
     public function testAccountWithoutCharacterHasTheReducedJourney(): void
     {
-        $alone = $this->makeUser('sansperso', ['ROLE_USER']);
+        // Un rôle de gestion : sans personnage, un simple compte est arrêté avant (MemberAccessListener).
+        $alone = $this->makeUser('sansperso', ['ROLE_ADMIN']);
         $this->em->flush();
 
         $profile = $this->requestAs($alone, 'GET', '/user/profile');

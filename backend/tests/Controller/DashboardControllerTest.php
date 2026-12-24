@@ -66,9 +66,10 @@ class DashboardControllerTest extends DatabaseTestCase
     {
         $rank = $this->makeRank('Néophyte', 1);
         for ($i = 1; $i <= 3; $i++) {
-            $this->makeCharacter("M$i", $rank, "-$i days");
+            $last = $this->makeCharacter("M$i", $rank, "-$i days");
         }
-        $user = $this->makeUser('membre', ['ROLE_USER']);
+        $this->em->flush();
+        $user = $this->makeUser('membre', ['ROLE_USER'], $last);
         $this->em->flush();
 
         $body = $this->requestAs($user, 'GET', '/dashboard/activity?limit=2&offset=0');

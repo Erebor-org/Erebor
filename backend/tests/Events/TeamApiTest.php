@@ -122,7 +122,8 @@ class TeamApiTest extends EventsTestCase
         $detail = $this->requestAs($kaelith, 'POST', "/events/$slug/teams", []);
         $teamId = $detail['myTeam']['id'];
         $this->requestAs($kaelith, 'PATCH', "/events/$slug/teams/$teamId", ['open' => true]);
-        $sans = $this->makeUser('sans-perso', ['ROLE_USER']);
+        // Un rôle de gestion : sans personnage, un simple compte est arrêté avant (MemberAccessListener).
+        $sans = $this->makeUser('sans-perso', ['ROLE_ADMIN']);
         $this->em->flush();
 
         foreach ([['POST', "/events/$slug/teams"], ['POST', "/events/$slug/teams/$teamId/join"]] as [$method, $uri]) {

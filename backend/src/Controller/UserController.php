@@ -15,6 +15,7 @@ use App\Notification\AccountNotifier;
 use App\Events\EventManagers;
 use App\Notification\DisplayNames;
 use App\Security\EffectiveRoles;
+use App\Security\MemberAccess;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 class UserController extends AbstractController
@@ -31,6 +32,7 @@ class UserController extends AbstractController
         EffectiveRoles $effectiveRoles,
         \App\Member\MemberProfileService $memberProfiles,
         \App\Taverne\Seal\SealGuard $seal,
+        MemberAccess $memberAccess,
         #[CurrentUser] \App\Entity\User $user
     ): JsonResponse {
         $character = null;
@@ -67,6 +69,7 @@ class UserController extends AbstractController
             'id' => $user->getId(),
             'username' => $user->getUsername(),
             'roles' => $effectiveRoles->of($user),
+            'member' => $memberAccess->isMember($user),
             'characterId' => $user->getCharacterId(),
             'character' => $character ? [
                 'id' => $character->getId(),

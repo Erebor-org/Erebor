@@ -241,7 +241,8 @@ class TaverneApiTest extends TaverneTestCase
 
     public function testInactiveMembersAndUnknownGamesAreRefused(): void
     {
-        $nobody = $this->makeUser('sanspersonnage', ['ROLE_USER']);
+        // Un rôle de gestion : sans personnage, un simple compte est arrêté avant (MemberAccessListener).
+        $nobody = $this->makeUser('sanspersonnage', ['ROLE_ADMIN']);
         $this->em->flush();
         $this->requestAs($nobody, 'GET', '/taverne/today');
         $this->assertSame([403, 'inactive'], [$this->status(), json_decode($this->raw(), true)['error']]);

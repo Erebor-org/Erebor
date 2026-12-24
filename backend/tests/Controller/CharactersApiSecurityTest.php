@@ -66,7 +66,7 @@ class CharactersApiSecurityTest extends DatabaseTestCase
         $archivedMule = $this->makeMule('MuleDeux', $main);
         $archivedMule->setIsArchived(true);
         $this->em->flush();
-        $member = $this->makeUser('membre', ['ROLE_USER']);
+        $member = $this->makeUser('membre', ['ROLE_USER'], $main);
         $this->em->flush();
 
         $list = $this->requestAs($member, 'GET', '/characters/' . $main->getId() . '/mules');

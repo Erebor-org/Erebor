@@ -132,7 +132,8 @@ class RecruitmentNotificationsTest extends DatabaseTestCase
 
     public function testAnAccountWithoutCharacterIsAnnouncedToo(): void
     {
-        $alone = $this->makeUser('sansperso', ['ROLE_USER'])->setCreatedAt(new \DateTimeImmutable());
+        // Un rôle de gestion : sans personnage, un simple compte est arrêté avant (MemberAccessListener).
+        $alone = $this->makeUser('sansperso', ['ROLE_ADMIN'])->setCreatedAt(new \DateTimeImmutable());
         $this->em->flush();
         $this->requestAs($alone, 'PUT', '/me/help-profile', ['voice' => 'OUI', 'availability' => [['day' => 2, 'slot' => 'SOIR']]]);
         $this->requestAs($alone, 'POST', '/me/onboarding/steps/contact');

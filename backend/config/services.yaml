@@ -44,6 +44,19 @@ parameters:
   # Taverne : le tampon du référentiel (App\Taverne\ReferentialStamp) est gardé ce nombre de
   # secondes ; 0 en test (relu à chaque fois).
   app.taverne.stamp_ttl: 60
+  # Correctif des accès (24 décembre 2026) : les seuls chemins qu'un compte connecté sans membre
+  # actif peut appeler (MemberAccessListener) : son propre compte et les pages publiques. Tout le
+  # reste répond 403 « not_member ».
+  app.member_access.open_paths:
+    - '^/(login|register)$'
+    - '^/register/characters$'
+    - '^/auth/discord/'
+    - '^/password-reset/'
+    - '^/user/(profile|check-disconnect)$'
+    - '^/me/password$'
+    - '^/me/discord(/link/start)?$'
+    - '^/media/[0-9a-f]{64}(-480)?\.webp$'
+    - '^/taverne/ornaments/\d+\.png$'
   # Taverne : pendant une partie d'Erebordle, ces routes répondent 423 « sealed » au seul joueur
   # (plan de l'étape 0, § 3.9). Expressions rationnelles sur le chemin, toutes méthodes.
   app.taverne.sealed_paths:
